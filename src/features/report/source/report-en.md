@@ -481,7 +481,7 @@ Outside the state, the large private shareholders form a circle that the designa
 
 State companies are run by associates who do not own them. The EU states in its reasons for listing that Igor Sechin (Rosneft) is a personal friend of the president and that Nikolay Tokarev (Transneft) served with him in the KGB[^117]; according to the US Treasury, Sergei Chemezov (Rostec) has known him since the 1980s in East Germany[^118]. According to Tatiana Stanovaya of the Carnegie Endowment, most of these friends and former colleagues were handed large state assets to manage, which made them "state oligarchs"[^119].
 
-State banks follow the same rule. As the EU listing and Kremlin decrees state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust 10% of the state's shares in the United Shipbuilding Corporation[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.
+State banks follow the same rule. As the EU listing and a Kremlin decree state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust the state's 100% stake in the United Shipbuilding Corporation, as Interfax reported[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.
 
 [^113]: @eu-269-2014-cons, Annex I, entries 694 "Gennady Nikolayevich TIMCHENKO" and 731 "Dmitry Vladimirovich KONOV"
 
@@ -493,7 +493,7 @@ State banks follow the same rule. As the EU listing and Kremlin decrees state, t
 
 [^119]: @carnegie-elites
 
-[^120]: @eu-269-2014-cons, Annex I, part Entities, entries 55 "VEB.RF" and 63 "JSC United Shipbuilding Corporation"; @kremlin-veb-2018; @kremlin-usc-2023
+[^120]: @eu-269-2014-cons, Annex I, part Entities, entries 55 "VEB.RF" and 63 "JSC United Shipbuilding Corporation"; @kremlin-veb-2018; @interfax-usc-vtb
 
 ### 5.4 Unknown owners
 

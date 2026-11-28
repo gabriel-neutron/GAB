@@ -1065,7 +1065,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "State banks follow the same rule. As the EU listing and Kremlin decrees state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust 10% of the state's shares in the United Shipbuilding Corporation[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.",
+        text: "State banks follow the same rule. As the EU listing and a Kremlin decree state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust the state's 100% stake in the United Shipbuilding Corporation, as Interfax reported[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.",
       },
       {
         kind: 'h3',
@@ -1167,7 +1167,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '120',
-        text: '@eu-269-2014-cons, Annex I, part Entities, entries 55 "VEB.RF" and 63 "JSC United Shipbuilding Corporation"; @kremlin-veb-2018; @kremlin-usc-2023',
+        text: '@eu-269-2014-cons, Annex I, part Entities, entries 55 "VEB.RF" and 63 "JSC United Shipbuilding Corporation"; @kremlin-veb-2018; @interfax-usc-vtb',
       },
       {
         id: '122',
