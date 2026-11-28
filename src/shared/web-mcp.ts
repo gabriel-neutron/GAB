@@ -47,7 +47,7 @@ export const registerWebMcp = (): void => {
     context.registerTool({
       name: 'open_page',
       description:
-        'Opens a page of this site by its path, for example /nodes/ or /method/. The path must start with one slash.',
+        'Opens a page of this site by its path, for example /nodes/ or /about/. The path must start with one slash.',
       inputSchema: {
         type: 'object',
         properties: { path: { type: 'string', pattern: PATH.source } },
