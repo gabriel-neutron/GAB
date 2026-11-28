@@ -37,8 +37,8 @@ export interface LiveLayout {
 /**
  * `raw` keeps the layout coordinates across runs. `write` receives the places of the nodes that
  * moved, scaled to the frame of the canvas, in one call, and `settled` is true on the last answer
- * of a run. A node that is new to the run starts
- * near the middle of the nodes that it joins, so it returns to its neighbours.
+ * of a run. A node that is new to the run starts near the middle of the nodes that it joins, so it
+ * returns to its neighbours.
  */
 export function createLiveLayout(
   raw: Map<string, Point>,
@@ -127,6 +127,8 @@ export function createLiveLayout(
     order = nodes;
     if (nodes.length === 0) {
       known = new Set();
+      // The worker gets no run, so this is the last answer of the run.
+      write(new Map(), true);
       return;
     }
     const near = new Map<string, string[]>();
