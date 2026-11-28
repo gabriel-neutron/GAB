@@ -204,8 +204,8 @@ export function VariantSwitch({
         Layout: {variantOf(current).label}
         <ChevronDown aria-hidden="true" className="size-3.5" />
       </PopoverTrigger>
-      <PopoverContent align="end" className="flex w-72 flex-col p-1">
-        <div role="group" aria-label="Layout" className="flex flex-col">
+      <PopoverContent align="end" aria-label="Layout" className="flex w-72 flex-col p-1">
+        <div role="group" aria-label="Layouts" className="flex flex-col">
           {VARIANTS.map(({ id, label, reading }) => (
             <button
               key={id}
