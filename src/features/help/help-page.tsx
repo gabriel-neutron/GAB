@@ -16,7 +16,7 @@ export function HelpPage() {
       <PageSection title="Where to start">
         <ul className={`${PROSE} flex flex-col gap-1`}>
           <li>
-            <Link to="/search" className={READING_LINK}>
+            <Link to="/data" className={READING_LINK}>
               Search
             </Link>{' '}
             finds a name, a value or the title of a document.
@@ -59,7 +59,7 @@ export function HelpPage() {
           </p>
           <p>
             Each source and each fact has a rating. The{' '}
-            <Link to="/method" className={READING_LINK}>
+            <Link to="/about" className={READING_LINK}>
               method page
             </Link>{' '}
             explains the rating, the licences and the rules of the nodes under watch.

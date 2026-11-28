@@ -177,7 +177,9 @@ const LINKS = (site: string): string =>
 
 const pageAddresses = (site: string): string[] => [
   ...MAIN_PAGES.map(([folder]) => (folder === '' ? site : `${site}${folder}/`)),
-  ...Object.keys(STATIC_PAGES).map((one) => `${site}${one}`),
+  ...Object.keys(STATIC_PAGES)
+    .filter((one) => !isAppPath(`/${one}`))
+    .map((one) => `${site}${one}`),
 ];
 
 /** The response for a generated address, or null when the address is a file or an application page. */
@@ -277,13 +279,15 @@ const generated = async (
   const skill = /^\.well-known\/agent-skills\/([\w-]+)\/SKILL\.md$/u.exec(slug)?.[1];
   if (skill !== undefined && Object.hasOwn(SKILLS, skill)) return markdown(skillFile(skill, site));
   const wanted = slug.replace(/\.md$/u, '');
-  if (slug.endsWith('.md') && wanted !== '' && isAppPath(`/${wanted}`))
+  // `about` is a page of the application and a static page. The application draws the HTML page,
+  // and the static page gives the markdown twin.
+  const page = Object.hasOwn(STATIC_PAGES, wanted) ? STATIC_PAGES[wanted] : undefined;
+  if (slug.endsWith('.md') && wanted !== '' && page === undefined && isAppPath(`/${wanted}`))
     return markdown(appMarkdown(site, wanted.split('/')[0] ?? wanted), {
       canonical: `${site}${wanted}/`,
       date: (await r()).date,
     });
-  const page = Object.hasOwn(STATIC_PAGES, wanted) ? STATIC_PAGES[wanted] : undefined;
-  if (page === undefined) return null;
+  if (page === undefined || (!slug.endsWith('.md') && isAppPath(`/${wanted}`))) return null;
   const release = await r();
   const body = page.markdown(site, release);
   // The spec of auth.md starts the file with its title, so that one file has no front matter.

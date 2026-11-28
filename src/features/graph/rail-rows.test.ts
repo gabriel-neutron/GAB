@@ -170,12 +170,12 @@ describe('the counter of each type in the graph rail', () => {
   const totalOf = (type: string): number =>
     corpus.entities.filter((entity) => entity.type === type).length;
 
-  it('says shown of total, and both are the total while every node is shown', () => {
+  it('says the total once while every node is shown, and draws no bar', () => {
     const row = rowsUnder('', []).rail.types.find((one) => one.type === first.type);
 
     expect(row?.count).toBe(totalOf(first.type));
-    expect(row?.figure).toBe(`${String(totalOf(first.type))} of ${String(totalOf(first.type))}`);
-    expect(row?.share).toBe(1);
+    expect(row?.figure).toBe(String(totalOf(first.type)));
+    expect(row?.share).toBeUndefined();
   });
 
   it('follows the nodes the drawing shows, so a type switched off counts none', () => {

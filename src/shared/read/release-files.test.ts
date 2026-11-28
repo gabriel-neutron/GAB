@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { siteManifestShape } from '@gab/release/site-manifest';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { fetchRelease, ReleaseAbsent } from './release-files';
+import { fetchManifest, fetchRelease, ReleaseAbsent } from './release-files';
 
 const FOLDER = new URL('http://site.test/release/');
 
@@ -49,4 +53,24 @@ test('the page does not fetch a JSON-LD file of the release', async () => {
   });
   await fetchRelease(FOLDER).catch(() => null);
   expect(asked).toEqual(['/release/manifest.json']);
+});
+
+test('the read of the manifest fetches the manifest and no file of the record', async () => {
+  const manifest = readFileSync(
+    join(import.meta.dirname, '../../../packages/site/fixtures/release/manifest.json'),
+    'utf8',
+  );
+  const asked: string[] = [];
+  stubFetch((path) => {
+    asked.push(path);
+    return new Response(manifest);
+  });
+  const read = await fetchManifest(FOLDER);
+  expect(asked).toEqual(['/release/manifest.json']);
+  expect(read.version).toBe(siteManifestShape.parse(JSON.parse(manifest)).version);
+});
+
+test('a folder with no manifest is an absent release for the read of the manifest', async () => {
+  stubFetch(() => new Response('<html></html>'));
+  await expect(fetchManifest(FOLDER)).rejects.toBeInstanceOf(ReleaseAbsent);
 });

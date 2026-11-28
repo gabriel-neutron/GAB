@@ -105,6 +105,9 @@ describe.each([['en', en]] as const)('the figures of the %s page', (lang, copy) 
   });
 });
 
+// The About page shows the text of Annex A, so the report page draws none of its notes.
+const ON_ABOUT = 'annex-method';
+
 describe.each([['en', en]] as const)('the citations of the %s page', (lang, copy) => {
   const html = pages[lang];
 
@@ -130,14 +133,14 @@ describe.each([['en', en]] as const)('the citations of the %s page', (lang, copy
     // A part ends where the next part starts.
     const starts = copy.parts.map((part) => html.indexOf(`<section id="${part.slug}"`));
     copy.parts.forEach((part, index) => {
-      if (!part.blocks.some((block) => block.text.includes('[^'))) return;
+      if (part.slug === ON_ABOUT || !part.blocks.some((block) => block.text.includes('[^'))) return;
       expect(starts[index]).toBeGreaterThanOrEqual(0);
       expect(html.slice(starts[index], starts[index + 1])).toMatch(/note-ref|note-cite/);
     });
   });
 
   it('shows the short reference of each note of a text block in its parenthesis', () => {
-    for (const part of copy.parts)
+    for (const part of copy.parts.filter((one) => one.slug !== ON_ABOUT))
       for (const block of part.blocks.filter((one) => one.kind !== 'figure'))
         for (const match of block.text.matchAll(/\[\^([^\]]+)\]/g)) {
           const note = part.notes.find((one) => one.id === match[1]);
