@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { commonKeys, csvOf, filterRows, jsonOf, sortRows, type EntityRow } from './entity-rows';
+import {
+  commonKeys,
+  csvOf,
+  filterRows,
+  jsonOf,
+  rowsOfRelease,
+  sortRows,
+  type EntityRow,
+} from './entity-rows';
 
 const row = (id: string, label: string, type: string, sources: number, values = {}): EntityRow => ({
   id,
@@ -17,6 +25,12 @@ const rows = [
 ];
 
 describe('entity rows', () => {
+  it('counts each document of a release row once, and gives no attribute', () => {
+    expect(
+      rowsOfRelease([{ id: 'a', type: 'vessel', label: 'ABHRA', documentIds: ['d1', 'd1', 'd2'] }]),
+    ).toEqual([row('a', 'ABHRA', 'vessel', 2)]);
+  });
+
   it('filters by folded text and by type', () => {
     expect(filterRows(rows, 'emile', null).map((one) => one.id)).toEqual(['c']);
     expect(filterRows(rows, '', 'company').map((one) => one.id)).toEqual(['a', 'b']);

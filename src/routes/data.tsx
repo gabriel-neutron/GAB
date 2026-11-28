@@ -6,7 +6,7 @@ import { LeadDialog } from '@/features/ingest/lead-dialog';
 
 import { UploadDocumentDialog } from '@/features/ingest/upload-document-dialog';
 
-import { rowsOf } from '@/features/search/entity-rows';
+import { rowsOf, rowsOfRelease } from '@/features/search/entity-rows';
 
 import { EntityTable } from '@/features/search/entity-table';
 import { exportHeading } from '@/features/search/export-heading';
@@ -38,14 +38,7 @@ export const Route = createFileRoute('/data')({
     const [rows, providers] = await Promise.all([
       readFrom(
         async () => rowsOf((await readRows('entity')).map((row) => toDomain.entity(row))),
-        async () =>
-          (await loadReleaseEntities()).map((one) => ({
-            id: one.id,
-            label: one.label,
-            type: one.type,
-            sources: one.documentIds.length,
-            values: {},
-          })),
+        async () => rowsOfRelease(await loadReleaseEntities()),
       ),
       loadProviders(),
     ]);
@@ -101,7 +94,10 @@ function DataRoute() {
       <PageSection title="All entities">
         <EntityTable
           rows={rows}
-          completeRows={async () => rowsOf((await loadCorpus()).entities)}
+          // A row from the read service holds its attributes, and a row from a release holds none.
+          completeRows={async () =>
+            readMode() === 'release' ? rowsOf((await loadCorpus()).entities) : rows
+          }
           hrefOf={pageOf}
           heading={heading}
         />
