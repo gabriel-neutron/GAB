@@ -93,7 +93,7 @@ export const STATIC_PAGES: Readonly<
         '',
         '## Where to read more',
         '',
-        `- [Method](${at(site, 'about/')}): the evidence standard, the labels and the limits.`,
+        `- [About](${at(site, 'about/')}): the evidence standard, the labels and the limits.`,
         `- [AI use](${at(site, 'ai-use/')}): the licence and how to cite a claim.`,
         `- [Source code](${REPOSITORY_URL}): the application and the tools, under the MIT licence.`,
         `- [Contact](${at(site, 'contact')}) and [corrections](${at(site, 'corrections')}): how to report an error or to ask for a correction, and the version log of the report.`,

@@ -9,10 +9,10 @@ export const Route = createFileRoute('/about')({
   loader: async () => {
     return (await loadReleaseOrNull())?.manifest ?? null;
   },
-  component: MethodRoute,
+  component: AboutRoute,
   head: () => ({ meta: [{ title: 'About · GAB dataset' }] }),
 });
 
-function MethodRoute() {
+function AboutRoute() {
   return <MethodPage manifest={Route.useLoaderData()} />;
 }
