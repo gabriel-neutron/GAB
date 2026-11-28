@@ -12,6 +12,7 @@ const COMMANDS = {
   'audit-coverage': async () =>
     (await import('./release/audit-coverage-command.ts')).auditCoverageCommand,
   'author-names': async () => (await import('./author-names-command.ts')).authorNamesCommand,
+  'cross-link': async () => (await import('./cross-link-command.ts')).crossLinkCommand,
   'delete-relation': async () =>
     (await import('./delete-relation-command.ts')).deleteRelationCommand,
   'document-file': async () => (await import('./document-file-command.ts')).documentFileCommand,
