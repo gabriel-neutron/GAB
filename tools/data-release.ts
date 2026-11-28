@@ -19,10 +19,10 @@ import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { z } from 'zod';
 
-export const DATA_RELEASE_TAG = 'data-2026-11-30';
+export const DATA_RELEASE_TAG = 'data-2026-11-30.1';
 /** The SHA-256 of release.tar.gz of the tag. */
 export const DATA_RELEASE_SHA256 =
-  '20cfebfa3311ab81fc8c76b597d32c2c71bcd0ba447fa413df0cff5876f210b2';
+  'b0a3704c39cb00c5e787fd108a6849962bddffcad3fa2aa74f176c712c081dd9';
 
 const RELEASES = 'https://github.com/gabriel-neutron/GAB/releases/download/';
 const ASSETS = `${RELEASES}${DATA_RELEASE_TAG}/`;
