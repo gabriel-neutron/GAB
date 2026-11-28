@@ -33,8 +33,8 @@ const PAGE_LINK = cn(
 const addressBar = (): { readonly pathname: string; readonly search: string } =>
   typeof window === 'undefined' ? { pathname: '', search: '' } : window.location;
 const TO_MAP = () => carriedSelection(addressBar().pathname, addressBar().search, '/map');
-const ABOUT = ['/method', '/glossary', '/help'];
-const DATA = ['/search', '/downloads', '/entity/', '/relation/', '/claim/'];
+const ABOUT = ['/about', '/glossary', '/help'];
+const DATA = ['/data', '/downloads', '/entity/', '/relation/', '/claim/'];
 const REPOSITORY = 'https://github.com/gabriel-neutron/GAB';
 const TO_GRAPH = () => carriedSelection(addressBar().pathname, addressBar().search, '/graph');
 
@@ -58,7 +58,12 @@ export function SiteHeader({ writerOnline, filter, actions }: SiteHeaderProps) {
           : 'none';
   return (
     <header className="site-navigation-main">
-      <Link to="/" aria-label="GAB dataset" className="site-wordmark">
+      <Link to="/" aria-label="GAB dataset" className="site-wordmark gap-2">
+        {/* The mark of `public/favicon.svg`, in the colours of the theme. */}
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+          <rect width="16" height="16" className="fill-foreground" />
+          <rect x="4" y="4" width="8" height="8" className="fill-background" />
+        </svg>
         GAB
       </Link>
       <nav aria-label="Pages of the site" className="site-primary-links">
@@ -88,10 +93,10 @@ export function SiteHeader({ writerOnline, filter, actions }: SiteHeaderProps) {
         >
           Graph
         </Link>
-        <Link to="/search" data-section-active={section === 'data'} className={PAGE_LINK}>
+        <Link to="/data" data-section-active={section === 'data'} className={PAGE_LINK}>
           Data
         </Link>
-        <Link to="/method" data-section-active={section === 'about'} className={PAGE_LINK}>
+        <Link to="/about" data-section-active={section === 'about'} className={PAGE_LINK}>
           About
         </Link>
         <a href={REPOSITORY} aria-label="Source code on GitHub" className={PAGE_LINK}>

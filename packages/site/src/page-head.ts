@@ -27,7 +27,7 @@ const formatOf = (path: string): string =>
 const contactPoint = (name: string, address: string, site: string): Record<string, string> => ({
   '@type': 'ContactPoint',
   contactType: name,
-  url: address.startsWith('mailto:') ? `${site}method/#errors` : address,
+  url: address.startsWith('mailto:') ? `${site}about/#errors` : address,
 });
 
 /** The structured data of the site: a schema.org `Dataset` with the licence, the date, the files

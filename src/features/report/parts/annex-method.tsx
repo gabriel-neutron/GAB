@@ -101,7 +101,7 @@ export function AnnexMethodPart({ part }: { readonly part: ReportPart }) {
                   {copy.recordSource.replace('{date}', date)}
                   <span className="whitespace-nowrap">
                     {' · '}
-                    <Link to="/method" hash={copy.methodAnchor} className={cn('underline', FOCUS)}>
+                    <Link to="/about" hash={copy.methodAnchor} className={cn('underline', FOCUS)}>
                       {copy.method}
                     </Link>
                   </span>
