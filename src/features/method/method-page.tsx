@@ -38,8 +38,8 @@ const LICENCES = [
 ] as const;
 
 /** The About page: what the dataset is, what its labels mean, how to report an error, and the
- * licence with the way to cite it,
- * and Annex A of the report: the research method. Every count, date and address comes from the release. */
+ * licence with the way to cite it. The route can add Annex A of the report, the research method.
+ * Every count, date and address comes from the release. */
 export function MethodPage({ manifest, research }: MethodPageProps) {
   if (manifest === null)
     return (
