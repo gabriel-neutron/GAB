@@ -100,7 +100,7 @@ describe.each([
       ['nodes/index.html', 'The labels', 'GAB dataset: release overview'],
       ['map/index.html', 'Map', 'Map · GAB dataset'],
       ['downloads/index.html', 'SHA-256 checksum', 'Downloads · GAB dataset'],
-      ['method/index.html', 'What the labels mean', 'About · GAB dataset'],
+      ['about/index.html', 'What the labels mean', 'About · GAB dataset'],
       ['exports/index.html', 'Russian exports', 'Exports · GAB dataset'],
       ['glossary/index.html', 'point of view of the project', 'Glossary · GAB dataset'],
       ['help/index.html', 'How the facts are checked', 'Help · GAB dataset'],
@@ -141,9 +141,9 @@ describe.each([
       );
   });
 
-  test('the graph and the search open the shell, with no text of a record', () => {
+  test('the graph and the data page open the shell, with no text of a record', () => {
     const { release, page } = site();
-    for (const folder of ['graph', 'search']) {
+    for (const folder of ['graph', 'data']) {
       const html = page(`${folder}/index.html`);
       expect(html).toContain('<div id="root"></div>');
       expect(html).toContain('type="module"');
@@ -193,7 +193,7 @@ describe.each([
     const xml = readFileSync(join(root, 'sitemap.xml'), 'utf8');
     const listed = [...xml.matchAll(/<loc>([^<]*)<\/loc>/gu)].map((one) => one[1]);
     const merged = [...release.aliases.keys()].filter((one) => !release.entityById.has(one));
-    const hidden = new Set(['graph', 'search', ...merged.map((one) => `entity/${one}`)]);
+    const hidden = new Set(['graph', 'data', ...merged.map((one) => `entity/${one}`)]);
     const expected = pagesOf(root)
       .map((one) => one.slice(0, -'index.html'.length).replace(/\/$/u, ''))
       .filter(
@@ -280,7 +280,7 @@ describe.each([
 
   test('a page with no data, or a page that sends the reader on, is marked noindex', () => {
     const { release, page } = site();
-    for (const file of ['graph/index.html', 'search/index.html', entityPage(ABSORBED)])
+    for (const file of ['graph/index.html', 'data/index.html', entityPage(ABSORBED)])
       expect(page(file)).toContain('<meta name="robots" content="noindex, follow" />');
     for (const relation of release.relations)
       if (release.claimById.has(relation.id))

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { statusOrb } from 'asciify-engine/kit';
 
-/** The loading mark of a page: characters that orbit while the page loads. The word stays HTML,
- * and it is the live region a screen reader hears. */
+/** The loading mark of a page: characters that orbit while the page loads. The orbit alone shows
+ * the state, so the word is for a screen reader only, in the live region. */
 export function AsciiLoading() {
   const slot = useRef<HTMLSpanElement>(null);
 
@@ -16,9 +16,9 @@ export function AsciiLoading() {
   }, []);
 
   return (
-    <p role="status" className="flex items-center gap-3 font-mono text-data uppercase">
+    <p role="status" className="flex items-center">
       <span ref={slot} aria-hidden="true" className="inline-block size-10" />
-      Loading
+      <span className="sr-only">Loading</span>
     </p>
   );
 }

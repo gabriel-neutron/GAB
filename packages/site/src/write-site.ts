@@ -47,7 +47,7 @@ const TITLE_SUFFIX = ' · GAB dataset';
 // has its own title, and none is in a search result, because a page with no data gives nothing to find.
 const SCRIPT_PAGES: Readonly<Record<string, string>> = {
   graph: 'Graph',
-  search: 'Search',
+  data: 'Data',
 };
 
 const DESCRIPTION_OF_SCRIPT_PAGE =
@@ -132,7 +132,7 @@ const pagesOf = (release: SiteRelease): readonly Page[] => {
     { folder: 'bibliography', kind: 'text' },
     { folder: 'map', kind: 'text' },
     { folder: 'downloads', kind: 'text' },
-    { folder: 'method', kind: 'text' },
+    { folder: 'about', kind: 'text' },
     { folder: 'exports', kind: 'text' },
     { folder: 'nodes', kind: 'text' },
     { folder: 'glossary', kind: 'text' },
