@@ -287,7 +287,9 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
           'graph-surface grid min-h-0 flex-1 bg-background text-foreground',
           selection === null
             ? 'md:grid-cols-[auto_minmax(0,1fr)]'
-            : 'md:grid-cols-[auto_minmax(0,1fr)_20rem]',
+            : // Departure: at 20rem the value column of the record held about 110px, so each
+              // sentence broke at every word.
+              'md:grid-cols-[auto_minmax(0,1fr)_24rem]',
         )}
       >
         <div className={cn('graph-canvas relative min-h-0 min-w-0 md:col-start-2 md:row-start-1')}>
@@ -303,12 +305,7 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
                 current={snapshot.view.variant}
                 onPick={(id) => controller.current?.setVariant(id)}
               />
-              <Legend
-                counts={snapshot.view.counts}
-                hueOfType={snapshot.model.hueOfType}
-                labelOfType={snapshot.model.labelOfType}
-                greys={greys}
-              />
+              <Legend counts={snapshot.view.counts} greys={greys} />
               <ZoomButtons
                 onZoom={(direction) => {
                   controller.current?.zoom(direction);

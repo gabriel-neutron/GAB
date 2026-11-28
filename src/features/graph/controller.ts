@@ -116,9 +116,9 @@ const MAX_ASPECT = 1.7;
 // neighbours. A hover still names each node.
 const NAME_CAP = 15;
 
-// The first view names this many hubs. Origin: tuned on a screen, fewer than the cap above so the
-// names of a crowded core stay apart.
-const HUB_NAMES = 12;
+// The first view names this many hubs. Origin: tuned on a screen. At 12 the long legal names of
+// the core covered each other on release 2026-11; a hover still names each node.
+const HUB_NAMES = 6;
 
 // A node with this many shown links is a hub, and the first view draws it in full. Origin: measured
 // on release 2026-10-28, where 318 of 2,840 linked nodes reach it, a core that a screen can hold.
@@ -264,11 +264,9 @@ export function mountGraph(
     );
   };
   applyPreset();
-  // A switch of preset moves the nodes to new places, so the camera follows them while the layout
-  // runs. The layout stops within this time, and the camera is then the reader's again.
+  // A switch of preset moves the nodes to new places, so the camera follows them to the end of the
+  // layout run. A gesture of the reader on the canvas ends the follow.
   let refitting = false;
-  let refitTimer: number | null = null;
-  const REFIT_MS = 6000;
 
   // The stored picture is the frame. The camera fits are computed in this frame, so it is fixed
   // here and given to Sigma, and the two never differ.
@@ -586,8 +584,10 @@ export function mountGraph(
         // At rest the links are faint, so the hubs and the dust read before the lines do.
         if (hopOf.size === 0) {
           const [from, to] = model.graph.extremities(edge);
-          // A link between two hubs keeps its colour: it is the skeleton of the picture.
-          return dust.has(from) || dust.has(to)
+          // A link between two hubs keeps its colour: it is the skeleton of the picture. A
+          // designation is a legal fact, and a list names hundreds of nodes: in full colour, the
+          // designations covered the whole core.
+          return dust.has(from) || dust.has(to) || data.type === 'designation'
             ? { ...data, color: dimEdgeOf(data.color), size: 1 }
             : { ...data, size: 1 };
         }
@@ -965,7 +965,8 @@ export function mountGraph(
   // The shown nodes and relations pull the layout. A switch of a type or a family starts a new
   // run from the places the nodes hold, so they move to the new place and do not jump.
   const raw = new Map(positions);
-  // A move takes this long. It is a little under the time between two answers of the worker.
+  // A move takes this long. The worker answers one or two times for each run, so a run moves the
+  // picture at most two times and then leaves it still.
   const MOVE_MS = 400;
   let moveStart = 0;
   let moveFrame = 0;
@@ -982,7 +983,7 @@ export function mountGraph(
   const liveLayout = createLiveLayout(
     raw,
     { cx: frameX, cy: frameY, span: frameSpan },
-    (places) => {
+    (places, settled) => {
       // Each node that moves starts from the place where it is drawn now, which can be on the way
       // of an earlier move. The card does the move, so a frame of it is as cheap as a pan.
       const next = new Map<string, { fromX: number; fromY: number }>();
@@ -1003,7 +1004,11 @@ export function mountGraph(
         const at = places.get(node);
         return at === undefined ? attrs : Object.assign(attrs, at);
       });
-      if (refitting) fitCamera(model.graph.filterNodes((node) => nodeConsidered(node)));
+      if (refitting) {
+        fitCamera(model.graph.filterNodes((node) => nodeConsidered(node)));
+        // The follow ends with the run, so a later filter does not move the camera.
+        if (settled) refitting = false;
+      }
       morph.progress = 0;
       moveStart = performance.now();
       if (moveFrame === 0) moveFrame = requestAnimationFrame(stepMove);
@@ -1117,8 +1122,6 @@ export function mountGraph(
   // A camera move of the reader ends the follow of a preset switch, or the next layout step undoes it.
   const stopRefit = (): void => {
     refitting = false;
-    if (refitTimer !== null) window.clearTimeout(refitTimer);
-    refitTimer = null;
   };
 
   const selectEntity = (id: string): void => {
@@ -1321,11 +1324,6 @@ export function mountGraph(
       preset = id;
       applyPreset();
       refitting = true;
-      if (refitTimer !== null) window.clearTimeout(refitTimer);
-      refitTimer = window.setTimeout(() => {
-        refitting = false;
-        refitTimer = null;
-      }, REFIT_MS);
       relayout();
       settle(acceptable(selection));
     },
@@ -1396,7 +1394,6 @@ export function mountGraph(
     },
     destroy: () => {
       document.fonts.removeEventListener('loadingdone', onFontLoaded);
-      if (refitTimer !== null) window.clearTimeout(refitTimer);
       liveLayout.destroy();
       cancelAnimationFrame(moveFrame);
       morph.progress = 1;
