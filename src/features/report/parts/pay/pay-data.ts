@@ -96,24 +96,6 @@ export const payData = {
   },
 } as const;
 
-/** Urals minus a what-if line for each month: `null` where Urals has no value. Only the months
- * with a value count, so a missing month is never above or below the line. */
-export function lineGap(
-  urals: readonly Point[],
-  line: number,
-): {
-  readonly months: readonly { readonly x: number; readonly gap: number | null }[];
-  readonly above: readonly number[];
-  readonly known: number;
-} {
-  const months = urals.map((point, x) => ({ x, gap: point === null ? null : point.y - line }));
-  return {
-    months,
-    above: months.flatMap(({ x, gap }) => (gap !== null && gap > 0 ? [x] : [])),
-    known: months.filter(({ gap }) => gap !== null).length,
-  };
-}
-
 /** The first place where line `a` goes from above line `b` to below it, by linear interpolation
  * between two known values of both; undefined when it never does. */
 export function crossing(
@@ -131,23 +113,3 @@ export function crossing(
   }
   return undefined;
 }
-
-/** The value of each series in one year; a series with no value that year gives null. */
-export function valuesInYear(
-  rows: readonly { readonly key: string; readonly points: readonly Point[] }[],
-  year: number,
-): { key: string; point: Point }[] {
-  return rows.map((row) => ({
-    key: row.key,
-    point: row.points.find((point) => point?.x === year) ?? null,
-  }));
-}
-
-/** The years of figure 3 that hold a value, in order. */
-export const buyerYears: readonly number[] = [
-  ...new Set(
-    [...payData.f3a, ...payData.f3b].flatMap((row) =>
-      row.points.flatMap((point) => (point === null ? [] : [point.x])),
-    ),
-  ),
-].sort((a, b) => a - b);

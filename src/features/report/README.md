@@ -44,8 +44,8 @@ head, the nodes of the part, and the blocks of the text.
 
 To design a part, write its component in a file of its own in the parts folder, and change one
 entry of the map. Use the block renderer, the rich text and the figure frame, so that the marks
-and the figure facts stay the same on all parts. A figure frame always shows the unit, the period
-and the sources of its chart.
+and the figure facts stay the same on all parts. A figure frame shows the title, the chart, and
+one short caption with the note and the sources; the chart gives its unit and period on its axes.
 
 ## Speed
 

@@ -445,8 +445,6 @@ export function SettlementFigure({
     <FigureFrame
       number={figure.number}
       title={figure.title}
-      unit={figure.unit}
-      period={figure.period}
       sources={figure.sources}
       note={figureTexts.figures['9'].note}
       partSlug={partSlug}
