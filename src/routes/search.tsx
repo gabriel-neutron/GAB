@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { entityHref } from '@/features/detail/address';
 
@@ -8,24 +8,12 @@ import { LeadDialog } from '@/features/ingest/lead-dialog';
 
 import { UploadDocumentDialog } from '@/features/ingest/upload-document-dialog';
 
-import { searchByAttributeValue } from '@/features/search/attribute-search';
-
-import { searchByDocument } from '@/features/search/document-search';
-
-import { searchByName } from '@/features/search/name-search';
-
 import { rowsOf } from '@/features/search/entity-rows';
 
 import { EntityTable } from '@/features/search/entity-table';
 import { exportHeading } from '@/features/search/export-heading';
 
-import { SearchPage } from '@/features/search/search-page';
-
-import { keepLastQuery, readLastQuery } from '@/features/search/workspace';
-
 import { PageSection } from '@/shared/page/page-section';
-
-import { CoverageStatement } from '@/shared/page/coverage-statement';
 
 import { ReadingPage } from '@/shared/page/reading-page';
 
@@ -37,11 +25,7 @@ import { readMode } from '@/shared/read/read-mode';
 
 import { loadReleaseOrNull } from '@/shared/read/release-record';
 
-import { useReleaseNote } from '@/shared/read/release-note';
-
 import { useWriterOnline } from '@/shared/write/writer-status';
-
-import { coverageOf } from '@gab/release/coverage';
 
 const pageOf = (entityId: string): string => entityHref(entityId, null);
 
@@ -49,13 +33,8 @@ export const Route = createFileRoute('/search')({
   loader: async () => {
     const [corpus, providers] = await Promise.all([loadCorpus(), loadProviders()]);
 
-    // The files of a release describe only the documents that a claim cites, and the release
-
-    // counts every document of the record. The page states the count of the release.
-
     const live = readMode() !== 'release';
     const release = await loadReleaseOrNull().catch(() => null);
-    const stated = live ? null : (release?.manifest.coverage ?? null);
     // A saved selection holds the disclaimer of the dataset, which a release states.
     const heading = exportHeading(
       release === null
@@ -68,7 +47,7 @@ export const Route = createFileRoute('/search')({
       live,
     );
 
-    return { corpus, providers, stated, heading };
+    return { corpus, providers, heading };
   },
 
   component: SearchRoute,
@@ -77,41 +56,17 @@ export const Route = createFileRoute('/search')({
 });
 
 function SearchRoute() {
-  const { corpus, providers, stated, heading } = Route.useLoaderData();
+  const { corpus, providers, heading } = Route.useLoaderData();
 
   const router = useRouter();
 
   const writerOnline = useWriterOnline();
 
-  const releaseNote = useReleaseNote();
-
-  const [query, setQuery] = useState(readLastQuery);
-
-  const coverage = useMemo(
-    () =>
-      stated ??
-      coverageOf(
-        corpus.entities.map((one) => one.type),
-
-        corpus.documents.length,
-      ),
-
-    [corpus, stated],
-  );
-
   const rows = useMemo(() => rowsOf(corpus.entities), [corpus]);
 
-  const name = useMemo(() => searchByName(corpus.entities, query), [corpus, query]);
-
-  const attribute = useMemo(() => searchByAttributeValue(corpus.entities, query), [corpus, query]);
-
-  const document = useMemo(() => searchByDocument(corpus.documents, query), [corpus, query]);
-
-  // The documents are searched on this page, so a new document is uploaded and a lead is given
-
-  // from it. The search feature and the ingest feature meet here and nowhere else. Where no write
-
-  // service answers, the two controls are not drawn.
+  // A new document is uploaded and a lead is given from this page. The data feature and the
+  // ingest feature meet here and nowhere else. Where no write service answers, the two controls
+  // are not drawn.
 
   const actions = writerOnline ? (
     <>
@@ -132,20 +87,6 @@ function SearchRoute() {
         <div className="flex flex-wrap justify-end gap-2">{actions}</div>
       )}
 
-      <SearchPage
-        query={query}
-
-        answers={{ name, attribute, document }}
-
-        onQueryChange={(next) => {
-          setQuery(next);
-
-          keepLastQuery(next);
-        }}
-
-        hrefOf={pageOf}
-      />
-
       <PageSection title="All entities">
         <EntityTable rows={rows} hrefOf={pageOf} heading={heading} />
       </PageSection>
@@ -153,20 +94,6 @@ function SearchRoute() {
       <Link to="/downloads" className="text-small underline underline-offset-4">
         Download the data
       </Link>
-
-      <details className="border-t border-border pt-2">
-        <summary className="cursor-pointer text-label">Scope of the data</summary>
-
-        <div className="pt-3">
-          <CoverageStatement
-            coverage={coverage}
-
-            release={
-              releaseNote === null ? null : { version: releaseNote.version, date: releaseNote.date }
-            }
-          />
-        </div>
-      </details>
     </ReadingPage>
   );
 }
