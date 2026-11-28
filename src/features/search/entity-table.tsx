@@ -59,14 +59,16 @@ function save(text: string, name: string, type: string): void {
 /** A table of every entity: sort by a header, narrow by text and type, tick rows and save them
  * as CSV or JSON in the browser. */
 export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTableProps) {
-  const [saving, setSaving] = useState(false);
+  const [file, setFile] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const saving = file === 'saving';
   // From a release, the complete rows wait for the claims file, so a download can take seconds.
   const download = async (write: (full: readonly EntityRow[]) => void): Promise<void> => {
-    setSaving(true);
+    setFile('saving');
     try {
       write((await completeRows()).filter((row) => selected.has(row.id)));
-    } finally {
-      setSaving(false);
+      setFile('idle');
+    } catch {
+      setFile('failed');
     }
   };
   const [text, setText] = useState('');
@@ -206,6 +208,8 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
       <p role="status" className="text-label text-body-sm">
         {sorted.length} of {rows.length} {rows.length === 1 ? 'entity' : 'entities'}.{' '}
         {chosen.length} selected.
+        {file === 'saving' ? ' Preparing the file.' : ''}
+        {file === 'failed' ? ' The file could not be prepared. Try again.' : ''}
       </p>
 
       {sorted.length === 0 ? null : (
