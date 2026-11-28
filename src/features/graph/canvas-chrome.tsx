@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { legendOf, type GreyCounts } from './legend';
 import { VARIANTS, variantOf, type VariantId } from './variants';
 import { lookOf } from './relation-families';
-import { PRESETS, type PresetId } from './presets';
+import { PRESETS, type Hops, type PresetId } from './presets';
 import type { ShownCounts, ShownOfTotal } from './shown-counts';
 
 const CAPTION = 'text-caption tracking-caps text-label uppercase';
@@ -27,7 +27,11 @@ export function StatusBar({
   return (
     <p
       role="status"
-      className={cn('absolute top-2 left-2 z-10 bg-background px-1 font-mono', CAPTION)}
+      // On a phone the line stops before the layout button at the top right, and wraps.
+      className={cn(
+        'absolute top-2 left-2 z-10 bg-background px-1 font-mono max-md:right-36',
+        CAPTION,
+      )}
     >
       {of(counts.entities, 'entities')} · {of(counts.relations, 'relations')}
       {dust === 0 ? null : ` · ${String(dust)} faint: fewer than 3 links`}
@@ -146,39 +150,91 @@ export function ZoomButtons({ onZoom }: { readonly onZoom: (direction: 'in' | 'o
   );
 }
 
-/** The two presets at the top left of the canvas: the key entities, or the whole corpus. */
+const BUTTON =
+  'px-3 py-1.5 text-data focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1';
+
+/** What the view in force draws, in one sentence, and how many separate groups it makes. */
+const captionOf = (view: ViewState): string => {
+  if (view.preset === 'neighbourhood' && view.anchor !== null) {
+    const steps =
+      view.hops === 1
+        ? 'each relation it has'
+        : 'each relation it has, and one more step through the operational links';
+    return `The neighbourhood of ${view.anchor.label}: ${steps}.`;
+  }
+  const reading = PRESETS.find(({ id }) => id === view.preset)?.reading ?? '';
+  if (view.groups === 0) return `${reading}. The record holds no entity for this view.`;
+  return view.groups === null || view.preset === 'neighbourhood'
+    ? `${reading}.`
+    : `${reading}. The record links them in ${String(view.groups)} separate groups.`;
+};
+
+interface ViewState {
+  readonly preset: PresetId;
+  readonly anchor: { readonly id: string; readonly label: string } | null;
+  readonly hops: Hops;
+  readonly groups: number | null;
+}
+
+/** The views at the top left of the canvas. Each draws the entities that one question needs. */
 export function PresetSwitch({
-  current,
+  view,
+  entitySelected,
   onPick,
+  onHops,
 }: {
-  readonly current: PresetId;
+  readonly view: ViewState;
+  /** The neighbourhood opens on the selected entity, so it needs one. */
+  readonly entitySelected: boolean;
   readonly onPick: (id: PresetId) => void;
+  readonly onHops: (hops: Hops) => void;
 }) {
   return (
-    <div
-      role="group"
-      aria-label="View"
-      // The status line wraps to two lines on a phone, so the switch stands lower there.
-      className="absolute top-12 left-2 z-10 flex border border-border bg-surface md:top-8"
-    >
-      {PRESETS.map(({ id, label, reading }) => (
-        <button
-          key={id}
-          type="button"
-          title={reading}
-          aria-label={`${label}: ${reading}`}
-          aria-pressed={id === current}
-          onClick={() => {
-            onPick(id);
-          }}
-          className={cn(
-            'px-3 py-1.5 text-data focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1',
-            id === current ? 'bg-muted text-foreground underline underline-offset-4' : 'text-label',
-          )}
-        >
-          {label}
-        </button>
-      ))}
+    // The status line wraps to three lines on a phone, so the switch stands lower there.
+    <div className="absolute top-16 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col gap-1 md:top-8 md:max-w-md">
+      <div
+        role="group"
+        aria-label="View"
+        className="flex flex-wrap border border-border bg-surface"
+      >
+        {PRESETS.map(({ id, label, reading }) => (
+          <button
+            key={id}
+            type="button"
+            title={reading}
+            aria-label={`${label}: ${reading}`}
+            aria-pressed={id === view.preset}
+            disabled={id === 'neighbourhood' && !entitySelected && view.preset !== id}
+            onClick={() => {
+              onPick(id);
+            }}
+            className={cn(
+              BUTTON,
+              'disabled:text-muted-foreground disabled:opacity-60',
+              id === view.preset
+                ? 'bg-muted text-foreground underline underline-offset-4'
+                : 'text-label',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="bg-background px-1 text-data text-foreground">
+        {captionOf(view)}{' '}
+        {view.preset === 'neighbourhood' && view.anchor !== null ? (
+          <button
+            type="button"
+            aria-pressed={view.hops === 2}
+            onClick={() => {
+              onHops(view.hops === 1 ? 2 : 1);
+            }}
+            className={cn(BUTTON, 'border border-input bg-surface px-2 py-0.5 text-foreground')}
+          >
+            {view.hops === 1 ? 'Add a second step' : 'One step only'}
+          </button>
+        ) : null}
+      </p>
     </div>
   );
 }

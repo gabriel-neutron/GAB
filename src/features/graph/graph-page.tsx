@@ -143,8 +143,12 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
   const railWidth = snapshot?.view.railWidth ?? DEFAULT_GRAPH_WORKSPACE.railWidth;
   const openUnits = snapshot?.view.openUnits ?? null;
   const showUnplaced = snapshot?.view.showUnplaced ?? true;
-  // The preset leaves entities out of the picture, so the lists below read it.
-  const preset = snapshot?.view.preset;
+  // The view leaves entities out of the picture, so the counts below read it. A new entity of the
+  // neighbourhood is a new picture in the same view.
+  const viewKey =
+    snapshot === null
+      ? undefined
+      : `${snapshot.view.preset}:${snapshot.view.anchor?.id ?? ''}:${String(snapshot.view.hops)}`;
   const counts = snapshot?.view.counts ?? null;
 
   const reach = useCallback((id: string) => {
@@ -154,26 +158,27 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
     handle.select(id);
   }, []);
 
-  // Departure: the controller drops a selection the filter excludes, so the header offers none.
+  // Departure: the controller drops a selection the type filter excludes, so the header offers none.
   // A node folded in the list stays, because a choice of it opens the units above it. The hubs
   // come first, and the name is the tie-break, as in the lists of the rail.
   const named = useMemo(() => {
-    // `preset` is read here because `isShown` reads `outOfFocus`, which a switch of preset sets.
-    if (model === null || filter === null || preset === undefined) return [];
+    if (model === null || filter === null) return [];
     const hidden = new Set(filter.hiddenTypes);
     const shown: { id: string; label: string; degree: number }[] = [];
+    // The search reaches each entity the filter keeps, in the view or out of it: a pick out of the
+    // view opens its neighbourhood.
     model.graph.forEachNode((node, attrs) => {
-      if (isShown(attrs, hidden, showUnplaced)) {
+      if (isShown({ ...attrs, outOfFocus: false }, hidden, showUnplaced)) {
         shown.push({ id: node, label: attrs.label, degree: attrs.degree });
       }
     });
     return shown.sort((one, two) => two.degree - one.degree || one.label.localeCompare(two.label));
-  }, [model, filter, showUnplaced, preset]);
+  }, [model, filter, showUnplaced]);
 
   // An isolate has no relation in the record, so the count does not follow the switches of the
   // relation families.
   const greys = useMemo(() => {
-    if (model === null || filter === null || preset === undefined) {
+    if (model === null || filter === null || viewKey === undefined) {
       return { isolates: 0, unplaced: 0 };
     }
     const hidden = new Set(filter.hiddenTypes);
@@ -182,7 +187,7 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
       if (isShown(attrs, hidden, showUnplaced)) drawn.push(attrs);
     });
     return greyCountsOf(drawn);
-  }, [model, filter, showUnplaced, preset]);
+  }, [model, filter, showUnplaced, viewKey]);
 
   // `GraphCanvas` is memoised on two refs, so a new filter does not render the live element.
   const query = useScreenQuery({ named, choose: reach });
@@ -298,8 +303,10 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
             <>
               <StatusBar counts={snapshot.view.counts} dust={snapshot.view.dust} />
               <PresetSwitch
-                current={snapshot.view.preset}
+                view={snapshot.view}
+                entitySelected={snapshot.view.selection?.kind === 'entity'}
                 onPick={(id) => controller.current?.setPreset(id)}
+                onHops={(next) => controller.current?.setHops(next)}
               />
               <VariantSwitch
                 current={snapshot.view.variant}
