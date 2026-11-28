@@ -16,7 +16,7 @@ export function AsciiLoading() {
   }, []);
 
   return (
-    <p role="status" className="flex items-center gap-3 font-mono text-data uppercase">
+    <p role="status" className="flex items-center">
       <span ref={slot} aria-hidden="true" className="inline-block size-10" />
       <span className="sr-only">Loading</span>
     </p>

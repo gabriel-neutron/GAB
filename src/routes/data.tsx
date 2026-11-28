@@ -71,12 +71,12 @@ export const Route = createFileRoute('/data')({
     return { corpus, providers, stated, heading };
   },
 
-  component: SearchRoute,
+  component: DataRoute,
 
   head: () => ({ meta: [{ title: 'Data · GAB dataset' }] }),
 });
 
-function SearchRoute() {
+function DataRoute() {
   const { corpus, providers, stated, heading } = Route.useLoaderData();
 
   const router = useRouter();
