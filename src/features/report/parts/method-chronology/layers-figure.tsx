@@ -114,7 +114,7 @@ function LayerColumn({ index, layer }: LayerColumnProps) {
             setOpen(!open);
           }}
           className={cn(
-            '-mt-2 -mr-2 flex size-8 items-center justify-center text-label hover:text-foreground',
+            '-mt-3 -mr-3 flex size-11 items-center justify-center text-label hover:text-foreground',
             FOCUS,
           )}
         >
