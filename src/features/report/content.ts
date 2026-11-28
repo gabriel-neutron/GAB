@@ -523,7 +523,7 @@ export const parts: ReportPart[] = [
   {
     source: 'report-en.md, 2 Pay, sections 2.4 to 2.6',
     slug: 'ports-fleet',
-    title: 'Exporting through the ports and the fleet',
+    title: 'Ports and fleet',
     nodeIds: ['N-P001', 'N-P002', 'N-P005', 'N-P011', 'N-P007', 'N-P025'],
     blocks: [
       {
@@ -672,7 +672,7 @@ export const parts: ReportPart[] = [
   {
     source: 'report-en.md, 3 Finance',
     slug: 'finance',
-    title: 'Finance: the rouble replaces the dollar and the euro',
+    title: 'Finance',
     nodeIds: ['N-M002', 'N-M008', 'N-M003', 'N-M004', 'N-M009', 'N-M007', 'N-M037', 'N-M040'],
     blocks: [
       {
@@ -858,7 +858,7 @@ export const parts: ReportPart[] = [
   {
     source: 'report-en.md, 4 Fight',
     slug: 'fight',
-    title: 'Fight: the same goods, other sellers',
+    title: 'Fight',
     nodeIds: ['N-F097'],
     blocks: [
       {
@@ -979,7 +979,7 @@ export const parts: ReportPart[] = [
   {
     source: 'report-en.md, 5 Who owns what',
     slug: 'ownership',
-    title: 'Who owns what, and what we do not know',
+    title: 'Who owns what',
     nodeIds: [
       'N-P026',
       'N-M001',
@@ -1190,7 +1190,7 @@ export const parts: ReportPart[] = [
   {
     source: 'report-en.md, 6 Limitations',
     slug: 'limits',
-    title: 'Limits',
+    title: 'Limitations',
     nodeIds: ['N-M037'],
     blocks: [
       {
@@ -1277,7 +1277,7 @@ export const parts: ReportPart[] = [
   {
     source: 'report-en.md, Annex A Research method',
     slug: 'annex-method',
-    title: 'Annex A. Research method',
+    title: 'Index',
     nodeIds: [],
     blocks: [
       {
@@ -2611,6 +2611,9 @@ export const closingUi = {
     recordSource: 'Source: the text of this report, counts as at {date}',
     // The counts of the page data.
     report: 'In this report',
+    // The research method is on the About page, under this anchor.
+    method: 'Annex A. Research method',
+    methodAnchor: 'annex-a',
   },
 } as const;
 

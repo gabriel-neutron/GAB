@@ -109,7 +109,7 @@ const charts: Readonly<Partial<Record<number, () => ReactNode>>> = {
 const waves = selectWaves(new Set(REGIMES));
 const stripNotes = (text: string) => text.replace(/\[\^[^\]]+\]/g, '');
 
-/** Exporting through the ports and the fleet: a typographic chapter break, a sticky map of the
+/** Ports and fleet: a typographic chapter break, a sticky map of the
  * export terminals under the paragraphs on the ports and the fleet, then the figures of traffic,
  * flows and ships between the paragraphs. */
 export function PortsFleetPart({ part }: { readonly part: ReportPart }) {
