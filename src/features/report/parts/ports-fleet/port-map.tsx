@@ -595,7 +595,9 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
             {visits ? (
               // On a phone the sources of this step fold, so the head leaves room for the map.
               <details className="pointer-events-auto">
-                <summary className="cursor-pointer">{copy.visits.sources}</summary>
+                <summary className="flex min-h-6 cursor-pointer items-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  {copy.visits.sources}
+                </summary>
                 <div className="grid gap-1 pt-1">{credit}</div>
               </details>
             ) : (
@@ -619,7 +621,9 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
             {gfw}
             {legend}
             <details className="pointer-events-auto">
-              <summary className="cursor-pointer">{copy.visits.sources}</summary>
+              <summary className="flex min-h-6 cursor-pointer items-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring">
+                {copy.visits.sources}
+              </summary>
               <div className="grid gap-1 pt-1">{credit}</div>
             </details>
           </MapFoot>

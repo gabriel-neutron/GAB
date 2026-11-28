@@ -38,8 +38,9 @@ export function FigureFrame({
   const hasSources = sources !== undefined && sources !== '';
   // A source line of the final text can already hold the note: the caption gives it once.
   const hasNote = note !== undefined && note !== '' && !plain(sources ?? '').includes(plain(note));
-  // With a note, the source line stops after its note marker: the words after it repeat the note.
-  const sourceLine = hasNote ? (sources ?? '').replace(/(\[\^[^\]]+\])[\s\S]*$/, '$1.') : sources;
+  // With a note, the source line stops after its last note marker: the words after it repeat the
+  // note.
+  const sourceLine = hasNote ? (sources ?? '').replace(/^([\s\S]*\])[^\]]*$/, '$1.') : sources;
   return (
     <figure className="my-12 border-t border-foreground pt-3">
       {/* The number of the figure leads the title: the text names each figure by it. */}

@@ -473,7 +473,7 @@ export function BudgetChart() {
         </div>
       </div>
       <p className={cn(LEGEND, 'md:col-span-2')}>
-        {f5.labels['point vide : estimation ou budget prévu ; 2022 d’après Reuters']}
+        {`${f5.labels['janvier-septembre (2026 provisoire)']} · ${f5.labels['point vide : estimation ou budget prévu ; 2022 d’après Reuters']}`}
       </p>
     </div>
   );

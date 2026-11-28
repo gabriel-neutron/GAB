@@ -86,17 +86,18 @@ function curve(from: Box, to: Box): string {
   return `M${sx},${sy} C${sx},${mid} ${tx},${mid} ${tx},${ty}`;
 }
 
-/** Figure 12: the entities in four bands, from the State at the top to the intermediaries at the
- * bottom, an owner above what it holds, and the links drawn between them. Pointing at an entity
- * shows its links in words; a click opens its panel. */
-// External constraint: the browser says through an event when an element enters or leaves the
-// full screen. The release render has no full screen.
+// External constraint: the browser sends an event when an element enters or leaves the full
+// screen. The render of the release has no screen, so it reads "not full".
 const onFullScreen = (listener: () => void): (() => void) => {
   document.addEventListener('fullscreenchange', listener);
   return () => {
     document.removeEventListener('fullscreenchange', listener);
   };
 };
+
+/** Figure 12: the entities in four bands, from the State at the top to the intermediaries at the
+ * bottom, an owner above what it holds, and the links drawn between them. Pointing at an entity
+ * shows its links in words; a click opens its panel. */
 
 export function OwnershipFigure() {
   const { openNode } = useReport();
@@ -188,12 +189,7 @@ export function OwnershipFigure() {
         active !== null && !lit.has(one.id) && 'text-muted-foreground',
       )}
     >
-      <span
-        className={cn(
-          'flex items-baseline gap-1.5 break-words',
-          one.band === 0 ? 'text-report-small ' : 'text-report-small',
-        )}
-      >
+      <span className={cn('flex items-baseline gap-1.5 break-words', 'text-report-small')}>
         <EntityGlyph type={typeOf(one.id)} size={one.band === 0 ? 10 : 8} className="shrink-0" />
         <span
           className={cn(
