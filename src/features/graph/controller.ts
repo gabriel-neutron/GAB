@@ -965,8 +965,8 @@ export function mountGraph(
   // The shown nodes and relations pull the layout. A switch of a type or a family starts a new
   // run from the places the nodes hold, so they move to the new place and do not jump.
   const raw = new Map(positions);
-  // A move takes this long. The worker answers two times for each run, so a run moves the picture
-  // two times and then leaves it still.
+  // A move takes this long. The worker answers one or two times for each run, so a run moves the
+  // picture at most two times and then leaves it still.
   const MOVE_MS = 400;
   let moveStart = 0;
   let moveFrame = 0;
@@ -983,7 +983,7 @@ export function mountGraph(
   const liveLayout = createLiveLayout(
     raw,
     { cx: frameX, cy: frameY, span: frameSpan },
-    (places) => {
+    (places, settled) => {
       // Each node that moves starts from the place where it is drawn now, which can be on the way
       // of an earlier move. The card does the move, so a frame of it is as cheap as a pan.
       const next = new Map<string, { fromX: number; fromY: number }>();
@@ -1004,7 +1004,11 @@ export function mountGraph(
         const at = places.get(node);
         return at === undefined ? attrs : Object.assign(attrs, at);
       });
-      if (refitting) fitCamera(model.graph.filterNodes((node) => nodeConsidered(node)));
+      if (refitting) {
+        fitCamera(model.graph.filterNodes((node) => nodeConsidered(node)));
+        // The follow ends with the run, so a later filter does not move the camera.
+        if (settled) refitting = false;
+      }
       morph.progress = 0;
       moveStart = performance.now();
       if (moveFrame === 0) moveFrame = requestAnimationFrame(stepMove);

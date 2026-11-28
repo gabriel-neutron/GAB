@@ -66,6 +66,23 @@ describe('the live layout', () => {
     expect(write).toHaveBeenCalledOnce();
   });
 
+  it('tells the page which answer ends the run', () => {
+    const engine = engineOf();
+    const write = vi.fn();
+    const live = createLiveLayout(new Map(), FRAME, write, engine);
+    live.run({ nodes: ['a', 'b'], rest: [], links: [], strength: NONE }, FORCES);
+    const run = engine.sent.at(-1);
+    const id = run?.type === 'run' ? run.id : -1;
+    write.mockClear();
+    const answer = (done: boolean): void => {
+      const places = new Float64Array([0, 0, 1, 1]);
+      engine.onmessage?.(new MessageEvent('message', { data: { id, places, done } }));
+    };
+    answer(false);
+    answer(true);
+    expect(write.mock.calls.map(([, settled]) => settled as boolean)).toEqual([false, true]);
+  });
+
   it('puts a returning node near its neighbours', () => {
     const raw = new Map([
       ['a', { x: 50, y: 50 }],

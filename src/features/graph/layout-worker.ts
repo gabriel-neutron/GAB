@@ -1,9 +1,9 @@
 // The force run, off the main thread. The page sends the nodes, their places and the weighted
-// links, and the worker answers two times: after the first slice of the run, so the picture
-// leaves its start at once, and with the places where the picture settles. A new `run` or a
+// links, and the worker answers at most two times: after the first slice of the run, so the
+// picture leaves its start early, and with the places where the picture settles. A new `run` or a
 // `stop` ends the run in progress.
 // Departure: each answer makes the page process every node again, a task of 150 to 300 ms at
-// 5000 nodes. An answer at each slice held the picture in motion and made a pan lag while it ran.
+// 5000 nodes. With an answer at each slice, the picture moved all the time and a pan was slow.
 
 import Graph from 'graphology';
 import forceAtlas2 from 'graphology-layout-forceatlas2';
