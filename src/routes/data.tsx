@@ -1,7 +1,5 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 
-import { useMemo } from 'react';
-
 import { entityHref } from '@/features/detail/address';
 
 import { LeadDialog } from '@/features/ingest/lead-dialog';
@@ -21,9 +19,13 @@ import { loadCorpus, refreshCorpus } from '@/shared/read/corpus';
 
 import { loadProviders } from '@/shared/read/providers';
 
-import { readMode } from '@/shared/read/read-mode';
+import { readRows } from '@/shared/read/http';
 
-import { loadReleaseOrNull } from '@/shared/read/release-record';
+import { toDomain } from '@/shared/read/map';
+
+import { readFrom, readMode } from '@/shared/read/read-mode';
+
+import { loadManifestOrNull, loadReleaseEntities } from '@/shared/read/release-record';
 
 import { useWriterOnline } from '@/shared/write/writer-status';
 
@@ -31,23 +33,34 @@ const pageOf = (entityId: string): string => entityHref(entityId, null);
 
 export const Route = createFileRoute('/data')({
   loader: async () => {
-    const [corpus, providers] = await Promise.all([loadCorpus(), loadProviders()]);
+    // The page reads the entities only. From a release, that is entities.csv and not the large
+    // claims file, so a row has no attribute until a download reads the whole corpus.
+    const [rows, providers] = await Promise.all([
+      readFrom(
+        async () => rowsOf((await readRows('entity')).map((row) => toDomain.entity(row))),
+        async () =>
+          (await loadReleaseEntities()).map((one) => ({
+            id: one.id,
+            label: one.label,
+            type: one.type,
+            sources: one.documentIds.length,
+            values: {},
+          })),
+      ),
+      loadProviders(),
+    ]);
 
     const live = readMode() !== 'release';
-    const release = await loadReleaseOrNull().catch(() => null);
+    const manifest = await loadManifestOrNull().catch(() => null);
     // A saved selection holds the disclaimer of the dataset, which a release states.
     const heading = exportHeading(
-      release === null
+      manifest === null
         ? null
-        : {
-            version: release.manifest.version,
-            date: release.manifest.date,
-            disclaimer: release.manifest.disclaimer,
-          },
+        : { version: manifest.version, date: manifest.date, disclaimer: manifest.disclaimer },
       live,
     );
 
-    return { corpus, providers, heading };
+    return { rows, providers, heading };
   },
 
   component: DataRoute,
@@ -56,13 +69,11 @@ export const Route = createFileRoute('/data')({
 });
 
 function DataRoute() {
-  const { corpus, providers, heading } = Route.useLoaderData();
+  const { rows, providers, heading } = Route.useLoaderData();
 
   const router = useRouter();
 
   const writerOnline = useWriterOnline();
-
-  const rows = useMemo(() => rowsOf(corpus.entities), [corpus]);
 
   // A new document is uploaded and a lead is given from this page. The data feature and the
   // ingest feature meet here and nowhere else. Where no write service answers, the two controls
@@ -88,7 +99,12 @@ function DataRoute() {
       )}
 
       <PageSection title="All entities">
-        <EntityTable rows={rows} hrefOf={pageOf} heading={heading} />
+        <EntityTable
+          rows={rows}
+          completeRows={async () => rowsOf((await loadCorpus()).entities)}
+          hrefOf={pageOf}
+          heading={heading}
+        />
       </PageSection>
 
       <Link to="/downloads" className="text-small underline underline-offset-4">
