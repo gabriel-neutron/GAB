@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useInView } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Maximize2, Minimize2 } from 'lucide-react';
 import { EntityGlyph } from '@/shared/entity-glyph';
 import { cn } from '@/shared/lib/utils';
 import figures from '../../data/publication-figures.json';
@@ -86,9 +86,19 @@ function curve(from: Box, to: Box): string {
   return `M${sx},${sy} C${sx},${mid} ${tx},${mid} ${tx},${ty}`;
 }
 
+// External constraint: the browser sends an event when an element enters or leaves the full
+// screen. The render of the release has no screen, so it reads "not full".
+const onFullScreen = (listener: () => void): (() => void) => {
+  document.addEventListener('fullscreenchange', listener);
+  return () => {
+    document.removeEventListener('fullscreenchange', listener);
+  };
+};
+
 /** Figure 12: the entities in four bands, from the State at the top to the intermediaries at the
  * bottom, an owner above what it holds, and the links drawn between them. Pointing at an entity
  * shows its links in words; a click opens its panel. */
+
 export function OwnershipFigure() {
   const { openNode } = useReport();
   const { ownershipUi, figureTexts } = useContent();
@@ -105,6 +115,17 @@ export function OwnershipFigure() {
   const [boxes, setBoxes] = useState<ReadonlyMap<string, Box>>(new Map());
   const [openBands, setOpenBands] = useState<ReadonlySet<number>>(new Set());
   const frame = useRef<HTMLDivElement>(null);
+  const shell = useRef<HTMLDivElement>(null);
+  // The bands wrap to the width, so the full screen gives a wider and shorter graph.
+  const full = useSyncExternalStore(
+    onFullScreen,
+    () => document.fullscreenElement !== null && document.fullscreenElement === shell.current,
+    () => false,
+  );
+  const toggleFull = () => {
+    if (full) void document.exitFullscreen();
+    else void shell.current?.requestFullscreen();
+  };
   const chips = useRef(new Map<string, HTMLButtonElement>());
   const near = useInView(frame, { once: true, margin: '400px 0px' });
 
@@ -153,6 +174,8 @@ export function OwnershipFigure() {
         setActive(one.id);
       }}
       onClick={(event) => {
+        // The panel opens outside the graph, so it needs the page: the full screen closes.
+        if (full) void document.exitFullscreen();
         openNode(one.id, event.currentTarget);
       }}
       className={cn(
@@ -166,12 +189,7 @@ export function OwnershipFigure() {
         active !== null && !lit.has(one.id) && 'text-muted-foreground',
       )}
     >
-      <span
-        className={cn(
-          'flex items-baseline gap-1.5 break-words',
-          one.band === 0 ? 'text-report-small ' : 'text-report-small',
-        )}
-      >
+      <span className={cn('flex items-baseline gap-1.5 break-words', 'text-report-small')}>
         <EntityGlyph type={typeOf(one.id)} size={one.band === 0 ? 10 : 8} className="shrink-0" />
         <span
           className={cn(
@@ -190,196 +208,225 @@ export function OwnershipFigure() {
 
   return (
     <div>
-      <ul className="mb-6 flex flex-wrap gap-x-6 gap-y-2" aria-label={copy.legend}>
-        {LEGEND.filter((item) => !item.proposed || links.some((link) => link.proposed)).map(
-          (item) => (
-            <li
-              key={item.key}
-              className="flex items-center gap-2 text-report-small text-muted-foreground"
-            >
-              {/* The arrowheads are defined once, in the svg of the figure below. */}
-              <svg aria-hidden="true" width="32" height="8" className="shrink-0">
-                <line
-                  x1="0"
-                  y1="4"
-                  x2="32"
-                  y2="4"
-                  strokeWidth={item.width}
-                  strokeDasharray={item.dash}
-                  markerEnd={arrowOf({ personal: item.dash === '1 3', proposed: item.proposed })}
-                  className={item.proposed ? accent.stroke : 'stroke-foreground'}
-                />
-              </svg>
-              {english(item.key)}
-            </li>
-          ),
-        )}
-        <li className="flex items-center gap-2 text-report-small text-muted-foreground">
-          <span
-            aria-hidden="true"
-            className="h-3 w-8 shrink-0 border border-dashed border-signal/70"
-          />
-          {english('propriétaire inconnu')}
-        </li>
-      </ul>
-      <div
-        ref={frame}
-        className="relative [--grid:color-mix(in_oklab,var(--color-chart-grid)_55%,transparent)] bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)] bg-size-[32px_32px]"
-        onPointerLeave={() => {
-          setActive(null);
-        }}
-        onBlur={(event) => {
-          // Focus that leaves the figure clears the active entity, as the pointer does.
-          if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
-        }}
-      >
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 size-full overflow-visible"
-        >
-          <Arrows />
-          {links.map((link) => {
-            const from = boxes.get(link.from);
-            const to = boxes.get(link.to);
-            if (from === undefined || to === undefined) return null;
-            const on =
-              active === null ? CHAIN.has(keyOf(link)) : link.from === active || link.to === active;
-            return (
-              <path
-                key={`${link.from}-${link.relation}-${link.to}`}
-                d={curve(from, to)}
-                fill="none"
-                strokeWidth={(link.personal ? 1.25 : 1.5) + (on ? 0.75 : 0)}
-                strokeDasharray={dashOf(link)}
-                markerEnd={arrowOf(link)}
-                className={cn(
-                  'transition-opacity duration-100',
-                  link.proposed ? accent.stroke : 'stroke-foreground',
-                  // On a phone, only the chain at rest or the links of the active entity show.
-                  on ? 'opacity-100' : 'opacity-[0.04] max-md:hidden',
-                )}
+      <div ref={shell} className={cn(full && 'overflow-auto bg-background p-6')}>
+        <div className="mb-6 flex items-start gap-6">
+          <ul className="flex flex-1 flex-wrap gap-x-6 gap-y-2" aria-label={copy.legend}>
+            {LEGEND.filter((item) => !item.proposed || links.some((link) => link.proposed)).map(
+              (item) => (
+                <li
+                  key={item.key}
+                  className="flex items-center gap-2 text-report-small text-muted-foreground"
+                >
+                  {/* The arrowheads are defined once, in the svg of the figure below. */}
+                  <svg aria-hidden="true" width="32" height="8" className="shrink-0">
+                    <line
+                      x1="0"
+                      y1="4"
+                      x2="32"
+                      y2="4"
+                      strokeWidth={item.width}
+                      strokeDasharray={item.dash}
+                      markerEnd={arrowOf({
+                        personal: item.dash === '1 3',
+                        proposed: item.proposed,
+                      })}
+                      className={item.proposed ? accent.stroke : 'stroke-foreground'}
+                    />
+                  </svg>
+                  {english(item.key)}
+                </li>
+              ),
+            )}
+            <li className="flex items-center gap-2 text-report-small text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="h-3 w-8 shrink-0 border border-dashed border-signal/70"
               />
+              {english('propriétaire inconnu')}
+            </li>
+          </ul>
+          <button
+            type="button"
+            onClick={toggleFull}
+            className={cn(
+              'flex min-h-11 shrink-0 items-center gap-2 border border-input px-3 text-report-small hover:bg-surface-secondary max-md:hidden',
+              FOCUS,
+            )}
+          >
+            {full ? (
+              <Minimize2 aria-hidden="true" className="size-3.5" />
+            ) : (
+              <Maximize2 aria-hidden="true" className="size-3.5" />
+            )}
+            {full ? copy.exitFullScreen : copy.fullScreen}
+          </button>
+        </div>
+        <div
+          ref={frame}
+          className="relative [--grid:color-mix(in_oklab,var(--color-chart-grid)_55%,transparent)] bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)] bg-size-[32px_32px]"
+          onPointerLeave={() => {
+            setActive(null);
+          }}
+          onBlur={(event) => {
+            // Focus that leaves the figure clears the active entity, as the pointer does.
+            if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          >
+            <Arrows />
+            {links.map((link) => {
+              const from = boxes.get(link.from);
+              const to = boxes.get(link.to);
+              if (from === undefined || to === undefined) return null;
+              const on =
+                active === null
+                  ? CHAIN.has(keyOf(link))
+                  : link.from === active || link.to === active;
+              return (
+                <path
+                  key={`${link.from}-${link.relation}-${link.to}`}
+                  d={curve(from, to)}
+                  fill="none"
+                  strokeWidth={(link.personal ? 1.25 : 1.5) + (on ? 0.75 : 0)}
+                  strokeDasharray={dashOf(link)}
+                  markerEnd={arrowOf(link)}
+                  className={cn(
+                    'transition-opacity duration-100',
+                    link.proposed ? accent.stroke : 'stroke-foreground',
+                    // On a phone, only the chain at rest or the links of the active entity show.
+                    on ? 'opacity-100' : 'opacity-[0.04] max-md:hidden',
+                  )}
+                />
+              );
+            })}
+          </svg>
+          {BANDS.map((band, index) => {
+            const members = entities.filter((one) => one.band === index);
+            const placed = members.filter((one) => one.unnamedOwner === undefined);
+            const rows = [...new Set(placed.map((one) => one.depth))].sort((a, b) => a - b);
+            const owners = [...new Set(members.flatMap((one) => one.unnamedOwner ?? []))];
+            const open = openBands.has(index);
+            const order = [
+              ...rows.flatMap((row) => placed.filter((one) => one.depth === row)),
+              ...owners.flatMap((owner) => members.filter((one) => one.unnamedOwner === owner)),
+            ];
+            // The entities of the chain at rest show first on a phone; the order on the page stays.
+            const first = [...order].sort(
+              (a, b) => Number(chainNodes.has(b.id)) - Number(chainNodes.has(a.id)),
+            );
+            const shut = new Set(open ? [] : first.slice(PHONE_FIRST).map((one) => one.id));
+            return (
+              <section
+                key={band}
+                aria-label={english(band)}
+                className={cn(
+                  'relative border-t border-border pt-3 pb-6 first:border-foreground',
+                  full ? 'md:pb-4' : 'md:pb-8',
+                )}
+              >
+                <h4 className="mb-3 flex items-baseline gap-2 font-mono text-report-label uppercase text-label md:mb-4">
+                  <span className="tabular-nums text-foreground">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="min-w-0 flex-1">{english(band)}</span>
+                  <span className="tabular-nums">{members.length}</span>
+                </h4>
+                <div className={cn('space-y-3', full ? 'md:space-y-5' : 'md:space-y-10')}>
+                  {rows.map((row) => (
+                    <div key={row} className="flex flex-wrap gap-1 md:gap-3">
+                      {placed
+                        .filter((one) => one.depth === row)
+                        .map((one) => chip(one, shut.has(one.id)))}
+                    </div>
+                  ))}
+                  {owners.map((owner) => {
+                    const held = members.filter((one) => one.unnamedOwner === owner);
+                    return (
+                      <div
+                        key={owner}
+                        className={cn(
+                          'border border-dashed border-signal/70 bg-background p-2 md:p-4',
+                          held.every((one) => shut.has(one.id)) && 'max-md:hidden',
+                        )}
+                      >
+                        <p className="mb-2 font-mono text-report-label text-label md:mb-3">
+                          <span className={accent.text}>{english(owner)}</span> ·{' '}
+                          {held.length > 1
+                            ? english(
+                                'possède ou exploite les navires de {n} armateurs ou gestionnaires :',
+                              ).replace('{n}', String(held.length))
+                            : english('propriétaire inconnu')}
+                        </p>
+                        <div className="flex flex-wrap gap-1 md:gap-2">
+                          {held.map((one) => chip(one, shut.has(one.id)))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {order.length > PHONE_FIRST ? (
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => {
+                      const next = new Set(openBands);
+                      if (open) next.delete(index);
+                      else next.add(index);
+                      setOpenBands(next);
+                    }}
+                    className={cn(
+                      'mt-2 flex min-h-11 w-full items-center justify-between border-t border-divider font-mono text-report-label uppercase text-muted-foreground md:hidden',
+                      FOCUS,
+                    )}
+                  >
+                    {open
+                      ? copy.fewer
+                      : copy.more.replace('{n}', String(order.length - PHONE_FIRST))}
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn('size-4 transition-transform', open && 'rotate-180')}
+                    />
+                  </button>
+                ) : null}
+              </section>
             );
           })}
-        </svg>
-        {BANDS.map((band, index) => {
-          const members = entities.filter((one) => one.band === index);
-          const placed = members.filter((one) => one.unnamedOwner === undefined);
-          const rows = [...new Set(placed.map((one) => one.depth))].sort((a, b) => a - b);
-          const owners = [...new Set(members.flatMap((one) => one.unnamedOwner ?? []))];
-          const open = openBands.has(index);
-          const order = [
-            ...rows.flatMap((row) => placed.filter((one) => one.depth === row)),
-            ...owners.flatMap((owner) => members.filter((one) => one.unnamedOwner === owner)),
-          ];
-          // The entities of the chain at rest show first on a phone; the order on the page stays.
-          const first = [...order].sort(
-            (a, b) => Number(chainNodes.has(b.id)) - Number(chainNodes.has(a.id)),
-          );
-          const shut = new Set(open ? [] : first.slice(PHONE_FIRST).map((one) => one.id));
-          return (
-            <section
-              key={band}
-              aria-label={english(band)}
-              className="relative border-t border-border pt-3 pb-6 first:border-foreground md:pb-8"
-            >
-              <h4 className="mb-3 flex items-baseline gap-2 font-mono text-report-label uppercase text-label md:mb-4">
-                <span className="tabular-nums text-foreground">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="min-w-0 flex-1">{english(band)}</span>
-                <span className="tabular-nums">{members.length}</span>
-              </h4>
-              <div className="space-y-3 md:space-y-10">
-                {rows.map((row) => (
-                  <div key={row} className="flex flex-wrap gap-1 md:gap-3">
-                    {placed
-                      .filter((one) => one.depth === row)
-                      .map((one) => chip(one, shut.has(one.id)))}
-                  </div>
-                ))}
-                {owners.map((owner) => {
-                  const held = members.filter((one) => one.unnamedOwner === owner);
-                  return (
-                    <div
-                      key={owner}
-                      className={cn(
-                        'border border-dashed border-signal/70 bg-background p-2 md:p-4',
-                        held.every((one) => shut.has(one.id)) && 'max-md:hidden',
-                      )}
-                    >
-                      <p className="mb-2 font-mono text-report-label text-label md:mb-3">
-                        <span className={accent.text}>{english(owner)}</span> ·{' '}
-                        {held.length > 1
-                          ? english(
-                              'possède ou exploite les navires de {n} armateurs ou gestionnaires :',
-                            ).replace('{n}', String(held.length))
-                          : english('propriétaire inconnu')}
-                      </p>
-                      <div className="flex flex-wrap gap-1 md:gap-2">
-                        {held.map((one) => chip(one, shut.has(one.id)))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {order.length > PHONE_FIRST ? (
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => {
-                    const next = new Set(openBands);
-                    if (open) next.delete(index);
-                    else next.add(index);
-                    setOpenBands(next);
-                  }}
-                  className={cn(
-                    'mt-2 flex min-h-11 w-full items-center justify-between border-t border-divider font-mono text-report-label uppercase text-muted-foreground md:hidden',
-                    FOCUS,
-                  )}
-                >
-                  {open ? copy.fewer : copy.more.replace('{n}', String(order.length - PHONE_FIRST))}
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn('size-4 transition-transform', open && 'rotate-180')}
-                  />
-                </button>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
-      {/* No live region: the table below gives the same links, so focus does not read them out. */}
-      {active === null ? null : (
-        <div className="border-t border-foreground pt-3 text-report-small">
-          <p>
-            {nameOf.get(active)}{' '}
-            <span className="font-mono text-report-label text-label tabular-nums">
-              · {own.length} {copy.links}
-            </span>
-          </p>
-          <ul className="mt-2 grid gap-x-8 gap-y-1 md:grid-cols-2">
-            {own.map((link) => (
-              <li key={`${link.from}-${link.relation}-${link.to}`} className="break-words">
-                {link.from === active ? '' : `${nameOf.get(link.from) ?? ''} `}
-                <span className="font-mono text-report-label text-label">
-                  {link.relation}
-                  {link.share === '' ? '' : ` ${link.share}`}
-                </span>
-                {link.to === active ? '' : ` ${nameOf.get(link.to) ?? ''}`}
-                <span
-                  className={cn(
-                    'ml-2 font-mono text-report-label',
-                    link.proposed ? accent.text : 'text-label',
-                  )}
-                >
-                  {link.state}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
-      )}
+        {/* No live region: the table below gives the same links, so focus does not read them out. */}
+        {active === null ? null : (
+          <div className="border-t border-foreground pt-3 text-report-small">
+            <p>
+              {nameOf.get(active)}{' '}
+              <span className="font-mono text-report-label text-label tabular-nums">
+                · {own.length} {copy.links}
+              </span>
+            </p>
+            <ul className="mt-2 grid gap-x-8 gap-y-1 md:grid-cols-2">
+              {own.map((link) => (
+                <li key={`${link.from}-${link.relation}-${link.to}`} className="break-words">
+                  {link.from === active ? '' : `${nameOf.get(link.from) ?? ''} `}
+                  <span className="font-mono text-report-label text-label">
+                    {link.relation}
+                    {link.share === '' ? '' : ` ${link.share}`}
+                  </span>
+                  {link.to === active ? '' : ` ${nameOf.get(link.to) ?? ''}`}
+                  <span
+                    className={cn(
+                      'ml-2 font-mono text-report-label',
+                      link.proposed ? accent.text : 'text-label',
+                    )}
+                  >
+                    {link.state}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
       <details className="group mt-6 border-y border-foreground">
         <summary
           className={cn(

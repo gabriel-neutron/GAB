@@ -27,6 +27,7 @@
     "./party-origin": "./src/party-origin.ts",
     "./reference-label": "./src/reference-label.ts",
     "./release-day": "./src/release-day.ts",
+    "./release-table": "./src/release-table.ts",
     "./report-files": "./src/report-files.ts",
     "./safe-href": "./src/safe-href.ts",
     "./site-crawl": "./src/site-crawl.ts",

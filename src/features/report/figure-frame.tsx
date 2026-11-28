@@ -1,41 +1,46 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/shared/lib/utils';
 import { RichText } from './rich-text';
 import { useContent } from './use-content';
+
+/** A text without its note markers, for a comparison of two texts. */
+const plain = (text: string) => text.replace(/\[\^[^\]]+\]/g, '').trim();
 
 interface FigureFrameProps {
   /** No number: a figure of the page that the final text does not have. */
   readonly number?: number | undefined;
   readonly title: string;
-  readonly unit?: string | undefined;
-  readonly period?: string | undefined;
-  /** Report text: it can hold note markers of `partSlug`. */
-  readonly sources: string;
+  /** Report text: it can hold note markers of `partSlug`. Absent for a diagram of the authors. */
+  readonly sources?: string | undefined;
   readonly note?: string | undefined;
   readonly partSlug?: string | undefined;
   /** The chart. */
   readonly children: ReactNode;
   /** A plate of a book: a display title. */
   readonly plate?: boolean | undefined;
+  /** True: from 1024px the caption stands at the right of a narrow chart, not under it. */
+  readonly side?: boolean | undefined;
 }
 
-/** The frame of one figure. The unit, the period and the sources show at all times, beside the
- * chart; an empty value stays a blank cell under its name. */
+/** The frame of one figure: the title, the chart, and one short caption with the note and the
+ * sources. The chart gives its unit and its period on its axes. */
 export function FigureFrame({
   number,
   title,
-  unit,
-  period,
   sources,
   note,
   partSlug,
   children,
   plate = false,
+  side = false,
 }: FigureFrameProps) {
   const { ui } = useContent();
-  const facts = [
-    [ui.figure.unit, unit ?? ''],
-    [ui.figure.period, period ?? ''],
-  ] as const;
+  const hasSources = sources !== undefined && sources !== '';
+  // A source line of the final text can already hold the note: the caption gives it once.
+  const hasNote = note !== undefined && note !== '' && !plain(sources ?? '').includes(plain(note));
+  // With a note, the source line stops after its last note marker: the words after it repeat the
+  // note.
+  const sourceLine = hasNote ? (sources ?? '').replace(/^([\s\S]*\])[^\]]*$/, '$1.') : sources;
   return (
     <figure className="my-12 border-t border-foreground pt-3">
       {/* The number of the figure leads the title: the text names each figure by it. */}
@@ -55,29 +60,31 @@ export function FigureFrame({
         )}
         {title}
       </h3>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-b border-divider pb-3 md:grid-cols-[auto_auto_1fr]">
-        {facts.map(([term, value]) => (
-          <div key={term} className="min-w-0">
-            <dt className="font-mono text-report-label uppercase text-label">{term}</dt>
-            <dd className="font-mono text-report-label break-words">{value}</dd>
-          </div>
-        ))}
-        <div className="col-span-2 min-w-0 md:col-span-1">
-          <dt className="font-mono text-report-label uppercase text-label">{ui.figure.sources}</dt>
-          <dd className="text-report-small break-words text-muted-foreground">
-            <RichText text={sources} partSlug={partSlug} compact />
-          </dd>
-        </div>
-      </dl>
-      <div className="mt-4">{children}</div>
-      {note === undefined || note === '' ? null : (
-        <figcaption className="mt-3 text-report-small text-muted-foreground">
-          <span className="mr-2 font-mono text-report-label uppercase text-label">
-            {ui.figure.note}
-          </span>
-          <RichText text={note} partSlug={partSlug} compact />
-        </figcaption>
-      )}
+      <div
+        className={cn(
+          'mt-4',
+          side && 'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10',
+        )}
+      >
+        <div className="min-w-0">{children}</div>
+        {hasNote || hasSources ? (
+          <figcaption
+            className={cn(
+              'mt-3 max-w-[110ch] text-report-small/5 text-muted-foreground',
+              side && 'lg:mt-0 lg:self-end',
+            )}
+          >
+            {hasNote ? <RichText text={note} partSlug={partSlug} compact /> : null}
+            {hasNote && hasSources ? ' ' : null}
+            {hasSources ? (
+              <span>
+                <span className="text-label">{ui.figure.sources}: </span>
+                <RichText text={sourceLine ?? ''} partSlug={partSlug} compact />
+              </span>
+            ) : null}
+          </figcaption>
+        ) : null}
+      </div>
     </figure>
   );
 }

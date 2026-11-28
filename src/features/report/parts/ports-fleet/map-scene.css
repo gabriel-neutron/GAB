@@ -1,6 +1,6 @@
 /* The cards of the map scene. The scene primitive owns the card box and its slot: this file only
  * holds the card low in the view from 768px to 1024px and shows only the card of the step in view, and
- * from 1024px fades a card before it reaches the part bar. The scene marks the step in view with
+ * from 1024px fades a card as it reaches the part bar. The scene marks the step in view with
  * `data-pf-active`. Tailwind cannot write these selectors or a scroll timeline. */
 
 /* The glyphs of the node references take the ink of the text: the part has one accent only. */
@@ -20,7 +20,7 @@
 
 /* The step changes when the slot of a card covers the middle line of the view. The card stands at
  * the top of its slot, and from 1024px 42% of the view lower, so the map changes when the card
- * comes into the view, and the card before it fades out in the upper part of the view. */
+ * comes into the view, and the card before it fades out at the top of the view. */
 @media (prefers-reduced-motion: no-preference) {
   .pf-scene :has(> .pf-step) {
     align-self: flex-start;
@@ -80,8 +80,9 @@
     .pf-scene :has(> .pf-step) {
       animation: pf-card-out linear both;
       animation-timeline: view(block calc(var(--report-bar, 0px) + 0.5rem) 0px);
-      /* The card is fully out before it reaches the bar, so no ghost text stays over the map. */
-      animation-range: contain 40% contain 85%;
+      /* The card fades only as it crosses the top of the view, and is out before it passes under
+       * the bar, so no ghost text stays over the map. */
+      animation-range: exit 0% exit 60%;
     }
   }
 }
