@@ -85,7 +85,7 @@ export function ReportCover() {
           >
             {links.pdf} <span aria-hidden="true">↓</span>
           </a>
-          <Link to="/search" className={SECONDARY}>
+          <Link to="/data" className={SECONDARY}>
             {links.data} <span aria-hidden="true">→</span>
           </Link>
           {/* The ways into the record: a second row of text links under the actions. */}
