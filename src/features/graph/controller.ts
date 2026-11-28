@@ -27,7 +27,7 @@ import { createLiveLayout } from './live-layout';
 import { keptNames } from './name-overlap';
 import { morph } from './morph';
 import { layoutInput } from './layout-weights';
-import { focusOf, type PresetId } from './presets';
+import { groupsOf, keptOf, type Hops, type PresetId } from './presets';
 import { DEFAULT_VARIANT, variantOf, type Variant, type VariantId } from './variants';
 import { graphPositions } from './positions';
 import { FAMILIES, lookOf } from './relation-families';
@@ -56,8 +56,13 @@ export interface GraphView {
   readonly unplaced: number;
   /** Whether the canvas draws them. */
   readonly showUnplaced: boolean;
-  /** The preset in view. */
+  /** The view in force. */
   readonly preset: PresetId;
+  /** The entity of the neighbourhood, and its label. */
+  readonly anchor: { readonly id: string; readonly label: string } | null;
+  readonly hops: Hops;
+  /** How many separate groups the entities of the view make. Absent for `all`. */
+  readonly groups: number | null;
   /** How many entities the first view draws as faint dust: fewer than three shown links. */
   readonly dust: number;
   /** The identifier of the prototype in view. */
@@ -80,8 +85,10 @@ export interface GraphController {
   readonly setShowUnplaced: (show: boolean) => void;
   /** Switches the prototype of the graph: the weights, the forces and the sizes. */
   readonly setVariant: (id: VariantId) => void;
-  /** Switches the preset: the key entities and what they touch, or the whole corpus. */
+  /** Switches the view. The neighbourhood opens on the selected entity. */
   readonly setPreset: (id: PresetId) => void;
+  /** How many steps the neighbourhood takes. */
+  readonly setHops: (hops: Hops) => void;
   /** The rail was unfolded or folded. The workspace keeps it, so the next open finds it there. */
   readonly setRailOpen: (open: boolean) => void;
   /** The rail edge was dragged. The workspace keeps the width, as it keeps the fold. */
@@ -119,6 +126,10 @@ const NAME_CAP = 15;
 // The first view names this many hubs. Origin: tuned on a screen. At 12 the long legal names of
 // the core covered each other on release 2026-11; a hover still names each node.
 const HUB_NAMES = 6;
+
+// A view other than `all` holds a few dozen hubs, so it names more of them. The overlap test still
+// hides a name that covers another. Origin: tuned on a screen with the key network.
+const VIEW_NAMES = 40;
 
 // A node with this many shown links is a hub, and the first view draws it in full. Origin: measured
 // on release 2026-10-28, where 318 of 2,840 linked nodes reach it, a core that a screen can hold.
@@ -247,18 +258,18 @@ export function mountGraph(
   let showUnplaced = stored.showUnplaced;
   let variant: Variant = DEFAULT_VARIANT;
   let preset: PresetId = stored.preset;
-  // The focus leaves the other entities out of the picture, as a switched-off type does.
+  let anchor: string | null = null;
+  let hops: Hops = 1;
+  let groups: number | null = null;
+  const allLinks = model.graph.mapEdges((_edge, attrs, source, target) => ({
+    source,
+    target,
+    relationType: attrs.relationType,
+  }));
+  // A view leaves the other entities out of the picture, as a switched-off type does.
   const applyPreset = (): void => {
-    const kept =
-      preset === 'focus'
-        ? focusOf(
-            model.graph.mapEdges((_edge, attrs, source, target) => ({
-              source,
-              target,
-              family: attrs.type,
-            })),
-          )
-        : null;
+    const kept = keptOf(preset, allLinks, anchor, hops);
+    groups = kept === null ? null : groupsOf(kept, allLinks);
     model.graph.updateEachNodeAttributes((node, attrs) =>
       Object.assign(attrs, { outOfFocus: kept !== null && !kept.has(node) }),
     );
@@ -354,6 +365,21 @@ export function mountGraph(
   const nodeConsidered = (node: string): boolean =>
     model.graph.hasNode(node) && passesFilter(model.graph.getNodeAttributes(node));
 
+  /** The filter keeps the node, and only the view can leave it out. */
+  const filterKeeps = (node: string): boolean =>
+    model.graph.hasNode(node) &&
+    isShown({ ...model.graph.getNodeAttributes(node), outOfFocus: false }, hidden, showUnplaced);
+
+  // A neighbourhood whose entity the filter hides draws the neighbours of nothing, so the stored
+  // view takes its place.
+  const leaveHiddenAnchor = (): void => {
+    if (preset !== 'neighbourhood' || anchor === null || filterKeeps(anchor)) return;
+    preset = readGraphWorkspace().preset;
+    anchor = null;
+    applyPreset();
+    refitting = true;
+  };
+
   /** A relation of a type that the legend switches off is not drawn, and it joins nothing. */
   const typeShown = (edge: string): boolean =>
     !hiddenRelations.has(model.graph.getEdgeAttribute(edge, 'relationType'));
@@ -407,7 +433,7 @@ export function mountGraph(
             .sort(([one, a], [two, b]) => b - a || one.localeCompare(two))
             .map(([node]) => node)
             .filter((node) => litNodes.has(node) && !dust.has(node))
-            .slice(0, HUB_NAMES)
+            .slice(0, preset === 'all' ? HUB_NAMES : VIEW_NAMES)
         : nearOf()
             .sort(
               (one, two) =>
@@ -870,6 +896,10 @@ export function mountGraph(
     unplaced: placement.unplaced.size,
     dust: dust.size,
     preset,
+    anchor:
+      anchor === null ? null : { id: anchor, label: model.graph.getNodeAttribute(anchor, 'label') },
+    hops,
+    groups,
     variant: variant.id,
     showUnplaced,
     railOpen,
@@ -931,17 +961,14 @@ export function mountGraph(
   const restored = readSelectionAddress();
   reveal(restored);
   selection = acceptable(restored);
-  // A link names an entity on purpose. Where only the focus leaves it out, the preset gives way,
-  // because a link that opens on nothing drops the evidence in silence.
-  if (selection === null && restored !== null && preset === 'focus') {
-    preset = 'all';
+  // A link names an entity on purpose. Where only the view leaves it out, its neighbourhood
+  // opens, because a link that opens on nothing drops the evidence in silence. The stored view
+  // stays the choice of the reader for the next open.
+  if (selection === null && restored?.kind === 'entity' && filterKeeps(restored.id)) {
+    preset = 'neighbourhood';
+    anchor = restored.id;
     applyPreset();
     selection = acceptable(restored);
-    // The stored preset stays the choice of the reader: the next open without a link is in focus.
-    if (selection === null) {
-      preset = 'focus';
-      applyPreset();
-    }
   }
   if (!sameSelection(restored, selection)) {
     // The address named an element that this graph does not mark. The address is corrected, so
@@ -1049,9 +1076,9 @@ export function mountGraph(
       links.set(source, (links.get(source) ?? 0) + 1);
       links.set(target, (links.get(target) ?? 0) + 1);
     }
-    // The focus draws every entity it keeps in full: it is small enough to read.
+    // A view other than `all` draws every entity it keeps in full: it is small enough to read.
     const isLeaf = (node: string): boolean =>
-      preset !== 'focus' && (links.get(node) ?? 0) < HUB_LINKS;
+      preset === 'all' && (links.get(node) ?? 0) < HUB_LINKS;
     const leaves = input.nodes.filter(isLeaf);
     // A crowd shrinks the hubs, so they do not cover one another. The leaves do not count: they
     // are 2px dust. 1500 hubs is the count where the largest glyph still leaves room.
@@ -1125,12 +1152,30 @@ export function mountGraph(
   };
 
   const selectEntity = (id: string): void => {
-    if (destroyed || !nodeConsidered(id)) return;
+    if (destroyed) return;
+    // A search reaches every entity. One that the view leaves out opens its neighbourhood.
+    if (!nodeConsidered(id)) {
+      openNeighbourhood(id);
+      return;
+    }
     stopRefit();
     const next: GraphSelection = { kind: 'entity', id };
     reveal(next);
     settle(next);
     fitCamera(nearOf(), SELECT_RATIO);
+  };
+
+  // The neighbourhood is not stored: with no entity in the address it has nothing to open on.
+  const openNeighbourhood = (id: string): void => {
+    if (!filterKeeps(id)) return;
+    preset = 'neighbourhood';
+    anchor = id;
+    applyPreset();
+    refitting = true;
+    relayout();
+    const next: GraphSelection = { kind: 'entity', id };
+    reveal(next);
+    settle(acceptable(next) ?? acceptable(selection));
   };
 
   // A drag or a wheel on the canvas is a camera move of the reader as well.
@@ -1300,6 +1345,7 @@ export function mountGraph(
         filter = { hiddenTypes: [...next.hiddenTypes] };
         hidden = new Set(filter.hiddenTypes);
         patchGraphWorkspace({ hiddenTypes: filter.hiddenTypes });
+        leaveHiddenAnchor();
         relayout();
       }
       // **A filter that excludes the selection drops the selection.**
@@ -1318,10 +1364,27 @@ export function mountGraph(
     },
     setPreset: (id) => {
       if (destroyed) return;
-      // A link can show All for this open only, so a click on the preset on screen still stores it.
+      if (id === 'neighbourhood') {
+        if (selection?.kind === 'entity') openNeighbourhood(selection.id);
+        return;
+      }
+      // A link can open a neighbourhood for this open only, so a click on a view still stores it.
       patchGraphWorkspace({ preset: id });
       if (id === preset) return;
       preset = id;
+      anchor = null;
+      applyPreset();
+      refitting = true;
+      relayout();
+      settle(acceptable(selection));
+    },
+    setHops: (next) => {
+      if (destroyed || next === hops) return;
+      hops = next;
+      if (preset !== 'neighbourhood') {
+        publish();
+        return;
+      }
       applyPreset();
       refitting = true;
       relayout();
@@ -1338,6 +1401,7 @@ export function mountGraph(
       if (destroyed || show === showUnplaced) return;
       showUnplaced = show;
       patchGraphWorkspace({ showUnplaced });
+      leaveHiddenAnchor();
       relayout();
       settle(acceptable(selection));
     },
