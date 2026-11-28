@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'motion/react';
 import { asciiRows } from './ascii-art';
 
-// One column for each 7 CSS pixels; Geist Mono draws a glyph 0.6em wide.
-const COLUMN_PX = 7;
+// One column for each 4 CSS pixels, so the art stays clear; Geist Mono draws a glyph 0.6em wide.
+const COLUMN_PX = 4;
 const GLYPH_WIDTH = 0.6;
 
 interface Art {
@@ -33,7 +33,7 @@ export function AsciiImage({ src }: { readonly src: string }) {
       frame = 0;
       const { width, height } = node.getBoundingClientRect();
       if (!live || !loaded || width === 0 || height === 0) return;
-      const cols = Math.max(40, Math.round(width / COLUMN_PX));
+      const cols = Math.max(90, Math.round(width / COLUMN_PX));
       const fontSize = width / cols / GLYPH_WIDTH;
       const rows = Math.ceil(height / fontSize);
       const canvas = document.createElement('canvas');
