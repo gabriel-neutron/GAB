@@ -7,7 +7,7 @@ export const MAIN_PAGES: readonly (readonly [folder: string, name: string, note:
   ['nodes', 'Release overview', 'The nodes, the labels and the counts of the release.'],
   ['map', 'Map', 'The assets that have a position.'],
   ['downloads', 'Downloads', 'The files of the release, with their checksums.'],
-  ['method', 'About', 'The method, the labels, the licence and the contacts.'],
+  ['about', 'About', 'The method, the labels, the licence and the contacts.'],
   ['glossary', 'Glossary', 'The terms and the types of relation.'],
   ['ai-use', 'AI use', 'The licence, how to cite a claim and the limits of a claim.'],
 ];
