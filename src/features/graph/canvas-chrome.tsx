@@ -1,8 +1,10 @@
-import { cn } from '@/shared/lib/utils';
+import { ChevronDown } from 'lucide-react';
 
-import { glyphSvg } from './glyph-svg';
+import { cn } from '@/shared/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+
 import { legendOf, type GreyCounts } from './legend';
-import { VARIANTS, type VariantId } from './variants';
+import { VARIANTS, variantOf, type VariantId } from './variants';
 import { lookOf } from './relation-families';
 import { PRESETS, type PresetId } from './presets';
 import type { ShownCounts, ShownOfTotal } from './shown-counts';
@@ -33,22 +35,8 @@ export function StatusBar({
   );
 }
 
-function Glyph({ type, colour }: { readonly type: string; readonly colour: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-3.5 shrink-0"
-      ref={(element) => {
-        element?.replaceChildren(glyphSvg(type, colour));
-      }}
-    />
-  );
-}
-
 interface LegendProps {
   readonly counts: ShownCounts;
-  readonly hueOfType: ReadonlyMap<string, string>;
-  readonly labelOfType: (type: string) => string;
   readonly greys: GreyCounts;
 }
 
@@ -56,10 +44,10 @@ interface LegendProps {
 const dashArray = (dash: readonly [number, number, number, number]): string | undefined =>
   dash[1] === 0 ? undefined : (dash[2] === 0 ? dash.slice(0, 2) : dash).join(' ');
 
-/** The legend at the bottom left: only the types and the families in view. */
-export function Legend({ counts, hueOfType, labelOfType, greys }: LegendProps) {
-  const { types, families } = legendOf(counts);
-  if (types.length === 0 && families.length === 0) return null;
+/** The legend at the bottom left: the families in view, and the two greys of a node. The rail
+ * names the entity types, so the legend does not name them again. */
+export function Legend({ counts, greys }: LegendProps) {
+  const { families } = legendOf(counts);
   const greyRows = [
     {
       key: 'isolate',
@@ -69,6 +57,7 @@ export function Legend({ counts, hueOfType, labelOfType, greys }: LegendProps) {
     },
     { key: 'unplaced', label: 'No place', hue: 'var(--entity-unknown)', count: greys.unplaced },
   ].filter(({ count }) => count > 0);
+  if (families.length === 0 && greyRows.length === 0) return null;
   return (
     <div
       className={cn(
@@ -76,30 +65,7 @@ export function Legend({ counts, hueOfType, labelOfType, greys }: LegendProps) {
         'bg-surface p-2 text-data md:flex',
       )}
     >
-      <ul aria-label="Entity types" className="flex flex-col gap-1">
-        {types.map(({ key, count }) => (
-          <li key={key} className="flex items-center gap-2">
-            <Glyph type={key} colour={hueOfType.get(key) ?? 'currentColor'} />
-            <span className="min-w-0 flex-1 truncate">{labelOfType(key)}</span>
-            <span className="font-mono tabular-nums">{count}</span>
-          </li>
-        ))}
-        {greyRows.map(({ key, label, hue, count }) => (
-          <li key={key} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: hue }}
-            />
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            <span className="font-mono tabular-nums">{count}</span>
-          </li>
-        ))}
-      </ul>
-      <ul
-        aria-label="Relation families"
-        className="flex flex-col gap-1 border-t border-border pt-2"
-      >
+      <ul aria-label="Relation families" className="flex flex-col gap-1">
         {families.map(({ key, count }) => {
           const { label, dash } = lookOf(key);
           return (
@@ -121,6 +87,27 @@ export function Legend({ counts, hueOfType, labelOfType, greys }: LegendProps) {
           );
         })}
       </ul>
+      {greyRows.length === 0 ? null : (
+        <ul
+          aria-label="Grey nodes"
+          className={cn(
+            'flex flex-col gap-1',
+            families.length === 0 ? null : 'border-t border-border pt-2',
+          )}
+        >
+          {greyRows.map(({ key, label, hue, count }) => (
+            <li key={key} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: hue }}
+              />
+              <span className="min-w-0 flex-1 truncate">{label}</span>
+              <span className="font-mono tabular-nums">{count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -196,7 +183,8 @@ export function PresetSwitch({
   );
 }
 
-/** The row of prototypes at the top of the canvas, one square button for each. */
+/** The layouts at the top right of the canvas, behind one button that names the layout in force.
+ * The default view shows only this button, so the four layouts do not crowd the canvas. */
 export function VariantSwitch({
   current,
   onPick,
@@ -205,29 +193,41 @@ export function VariantSwitch({
   readonly onPick: (id: VariantId) => void;
 }) {
   return (
-    <div
-      role="group"
-      aria-label="Layout"
-      className="absolute top-2 right-2 z-10 flex border border-border bg-surface"
-    >
-      {VARIANTS.map(({ id, label, reading }) => (
-        <button
-          key={id}
-          type="button"
-          title={reading}
-          aria-label={`${label}: ${reading}`}
-          aria-pressed={id === current}
-          onClick={() => {
-            onPick(id);
-          }}
-          className={cn(
-            'px-3 py-1.5 text-data focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1',
-            id === current ? 'bg-muted text-foreground underline underline-offset-4' : 'text-label',
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <Popover>
+      <PopoverTrigger
+        className={cn(
+          'absolute top-2 right-2 z-10 flex items-center gap-1 border border-border bg-surface',
+          'px-3 py-1.5 text-data text-foreground transition-colors duration-100 hover:bg-muted',
+          'outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        )}
+      >
+        Layout: {variantOf(current).label}
+        <ChevronDown aria-hidden="true" className="size-3.5" />
+      </PopoverTrigger>
+      <PopoverContent align="end" aria-label="Layout" className="flex w-72 flex-col p-1">
+        <div role="group" aria-label="Layouts" className="flex flex-col">
+          {VARIANTS.map(({ id, label, reading }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === current}
+              onClick={() => {
+                onPick(id);
+              }}
+              className={cn(
+                'flex w-full flex-col gap-0.5 px-2 py-1.5 text-left transition-colors duration-100',
+                'outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+                id === current ? 'bg-muted' : null,
+              )}
+            >
+              <span className={cn('text-data', id === current ? 'text-foreground' : 'text-label')}>
+                {label}
+              </span>
+              <span className="text-caption text-muted-foreground">{reading}</span>
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
