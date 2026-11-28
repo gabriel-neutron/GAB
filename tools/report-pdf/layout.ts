@@ -360,6 +360,9 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
     const search = (): { m: number; split?: { head: HTMLElement; tail: HTMLElement } } => {
       let lo = 0;
       let hi = blocks.length;
+      // A block with `data-break` starts a page: no block from it on stays on this page.
+      const stop = blocks.findIndex((block, i) => i > 0 && block.dataset['break'] !== undefined);
+      if (stop > 0) hi = stop;
       while (lo < hi) {
         const mid = Math.ceil((lo + hi) / 2);
         put(mid);
@@ -758,6 +761,19 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
     const add = Math.min(80, hole / (blocks.length - 1));
     for (const block of blocks.slice(1)) block.style.paddingTop = `${add}px`;
   });
+
+  // The two halves of a cut paragraph that end on one page are one paragraph again.
+  for (const sheet of sheets()) {
+    const column = columnOf(sheet);
+    if (!column) continue;
+    for (const el of Array.from(bodyOf(column).children)) {
+      const last = el.previousElementSibling;
+      if (last?.hasAttribute('data-cut') && el.hasAttribute('data-cut') && goesOn(last, el)) {
+        last.append(' ', ...Array.from(el.childNodes));
+        el.remove();
+      }
+    }
+  }
 
   // 3. The page numbers of the contents and of the list of figures.
   for (const entry of Array.from(
