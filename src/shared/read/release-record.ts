@@ -18,8 +18,11 @@ const manifestMemory = readOnce<SiteManifest>(() => fetchManifest(folder()));
 
 export const loadRelease = memory.load;
 
-/** Forget the release, so the next read fetches the files again. */
-export const forgetRelease = memory.forget;
+/** Forget the release and its manifest, so the next read fetches the files again. */
+export const forgetRelease = (): void => {
+  memory.forget();
+  manifestMemory.forget();
+};
 
 /** The release when the site holds one, and null when it holds none. A release that the site
  * holds and cannot read still stops the caller: that is a fault of the build. */

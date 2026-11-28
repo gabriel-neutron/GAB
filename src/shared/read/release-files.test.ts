@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { siteManifestShape } from '@gab/release/site-manifest';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { fetchManifest, fetchRelease, ReleaseAbsent } from './release-files';
@@ -66,7 +67,7 @@ test('the read of the manifest fetches the manifest and no file of the record', 
   });
   const read = await fetchManifest(FOLDER);
   expect(asked).toEqual(['/release/manifest.json']);
-  expect(read.version).toBe((JSON.parse(manifest) as { version: string }).version);
+  expect(read.version).toBe(siteManifestShape.parse(JSON.parse(manifest)).version);
 });
 
 test('a folder with no manifest is an absent release for the read of the manifest', async () => {
