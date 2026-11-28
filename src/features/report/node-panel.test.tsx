@@ -31,8 +31,8 @@ describe('the node panel of the owners map', () => {
       const hasRecord = (reportGraph.node(id)?.record_entity_id ?? '') !== '';
       expect([id, graphLink(id)]).toEqual([id, hasRecord]);
     }
-    // Both cases occur: Rosimushchestvo has no record id, Transneft has one.
-    expect(graphLink('N-O003')).toBe(false);
+    // Both cases occur: the Russian State has no record id, Transneft has one.
+    expect(graphLink('N-O001')).toBe(false);
     expect(graphLink('N-P034')).toBe(true);
   });
 });
