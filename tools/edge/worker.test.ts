@@ -55,6 +55,11 @@ describe('the edge worker', () => {
     expect((await response.text()).length).toBeGreaterThan(200);
   });
 
+  it('gives /about to the application, and /about.md to the static page', async () => {
+    expect(await (await get('/about')).text()).toContain('<div id="root"></div>');
+    expect(await (await get('/about.md')).text()).toContain('# About the GAB dataset');
+  });
+
   it('adds the Link header and the page head to the shell', async () => {
     const response = await get('/');
     expect(response.headers.get('link')).toContain('rel="sitemap"');

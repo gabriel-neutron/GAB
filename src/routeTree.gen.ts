@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AiUseRouteImport } from './routes/ai-use'
 import { Route as AtlasRouteImport } from './routes/atlas'
 import { Route as BibliographyRouteImport } from './routes/bibliography'
+import { Route as DataRouteImport } from './routes/data'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as ExportsRouteImport } from './routes/exports'
 import { Route as GlossaryRouteImport } from './routes/glossary'
@@ -34,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AiUseRoute = AiUseRouteImport.update({
   id: '/ai-use',
   path: '/ai-use',
@@ -47,6 +54,11 @@ const AtlasRoute = AtlasRouteImport.update({
 const BibliographyRoute = BibliographyRouteImport.update({
   id: '/bibliography',
   path: '/bibliography',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataRoute = DataRouteImport.update({
+  id: '/data',
+  path: '/data',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadsRoute = DownloadsRouteImport.update({
@@ -127,9 +139,11 @@ const VesselImoRoute = VesselImoRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/ai-use': typeof AiUseRoute
   '/atlas': typeof AtlasRoute
   '/bibliography': typeof BibliographyRoute
+  '/data': typeof DataRoute
   '/downloads': typeof DownloadsRoute
   '/exports': typeof ExportsRoute
   '/glossary': typeof GlossaryRoute
@@ -148,9 +162,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/ai-use': typeof AiUseRoute
   '/atlas': typeof AtlasRoute
   '/bibliography': typeof BibliographyRoute
+  '/data': typeof DataRoute
   '/downloads': typeof DownloadsRoute
   '/exports': typeof ExportsRoute
   '/glossary': typeof GlossaryRoute
@@ -170,9 +186,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/ai-use': typeof AiUseRoute
   '/atlas': typeof AtlasRoute
   '/bibliography': typeof BibliographyRoute
+  '/data': typeof DataRoute
   '/downloads': typeof DownloadsRoute
   '/exports': typeof ExportsRoute
   '/glossary': typeof GlossaryRoute
@@ -193,9 +211,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/ai-use'
     | '/atlas'
     | '/bibliography'
+    | '/data'
     | '/downloads'
     | '/exports'
     | '/glossary'
@@ -214,9 +234,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/ai-use'
     | '/atlas'
     | '/bibliography'
+    | '/data'
     | '/downloads'
     | '/exports'
     | '/glossary'
@@ -235,9 +257,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/ai-use'
     | '/atlas'
     | '/bibliography'
+    | '/data'
     | '/downloads'
     | '/exports'
     | '/glossary'
@@ -257,9 +281,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AiUseRoute: typeof AiUseRoute
   AtlasRoute: typeof AtlasRoute
   BibliographyRoute: typeof BibliographyRoute
+  DataRoute: typeof DataRoute
   DownloadsRoute: typeof DownloadsRoute
   ExportsRoute: typeof ExportsRoute
   GlossaryRoute: typeof GlossaryRoute
@@ -286,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ai-use': {
       id: '/ai-use'
       path: '/ai-use'
@@ -305,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/bibliography'
       fullPath: '/bibliography'
       preLoaderRoute: typeof BibliographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data': {
+      id: '/data'
+      path: '/data'
+      fullPath: '/data'
+      preLoaderRoute: typeof DataRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/downloads': {
@@ -417,9 +457,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AiUseRoute: AiUseRoute,
   AtlasRoute: AtlasRoute,
   BibliographyRoute: BibliographyRoute,
+  DataRoute: DataRoute,
   DownloadsRoute: DownloadsRoute,
   ExportsRoute: ExportsRoute,
   GlossaryRoute: GlossaryRoute,

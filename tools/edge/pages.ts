@@ -20,10 +20,12 @@ export interface Release {
 /** The first segment of each page that the application draws. A test compares this list with the
  * files under `src/routes/`. */
 export const APP_SEGMENTS: readonly string[] = [
+  'about',
   'ai-use',
   'atlas',
   'bibliography',
   'claim',
+  'data',
   'downloads',
   'entity',
   'exports',
@@ -50,7 +52,7 @@ const SUMMARY =
 
 // The page does not print the mail address, to limit spam.
 const contactLine = (site: string): string =>
-  `- Write to the maintainer. Open [${at(site, 'method')}](${at(site, 'method')}#errors) and press "Show the address", or read \`contacts.reportError\` in [the manifest](${at(site, 'release/manifest.json')}). Name the page, the figure or the claim identifier and say what is wrong.`;
+  `- Write to the maintainer. Open [${at(site, 'about')}](${at(site, 'about')}#errors) and press "Show the address", or read \`contacts.reportError\` in [the manifest](${at(site, 'release/manifest.json')}). Name the page, the figure or the claim identifier and say what is wrong.`;
 
 const ISSUE_LINE = `- Or open an issue on [GitHub](${REPOSITORY_URL}/issues). An issue is public, so do not put private data in it.`;
 
@@ -91,7 +93,7 @@ export const STATIC_PAGES: Readonly<
         '',
         '## Where to read more',
         '',
-        `- [Method](${at(site, 'method/')}): the evidence standard, the labels and the limits.`,
+        `- [About](${at(site, 'about/')}): the evidence standard, the labels and the limits.`,
         `- [AI use](${at(site, 'ai-use/')}): the licence and how to cite a claim.`,
         `- [Source code](${REPOSITORY_URL}): the application and the tools, under the MIT licence.`,
         `- [Contact](${at(site, 'contact')}) and [corrections](${at(site, 'corrections')}): how to report an error or to ask for a correction, and the version log of the report.`,
