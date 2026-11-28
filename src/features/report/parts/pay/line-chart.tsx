@@ -353,7 +353,10 @@ export function LineChart({
         <p aria-live="polite" className="sr-only">
           {text}
         </p>
-        {tableLabel === undefined ? <DataTable spec={spec} className="sr-only" /> : null}
+        {/* Firefox paints the caption of a hidden table out of its clip, so the caption is hidden too. */}
+        {tableLabel === undefined ? (
+          <DataTable spec={spec} className="sr-only [&_caption]:sr-only" />
+        ) : null}
       </div>
       {tableLabel === undefined ? null : (
         // Out of the box of the chart, whose height is fixed.

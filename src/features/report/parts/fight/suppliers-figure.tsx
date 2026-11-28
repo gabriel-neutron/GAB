@@ -157,8 +157,9 @@ export function SuppliersFigure() {
             })}
           </div>
         </div>
+        {/* Firefox paints the caption of a hidden table out of its clip, so the caption is hidden too. */}
         <table className="sr-only">
-          <caption>{copy.a}</caption>
+          <caption className="sr-only">{copy.a}</caption>
           <thead>
             <tr>
               <th scope="col">{copy.year}</th>
@@ -261,7 +262,7 @@ export function SuppliersFigure() {
           })}
         </ul>
         <table className="sr-only">
-          <caption>{copy.b}</caption>
+          <caption className="sr-only">{copy.b}</caption>
           <thead>
             <tr>
               <th scope="col">{copy.country}</th>
