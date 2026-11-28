@@ -21,6 +21,8 @@ function AnnexText({ text }: { readonly text: string }) {
     last = match.index + match[0].length;
     const [, note, bold] = match;
     const cite = annex?.notes.find((one) => one.id === note)?.text;
+    // A marker with no note is an error of the content: it must not vanish from the page.
+    if (note !== undefined && cite === undefined) throw new Error(`Annex A has no note ${note}`);
     if (cite !== undefined) runs.push(` (${citeText(cite)})`);
     else if (bold !== undefined)
       runs.push(
@@ -52,7 +54,11 @@ export function AnnexMethod() {
     else sections.at(-1)?.blocks.push(block);
   }
   return sections.map((section, index) => (
-    <div key={section.heading} id={`annex-a-${String(index + 1)}`} className="flex flex-col gap-2">
+    <div
+      key={section.heading}
+      id={`annex-a-${String(index + 1)}`}
+      className="flex scroll-mt-16 flex-col gap-2"
+    >
       <h3 className="text-body font-medium">{`A.${String(index + 1)} ${section.heading}`}</h3>
       {groups(section.blocks).map((group) =>
         group.kind === 'li' ? (
@@ -78,7 +84,7 @@ export function ResearchMethod() {
   return (
     <PageSection id={closingUi.annex.methodAnchor} title={closingUi.annex.method}>
       <p className={PROSE}>
-        How the authors built and checked the database of the{' '}
+        This section tells how the authors built and checked the database of the{' '}
         <Link to="/" className={READING_LINK}>
           report
         </Link>
