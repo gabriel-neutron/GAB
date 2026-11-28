@@ -43,7 +43,16 @@ interface Copy {
   readonly notes: Readonly<Record<string, PrintedNote>>;
   /** The blocks of the bibliography page, as HTML. */
   readonly bibliography: string;
+  /** The entities of the report that the record holds: the words of the text, and the page of
+   * the entity on the site. The longest words come first. */
+  readonly entities: readonly EntityLink[];
 }
+export interface EntityLink {
+  readonly label: string;
+  readonly href: string;
+}
+/** The public address of the site: a link of the PDF needs the full address. */
+export const SITE = 'https://gab.netechoppe.workers.dev';
 
 // The types of the modules of the page that the tool reads. The types stay local: the tools
 // project does not compile the application.
@@ -94,7 +103,28 @@ export async function copies(
   load: (file: string) => Promise<unknown>,
 ): Promise<Record<Lang, Copy>> {
   const at = (file: string) => resolve(import.meta.dirname, '../src/features/report', file);
-  const { en } = (await load(at('content.ts'))) as { en: { report: { byline: string } } };
+  const { en } = (await load(at('content.ts'))) as {
+    en: { report: { byline: string }; parts: { blocks: { text: string }[] }[] };
+  };
+  const { default: nodes } = (await load(at('nodes-data.ts'))) as {
+    default: { node_id: string; country: string; record_entity_id: string }[];
+  };
+  // The marks of the web text name the entities: `[[id|words]]`. A mark whose words are only the
+  // country of the entity is no name, and an entity with no id of the record has no page.
+  const byId = new Map(nodes.map((node) => [node.node_id, node]));
+  const pages = new Map<string, string>();
+  for (const part of en.parts)
+    for (const block of part.blocks)
+      for (const [, id = '', label = ''] of block.text.matchAll(
+        /\[\[(N-[A-Z0-9]+)\|([^\]]+)\]\]/g,
+      )) {
+        const node = byId.get(id);
+        if (node === undefined || node.record_entity_id === '' || label === node.country) continue;
+        pages.set(label, `${SITE}/entity/${node.record_entity_id}`);
+      }
+  const entities = [...pages]
+    .map(([label, href]) => ({ label, href }))
+    .sort((a, b) => b.label.length - a.label.length || a.label.localeCompare(b.label));
   const bib = (await load(at('bibliography.ts'))) as Bibliography;
   const { sourceDocuments } = (await load(at('note-documents.ts'))) as Documents;
   const lines: Line[] = [...readFileSync(SOURCE, 'utf8').matchAll(/^\[\^(\d+)\]: (.*)$/gmu)].map(
@@ -140,7 +170,7 @@ export async function copies(
       }),
     ])
     .join('\n');
-  return { en: { byline: en.report.byline, notes, bibliography } };
+  return { en: { byline: en.report.byline, notes, bibliography, entities } };
 }
 
 const CALL = /([.,;:]*)<sup data-fn="(\d+)"[^>]*>\d+<\/sup>/g;
@@ -176,6 +206,51 @@ export function withReferences(page: string, notes: Copy['notes']): string {
   if (shorts.length === 0) return text;
   if (!text.includes(RULE)) throw new Error('a page with a short note has no block of notes');
   return text.replace(RULE, () => RULE + shorts.join(''));
+}
+
+const ENTITY_STYLE =
+  'color: inherit; text-decoration: underline dotted #a8a29e; text-underline-offset: 2px';
+
+/** One page with a link on the first mention of each entity in its paragraphs: the link goes to
+ * the page of the entity on the site. A figure, a heading, a note call and a link stay as they are. */
+export function withEntityLinks(page: string, entities: readonly EntityLink[]): string {
+  const done = new Set<string>();
+  const paragraph = (block: string): string => {
+    let inside = 0;
+    return block.replace(/(<[^>]+>)|([^<]+)/g, (token, tag: string | undefined) => {
+      if (tag !== undefined) {
+        if (/^<(a|sup)\b/.test(tag)) inside += 1;
+        if (/^<\/(a|sup)>/.test(tag)) inside -= 1;
+        return token;
+      }
+      if (inside > 0) return token;
+      // The longest words first, and each piece of text once: a link never holds a link.
+      let pieces: (string | { html: string })[] = [token];
+      for (const { label, href } of entities) {
+        if (done.has(label)) continue;
+        const plain = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const words = new RegExp(`(?<![\\p{L}\\p{N}-])${plain}(?![\\p{L}\\p{N}-])`, 'u');
+        pieces = pieces.flatMap((piece) => {
+          if (typeof piece !== 'string' || done.has(label)) return [piece];
+          const match = words.exec(piece);
+          if (match === null) return [piece];
+          done.add(label);
+          return [
+            piece.slice(0, match.index),
+            { html: `<a href="${href}" style="${ENTITY_STYLE}">${label}</a>` },
+            piece.slice(match.index + label.length),
+          ];
+        });
+      }
+      return pieces.map((piece) => (typeof piece === 'string' ? piece : piece.html)).join('');
+    });
+  };
+  return page
+    .split(/(<figure\b[\s\S]*?<\/figure>)/)
+    .map((part) =>
+      part.startsWith('<figure') ? part : part.replace(/<p\b[^>]*>[\s\S]*?<\/p>/g, paragraph),
+    )
+    .join('');
 }
 
 /** The input of the layout pass. A footnote of the PDF is a short note (an explanation or a
@@ -230,7 +305,10 @@ a{color:#101010}
 export function htmlOf(lang: Lang, copy: Copy): string {
   const { byline } = copy;
   const sheets = pagesOf(lang).map((file) => {
-    const page = withReferences(readFileSync(file, 'utf8'), copy.notes)
+    const page = withReferences(
+      withEntityLinks(readFileSync(file, 'utf8'), copy.entities),
+      copy.notes,
+    )
       .replace('{{byline}}', () => escape(byline))
       .replace('{{bibliography}}', () => copy.bibliography)
       .replace(/src="(figures\/[^"]+\.png)"/g, (_, path: string) => {
