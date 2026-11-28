@@ -10,5 +10,7 @@ test('a share reads in percent, and a share that GEM estimated says so', () => {
   );
   expect(shareWords({ share_imputed: { v: true } })).toBe('share estimated by GEM');
   expect(shareWords({})).toBeNull();
+  expect(shareWords({ share_pct: { v: '38.37' } })).toBe('share 38.37%');
+  expect(shareWords({ share_pct: { v: '95.679' } })).toBe('share 95.679%');
   expect(shareWords({ share_pct: { v: 'half' } })).toBeNull();
 });

@@ -398,15 +398,6 @@ const listed: readonly Entry[] = [
     url: 'http://en.kremlin.ru/events/president/news/57542',
   },
   {
-    key: 'kremlin-usc-2023',
-    group: 'law',
-    cite: 'President of Russia, 2023',
-    issuer: 'President of Russia',
-    date: '2023, October 9',
-    title: 'Executive order on the shares of the United Shipbuilding Corporation',
-    url: 'http://en.special.kremlin.ru/acts/news/72465',
-  },
-  {
     key: 'hk-lcq2-2019',
     group: 'law',
     cite: 'Government of Hong Kong SAR, 2019',
@@ -937,6 +928,15 @@ const listed: readonly Entry[] = [
     title:
       'Russian govt gives cautious 2026 gas production forecast of 688.4 bcm despite strong start to year',
     url: 'https://interfax.com/newsroom/top-stories/117527/',
+  },
+  {
+    key: 'interfax-usc-vtb',
+    group: 'press',
+    cite: 'Interfax, 2023',
+    issuer: 'Interfax',
+    date: '2023, October 9',
+    title: 'Putin signs decree granting VTB 100% of shares in United Shipbuilding Corporation',
+    url: 'https://interfax.com/newsroom/top-stories/95257/',
   },
   {
     key: 'interfax-mir-kz',
