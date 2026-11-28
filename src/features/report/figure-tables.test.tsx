@@ -89,7 +89,7 @@ describe.each([['en', en]] as const)('the figures of the %s page', (lang, copy) 
 
   it('gives no card of the layer diagram a count of its own layer', () => {
     // The release gives no layer, so the count of critical nodes stays a total (Annex A.3).
-    const cards = (layers[0] ?? '').split('lg:grid-rows-subgrid').slice(1);
+    const cards = (layers[0] ?? '').split('bg-background p-4 md:p-6').slice(1);
     expect(cards).toHaveLength(LAYERS.length);
     LAYERS.forEach((layer, index) => {
       expect(cards[index]).not.toContain(`>${String(criticalLayers.get(layer))}<`);

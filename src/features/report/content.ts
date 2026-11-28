@@ -1458,6 +1458,11 @@ export const figureTexts = {
         to: 'Fight',
         lines: ['pays for the', 'imports'],
       },
+      {
+        from: 'Pay',
+        to: 'Fight',
+        lines: ['taxes fund', 'arms orders'],
+      },
     ],
   },
   fig2: {
