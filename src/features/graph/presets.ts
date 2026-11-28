@@ -1,50 +1,167 @@
-// The presets of the graph: two ways to read one corpus. `all` draws every entity and every
-// relation. `focus` draws the key entities and what they touch at one step, with every relation
-// among them, so no drawn entity hides a link.
+// The views of the graph. Each view answers one question, so it draws only the entities that the
+// question needs. `all` draws every entity and every relation, and the reader must ask for it.
 
-import type { RelationFamily } from './relation-families';
+import { familyOf } from './relation-families';
 
-export type PresetId = 'focus' | 'all';
+export type PresetId = 'key' | 'neighbourhood' | 'flows' | 'military' | 'all';
 
-export const DEFAULT_PRESET: PresetId = 'all';
+export const DEFAULT_PRESET: PresetId = 'key';
+
+// The key network keeps this many hubs. Origin: the expert panel, measured on release 2026-11-30:
+// 40 hubs and their bridges are 78 entities, and 85% of them are in one connected group.
+export const KEY_HUBS = 40;
 
 export const PRESETS: readonly { id: PresetId; label: string; reading: string }[] = [
-  { id: 'focus', label: 'Focus', reading: 'The most connected entities and what they touch' },
-  { id: 'all', label: 'All', reading: 'Every entity and every relation' },
+  {
+    id: 'key',
+    label: 'Key network',
+    reading: `The ${String(KEY_HUBS)} entities with the most operational links, and each entity that links two of them. Flag and designation links do not count`,
+  },
+  {
+    id: 'neighbourhood',
+    label: 'Neighbourhood',
+    reading: 'One entity and each relation it has. Select an entity to open it',
+  },
+  {
+    id: 'flows',
+    label: 'Oil and gas',
+    reading:
+      'The flows of crude oil, products and gas, the ports where they load and discharge, and the ship-to-ship transfers',
+  },
+  {
+    id: 'military',
+    label: 'Military supply',
+    reading: 'The companies that supply items to the arms industry, and the companies they supply',
+  },
+  { id: 'all', label: 'All', reading: 'Every entity and every relation. It is slow to read' },
 ];
 
-// The focus keeps this many seeds. Origin: tuned on a screen: with twelve, the focus of release
-// 2026-10-28 holds under a thousand entities, which a canvas can draw with its links readable.
-export const FOCUS_SEEDS = 12;
+export const isPresetId = (value: unknown): value is PresetId =>
+  PRESETS.some(({ id }) => id === value);
+
+/** How many steps the neighbourhood takes from its entity. */
+export type Hops = 1 | 2;
+
+const FLOW_TYPES: ReadonlySet<string> = new Set([
+  'crude_flows_to',
+  'supplies_crude_to',
+  'sells_products_to',
+  'products_flow_to',
+  'gas_flows_to',
+  'loads_at',
+  'discharges_at',
+  'sts_with',
+]);
+
+const MILITARY_TYPES: ReadonlySet<string> = new Set(['supplies_items_to']);
 
 interface Link {
   readonly source: string;
   readonly target: string;
-  readonly family: RelationFamily;
+  readonly relationType: string;
 }
 
-/**
- * The entities of the focus: the seeds and their direct neighbours. The seeds are the entities
- * with the most operational links. A legal act lists hundreds of entities, so a link of
- * designation does not rank a seed.
- */
-export function focusOf(links: readonly Link[]): ReadonlySet<string> {
-  const degree = new Map<string, number>();
-  for (const { source, target, family } of links) {
-    if (family === 'designation' || source === target) continue;
-    degree.set(source, (degree.get(source) ?? 0) + 1);
-    degree.set(target, (degree.get(target) ?? 0) + 1);
+// A legal act lists hundreds of entities and a flag registry flags hundreds of vessels. Both are
+// administrative stars, so they rank no hub and carry no second step.
+const isOperational = ({ source, target, relationType }: Link): boolean =>
+  source !== target && relationType !== 'flags' && familyOf(relationType) !== 'designation';
+
+function keyNetwork(links: readonly Link[]): ReadonlySet<string> {
+  const neighbours = new Map<string, Set<string>>();
+  const touch = (one: string, two: string): void => {
+    const held = neighbours.get(one) ?? new Set<string>();
+    held.add(two);
+    neighbours.set(one, held);
+  };
+  for (const link of links) {
+    if (!isOperational(link)) continue;
+    touch(link.source, link.target);
+    touch(link.target, link.source);
   }
-  const seeds = new Set(
-    [...degree]
-      .sort(([one, a], [two, b]) => b - a || one.localeCompare(two))
-      .slice(0, FOCUS_SEEDS)
+  const hubs = new Set(
+    [...neighbours]
+      .sort(([one, a], [two, b]) => b.size - a.size || one.localeCompare(two))
+      .slice(0, KEY_HUBS)
       .map(([node]) => node),
   );
-  const kept = new Set(seeds);
-  for (const { source, target } of links) {
-    if (seeds.has(source)) kept.add(target);
-    if (seeds.has(target)) kept.add(source);
+  const kept = new Set(hubs);
+  // A bridge links two hubs, so the hubs read as one network and not as separate stars.
+  for (const [node, near] of neighbours) {
+    if (hubs.has(node)) continue;
+    let hubsNear = 0;
+    for (const other of near) if (hubs.has(other)) hubsNear += 1;
+    if (hubsNear >= 2) kept.add(node);
   }
   return kept;
+}
+
+function neighbourhood(links: readonly Link[], anchor: string, hops: Hops): ReadonlySet<string> {
+  const kept = new Set([anchor]);
+  for (const { source, target } of links) {
+    if (source === anchor) kept.add(target);
+    if (target === anchor) kept.add(source);
+  }
+  if (hops === 1) return kept;
+  const first = new Set(kept);
+  for (const link of links) {
+    if (!isOperational(link)) continue;
+    if (first.has(link.source)) kept.add(link.target);
+    if (first.has(link.target)) kept.add(link.source);
+  }
+  return kept;
+}
+
+const touchedBy = (links: readonly Link[], types: ReadonlySet<string>): ReadonlySet<string> => {
+  const kept = new Set<string>();
+  for (const { source, target, relationType } of links) {
+    if (!types.has(relationType)) continue;
+    kept.add(source);
+    kept.add(target);
+  }
+  return kept;
+};
+
+/**
+ * The entities that a view keeps, or `null` when it keeps all of them. The neighbourhood with no
+ * entity keeps none.
+ */
+export function keptOf(
+  preset: PresetId,
+  links: readonly Link[],
+  anchor: string | null,
+  hops: Hops,
+): ReadonlySet<string> | null {
+  switch (preset) {
+    case 'key':
+      return keyNetwork(links);
+    case 'neighbourhood':
+      return anchor === null ? new Set() : neighbourhood(links, anchor, hops);
+    case 'flows':
+      return touchedBy(links, FLOW_TYPES);
+    case 'military':
+      return touchedBy(links, MILITARY_TYPES);
+    case 'all':
+      return null;
+  }
+}
+
+/** How many separate groups the kept entities make, through the links between them. */
+export function groupsOf(kept: ReadonlySet<string>, links: readonly Link[]): number {
+  const parent = new Map<string, string>();
+  for (const node of kept) parent.set(node, node);
+  const root = (node: string): string => {
+    let at = node;
+    for (let up = parent.get(at); up !== undefined && up !== at; up = parent.get(at)) at = up;
+    return at;
+  };
+  let groups = kept.size;
+  for (const { source, target } of links) {
+    if (!kept.has(source) || !kept.has(target)) continue;
+    const one = root(source);
+    const two = root(target);
+    if (one === two) continue;
+    parent.set(one, two);
+    groups -= 1;
+  }
+  return groups;
 }
