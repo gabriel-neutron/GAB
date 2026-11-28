@@ -281,7 +281,7 @@ const listed: readonly Entry[] = [
     date: '2014, August 13',
     title:
       'Revised Guidance on Entities Owned by Persons Whose Property and Interests in Property Are Blocked',
-    url: 'https://ofac.treasury.gov',
+    url: 'https://ofac.treasury.gov/media/6186/download?inline',
   },
   {
     key: 'ofac-faq-401',
