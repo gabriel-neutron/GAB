@@ -140,4 +140,4 @@ Each part has one layout. The layout follows what the reader must learn.
 - **ownership**: the text with a margin for its notes and the ownership chains in layered bands. The reader learns how far a sanction reaches through share chains, and where they stop.
 - **limits**: the limits as a numbered register, then the research leads. The reader learns what the data cannot prove.
 - **conclusion**: prose, and the answer split into its two routes. The reader learns the two routes around the sanctions.
-- **annex-method**: a technical sheet, the index of all named nodes, the scale of the research, and the way to the notes. The reader learns how each fact was sourced and can find every node.
+- **annex-method**: the index of all named nodes, the scale of the research, the way to Annex A and the way to the notes. The reader can find every node. Annex A (the research method) is on the About page: it reads the blocks of this part from the content, and the report does not show them. The final text keeps Annex A, because the record counts come from it.

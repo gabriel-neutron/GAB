@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { MethodPage } from '@/features/method/method-page';
+import { ResearchMethod } from '@/features/report/research-method';
 import { loadReleaseOrNull } from '@/shared/read/release-record';
 
 // The About page carries the disclaimer, the counts and the contacts of a release, so the page
@@ -14,5 +15,5 @@ export const Route = createFileRoute('/about')({
 });
 
 function AboutRoute() {
-  return <MethodPage manifest={Route.useLoaderData()} />;
+  return <MethodPage manifest={Route.useLoaderData()} research={<ResearchMethod />} />;
 }
