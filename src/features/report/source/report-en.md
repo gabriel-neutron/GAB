@@ -22,7 +22,7 @@
 
 - –**Fleet:** According to the KSE Institute of the Kyiv School of Economics, the tankers of the so-called "shadow fleet", tied to a country outside the coalition and with no Western insurance, carried 79% of the crude exported by sea in January 2026[^2]. Of 711 tankers with a dated designation, 318 called at a port at least once after it, and 22 of them called in the EU or the United Kingdom.
 
-- –**Owners:** According to the sanctions lists and, for part of them, to Ukrainian military intelligence (GUR), a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels with no documented ultimate owner (the person or state at the top of the chain).
+- –**Owners:** According to the sanctions lists and, for part of them, to Ukrainian military intelligence (GUR), a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels with no ultimate owner (the person or state at the top of the chain) named in the data of this report.
 
 
 [^1]: authors' calculations based on @bruegel-tracker, fig. 2
@@ -241,7 +241,7 @@ FIGURE: Figure 6: Traffic at Russian oil ports, 2014-2025 and January-April 2026
 
 *Source:* ASOP (2022-2026); PortNews (2018; 2019; 2021); NMTP (2017; 2020)[^44]. Novorossiysk includes the CPC terminal.
 
-Most Russian crude exported by sea travels on these ships (figure 7). Among the designated tankers, the most common flags are those of Panama, Russia, Barbados and Gabon (figure 9). Apart from Russia, these are flags of convenience (of states that register foreign-owned ships with few checks); they also serve ordinary trade, so a flag alone does not signal circumvention. According to the US Treasury, Sovcomflot, the Russian state shipowner, transferred the management of tankers to Stream Ship Management, based in the United Arab Emirates, to circumvent sanctions. In January 2025, the United States designated that company for its activity in the Russian energy sector[^45].
+Most Russian crude exported by sea travels on these ships (figure 7). Among the designated tankers, the most common flags are those of Panama, Russia, Barbados and Gabon (figure 9). Apart from Russia, these are flags of convenience (of states that register foreign-owned ships with few checks); they also serve ordinary trade, so a flag alone does not signal circumvention. According to the US Treasury, Sovcomflot, the Russian state shipowner, sought to circumvent sanctions by transferring the management of tankers to Stream Ship Management, based in the United Arab Emirates. In January 2025, the United States designated that company for its activity in the Russian energy sector[^45].
 
 ### 2.6 Vessel sanctions
 
@@ -429,11 +429,11 @@ Yet weapon debris gives a biased picture of where the parts come from. The publi
 
 ## 5 Who owns what
 
-A sanction does not hit only the companies it names. In the United States, a company owned 50% or more, in aggregate (all designated owners added together), by designated persons is blocked as well: its assets are frozen and US persons may not deal with it[^95]. The EU applies a test of 50% or more, in aggregate. The United Kingdom applies a test of more than 50% that adds control[^96]. The report therefore traces each chain of shares up to the state, a person, or a company with no documented ultimate owner (figure 12).
+A sanction does not hit only the companies it names. In the United States, a company owned 50% or more, in aggregate (all designated owners added together), by designated persons is blocked as well: its assets are frozen and US persons may not deal with it[^95]. The EU applies a test of 50% or more, in aggregate. The United Kingdom applies a test of more than 50% that adds control, and it does not simply add up the holdings of several designated persons[^96]. The report therefore traces each chain of shares up to the state, a person, or a company with no documented ultimate owner (figure 12).
 
 ### 5.1 The state and its holdings
 
-According to the latest disclosures, the state holds the large companies through a few holding companies. A public holding that it owns outright is the first shareholder of Rosneft. Together with the Federal Agency for State Property Management (Rosimushchestvo), it gives the state close to half of Gazprom[^97]. Gazprom in turn owns almost all of Gazprom Neft[^98] and is a main shareholder of Gazprombank[^99]. The state also holds all the voting rights of Transneft, which owns the holding of the port of Novorossiysk[^100]. A designation of any of them therefore reaches its subsidiaries owned 50% or more.
+According to company disclosures of 2018 to 2024, the state holds the large companies through a few holding companies. A public holding that it owns outright is the first shareholder of Rosneft. Together with the Federal Agency for State Property Management (Rosimushchestvo), it gives the state close to half of Gazprom[^97]. Gazprom in turn owns almost all of Gazprom Neft[^98] and is a main shareholder of Gazprombank[^99]. The state also holds all the voting rights of Transneft, which owns the holding of the port of Novorossiysk[^100]. A designation of any of them therefore reaches its subsidiaries owned 50% or more.
 
 [^95]: @ofac-guidance-2014; @ofac-faq-401
 
@@ -453,7 +453,7 @@ FIGURE: Figure 12: Who owns oil, gas and the fleet
 
 ### 5.2 The fleet
 
-Sovcomflot, the state shipowner, had its tankers managed by SUN Ship Management, which OFAC designated in 2023[^102]. Later, the management of the group's tankers passed to Stream Ship Management (section 2.5)[^104] and to Citrine Marine, which, according to its EU listing, manages tankers previously managed by the Sovcomflot group[^105]. No source that we found names the ultimate owner of these two companies: the chain starts at the state and stops at an unknown owner.
+Sovcomflot, the state shipowner, had its tankers managed by SUN Ship Management, which OFAC designated in 2023[^102]. Later, according to the US Treasury, Sovcomflot transferred the management of its tankers to Stream Ship Management (section 2.5)[^104] and to Citrine Marine, which, according to its EU listing, manages tankers previously managed by the Sovcomflot group[^105]. No source that we found names the ultimate owner of these two companies: the chain starts at the state and stops at an unknown owner.
 
 [^101]: @rosneft-shareholders; @gazprom-equity; @gazprombank-shareholders; @tass-gazpromneft
 
@@ -479,9 +479,9 @@ Loyalty, by contrast, opens public contracts. According to the BBC, Concord, the
 
 Outside the state, the large private shareholders form a circle that the designation texts link to the president. Gennady Timchenko, a long-time acquaintance of Vladimir Putin, holds, with Leonid Mikhelson, the majority stakes in a large petrochemical group and is a shareholder of Bank Rossiya[^113]. Yuri Kovalchuk, another long-time acquaintance of the president, held more than a third of Bank Rossiya in 2013 and controls the insurer SOGAZ[^115].
 
-State companies are run by associates who do not own them. The EU states in its reasons for listing that Igor Sechin (Rosneft) is a personal friend of the president and that Nikolay Tokarev (Transneft) served with him in the KGB[^117]; according to the US Treasury, Sergei Chemezov (Rostec) has known him since the 1980s in East Germany[^118]. According to Tatiana Stanovaya of the Carnegie Endowment, these friends and former colleagues were handed large state assets to manage, which made them "state oligarchs"[^119].
+State companies are run by associates who do not own them. The EU states in its reasons for listing that Igor Sechin (Rosneft) is a personal friend of the president and that Nikolay Tokarev (Transneft) served with him in the KGB[^117]; according to the US Treasury, Sergei Chemezov (Rostec) has known him since the 1980s in East Germany[^118]. According to Tatiana Stanovaya of the Carnegie Endowment, most of these friends and former colleagues were handed large state assets to manage, which made them "state oligarchs"[^119].
 
-State banks follow the same rule. As the EU listing and a Kremlin decree state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust 10% of the state's shares in the United Shipbuilding Corporation[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.
+State banks follow the same rule. As the EU listing and Kremlin decrees state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust 10% of the state's shares in the United Shipbuilding Corporation[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.
 
 [^113]: @eu-269-2014-cons, Annex I, entries 694 "Gennady Nikolayevich TIMCHENKO" and 731 "Dmitry Vladimirovich KONOV"
 
@@ -499,11 +499,11 @@ State banks follow the same rule. As the EU listing and a Kremlin decree state, 
 
 Among the intermediaries, in the private fleet and in some large private companies, the chain stops at an unknown owner:
 
-- –**Oil trading:** In December 2023, the US Treasury stated that little-known traders with opaque ownership had carried, since the price cap, up to half of Russian oil exports[^122]. The Council of the EU thus links the company Nord Axis to the oil-trading group 2Rivers; the ultimate owner of Nord Axis remains undocumented[^123].
+- –**Oil trading:** In December 2023, the US Treasury stated that little-known traders with opaque ownership had carried, since the price cap, up to half of Russian oil exports[^122]. The Council of the EU thus names the company Nord Axis as an associated entity in the network of the oil-trading group 2Rivers; the sources that we read do not name the ultimate owner of Nord Axis[^123].
 
-- –**Vessels:** According to the sanctions lists and, for part of them, to GUR, a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels, with no documented ultimate owner[^124].
+- –**Vessels:** According to the sanctions lists and, for part of them, to GUR, a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels, with no ultimate owner named in the data of this report[^124].
 
-The report hypothesises that this opacity protects these companies: the 50% rule applies in law, but nobody can apply it without knowing the chain of shares[^126].
+The report hypothesises that this opacity protects these companies: the 50% rules cover a company owned through a chain of shares, but nobody can apply them without knowing that chain[^126].
 
 [^122]: @ust-jy2008, p. 1, section "Under-the-radar traders of Russian oil"
 
