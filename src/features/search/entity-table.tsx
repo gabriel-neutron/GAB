@@ -59,7 +59,8 @@ function save(text: string, name: string, type: string): void {
 export function EntityTable({ rows, hrefOf, heading }: EntityTableProps) {
   const [text, setText] = useState('');
   const [type, setType] = useState<string | null>(null);
-  const [sort, setSort] = useState<Sort>({ key: 'label', direction: 'ascending' });
+  // The entities that cite the most documents come first: the count is in each row already.
+  const [sort, setSort] = useState<Sort>({ key: 'sources', direction: 'descending' });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [shown, setShown] = useState(PAGE);
   const [typeOpen, setTypeOpen] = useState(false);
