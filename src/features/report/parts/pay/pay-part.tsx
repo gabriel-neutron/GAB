@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import type { ReportBlock, ReportPart } from '../../content';
 import { FigureFrame } from '../../figure-frame';
@@ -9,7 +9,6 @@ import { Reveal } from '../../primitives/reveal';
 import { StickyScene } from '../../primitives/sticky-scene';
 import { RichText } from '../../rich-text';
 import { useContent, type ReportContent } from '../../use-content';
-import { CapWhatIf, WHAT_IF_START, WhatIfControls, WhatIfTable, whatIfLabel } from './cap-what-if';
 import { BudgetChart, BuyersChart, PriceChart } from './pay-figures';
 import { useReduceMotion } from '../../reduced-motion';
 
@@ -158,8 +157,6 @@ function Figure({ figure, slug }: { readonly figure: FigureFacts; readonly slug:
         <FigureFrame
           number={figure.number}
           title={figure.title}
-          unit={figure.unit}
-          period={figure.period}
           sources={figure.sources}
           note={note}
           partSlug={slug}
@@ -193,72 +190,51 @@ function StepText({
 // chart shows the step in view; on a large screen they are open annotations in the left third.
 const CARD = 'invisible w-full text-report-small lg:visible lg:w-[calc(100%/3-1.5rem)]';
 
-/** Figure 4 as a scroll scene: each step shows one more state of the caps and the gap, and the
- * last step adds the what-if line that the reader moves, in the same chart. Under reduced motion
- * and under 768px, only the chart with the what-if line; the body text holds the words of the steps. */
+/** Figure 4 as a scroll scene: each step shows one more state of the caps and the gap. Under
+ * reduced motion and under 768px, only the chart in its final state; the body text holds the words
+ * of the steps. */
 function PriceScene({ slug }: { readonly slug: string }) {
   const { payUi } = useContent();
   const reduce = useReduceMotion();
-  const [line, setLine] = useState(WHAT_IF_START);
-  // Under reduced motion the chart of the what-if line is the one chart in its final state.
-  if (reduce) return <CapWhatIf />;
+  // Under reduced motion the chart in its final state is the one chart.
+  if (reduce) return <PriceChart step={3} />;
   const steps = payUi.f4.steps;
-  const controls = <WhatIfControls line={line} onLine={setLine} />;
   // Under 768px the CSS shows the final chart in place of the scene, so the page scroll is never
   // held and the HTML is the same at every width.
   return (
     <>
       <div className="md:hidden">
-        <CapWhatIf />
+        <PriceChart step={3} />
       </div>
-      {/* The last step ends the scene: no empty view stays after it. */}
-      <div className="max-md:hidden [&>div>div:last-child>div:last-child]:hidden">
+      <div className="max-md:hidden">
         <StickyScene
           sceneClassName="pointer-events-none z-10"
           stepClassName={CARD}
-          steps={[
-            ...steps.map((step) => (
-              <Fragment key={step.text}>
-                <StepText step={step} slug={slug} />
-              </Fragment>
-            )),
-            <Fragment key="what-if">{controls}</Fragment>,
-          ]}
+          // The last step ends the scene: no empty view stays after it.
+          tail={false}
+          steps={steps.map((step) => (
+            <Fragment key={step.text}>
+              <StepText step={step} slug={slug} />
+            </Fragment>
+          ))}
         >
           {(active) => {
             const step = steps[active];
-            const whatIf = active >= steps.length;
             return (
               <div className={cn('flex flex-col bg-background lg:bg-transparent', layout.view)}>
                 <div className="pointer-events-auto flex h-[52%] shrink-0 flex-col bg-background pt-2 pb-2 lg:ml-[calc(100%/3+1rem)] lg:h-full lg:py-8">
-                  <PriceChart
-                    step={Math.min(active + 1, steps.length)}
-                    focus={!whatIf}
-                    fill
-                    whatIf={
-                      whatIf
-                        ? { value: line, label: whatIfLabel(payUi.f4.whatIf, line) }
-                        : undefined
-                    }
-                  />
+                  <PriceChart step={Math.min(active + 1, steps.length)} focus fill />
                 </div>
                 <div
-                  aria-live={whatIf ? undefined : 'polite'}
+                  aria-live="polite"
                   className="pointer-events-auto min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border pt-3 text-report-small lg:hidden"
                 >
-                  {whatIf ? (
-                    controls
-                  ) : step === undefined ? null : (
-                    <StepText step={step} slug={slug} />
-                  )}
+                  {step === undefined ? null : <StepText step={step} slug={slug} />}
                 </div>
               </div>
             );
           }}
         </StickyScene>
-      </div>
-      <div className="max-md:hidden">
-        <WhatIfTable line={line} />
       </div>
     </>
   );

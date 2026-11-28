@@ -7,7 +7,6 @@ import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
 import { routeCounts } from './chain-data';
 import { ChainStory } from './chain-story';
-import { PlantsFigure } from './plants-figure';
 import { RoutesFigure } from './routes-figure';
 import { SuppliersFigure } from './suppliers-figure';
 
@@ -37,8 +36,6 @@ export function FightPart({ part }: { readonly part: ReportPart }) {
           key={key}
           number={block.figure.number}
           title={block.figure.title}
-          unit={block.figure.unit}
-          period={block.figure.period}
           sources={block.figure.sources}
           // The figure texts keep the numbers of the French publication: key 10 is figure 11.
           note={figureTexts.figures['10'].note}
@@ -74,21 +71,8 @@ export function FightPart({ part }: { readonly part: ReportPart }) {
       <div className="py-16 text-report-body/[1.65] md:py-24 ">
         {out}
         <ChainStory sources={fightUi.routes.sources} partSlug={part.slug} />
-        {/* A figure of the page that the final text does not have: no number. */}
-        <FigureFrame
-          title={fightUi.plants.title}
-          unit={fightUi.plants.unit}
-          period={fightUi.noPeriod}
-          sources={fightUi.plants.sources}
-          partSlug={part.slug}
-        >
-          <PlantsFigure />
-        </FigureFrame>
         <FigureFrame
           title={fightUi.routes.title}
-          unit={fightUi.routes.unit}
-          // The text gives no period for the routes: the frame says so, it does not stay blank.
-          period={fightUi.noPeriod}
           sources={fightUi.routes.sources}
           note={fillRoutes(figureTexts.figures['11'].note)}
           partSlug={part.slug}

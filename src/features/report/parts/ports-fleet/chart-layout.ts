@@ -91,5 +91,31 @@ function spread(
   return out;
 }
 
-/** The two layouts of the figures of the part: the bands of a flow chart and the end labels. */
-export const chartLayout = { sankey, spread };
+/** Push points apart, two at a time, so that no two centres are closer than `gap`. Each point of
+ * a close pair moves half the shortfall, along the line between them; two points at one place move
+ * apart on the x axis. */
+function apart(
+  points: readonly { readonly x: number; readonly y: number }[],
+  gap: number,
+): { x: number; y: number }[] {
+  const out = points.map((point) => ({ ...point }));
+  out.forEach((one, i) => {
+    out.slice(i + 1).forEach((two) => {
+      const dx = two.x - one.x;
+      const dy = two.y - one.y;
+      const far = Math.hypot(dx, dy);
+      if (far >= gap) return;
+      const [ux, uy] = far === 0 ? [1, 0] : [dx / far, dy / far];
+      const half = (gap - far) / 2;
+      one.x -= ux * half;
+      one.y -= uy * half;
+      two.x += ux * half;
+      two.y += uy * half;
+    });
+  });
+  return out;
+}
+
+/** The layouts of the figures of the part: the bands of a flow chart, the end labels, and the
+ * marks of close places. */
+export const chartLayout = { sankey, spread, apart };

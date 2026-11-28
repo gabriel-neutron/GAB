@@ -140,12 +140,7 @@ function Cursor({ index, onSelect, compact = false }: CursorProps) {
   const event = events[index] ?? events[0];
   if (event === undefined) return null;
   return (
-    <div
-      className={cn(
-        'border-t border-foreground bg-background pt-3',
-        compact ? 'max-w-[36rem]' : 'mt-6',
-      )}
-    >
+    <div className={cn('border-t border-foreground bg-background pt-3', !compact && 'mt-6')}>
       <div className="min-w-0">
         <label className="block">
           <span className="font-mono text-report-label uppercase text-label">
@@ -354,7 +349,7 @@ function ScrollTrack({ index, onStep, onMissing }: ScrollTrackProps) {
           {year}
         </motion.p>
         {/* The cursor has a row of its own, so that the event labels never pass under it. */}
-        <div className="relative w-[60rem] max-w-full px-8">
+        <div className="relative w-full px-8">
           <Cursor index={index} onSelect={select} compact />
         </div>
         {/* A size container: the far bands of labels scale with its height. */}

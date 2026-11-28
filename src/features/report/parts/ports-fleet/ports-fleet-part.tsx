@@ -11,7 +11,6 @@ import { reportAddress } from '../../report-context';
 import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
 import { FleetFlows } from './fleet-flows';
-import { REGIMES, selectWaves } from './fleet-waves';
 import { FleetWavesFigure } from './fleet-waves-figure';
 import { PortTraffic } from './port-traffic';
 import { portVisits } from './port-visits';
@@ -46,7 +45,7 @@ function PortCalls() {
         : series;
   return (
     <>
-      <div className="max-w-[640px] [&_.lp-axis]:fill-label [&_.lp-axis]:font-mono [&_.lp-axis]:text-[11px] [&_.lp-label]:fill-label [&_.lp-label]:font-mono [&_.lp-label]:text-[11px] [&_.lp-series_.flow-name.lp-label]:fill-foreground [&_.new_.lp-bar]:fill-signal [&_.new_.lp-label]:fill-signal [&_.old_.lp-bar]:fill-foreground [&_.old_.lp-label]:fill-foreground [&_.plot-grid]:stroke-chart-grid [&_.vessel-count]:fill-foreground [&_.vessel-count]:text-[28px] [&_svg]:block [&_svg]:w-full">
+      <div className="max-w-[880px] [&_.lp-axis]:fill-label [&_.lp-axis]:font-mono [&_.lp-axis]:text-[11px] [&_.lp-label]:fill-label [&_.lp-label]:font-mono [&_.lp-label]:text-[11px] [&_.lp-series_.flow-name.lp-label]:fill-foreground [&_.new_.lp-bar]:fill-signal [&_.new_.lp-label]:fill-signal [&_.old_.lp-bar]:fill-foreground [&_.old_.lp-label]:fill-foreground [&_.plot-grid]:stroke-chart-grid [&_.vessel-count]:fill-foreground [&_.vessel-count]:text-[28px] [&_svg]:block [&_svg]:w-full">
         <FleetPortsFigure />
       </div>
       <details className="mt-6 border-t border-border pt-3">
@@ -106,7 +105,6 @@ const charts: Readonly<Partial<Record<number, () => ReactNode>>> = {
   8: PortCalls,
   9: FleetWavesFigure,
 };
-const waves = selectWaves(new Set(REGIMES));
 const stripNotes = (text: string) => text.replace(/\[\^[^\]]+\]/g, '');
 
 /** Exporting through the ports and the fleet: a typographic chapter break, a sticky map of the
@@ -118,18 +116,8 @@ export function PortsFleetPart({ part }: { readonly part: ReportPart }) {
   const number = String(parts.indexOf(part) + 1).padStart(2, '0');
   const reduce = useReduceMotion();
   const figureOf = (n: number) => part.blocks.find((block) => block.figure?.number === n)?.figure;
-  // Figure 6 has one unit for each panel: a, b, then c. The two notes of a figure of the PDF read
-  // as one note under the chart. Figure 8 has no note other than its sources, as in the PDF.
-  const units: Readonly<Partial<Record<number, string>>> = {
-    6: [...texts['6'].panels.map((panel) => panel.unit), copy.traffic.cUnit]
-      .filter((one) => one !== '')
-      .join(' · '),
-    7: texts['7'].panels[0]?.unit,
-    9: copy.waves.unit,
-  };
-  const periods: Readonly<Partial<Record<number, string>>> = {
-    9: `${waves.quarters[0]?.quarter ?? ''} – ${waves.end}`,
-  };
+  // The two notes of a figure of the PDF read as one note under the chart. Figure 8 has no note
+  // other than its sources, as in the PDF.
   const notes: Readonly<Partial<Record<number, string>>> = {
     6: `${texts['6'].note} ${texts['6'].noteB}`,
     7: texts['7'].note,
@@ -165,14 +153,7 @@ export function PortsFleetPart({ part }: { readonly part: ReportPart }) {
       const Chart = charts[n];
       if (Chart === undefined) return null;
       return (
-        <Figure
-          key={key}
-          facts={block.figure}
-          note={notes[n] ?? ''}
-          partSlug={part.slug}
-          unit={units[n]}
-          period={periods[n]}
-        >
+        <Figure key={key} facts={block.figure} note={notes[n] ?? ''} partSlug={part.slug}>
           <Chart />
         </Figure>
       );
@@ -308,27 +289,23 @@ interface FigureProps {
   readonly facts: ReportBlock['figure'];
   readonly note: string;
   readonly partSlug: string;
-  /** The period and the unit when the figure facts give none. */
-  readonly period?: string | undefined;
-  readonly unit?: string | undefined;
   readonly children: ReactNode;
 }
 
-/** A figure of the part, wider than the text, in its frame with the unit, the period, the
- * sources and the note. */
-function Figure({ facts, note, partSlug, period, unit, children }: FigureProps) {
+/** A figure of the part, wider than the text, in its frame with the sources and the note. */
+function Figure({ facts, note, partSlug, children }: FigureProps) {
   if (facts === undefined) return null;
   return (
     <Reveal>
       <FigureFrame
         number={facts.number}
         title={facts.title}
-        unit={facts.unit ?? unit}
-        period={facts.period ?? period}
         sources={facts.sources}
         note={note}
         partSlug={partSlug}
         plate
+        // Figure 8 is a narrow chart: its caption stands at its right.
+        side={facts.number === 8}
       >
         {children}
       </FigureFrame>

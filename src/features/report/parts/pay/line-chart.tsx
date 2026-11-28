@@ -180,7 +180,8 @@ export function LineChart({
       ends.push({
         id: one.id,
         y: Math.max(scales.y(last.y) + 4, above + LINE),
-        x: scales.x(last.x) + 8,
+        // At the right edge of the plot: a label at the end of a short line would sit on a longer one.
+        x: right + 8,
         text: `${one.label} ${last.y.toFixed(digits)}`,
         tone: one.tone,
         shown: one.shown ?? true,

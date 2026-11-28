@@ -51,8 +51,6 @@ export function Blocks({ blocks, partSlug }: BlocksProps) {
           key={key}
           number={block.figure.number}
           title={block.figure.title}
-          unit={block.figure.unit}
-          period={block.figure.period}
           sources={block.figure.sources}
           note={figureNotes[figureKey(block.figure.number) ?? '']?.note}
           partSlug={partSlug}
