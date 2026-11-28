@@ -1,18 +1,20 @@
 // The release that the application was built with, read once and held.
 
+import type { SiteManifest } from '@gab/release/site-manifest';
 import type { SiteRelease } from '@gab/release/site-release';
 
 import { readOnce } from './once';
-import { fetchRelease, ReleaseAbsent } from './release-files';
+import { fetchManifest, fetchRelease, ReleaseAbsent } from './release-files';
 
 // The render at the release has no document. Its base is an address that no network serves, and the
 // release command answers it from the folder of the release.
 const origin = (): string =>
   typeof document === 'undefined' ? 'http://release.invalid/' : document.baseURI;
 
-const memory = readOnce<SiteRelease>(() =>
-  fetchRelease(new URL(`${import.meta.env.BASE_URL}release/`, origin())),
-);
+const folder = (): URL => new URL(`${import.meta.env.BASE_URL}release/`, origin());
+
+const memory = readOnce<SiteRelease>(() => fetchRelease(folder()));
+const manifestMemory = readOnce<SiteManifest>(() => fetchManifest(folder()));
 
 export const loadRelease = memory.load;
 
@@ -24,6 +26,17 @@ export const forgetRelease = memory.forget;
 export async function loadReleaseOrNull(): Promise<SiteRelease | null> {
   try {
     return await loadRelease();
+  } catch (cause) {
+    if (cause instanceof ReleaseAbsent) return null;
+    throw cause;
+  }
+}
+
+/** The manifest of the release when the site holds one, and null when it holds none. It fetches
+ * only manifest.json, so a page that shows the manifest does not wait for the files of the record. */
+export async function loadManifestOrNull(): Promise<SiteManifest | null> {
+  try {
+    return await manifestMemory.load();
   } catch (cause) {
     if (cause instanceof ReleaseAbsent) return null;
     throw cause;
