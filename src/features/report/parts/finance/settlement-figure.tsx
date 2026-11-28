@@ -359,7 +359,8 @@ function SettlementChart({ year, still }: { readonly year: number; readonly stil
   const inspect = pointed ?? focused ?? pinned;
   const shown = inspect ?? year;
   return (
-    <div className="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
+    // The large year has a tall line box: the top pad keeps it clear of the title.
+    <div className="grid gap-4 pt-2 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
       <div>
         <YearReadout year={shown} still={still || inspect !== null} />
         <div
@@ -445,8 +446,6 @@ export function SettlementFigure({
     <FigureFrame
       number={figure.number}
       title={figure.title}
-      unit={figure.unit}
-      period={figure.period}
       sources={figure.sources}
       note={figureTexts.figures['9'].note}
       partSlug={partSlug}
