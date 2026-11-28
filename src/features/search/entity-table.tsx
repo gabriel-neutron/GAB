@@ -21,6 +21,8 @@ import {
 
 interface EntityTableProps {
   readonly rows: readonly EntityRow[];
+  /** The rows with every attribute. A download reads them, because `rows` can hold none. */
+  readonly completeRows: () => Promise<readonly EntityRow[]>;
   readonly hrefOf: (entityId: string) => string;
   /** The lines that each saved file holds before its rows: the dataset, the licence, the
    * disclaimer. */
@@ -56,7 +58,17 @@ function save(text: string, name: string, type: string): void {
 
 /** A table of every entity: sort by a header, narrow by text and type, tick rows and save them
  * as CSV or JSON in the browser. */
-export function EntityTable({ rows, hrefOf, heading }: EntityTableProps) {
+export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTableProps) {
+  const [saving, setSaving] = useState(false);
+  // From a release, the complete rows wait for the claims file, so a download can take seconds.
+  const download = async (write: (full: readonly EntityRow[]) => void): Promise<void> => {
+    setSaving(true);
+    try {
+      write((await completeRows()).filter((row) => selected.has(row.id)));
+    } finally {
+      setSaving(false);
+    }
+  };
   const [text, setText] = useState('');
   const [type, setType] = useState<string | null>(null);
   // The entities that cite the most documents come first: the count is in each row already.
@@ -164,13 +176,15 @@ export function EntityTable({ rows, hrefOf, heading }: EntityTableProps) {
         <button
           type="button"
           className={ACTION}
-          disabled={chosen.length === 0}
+          disabled={chosen.length === 0 || saving}
           onClick={() => {
-            save(
-              csvOf(chosen, commonKeys(chosen, Infinity), heading),
-              'selection.csv',
-              'text/csv;charset=utf-8',
-            );
+            void download((full) => {
+              save(
+                csvOf(full, commonKeys(full, Infinity), heading),
+                'selection.csv',
+                'text/csv;charset=utf-8',
+              );
+            });
           }}
         >
           Download selection (CSV)
@@ -178,9 +192,11 @@ export function EntityTable({ rows, hrefOf, heading }: EntityTableProps) {
         <button
           type="button"
           className={ACTION}
-          disabled={chosen.length === 0}
+          disabled={chosen.length === 0 || saving}
           onClick={() => {
-            save(jsonOf(chosen, heading), 'selection.json', 'application/json');
+            void download((full) => {
+              save(jsonOf(full, heading), 'selection.json', 'application/json');
+            });
           }}
         >
           Download selection (JSON)

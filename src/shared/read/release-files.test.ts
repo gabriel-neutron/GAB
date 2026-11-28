@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { siteManifestShape } from '@gab/release/site-manifest';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { fetchManifest, fetchRelease, ReleaseAbsent } from './release-files';
+import { fetchEntities, fetchManifest, fetchRelease, ReleaseAbsent } from './release-files';
 
 const FOLDER = new URL('http://site.test/release/');
 
@@ -17,6 +17,21 @@ const stubFetch = (answer: (path: string) => Response): void => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+test('the read of the entities fetches the manifest and entities.csv, and not the claims', async () => {
+  const asked: string[] = [];
+  stubFetch((path) => {
+    asked.push(path);
+    if (path.endsWith('manifest.json')) return new Response('{}');
+    if (path.endsWith('entities.csv'))
+      return new Response('# preamble\nid,type,label,document_ids\ne1,vessel,ABHRA,doc_a doc_b\n');
+    return new Response('no', { status: 500 });
+  });
+  expect(await fetchEntities(FOLDER)).toEqual([
+    { id: 'e1', type: 'vessel', label: 'ABHRA', documentIds: ['doc_a', 'doc_b'] },
+  ]);
+  expect(asked.sort()).toEqual(['/release/entities.csv', '/release/manifest.json']);
 });
 
 test('a folder with no manifest is an absent release', async () => {
