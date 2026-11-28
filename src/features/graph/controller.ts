@@ -87,8 +87,6 @@ export interface GraphController {
   readonly setVariant: (id: VariantId) => void;
   /** Switches the view. The neighbourhood opens on the selected entity. */
   readonly setPreset: (id: PresetId) => void;
-  /** Opens the neighbourhood of the entity and selects it. */
-  readonly openNeighbourhood: (id: string) => void;
   /** How many steps the neighbourhood takes. */
   readonly setHops: (hops: Hops) => void;
   /** The rail was unfolded or folded. The workspace keeps it, so the next open finds it there. */
@@ -366,6 +364,21 @@ export function mountGraph(
 
   const nodeConsidered = (node: string): boolean =>
     model.graph.hasNode(node) && passesFilter(model.graph.getNodeAttributes(node));
+
+  /** The filter keeps the node, and only the view can leave it out. */
+  const filterKeeps = (node: string): boolean =>
+    model.graph.hasNode(node) &&
+    isShown({ ...model.graph.getNodeAttributes(node), outOfFocus: false }, hidden, showUnplaced);
+
+  // A neighbourhood whose entity the filter hides draws the neighbours of nothing, so the stored
+  // view takes its place.
+  const leaveHiddenAnchor = (): void => {
+    if (preset !== 'neighbourhood' || anchor === null || filterKeeps(anchor)) return;
+    preset = readGraphWorkspace().preset;
+    anchor = null;
+    applyPreset();
+    refitting = true;
+  };
 
   /** A relation of a type that the legend switches off is not drawn, and it joins nothing. */
   const typeShown = (edge: string): boolean =>
@@ -951,16 +964,7 @@ export function mountGraph(
   // A link names an entity on purpose. Where only the view leaves it out, its neighbourhood
   // opens, because a link that opens on nothing drops the evidence in silence. The stored view
   // stays the choice of the reader for the next open.
-  if (
-    selection === null &&
-    restored?.kind === 'entity' &&
-    model.graph.hasNode(restored.id) &&
-    isShown(
-      { ...model.graph.getNodeAttributes(restored.id), outOfFocus: false },
-      hidden,
-      showUnplaced,
-    )
-  ) {
+  if (selection === null && restored?.kind === 'entity' && filterKeeps(restored.id)) {
     preset = 'neighbourhood';
     anchor = restored.id;
     applyPreset();
@@ -1151,13 +1155,7 @@ export function mountGraph(
     if (destroyed) return;
     // A search reaches every entity. One that the view leaves out opens its neighbourhood.
     if (!nodeConsidered(id)) {
-      const attrs = model.graph.hasNode(id) ? model.graph.getNodeAttributes(id) : null;
-      if (
-        attrs?.outOfFocus === true &&
-        isShown({ ...attrs, outOfFocus: false }, hidden, showUnplaced)
-      ) {
-        openNeighbourhood(id);
-      }
+      openNeighbourhood(id);
       return;
     }
     stopRefit();
@@ -1169,7 +1167,7 @@ export function mountGraph(
 
   // The neighbourhood is not stored: with no entity in the address it has nothing to open on.
   const openNeighbourhood = (id: string): void => {
-    if (!model.graph.hasNode(id)) return;
+    if (!filterKeeps(id)) return;
     preset = 'neighbourhood';
     anchor = id;
     applyPreset();
@@ -1347,6 +1345,7 @@ export function mountGraph(
         filter = { hiddenTypes: [...next.hiddenTypes] };
         hidden = new Set(filter.hiddenTypes);
         patchGraphWorkspace({ hiddenTypes: filter.hiddenTypes });
+        leaveHiddenAnchor();
         relayout();
       }
       // **A filter that excludes the selection drops the selection.**
@@ -1379,9 +1378,6 @@ export function mountGraph(
       relayout();
       settle(acceptable(selection));
     },
-    openNeighbourhood: (id) => {
-      if (!destroyed) openNeighbourhood(id);
-    },
     setHops: (next) => {
       if (destroyed || next === hops) return;
       hops = next;
@@ -1405,6 +1401,7 @@ export function mountGraph(
       if (destroyed || show === showUnplaced) return;
       showUnplaced = show;
       patchGraphWorkspace({ showUnplaced });
+      leaveHiddenAnchor();
       relayout();
       settle(acceptable(selection));
     },

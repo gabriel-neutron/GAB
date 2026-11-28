@@ -27,7 +27,11 @@ export function StatusBar({
   return (
     <p
       role="status"
-      className={cn('absolute top-2 left-2 z-10 bg-background px-1 font-mono', CAPTION)}
+      // On a phone the line stops before the layout button at the top right, and wraps.
+      className={cn(
+        'absolute top-2 left-2 z-10 bg-background px-1 font-mono max-md:right-36',
+        CAPTION,
+      )}
     >
       {of(counts.entities, 'entities')} · {of(counts.relations, 'relations')}
       {dust === 0 ? null : ` · ${String(dust)} faint: fewer than 3 links`}
@@ -159,6 +163,7 @@ const captionOf = (view: ViewState): string => {
     return `The neighbourhood of ${view.anchor.label}: ${steps}.`;
   }
   const reading = PRESETS.find(({ id }) => id === view.preset)?.reading ?? '';
+  if (view.groups === 0) return `${reading}. The record holds no entity for this view.`;
   return view.groups === null || view.preset === 'neighbourhood'
     ? `${reading}.`
     : `${reading}. The record links them in ${String(view.groups)} separate groups.`;
@@ -185,8 +190,8 @@ export function PresetSwitch({
   readonly onHops: (hops: Hops) => void;
 }) {
   return (
-    // The status line wraps to two lines on a phone, so the switch stands lower there.
-    <div className="absolute top-12 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col gap-1 md:top-8 md:max-w-md">
+    // The status line wraps to three lines on a phone, so the switch stands lower there.
+    <div className="absolute top-16 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col gap-1 md:top-8 md:max-w-md">
       <div
         role="group"
         aria-label="View"
