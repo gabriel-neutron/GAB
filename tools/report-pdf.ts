@@ -75,7 +75,7 @@ interface Documents {
   readonly sourceDocuments: (
     source: Entry,
     noteIds: Iterable<string>,
-  ) => { id: string; retrievedAt: string }[];
+  ) => { id: string; retrievedAt: string; url: string }[];
 }
 
 const SOURCE = resolve(import.meta.dirname, '../src/features/report/source/report-en.md');
@@ -131,7 +131,8 @@ export async function copies(
         const record =
           latest === undefined
             ? ''
-            : ` <span style="${META}">Accessed ${latest.retrievedAt}; stored ${latest.id}${more}.</span>`;
+            : // The id of the stored copy is a link to the address that it was retrieved from.
+              ` <span style="${META}">Accessed ${latest.retrievedAt}; stored <a href="${escape(latest.url).replace(/"/g, '&quot;')}" style="color: inherit">${latest.id}</a>${more}.</span>`;
         const detail = entry.detail === undefined ? '' : ` ${escape(entry.detail)}.`;
         const at = locators.get(entry.key) ?? [];
         const cited = at.length === 0 ? '' : ` Cited: ${escape(at.join('; '))}.`;
