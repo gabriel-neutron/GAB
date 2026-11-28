@@ -31,7 +31,7 @@ async function manifestOf(folder: URL): Promise<{ text: string; json: unknown }>
     throw new ReleaseAbsent(cause instanceof Error ? cause.message : 'No release manifest.');
   }
   try {
-    return { text, json: JSON.parse(text) as unknown };
+    return { text, json: JSON.parse(text) };
   } catch {
     throw new ReleaseAbsent(
       'The release manifest is not JSON. The host may serve a page in its place.',

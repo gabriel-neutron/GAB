@@ -5,7 +5,7 @@ import { ResearchMethod } from '@/features/report/research-method';
 import { loadManifestOrNull } from '@/shared/read/release-record';
 
 // The About page carries the disclaimer, the counts and the contacts of a release, so the page
-// reads the release whether the read service answers or not.
+// reads the manifest of the release whether the read service answers or not.
 export const Route = createFileRoute('/about')({
   loader: async () => {
     return await loadManifestOrNull();
