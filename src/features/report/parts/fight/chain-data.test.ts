@@ -37,6 +37,12 @@ describe('chain data', () => {
       ['Taiwan', '7.0%'],
     ]);
     expect(placesOfNote('China')[0]?.value).toBeUndefined();
+    // Each named place of the final sellers has a point: the EEU too.
+    expect(placesOfNote('Turkey 6.9, UAE 3.3, EEU 2.0, other 9.3').map((p) => p.name)).toEqual([
+      'Turkey',
+      'UAE',
+      'EEU',
+    ]);
   });
 
   it('gives each stage its document and page', () => {

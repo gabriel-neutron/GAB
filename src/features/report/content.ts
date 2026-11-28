@@ -1459,7 +1459,6 @@ export const figureTexts = {
         lines: ['pays for the', 'imports'],
       },
     ],
-    budgetPath: 'budget path: taxes fill the budget, which orders weapons from Russian factories',
   },
   fig2: {
     events: [
@@ -2039,10 +2038,7 @@ export const ui = {
   part: { nodes: 'Entities in this part' },
   figure: {
     name: 'Figure',
-    unit: 'Unit',
-    period: 'Period',
     sources: 'Sources',
-    note: 'Note',
     pending: 'The chart of this figure comes in a later version of the page.',
   },
   node: {
@@ -2209,12 +2205,9 @@ export const openingUi = {
 export const methodUi = {
   layers: {
     label: 'Layers',
-    unit: 'Diagram, no count',
-    // The period of the three conditions, which is the period of the report.
-    period: '2024-2026',
     open: 'Open the entities of the page data',
     conditions: 'Three conditions of an entity under watch',
-    // The arrows and the budget path show the argument of the report; no edge of the data backs them.
+    // The arrows show the argument of the report; no edge of the data backs them.
     schematic: 'Schematic of the argument of the report, not a measured relation.',
   },
   timeline: {
@@ -2222,7 +2215,6 @@ export const methodUi = {
     // Quoted from the text of the part.
     period: '2024-2026',
     gap: '2015-2021: no event in this figure',
-    unit: 'Event, dated',
     actors: { COAL: 'COALITION', US: 'OFAC' } as Readonly<Partial<Record<string, string>>>,
     cursor: 'Time cursor: event',
     table: 'Events, as a table',
@@ -2237,9 +2229,7 @@ export const payUi = {
   crossingNote: 'Ring: where one line goes below another, between two year-end values.',
   // The mark where a line of the old buyers goes below a line of a new buyer.
   crossing: '{a} below {b}',
-  // The year scrubber of figure 3, the mark of an estimate in its readout, and its data table.
-  year: 'Year',
-  estimated: 'estimate',
+  // The data table of figure 3.
   table: 'Values of all years',
   f4: {
     label: 'Brent price, Urals price and EU price cap, monthly',
@@ -2259,18 +2249,6 @@ export const payUi = {
       },
     ],
     // The slider under the chart: a line that the reader moves. It is not a cap and not a model.
-    whatIf: {
-      title: 'What-if line, not a model',
-      slider: 'What-if line, in $ per barrel',
-      line: 'what-if {v} $',
-      above: 'Urals above the line: {n} of {k} months with a value.',
-      none: 'Urals is above the line in no month.',
-      missing: 'Months with no Urals value: {n}. They stay blank.',
-      table: 'Urals minus the what-if line, each month',
-      month: 'Month',
-      urals: 'Urals ($ per barrel)',
-      gap: 'Urals minus the line ($)',
-    },
   },
 } as const;
 
@@ -2367,7 +2345,6 @@ export const portsFleetUi = {
   },
   waves: {
     regimes: { EU: 'EU', UK: 'UK', OFAC: 'OFAC' },
-    unit: 'tankers',
     filters: 'Regimes shown',
     aTitle: 'a. New designations, by quarter',
     aUnit: 'a tanker designated by two regimes counts twice',
@@ -2432,7 +2409,6 @@ export const fightUi = {
     document: 'Document',
     page: 'p.',
     source: 'Source',
-    unit: 'Unit',
     routesTitle: 'From the manufacturer to the intermediary',
     buyersTitle: 'From the intermediary to the weapon',
     byIntermediary: 'Chains by intermediary',
@@ -2485,52 +2461,10 @@ export const fightUi = {
       'no source found': 'no source found',
     },
   },
-  // The defence plants of the data file on the chain map, with a table of all of them.
-  plants: {
-    title: 'Russian defence plants and integrators by main weapon',
-    unit: 'one point = one plant or integrator',
-    sources:
-      'GAB record: plant positions (stored or approximate) and the result of the check on the EU, UK and US lists; some plants are not checked',
-    mapLabel:
-      'Map of the Russian defence plants and integrators by main weapon; on a wide screen six main plants are named; hollow points are approximate',
-    legend: [
-      ['drone', 'Drones'],
-      ['cruise missile', 'Missiles'],
-      ['guided bomb', 'Guided bombs'],
-      ['armour', 'Armour'],
-      ['aircraft', 'Aircraft'],
-      ['other', 'Other'],
-    ],
-    approximate: 'Hollow: approximate point',
-    table: 'All the plants and integrators, as a table',
-    columns: ['Plant or integrator', 'City', 'Weapon', 'Point', 'EU', 'UK', 'US'],
-    // The words of the data file, for the cells of the table. A word that is not here shows as the file writes it.
-    words: {
-      stored: 'stored position',
-      lead: 'approximate',
-      none: 'not on the map',
-      yes: 'yes',
-      no: 'no',
-      'not checked': 'not checked',
-      'no match by name': 'no match by name',
-      'BIS Entity List (not SDN)': 'BIS Entity List (not SDN)',
-      drone: 'drone',
-      'cruise missile': 'cruise missile',
-      'ballistic missile': 'ballistic missile',
-      'guided bomb': 'guided bomb',
-      armour: 'armour',
-      aircraft: 'aircraft',
-      'air defence': 'air defence',
-      'communications/EW': 'communications, EW',
-      other: 'other',
-    },
-  },
-  noPeriod: 'Not given in the source of the figure',
   // The routes of the components: a figure of the page with no number, because the final text
   // has no such figure. Its notes are the notes of the final text on the teardowns and the lists.
   routes: {
     title: 'Routes of the foreign components of Russian weapons',
-    unit: 'number of chains',
     sources: 'RUSI, CAR, IISS; US and Ukrainian authorities; press[^91][^93].',
   },
 } as const;
@@ -2542,6 +2476,8 @@ export const ownershipUi = {
     links: 'links',
     more: 'Show {n} more',
     fewer: 'Show fewer',
+    fullScreen: 'Full screen',
+    exitFullScreen: 'Exit full screen',
     table: 'All the links of figure 12, as a table',
     rows: '{n} rows',
     columns: {
@@ -2550,46 +2486,6 @@ export const ownershipUi = {
       share: 'Share',
       owned: 'Owned',
       state: 'State',
-    },
-  },
-  // The owners map: a figure of the page with no number, because the final text has no such
-  // figure. Each site comes from a committed join that a reviewer checks against the record.
-  owners: {
-    title: 'Who holds the sites on the map',
-    unit: 'one point = one site',
-    sources: 'GAB record: the documents of each row, in the table.',
-    checked: 'checked against the record on {date}',
-    // The day of a share in the record, after the share.
-    asOf: 'on {date}',
-    // A row whose holding the controllers data (controllers.csv) does not have in the layer of the
-    // site. Figure 12 does not make this test.
-    outsideFigure:
-      'The controllers data of the map has no entity of this layer under this holding; the record documents this holder.',
-    mapLabel: 'Map of the sites of the report, by the controller of their holder',
-    table: 'The sites of the map, as a table',
-    rows: '{n} rows',
-    columns: {
-      site: 'Site',
-      holder: 'Holder',
-      relation: 'Relation',
-      controller: 'Controller',
-      documents: 'Documents',
-    },
-    relations: {
-      owns: 'owns',
-      owns_majority: 'owns the majority of',
-      owns_operator: 'owns the operator of',
-      operates: 'operates',
-    },
-    // The controller classes and holdings of controllers.csv that the map uses.
-    labels: {
-      'Russian federal state': 'Russian federal state',
-      'Private shareholders': 'Private shareholders',
-      Transneft: 'Transneft',
-      Rosneft: 'Rosneft',
-      Rostec: 'Rostec',
-      'Other holdings': 'Other holdings',
-      'Named persons': 'Named persons',
     },
   },
 } as const;
