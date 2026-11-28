@@ -305,12 +305,16 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
   const keepNext = (el: Element): boolean =>
     isHeading(el) || (el.tagName === 'FIGURE' && getComputedStyle(el).float !== 'none');
 
-  // The head and the tail of a paragraph, cut at the start of a line.
+  // The head and the tail of a paragraph, cut at the start of a line. The two halves of one cut
+  // carry the same number.
+  let cuts = 0;
   const cut = (
     p: HTMLElement,
     at: { node: Text; offset: number },
   ): { head: HTMLElement; tail: HTMLElement } => {
     const index = textNodes(p).indexOf(at.node);
+    cuts += 1;
+    const id = String(cuts);
     const copy = (keepTail: boolean): HTMLElement => {
       const c = p.cloneNode(true) as HTMLElement;
       const node = textNodes(c)[index];
@@ -323,7 +327,7 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
         range.setEnd(c, c.childNodes.length);
       }
       range.deleteContents();
-      c.setAttribute('data-cut', '');
+      c.setAttribute('data-cut', id);
       return c;
     };
     const head = copy(false);
@@ -511,6 +515,10 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
       best = { m: 1, gap: 0 };
     }
     put(best.m, best.split);
+    // A page that ends at a break has served it: the block starts the next page with no new break,
+    // also when a figure of this page goes before it.
+    const next = blocks[best.m];
+    if (!best.split && next?.dataset['break'] !== undefined) delete next.dataset['break'];
     blocks = Array.from(nextBody.children) as HTMLElement[];
   };
 
@@ -768,7 +776,8 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
     if (!column) continue;
     for (const el of Array.from(bodyOf(column).children)) {
       const last = el.previousElementSibling;
-      if (last?.hasAttribute('data-cut') && el.hasAttribute('data-cut') && goesOn(last, el)) {
+      const cutOf = last?.getAttribute('data-cut') ?? '';
+      if (last && cutOf !== '' && cutOf === el.getAttribute('data-cut')) {
         last.append(' ', ...Array.from(el.childNodes));
         el.remove();
       }
