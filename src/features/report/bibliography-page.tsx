@@ -68,7 +68,15 @@ export function BibliographyPage() {
                     {accessed === undefined ? null : (
                       <span className={META}>
                         {ui.bibliography.accessed} {accessed} · {ui.bibliography.stored}{' '}
-                        {documents.map((one) => one.id).join(', ')}
+                        {documents.map((one, index) => (
+                          <span key={one.id}>
+                            {index === 0 ? '' : ', '}
+                            {/* The id of a stored copy goes to the address that it was retrieved from. */}
+                            <a href={one.url} rel="noreferrer" className="underline">
+                              {one.id}
+                            </a>
+                          </span>
+                        ))}
                       </span>
                     )}
                   </li>
