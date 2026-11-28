@@ -3,10 +3,10 @@ import { motion, useInView } from 'motion/react';
 import { useContent } from '../../use-content';
 import { useDataName } from './chain-panels';
 import { cn } from '@/shared/lib/utils';
+import { reportGraph } from '../../report-graph';
 import { useReport } from '../../use-report';
 import type { Arc, Place, Tone } from './chain-data';
 import { fitCrop, placeLabels, ringHolds } from './layouts';
-import { GLYPH, type PlantMark } from './plants-data';
 import { useReduceMotion } from '../../reduced-motion';
 
 interface Site {
@@ -26,14 +26,12 @@ interface Crop {
 // Equirectangular, one unit for one degree: the boxes the map must hold. The map widens each box
 // to fill its frame, up to a cap of latitudes. The world box is the band of the routes, from the
 // Atlantic to the Pacific: the United States is past its west edge and shows as an edge marker.
-// The Russia box holds the sites, with room around them for their numbers. The plants box holds
-// the defence plants, from the Baltic to the Pacific.
+// The Russia box holds the sites, with room around them for their numbers.
 export const CROPS = {
   world: { west: -20, east: 135, south: 2, north: 70 },
   russia: { west: 26, east: 70, south: 50, north: 62 },
-  plants: { west: 28, east: 140, south: 47, north: 67 },
 } as const satisfies Record<string, Crop>;
-const MAX_LAT = { world: 80, russia: 60, plants: 44 } as const;
+const MAX_LAT = { world: 80, russia: 60 } as const;
 // On a phone the world box narrows to the corridor from Europe to the Pacific, with more latitudes,
 // so that the map is taller and its labels have room.
 const CORRIDOR: Crop = { west: -8, east: 124, south: 2, north: 66 };
@@ -48,10 +46,6 @@ interface ChainMapProps {
   readonly lit: boolean;
   /** The sites to draw; an empty list hides them. */
   readonly sites: readonly Site[];
-  /** The defence plants to draw, by main weapon. They enter once, from west to east. */
-  readonly plants?: readonly PlantMark[] | undefined;
-  /** The name of the map for a screen reader. */
-  readonly label?: string | undefined;
 }
 
 interface Land {
@@ -130,26 +124,15 @@ const URALS = [
 const URALS_TOP = URALS[URALS.length - 1] ?? [0, 0];
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const spanOf = (crop: Crop) => crop.east - crop.west;
 // The gap in pixels between an edge marker and the edge of the map.
 const EDGE_INSET = 8;
 
 /** The map of the chain story: the land as a grid of dots with Russia in stronger ink, the places
  * of the step in view with their labels on leader lines, the routes figure, the sites of
- * the Fight layer, each with its number on a short leader, and the defence plants by main weapon. The map fills its
- * frame; it loads the land only near the view. */
-export function ChainMap({
-  crop: cropName,
-  places,
-  arcs,
-  lit,
-  sites,
-  plants = [],
-  label,
-}: ChainMapProps) {
+ * the Fight layer, each with its number on a short leader. The map fills its frame; it loads the land only near the view. */
+export function ChainMap({ crop: cropName, places, arcs, lit, sites }: ChainMapProps) {
   const frame = useRef<HTMLDivElement>(null);
   const near = useInView(frame, { once: true, margin: '600px 0px' });
-  const seen = useInView(frame, { once: true, amount: 0.4 });
   const [land, setLand] = useState<Land | undefined>(undefined);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const dots = useId();
@@ -205,12 +188,9 @@ export function ChainMap({
   // A route shows only when the step names both of its ends, so no route ends in empty land.
   const named = new Set(places.map((place) => place.name));
   const shown = arcs.filter((arc) => lit || (named.has(arc.from.name) && named.has(arc.to.name)));
-  // On a phone the plants sit too close for their labels: the map shows the points only, and the
-  // table under the map names each plant.
-  const labelled = cropName === 'plants' && size.w < 480 ? [] : places;
   // Places on one point share one label: "EU 12% / Europe".
   const merged = new Map<string, { place: Place; text: string }>();
-  for (const place of labelled) {
+  for (const place of places) {
     const at = `${String(place.lon)},${String(place.lat)}`;
     const text = `${say(place.name)}${place.value === undefined ? '' : ` ${place.value}`}`;
     const held = merged.get(at);
@@ -323,7 +303,7 @@ export function ChainMap({
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2" style={{ height }}>
         <svg
           role="img"
-          aria-label={label ?? fightUi.chain.mapLabel}
+          aria-label={fightUi.chain.mapLabel}
           viewBox={`${String(crop.west)} ${String(-crop.north)} ${String(spanX)} ${String(spanY)}`}
           preserveAspectRatio="none"
           className="absolute inset-0 size-full"
@@ -439,34 +419,6 @@ export function ChainMap({
               className="stroke-signal/60"
             />
           ))}
-          {plants.map((plant) => (
-            <g
-              key={plant.name}
-              data-plant={plant.name}
-              transform={`translate(${String(x(plant.lon))},${String(y(plant.lat))})`}
-            >
-              <motion.g
-                initial={reduce ? false : { opacity: 0, scale: 0 }}
-                animate={seen || reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-                transition={{
-                  duration: 0.35,
-                  ease: [0.16, 1, 0.3, 1],
-                  delay: ((plant.lon - CROPS.plants.west) / spanOf(CROPS.plants)) * 0.8,
-                }}
-                className={
-                  plant.approximate
-                    ? 'fill-background stroke-foreground'
-                    : 'fill-foreground stroke-background'
-                }
-              >
-                {GLYPH[plant.glyph] === undefined ? (
-                  <circle r={3} />
-                ) : (
-                  <path d={GLYPH[plant.glyph]} />
-                )}
-              </motion.g>
-            </g>
-          ))}
         </svg>
         {russia ? (
           <span
@@ -500,6 +452,7 @@ export function ChainMap({
             style={{ left: x(site.lon), top: y(site.lat) }}
           >
             <span className="size-2.5 rotate-45 border border-signal bg-background group-hover:bg-signal" />
+            <SitePreview id={site.id} />
           </button>
         ))}
         {terminal === null ? null : (
@@ -557,5 +510,23 @@ export function ChainMap({
         ))}
       </div>
     </div>
+  );
+}
+
+/** The short card of a site on hover or keyboard focus, so the reader sees the entity before a
+ * click opens its panel. The label of the button already names the site to a screen reader. */
+function SitePreview({ id }: { readonly id: string }) {
+  const node = reportGraph.node(id);
+  if (node === undefined) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-full left-1/2 z-20 hidden w-60 -translate-x-1/2 border border-border bg-background p-2 text-left group-hover:block group-focus-visible:block"
+    >
+      <span className="block text-report-small text-foreground">{node.name}</span>
+      <span className="mt-1 block font-mono text-report-label text-label uppercase">
+        {node.country === '' ? node.type : `${node.type} · ${node.country}`}
+      </span>
+    </span>
   );
 }

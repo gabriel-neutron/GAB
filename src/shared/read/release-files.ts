@@ -2,6 +2,7 @@
 // the files lives in `@gab/release`, and the writer of the release uses the same one.
 
 import { siteManifestShape, type SiteManifest } from '@gab/release/site-manifest';
+import { readReleaseRows } from '@gab/release/release-table';
 import { readSiteRelease, type SiteRelease } from '@gab/release/site-release';
 import { z } from 'zod';
 
@@ -45,6 +46,28 @@ export async function fetchManifest(folder: URL): Promise<SiteManifest> {
   const read = siteManifestShape.safeParse((await manifestOf(folder)).json);
   if (!read.success) throw new Error('The release manifest is not the manifest of a release.');
   return read.data;
+}
+
+/** One row of entities.csv: what a list of the entities shows. */
+export interface ReleaseEntity {
+  readonly id: string;
+  readonly type: string;
+  readonly label: string;
+  readonly documentIds: readonly string[];
+}
+
+/** Reads only entities.csv of the release at `folder`. The claims file is large, and a list of
+ * the entities does not need it. */
+export async function fetchEntities(folder: URL): Promise<readonly ReleaseEntity[]> {
+  const [, text] = await Promise.all([manifestOf(folder), textOf(new URL('entities.csv', folder))]);
+  return readReleaseRows('entities.csv', text, ['id', 'type', 'label', 'document_ids']).map(
+    (row) => ({
+      id: row['id'] ?? '',
+      type: row['type'] ?? '',
+      label: row['label'] ?? '',
+      documentIds: (row['document_ids'] ?? '').split(' ').filter((id) => id !== ''),
+    }),
+  );
 }
 
 /** Reads the release at `folder`: its manifest, then each file that the manifest lists. */

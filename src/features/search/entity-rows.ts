@@ -41,6 +41,25 @@ export const rowsOf = (entities: readonly Entity[]): readonly EntityRow[] =>
     ),
   }));
 
+/** The rows of entities.csv, with no attribute: the attributes are in the claims file. The count
+ * of documents can be lower than on the page of the entity, which adds the documents of its
+ * claims. */
+export const rowsOfRelease = (
+  entities: readonly {
+    readonly id: string;
+    readonly type: string;
+    readonly label: string;
+    readonly documentIds: readonly string[];
+  }[],
+): readonly EntityRow[] =>
+  entities.map((one) => ({
+    id: one.id,
+    label: one.label,
+    type: one.type,
+    sources: new Set(one.documentIds).size,
+    values: {},
+  }));
+
 /** The keys that most rows state, most common first. */
 export function commonKeys(
   rows: readonly EntityRow[],

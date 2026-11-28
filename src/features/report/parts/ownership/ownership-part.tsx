@@ -7,7 +7,6 @@ import { layout } from '../../primitives/layout';
 import { Reveal } from '../../primitives/reveal';
 import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
-import { OwnersMap } from './owners-map';
 import { OwnershipFigure } from './ownership-figure';
 
 // One body size for all the text of the part. A node reference keeps a thin dotted underline.
@@ -53,20 +52,11 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
             <FigureFrame
               number={block.figure.number}
               title={block.figure.title}
-              unit={block.figure.unit}
-              period={block.figure.period}
               sources={block.figure.sources}
               note={figureTexts.figures['12'].note}
               partSlug={part.slug}
             >
               <OwnershipFigure />
-            </FigureFrame>
-            <FigureFrame
-              title={ownershipUi.owners.title}
-              unit={ownershipUi.owners.unit}
-              sources={ownershipUi.owners.sources}
-            >
-              <OwnersMap />
             </FigureFrame>
           </div>
         </div>,

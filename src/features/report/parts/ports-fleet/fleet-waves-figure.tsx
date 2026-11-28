@@ -85,7 +85,7 @@ export function FleetWavesFigure() {
               <div
                 key={one.quarter}
                 className={cn(
-                  'relative flex h-full flex-1 flex-col-reverse',
+                  'group relative flex h-full flex-1 flex-col-reverse',
                   // A partial quarter: a dashed frame and paler bars, named in the line below.
                   one.partial &&
                     'outline-1 -outline-offset-1 outline-foreground outline-dashed [&>span]:opacity-50',
@@ -98,6 +98,19 @@ export function FleetWavesFigure() {
                     style={{ height: `${String((one.values[regime] / TOP) * 100)}%` }}
                   />
                 ))}
+                {/* Hover: the counts of the quarter. The values table gives them to a screen
+                    reader. A div, so the fade of a partial quarter leaves it whole. */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 border border-border bg-background px-2 py-1 font-mono text-report-label whitespace-nowrap tabular-nums group-hover:block"
+                >
+                  <span className="block text-label">{one.quarter}</span>
+                  {visible.map((regime) => (
+                    <span key={regime} className="block">
+                      {`${copy.regimes[regime]} ${number.format(one.values[regime])}`}
+                    </span>
+                  ))}
+                </div>
                 {one.quarter.endsWith('Q1') ? (
                   <span
                     aria-hidden="true"
