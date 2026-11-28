@@ -11,6 +11,7 @@ import {
   recordOf,
   STAMP,
   stampOf,
+  withEntityLinks,
   withReferences,
 } from './report-pdf.ts';
 import { citeText, entries, noteText } from '../src/features/report/bibliography.ts';
@@ -105,6 +106,22 @@ describe('report PDF', () => {
     // The pages print the notes in the order of their calls, which a figure can change.
     expect(rows.map(([, text = '']) => plain(text)).sort()).toEqual([...shorts].sort());
     expect(html).not.toContain('{{bibliography}}');
+  });
+
+  it('links the first mention of an entity in a paragraph, the longest words first', () => {
+    const entities = [
+      { label: 'VTB Shanghai', href: 'https://site.test/entity/2' },
+      { label: 'VTB', href: 'https://site.test/entity/1' },
+    ];
+    const page =
+      '<h2>VTB</h2><figure><p>VTB</p></figure><p>At VTB Shanghai and VTB, then VTB.</p><p>XVTB <a href="#x">VTB</a></p>';
+    const linked = withEntityLinks(page, entities);
+    // A heading, a figure and a link stay as they are; a second mention has no link.
+    expect(linked).toContain('<h2>VTB</h2><figure><p>VTB</p></figure>');
+    expect(linked).toMatch(
+      /<p>At <a href="https:\/\/site\.test\/entity\/2"[^>]*>VTB Shanghai<\/a> and <a href="https:\/\/site\.test\/entity\/1"[^>]*>VTB<\/a>, then VTB\.<\/p>/,
+    );
+    expect(linked).toContain('<p>XVTB <a href="#x">VTB</a></p>');
   });
 
   it('moves the reference before the punctuation of the call, and drops the call of a figure note', () => {
