@@ -1,6 +1,9 @@
 // The force run, off the main thread. The page sends the nodes, their places and the weighted
-// links, and the worker answers with the places about 2 times each second, until the picture
-// settles. A new `run` or a `stop` ends the run in progress.
+// links, and the worker answers two times: after the first slice of the run, so the picture
+// leaves its start at once, and with the places where the picture settles. A new `run` or a
+// `stop` ends the run in progress.
+// Departure: each answer makes the page process every node again, a task of 150 to 300 ms at
+// 5000 nodes. An answer at each slice held the picture in motion and made a pan lag while it ran.
 
 import Graph from 'graphology';
 import forceAtlas2 from 'graphology-layout-forceatlas2';
@@ -27,9 +30,10 @@ export interface OutMessage {
   readonly done: boolean;
 }
 
-// Iterations for each batch, and the time that batches may take before the worker posts.
+// Iterations for each batch, and the time that batches may take before the worker yields, so a
+// `stop` or a new `run` that waits in the queue is read.
 const STEP = 6;
-const POST_EVERY_MS = 400;
+const YIELD_EVERY_MS = 400;
 // The run stops after this many batches, settled or not, so a graph that never rests still ends.
 const MAX_BATCHES = 80;
 // The run stops when the mean move of a node in one batch falls under this share of the picture.
@@ -51,6 +55,7 @@ function run(message: RunMessage): void {
   const settings = { ...forces, edgeWeightInfluence: 1, barnesHutOptimize: true, slowDown: 4 };
   const out = new Float64Array(places);
   let batches = 0;
+  let first = true;
 
   const loop = (): void => {
     if (current !== id) return;
@@ -71,11 +76,18 @@ function run(message: RunMessage): void {
       }
       batches += 1;
       settled = travel / Math.max(count, 1) / reach < SETTLED;
-    } while (!settled && batches < MAX_BATCHES && performance.now() - started < POST_EVERY_MS);
-    const done = settled || batches >= MAX_BATCHES;
-    const reply: OutMessage = { id, places: new Float64Array(out), done };
-    self.postMessage(reply, { transfer: [reply.places.buffer] });
-    if (!done) setTimeout(loop, 0);
+    } while (!settled && batches < MAX_BATCHES && performance.now() - started < YIELD_EVERY_MS);
+    if (!settled && batches < MAX_BATCHES) {
+      if (first) {
+        const early: OutMessage = { id, places: new Float64Array(out), done: false };
+        self.postMessage(early, { transfer: [early.places.buffer] });
+      }
+      first = false;
+      setTimeout(loop, 0);
+      return;
+    }
+    const reply: OutMessage = { id, places: out, done: true };
+    self.postMessage(reply, { transfer: [out.buffer] });
   };
   loop();
 }

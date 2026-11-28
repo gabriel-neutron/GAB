@@ -1,5 +1,5 @@
 // The live layout. A worker runs ForceAtlas2 for the shown nodes, so the page keeps its frame
-// rate on 3000 nodes, and the page paints each answer of the worker, until the picture settles.
+// rate on 3000 nodes, and the page paints each of the two answers of the worker.
 
 import type { LayoutInput } from './layout-weights';
 import type { InMessage, OutMessage } from './layout-worker';

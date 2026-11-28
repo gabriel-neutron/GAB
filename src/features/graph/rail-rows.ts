@@ -80,8 +80,12 @@ export function deriveRailRows(
       label: model.labelOfType(type),
       initial: model.labelOfType(type).slice(0, 1).toUpperCase(),
       count,
-      share: total === 0 ? 0 : count / total,
-      figure: `${String(count)} of ${String(total)}${filtering ? ' match' : ''}`,
+      // No `share`: the rail then shows the figure in words, as the legend showed the counts.
+      // A figure equal to the whole type is said once: "2979 of 2979" doubles the figure.
+      figure:
+        !filtering && count === total
+          ? String(total)
+          : `${String(count)} of ${String(total)}${filtering ? ' match' : ''}`,
       on,
       open: openTypes.includes(type),
       // The row states the consequence of the switch in words. The word reaches a
