@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { SiteManifest } from '@gab/release/site-manifest';
 
@@ -13,6 +14,8 @@ import { typeLabel } from '@/shared/type-label';
 export interface MethodPageProps {
   /** Null when the site holds no release: the page carries the data of a release. */
   readonly manifest: SiteManifest | null;
+  /** Annex A of the report, the research method: the route gives it from the report feature. */
+  readonly research?: ReactNode;
 }
 
 const PROSE = 'max-w-[64ch] text-body';
@@ -22,6 +25,7 @@ const SECTIONS = [
   { id: 'labels', title: 'What the labels mean' },
   { id: 'errors', title: 'Report an error' },
   { id: 'licence', title: 'Licence and citation' },
+  { id: 'annex-a', title: 'Annex A. Research method' },
 ] as const;
 
 const LICENCES = [
@@ -34,8 +38,9 @@ const LICENCES = [
 ] as const;
 
 /** The About page: what the dataset is, what its labels mean, how to report an error, and the
- * licence with the way to cite it. Every count, date and address comes from the release. */
-export function MethodPage({ manifest }: MethodPageProps) {
+ * licence with the way to cite it,
+ * and Annex A of the report: the research method. Every count, date and address comes from the release. */
+export function MethodPage({ manifest, research }: MethodPageProps) {
   if (manifest === null)
     return (
       <ReadingPage grid>
@@ -43,6 +48,7 @@ export function MethodPage({ manifest }: MethodPageProps) {
         <p className="text-muted-foreground">
           This site holds no release, and the About page comes with a release.
         </p>
+        {research}
       </ReadingPage>
     );
   const { coverage } = manifest;
@@ -65,7 +71,11 @@ export function MethodPage({ manifest }: MethodPageProps) {
       <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[12rem_minmax(0,1fr)]">
         <nav aria-label="On this page" className="lg:sticky lg:top-4 lg:self-start">
           <ul className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
-            {SECTIONS.filter((one) => one.id !== 'dataset' || coverage !== null).map((one) => (
+            {SECTIONS.filter(
+              (one) =>
+                (one.id !== 'dataset' || coverage !== null) &&
+                (one.id !== 'annex-a' || research !== undefined),
+            ).map((one) => (
               <li key={one.id}>
                 <a href={`#${one.id}`} className={READING_LINK}>
                   {one.title}
@@ -166,6 +176,8 @@ export function MethodPage({ manifest }: MethodPageProps) {
               identifier as in the linked data file.
             </p>
           </PageSection>
+
+          {research}
         </div>
       </div>
     </ReadingPage>
