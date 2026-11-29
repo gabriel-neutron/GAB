@@ -46,6 +46,11 @@ the worker serves what the files lack:
 `APP_SEGMENTS` in `tools/edge/pages.ts` lists the pages of the application. A test compares the
 list with `src/routes/`, so add a route and the test tells you to change the list.
 
+## The memory of the build
+
+The build reads the whole release to write the claim shards. The default memory limit of
+Node.js is too small for this, so the `build` script of `package.json` raises it.
+
 ## What the operator sets
 
 - The two contacts of the release manifest. `contacts.reportError` is the address that receives
