@@ -327,3 +327,36 @@ test('the time of the read is set by a read, kept by a held answer and changed b
     vi.useRealTimers();
   }
 });
+
+test('the graph reads the columns it draws from the service, and no document or map', async () => {
+  const { loadGraphCorpus } = await import('./corpus');
+
+  const graph = await loadGraphCorpus();
+
+  const asked = stub.mock.calls.map(([input]) => `${input.pathname.slice(1)}${input.search}`);
+  expect(asked.sort()).toStrictEqual(
+    [
+      'entity?select=id%2Ctype%2Clabel',
+      'proposal?status=eq.pending',
+      'relation?select=id%2Ctype%2Csrc_kind%2Csrc_id%2Cdst_kind%2Cdst_id',
+      VOCABULARY,
+    ].sort(),
+  );
+  expect(graph.entities.map((one) => one.label)).toStrictEqual([NORTHERN.label]);
+  expect(graph.relations.map((one) => one.id)).toStrictEqual([RELATION_ROW.id]);
+  expect(graph.proposals.map((one) => one.id)).toStrictEqual([PROPOSAL_ROW.id]);
+});
+
+test('the graph of a release fetches no claims file', async () => {
+  serviceDown = true;
+  const { loadGraphCorpus } = await import('./corpus');
+
+  const graph = await loadGraphCorpus();
+
+  expect(graph.entities.length).toBeGreaterThan(0);
+  expect(viewsRead().filter((view) => view.startsWith('release/'))).toStrictEqual([
+    'release/entities.csv',
+    'release/manifest.json',
+    'release/relations.csv',
+  ]);
+});

@@ -70,6 +70,26 @@ export async function fetchEntities(folder: URL): Promise<readonly ReleaseEntity
   );
 }
 
+/** One row of relations.csv: the two ends and the type, which is what the graph draws. */
+export interface ReleaseRelation {
+  readonly id: string;
+  readonly type: string;
+  readonly fromId: string;
+  readonly toId: string;
+}
+
+/** Reads only relations.csv of the release at `folder`. The caller reads the manifest, through
+ * `fetchEntities`, so an absent release is found one time. */
+export async function fetchRelations(folder: URL): Promise<readonly ReleaseRelation[]> {
+  const text = await textOf(new URL('relations.csv', folder));
+  return readReleaseRows('relations.csv', text, ['id', 'type', 'from_id', 'to_id']).map((row) => ({
+    id: row['id'] ?? '',
+    type: row['type'] ?? '',
+    fromId: row['from_id'] ?? '',
+    toId: row['to_id'] ?? '',
+  }));
+}
+
 /** Reads the release at `folder`: its manifest, then each file that the manifest lists. */
 export async function fetchRelease(folder: URL): Promise<SiteRelease> {
   const { text: manifest, json } = await manifestOf(folder);

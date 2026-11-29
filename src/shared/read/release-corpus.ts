@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { toDomain } from './map';
 import type { Corpus, RelationTypeVocabulary } from './model';
+import type { ReleaseEntity, ReleaseRelation } from './release-files';
 
 type Cited = Extract<SiteClaim, { kind: 'attribute' }>;
 
@@ -147,6 +148,51 @@ export function corpusFromRelease(
         parent_id: null,
       }),
     ),
+    relationTypes,
+  };
+}
+
+/** The corpus that the graph draws, from the rows of entities.csv and relations.csv, or the same
+ * columns of the service. Departure: it holds no attribute, no source, no document and no date,
+ * because the canvas reads none of them, and the claims file that gives them is the largest file
+ * of the release. A panel reads the whole corpus. */
+export function graphCorpusOf(
+  entities: readonly ReleaseEntity[],
+  relations: readonly ReleaseRelation[],
+  relationTypes: RelationTypeVocabulary,
+): Corpus {
+  return {
+    documents: [],
+    entities: entities.map((one) =>
+      toDomain.entity({
+        id: one.id,
+        type: one.type,
+        proposed_type: null,
+        label: one.label,
+        geom: null,
+        attrs: {},
+        sources: [],
+        promoted_from: '',
+      }),
+    ),
+    relations: relations.map((one) =>
+      toDomain.relation({
+        id: one.id,
+        type: one.type,
+        proposed_type: null,
+        src_kind: 'entity',
+        src_id: one.fromId,
+        dst_kind: 'entity',
+        dst_id: one.toId,
+        valid_from: null,
+        valid_to: null,
+        attrs: {},
+        sources: [],
+        promoted_from: '',
+      }),
+    ),
+    proposals: [],
+    positions: [],
     relationTypes,
   };
 }
