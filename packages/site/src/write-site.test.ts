@@ -95,16 +95,12 @@ describe.each([
   test('the pages of the site have their text, and a title, outside any script', () => {
     const { page } = site();
     const expected: readonly (readonly [string, string, string])[] = [
-      [
-        'index.html',
-        'The report is in final review',
-        'The nodes that sustain Russia’s war in 2026 · GAB',
-      ],
-      ['bibliography/index.html', 'The report is in final review', 'Report bibliography · GAB'],
+      ['index.html', 'The problem.', 'The entities that sustain Russia’s war in 2026 · GAB'],
+      ['bibliography/index.html', 'Bibliography', 'Report bibliography · GAB'],
       ['nodes/index.html', 'The labels', 'GAB dataset: release overview'],
       ['map/index.html', 'Map', 'Map · GAB dataset'],
       ['downloads/index.html', 'SHA-256 checksum', 'Downloads · GAB dataset'],
-      ['method/index.html', 'What the labels mean', 'About · GAB dataset'],
+      ['about/index.html', 'What the labels mean', 'About · GAB dataset'],
       ['exports/index.html', 'Russian exports', 'Exports · GAB dataset'],
       ['glossary/index.html', 'point of view of the project', 'Glossary · GAB dataset'],
       ['help/index.html', 'How the facts are checked', 'Help · GAB dataset'],
@@ -145,9 +141,9 @@ describe.each([
       );
   });
 
-  test('the graph and the search open the shell, with no text of a record', () => {
+  test('the graph and the data page open the shell, with no text of a record', () => {
     const { release, page } = site();
-    for (const folder of ['graph', 'search']) {
+    for (const folder of ['graph', 'data']) {
       const html = page(`${folder}/index.html`);
       expect(html).toContain('<div id="root"></div>');
       expect(html).toContain('type="module"');
@@ -197,7 +193,7 @@ describe.each([
     const xml = readFileSync(join(root, 'sitemap.xml'), 'utf8');
     const listed = [...xml.matchAll(/<loc>([^<]*)<\/loc>/gu)].map((one) => one[1]);
     const merged = [...release.aliases.keys()].filter((one) => !release.entityById.has(one));
-    const hidden = new Set(['graph', 'search', ...merged.map((one) => `entity/${one}`)]);
+    const hidden = new Set(['graph', 'data', ...merged.map((one) => `entity/${one}`)]);
     const expected = pagesOf(root)
       .map((one) => one.slice(0, -'index.html'.length).replace(/\/$/u, ''))
       .filter(
@@ -209,33 +205,19 @@ describe.each([
       .map((folder) => (folder === '' ? SITE : `${SITE}${folder}/`));
     expect(listed.sort()).toStrictEqual(expected.sort());
     expect(listed).toHaveLength(
-      12 + release.entities.length + release.vesselsByImo.size + release.claims.length,
+      10 + release.entities.length + release.vesselsByImo.size + release.claims.length,
     );
     expect(xml).toContain(`<lastmod>${release.manifest.date}</lastmod>`);
     expect(listed).toContain(`${SITE}ai-use/`);
   });
 
-  test('the report and its notes hold their language and link their twin in the other language', () => {
+  test('each page holds its language and links no other language', () => {
     const { page } = site();
-    const twins = [
-      ['', 'fr/'],
-      ['bibliography/', 'fr/bibliography/'],
-    ] as const;
-    for (const [en, fr] of twins)
-      for (const [folder, lang] of [
-        [en, 'en'],
-        [fr, 'fr'],
-      ] as const) {
-        const html = page(`${folder}index.html`);
-        expect(html).toContain(`<html lang="${lang}"`);
-        expect(html).toContain(`<link rel="alternate" hreflang="en" href="${SITE}${en}" />`);
-        expect(html).toContain(`<link rel="alternate" hreflang="fr" href="${SITE}${fr}" />`);
-        expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${SITE}${en}" />`);
-      }
-    expect(textOf(page('fr/index.html'))).toContain('Le rapport est en relecture finale');
-    expect(page('fr/index.html')).toContain('<title>Les nœuds qui soutiennent');
-    expect(page('help/index.html')).toContain('<html lang="en"');
-    expect(page('help/index.html')).not.toContain('hreflang');
+    for (const folder of ['', 'bibliography/', 'help/']) {
+      const html = page(`${folder}index.html`);
+      expect(html).toContain('<html lang="en"');
+      expect(html).not.toContain('hreflang');
+    }
   });
 
   test('robots.txt blocks no file, names the sitemap and gives the same AI policy as the AI page', () => {
@@ -298,7 +280,7 @@ describe.each([
 
   test('a page with no data, or a page that sends the reader on, is marked noindex', () => {
     const { release, page } = site();
-    for (const file of ['graph/index.html', 'search/index.html', entityPage(ABSORBED)])
+    for (const file of ['graph/index.html', 'data/index.html', entityPage(ABSORBED)])
       expect(page(file)).toContain('<meta name="robots" content="noindex, follow" />');
     for (const relation of release.relations)
       if (release.claimById.has(relation.id))

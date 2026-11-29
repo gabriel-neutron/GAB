@@ -113,6 +113,7 @@ const rowsOf = (view: string): readonly unknown[] => {
   if (view === 'entity') return entityRows;
   if (view === 'relation') return [RELATION_ROW];
   if (view === 'relation_type') return [RELATION_TYPE_ROW];
+  if (view === 'document_provider') return [{ id: 'p1', name: 'Provider one', licence: 'CC-BY' }];
   // The view answers for every entity, so its rows follow the entity rows of the moment.
   if (view === 'full_map') return entityRows.map((row) => placedAt(row));
   return [PROPOSAL_ROW];
@@ -278,6 +279,21 @@ test('a service that comes back is read again after a refresh', async () => {
   expect(seen[0]?.entities.map((entity) => entity.label)).toStrictEqual(['MV Northern Ledger']);
 });
 
+test('a service that comes back gives its providers after a refresh', async () => {
+  serviceDown = true;
+  const { loadCorpus, refreshCorpus } = await import('./corpus');
+  const { loadProviders } = await import('./providers');
+  await loadCorpus();
+  expect(await loadProviders()).toStrictEqual([]);
+
+  serviceDown = false;
+  await refreshCorpus(async () => {
+    await loadCorpus();
+  });
+
+  expect((await loadProviders()).map((one) => one.name)).toStrictEqual(['Provider one']);
+});
+
 test('with the service down, the history of decided acts is empty and does not fail', async () => {
   serviceDown = true;
   const { loadDecidedActs } = await import('./decided-acts');
@@ -310,4 +326,37 @@ test('the time of the read is set by a read, kept by a held answer and changed b
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('the graph reads the columns it draws from the service, and no document or map', async () => {
+  const { loadGraphCorpus } = await import('./corpus');
+
+  const graph = await loadGraphCorpus();
+
+  const asked = stub.mock.calls.map(([input]) => `${input.pathname.slice(1)}${input.search}`);
+  expect(asked.sort()).toStrictEqual(
+    [
+      'entity?select=id%2Ctype%2Clabel',
+      'proposal?status=eq.pending',
+      'relation?select=id%2Ctype%2Csrc_kind%2Csrc_id%2Cdst_kind%2Cdst_id',
+      VOCABULARY,
+    ].sort(),
+  );
+  expect(graph.entities.map((one) => one.label)).toStrictEqual([NORTHERN.label]);
+  expect(graph.relations.map((one) => one.id)).toStrictEqual([RELATION_ROW.id]);
+  expect(graph.proposals.map((one) => one.id)).toStrictEqual([PROPOSAL_ROW.id]);
+});
+
+test('the graph of a release fetches no claims file', async () => {
+  serviceDown = true;
+  const { loadGraphCorpus } = await import('./corpus');
+
+  const graph = await loadGraphCorpus();
+
+  expect(graph.entities.length).toBeGreaterThan(0);
+  expect(viewsRead().filter((view) => view.startsWith('release/'))).toStrictEqual([
+    'release/entities.csv',
+    'release/manifest.json',
+    'release/relations.csv',
+  ]);
 });

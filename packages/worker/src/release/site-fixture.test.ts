@@ -54,7 +54,7 @@ const DISCLAIMER = `**About this data.** A machine reads public documents and pr
 
 A claim tells what its sources say. A source can be wrong. GAB gives no personal data about a person beyond what a cited source already publishes. Each row carries its label: when you copy a row, copy its label with it.
 
-Report an error: \`<link>\`. Right of reply: \`<link>\`.`;
+Report an error: \`<link>\`. Corrections: \`<link>\`.`;
 
 const passage = (document: string, page: number, excerpt: string) => ({
   document,
@@ -163,8 +163,9 @@ const NEW_CLAIMS: readonly ReleaseClaim[] = [
     subject_kind: 'relation',
     subject_id: OPERATES,
     origin_label: CANDIDATE,
-    sources: ['news'],
-    passages: [passage('news', 3, 'Gulf Ship Management runs the tanker')],
+    // A fact that only a state body of a party to the conflict states.
+    sources: ['party_page'],
+    passages: [passage('party_page', 1, 'Gulf Ship Management runs the tanker')],
   }),
   claim({
     claim_id: INSURES,
@@ -390,7 +391,7 @@ const recordOf = (natoPair: boolean, withPort: boolean): ReleaseRecord => ({
             sources: ['volume_report'],
           },
           control(OLD_OWNS, 'owns', OLD_OWNER, '2019-06-01', '2024-03-01', OPERATOR),
-          control(OPERATES, 'operates', MANAGER, null, null),
+          { ...control(OPERATES, 'operates', MANAGER, null, null), sources: ['party_page'] },
           control(INSURES, 'insures', INSURER, '2023-01-01', '2025-06-30'),
           { ...control(FLAGS, 'flags', FLAG_STATE, '2027-01-15', null), dst_id: POLAR },
           { ...control(DISCHARGES, 'discharges_at', VESSEL, null, null), dst_id: PORT },
@@ -434,6 +435,18 @@ const recordOf = (natoPair: boolean, withPort: boolean): ReleaseRecord => ({
         title: 'A tanker changes hands',
         uri: 'https://news.example.org/tanker',
         retrieved_at: '2026-09-28',
+        licence: null,
+        provider: null,
+        doc_type: 'other',
+      },
+    ],
+    [
+      'party_page',
+      {
+        id: 'party_page',
+        title: 'A test page of a vessel on the war and sanctions portal',
+        uri: 'https://war-sanctions.gur.gov.ua/en/transport/ships/0',
+        retrieved_at: '2026-09-27',
         licence: null,
         provider: null,
         doc_type: 'other',
@@ -485,7 +498,7 @@ const manifestOf = (natoPair: boolean, date: string, version: string) =>
       showNatoPair: natoPair,
       contacts: {
         reportError: 'https://example.org/report-an-error',
-        rightOfReply: 'mailto:reply@example.org',
+        rightOfReply: 'https://example.org/corrections',
       },
       iriBase: 'https://gab.example.org/',
     }),

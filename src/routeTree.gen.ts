@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AiUseRouteImport } from './routes/ai-use'
 import { Route as AtlasRouteImport } from './routes/atlas'
 import { Route as BibliographyRouteImport } from './routes/bibliography'
+import { Route as DataRouteImport } from './routes/data'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as ExportsRouteImport } from './routes/exports'
 import { Route as GlossaryRouteImport } from './routes/glossary'
@@ -26,14 +28,17 @@ import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ClaimSplatRouteImport } from './routes/claim.$'
 import { Route as EntityIdRouteImport } from './routes/entity.$id'
-import { Route as FrIndexRouteImport } from './routes/fr/index'
-import { Route as FrBibliographyRouteImport } from './routes/fr/bibliography'
 import { Route as RelationSplatRouteImport } from './routes/relation.$'
 import { Route as VesselImoRouteImport } from './routes/vessel.$imo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiUseRoute = AiUseRouteImport.update({
@@ -49,6 +54,11 @@ const AtlasRoute = AtlasRouteImport.update({
 const BibliographyRoute = BibliographyRouteImport.update({
   id: '/bibliography',
   path: '/bibliography',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataRoute = DataRouteImport.update({
+  id: '/data',
+  path: '/data',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadsRoute = DownloadsRouteImport.update({
@@ -116,16 +126,6 @@ const EntityIdRoute = EntityIdRouteImport.update({
   path: '/entity/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FrIndexRoute = FrIndexRouteImport.update({
-  id: '/fr/',
-  path: '/fr/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FrBibliographyRoute = FrBibliographyRouteImport.update({
-  id: '/fr/bibliography',
-  path: '/fr/bibliography',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RelationSplatRoute = RelationSplatRouteImport.update({
   id: '/relation/$',
   path: '/relation/$',
@@ -139,9 +139,11 @@ const VesselImoRoute = VesselImoRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/ai-use': typeof AiUseRoute
   '/atlas': typeof AtlasRoute
   '/bibliography': typeof BibliographyRoute
+  '/data': typeof DataRoute
   '/downloads': typeof DownloadsRoute
   '/exports': typeof ExportsRoute
   '/glossary': typeof GlossaryRoute
@@ -155,16 +157,16 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/claim/$': typeof ClaimSplatRoute
   '/entity/$id': typeof EntityIdRoute
-  '/fr/bibliography': typeof FrBibliographyRoute
   '/relation/$': typeof RelationSplatRoute
   '/vessel/$imo': typeof VesselImoRoute
-  '/fr/': typeof FrIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/ai-use': typeof AiUseRoute
   '/atlas': typeof AtlasRoute
   '/bibliography': typeof BibliographyRoute
+  '/data': typeof DataRoute
   '/downloads': typeof DownloadsRoute
   '/exports': typeof ExportsRoute
   '/glossary': typeof GlossaryRoute
@@ -178,17 +180,17 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/claim/$': typeof ClaimSplatRoute
   '/entity/$id': typeof EntityIdRoute
-  '/fr/bibliography': typeof FrBibliographyRoute
   '/relation/$': typeof RelationSplatRoute
   '/vessel/$imo': typeof VesselImoRoute
-  '/fr': typeof FrIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/ai-use': typeof AiUseRoute
   '/atlas': typeof AtlasRoute
   '/bibliography': typeof BibliographyRoute
+  '/data': typeof DataRoute
   '/downloads': typeof DownloadsRoute
   '/exports': typeof ExportsRoute
   '/glossary': typeof GlossaryRoute
@@ -202,18 +204,18 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/claim/$': typeof ClaimSplatRoute
   '/entity/$id': typeof EntityIdRoute
-  '/fr/bibliography': typeof FrBibliographyRoute
   '/relation/$': typeof RelationSplatRoute
   '/vessel/$imo': typeof VesselImoRoute
-  '/fr/': typeof FrIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/ai-use'
     | '/atlas'
     | '/bibliography'
+    | '/data'
     | '/downloads'
     | '/exports'
     | '/glossary'
@@ -227,16 +229,16 @@ export interface FileRouteTypes {
     | '/search'
     | '/claim/$'
     | '/entity/$id'
-    | '/fr/bibliography'
     | '/relation/$'
     | '/vessel/$imo'
-    | '/fr/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/ai-use'
     | '/atlas'
     | '/bibliography'
+    | '/data'
     | '/downloads'
     | '/exports'
     | '/glossary'
@@ -250,16 +252,16 @@ export interface FileRouteTypes {
     | '/search'
     | '/claim/$'
     | '/entity/$id'
-    | '/fr/bibliography'
     | '/relation/$'
     | '/vessel/$imo'
-    | '/fr'
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/ai-use'
     | '/atlas'
     | '/bibliography'
+    | '/data'
     | '/downloads'
     | '/exports'
     | '/glossary'
@@ -273,17 +275,17 @@ export interface FileRouteTypes {
     | '/search'
     | '/claim/$'
     | '/entity/$id'
-    | '/fr/bibliography'
     | '/relation/$'
     | '/vessel/$imo'
-    | '/fr/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AiUseRoute: typeof AiUseRoute
   AtlasRoute: typeof AtlasRoute
   BibliographyRoute: typeof BibliographyRoute
+  DataRoute: typeof DataRoute
   DownloadsRoute: typeof DownloadsRoute
   ExportsRoute: typeof ExportsRoute
   GlossaryRoute: typeof GlossaryRoute
@@ -297,10 +299,8 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   ClaimSplatRoute: typeof ClaimSplatRoute
   EntityIdRoute: typeof EntityIdRoute
-  FrBibliographyRoute: typeof FrBibliographyRoute
   RelationSplatRoute: typeof RelationSplatRoute
   VesselImoRoute: typeof VesselImoRoute
-  FrIndexRoute: typeof FrIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -310,6 +310,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-use': {
@@ -331,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/bibliography'
       fullPath: '/bibliography'
       preLoaderRoute: typeof BibliographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data': {
+      id: '/data'
+      path: '/data'
+      fullPath: '/data'
+      preLoaderRoute: typeof DataRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/downloads': {
@@ -424,20 +438,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fr/': {
-      id: '/fr/'
-      path: '/fr'
-      fullPath: '/fr/'
-      preLoaderRoute: typeof FrIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fr/bibliography': {
-      id: '/fr/bibliography'
-      path: '/fr/bibliography'
-      fullPath: '/fr/bibliography'
-      preLoaderRoute: typeof FrBibliographyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/relation/$': {
       id: '/relation/$'
       path: '/relation/$'
@@ -457,9 +457,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AiUseRoute: AiUseRoute,
   AtlasRoute: AtlasRoute,
   BibliographyRoute: BibliographyRoute,
+  DataRoute: DataRoute,
   DownloadsRoute: DownloadsRoute,
   ExportsRoute: ExportsRoute,
   GlossaryRoute: GlossaryRoute,
@@ -473,10 +475,8 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   ClaimSplatRoute: ClaimSplatRoute,
   EntityIdRoute: EntityIdRoute,
-  FrBibliographyRoute: FrBibliographyRoute,
   RelationSplatRoute: RelationSplatRoute,
   VesselImoRoute: VesselImoRoute,
-  FrIndexRoute: FrIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

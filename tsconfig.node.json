@@ -4,7 +4,8 @@
   "compilerOptions": {
     // DOM is here for one reason: the claims load stores a file through the ingest door of the
     // worker, and that door reads HTML with a library whose types name the DOM window.
-    "lib": ["ES2024", "DOM"],
+    // DOM.Iterable: the AIS collector reads the web through the web module of the tools.
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     // Neither file is loaded by Node directly: Vite reads `vite.config.ts` and jiti reads
     // `eslint.config.ts`, and both resolve like a bundler. `nodenext` would describe a loader
     // that never runs, and it reads a CommonJS plugin as having no default export when the
@@ -31,6 +32,9 @@
     // The one place a type or an attribute key is declared. A command under `tools/` writes the
     // seed file from it, and a test reads both.
     "src/shared/vocabulary/*.ts",
+    // The report nodes and edges, read by the excerpt check of the report facts.
+    "src/features/report/nodes-data.ts",
+    "src/features/report/edges-data.ts",
     // The one place a relation type is declared. The seed and the fixture read it from here.
     "packages/proposal/src/relation-types.ts",
     // The one place a method of geolocation is declared. A test under `tools/` compares the list
@@ -39,6 +43,7 @@
     "src/shared/read/model.ts",
     // The shape of the note-to-documents file of the report. A command under `tools/` writes it.
     "src/features/report/note-documents.ts",
+    "src/features/report/bibliography.ts",
     // The rows of the read API, with the closed sets of the base tables. A test under `tools/`
     // compares those sets with the CHECKs.
     "src/shared/read/rows.ts",

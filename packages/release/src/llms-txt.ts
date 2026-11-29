@@ -3,11 +3,11 @@ import type { SiteManifest } from './site-manifest.ts';
 
 /** The main pages of the site, by folder, with a short note. The folder is empty for the home page. */
 export const MAIN_PAGES: readonly (readonly [folder: string, name: string, note: string])[] = [
-  ['', 'Report', 'The report on the nodes that sustain the war.'],
+  ['', 'Report', 'The report on the entities that sustain the war.'],
   ['nodes', 'Release overview', 'The nodes, the labels and the counts of the release.'],
   ['map', 'Map', 'The assets that have a position.'],
   ['downloads', 'Downloads', 'The files of the release, with their checksums.'],
-  ['method', 'About', 'The method, the labels, the licence and the contacts.'],
+  ['about', 'About', 'The method, the labels, the licence and the contacts.'],
   ['glossary', 'Glossary', 'The terms and the types of relation.'],
   ['ai-use', 'AI use', 'The licence, how to cite a claim and the limits of a claim.'],
 ];
@@ -48,8 +48,7 @@ export const llmsTxt = (manifest: SiteManifest, site: string): string => {
     '## Licence and contact',
     '',
     '- The dataset is under CC-BY 4.0. Each row shows its own licence.',
-    `- Report an error: ${manifest.contacts.reportError}`,
-    `- Right of reply: ${manifest.contacts.rightOfReply}`,
+    `- Report an error or ask for a correction: the address is on ${site}method/#errors, and in the manifest. The corrections policy and the version log of the report are on ${site}corrections.`,
     '',
   ];
   return lines.join('\n');

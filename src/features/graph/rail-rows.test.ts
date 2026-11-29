@@ -25,6 +25,7 @@ const VIEW: RailView = {
   openUnits: new Set(),
   railOpen: true,
   railWidth: 256,
+  showUnplaced: true,
 };
 
 const labelsOf = (query: string): readonly string[] =>
@@ -40,6 +41,18 @@ describe('the open list of the graph rail under the filter of the screen', () =>
     expect(kept).toContain(first.label);
     expect(kept.every((label) => label.toLowerCase().includes(query.toLowerCase()))).toBe(true);
     expect(kept.length).toBeLessThanOrEqual(labelsOf('').length);
+  });
+});
+
+describe('the open list of the graph rail under the preset and the switch of the ring', () => {
+  it('lists no entity that the canvas does not draw', () => {
+    model.graph.setNodeAttribute(first.id, 'outOfFocus', true);
+    try {
+      expect(labelsOf('')).not.toContain(first.label);
+    } finally {
+      model.graph.setNodeAttribute(first.id, 'outOfFocus', false);
+    }
+    expect(labelsOf('')).toContain(first.label);
   });
 });
 
@@ -157,12 +170,12 @@ describe('the counter of each type in the graph rail', () => {
   const totalOf = (type: string): number =>
     corpus.entities.filter((entity) => entity.type === type).length;
 
-  it('says shown of total, and both are the total while every node is shown', () => {
+  it('says the total once while every node is shown, and draws no bar', () => {
     const row = rowsUnder('', []).rail.types.find((one) => one.type === first.type);
 
     expect(row?.count).toBe(totalOf(first.type));
-    expect(row?.figure).toBe(`${String(totalOf(first.type))} of ${String(totalOf(first.type))}`);
-    expect(row?.share).toBe(1);
+    expect(row?.figure).toBe(String(totalOf(first.type)));
+    expect(row?.share).toBeUndefined();
   });
 
   it('follows the nodes the drawing shows, so a type switched off counts none', () => {

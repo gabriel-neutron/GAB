@@ -1,21 +1,13 @@
 import { relationDefinition } from '@gab/proposal/relation-types';
 import type { Message, ToolUse } from '@gab/model';
-import { checkAnswer, verdictsOf } from '@gab/tools/check-answer';
 import { documentText } from '@gab/tools/document-text';
 import { proposeItem, proposeOf } from '@gab/tools/propose';
 import { searchGraph } from '@gab/tools/search-graph';
-import {
-  callTool,
-  type CheckVerdict,
-  type ItemToCheck,
-  type Session,
-  type Tool,
-} from '@gab/tools/tool';
+import { callTool, type CheckVerdict, type Session, type Tool } from '@gab/tools/tool';
 import { z } from 'zod';
 
 import {
   JobStop,
-  ModelFailure,
   type AgentContext,
   type AgentResult,
   type Asked,
@@ -26,6 +18,7 @@ import { chunkPages, type Chunk } from '../chunk.ts';
 import { readNewestPages } from '../pages.ts';
 import { readExtractorConfig, type ReaderConfig } from '../reader-config.ts';
 import { answerCall, offerOf, outcomeText, promptOf, withinBudget } from '../tool-turn.ts';
+import { checkItems, proposed, recordChecks } from './check.ts';
 import { screenBatch, type ScreenItem } from './screen.ts';
 
 /** The name of the extractor in the record of each of its model calls. */
@@ -83,7 +76,8 @@ export const definitionsOf = (keys: readonly string[]): Record<string, string> =
     }),
   );
 
-const vocabularyOf = async (
+/** The words of the record that the model may use, with the definition of each relation type. */
+export const vocabularyOf = async (
   session: Session,
 ): Promise<
   Vocabulary & {
@@ -98,32 +92,9 @@ const vocabularyOf = async (
 // The answer of the model is the batch that the propose tool takes, so the research AI and the
 // extractor give one shape. An empty list is a chunk that states no claim.
 // The model never gives published_on: a model could invent the day.
-const chunkAnswer = z.strictObject({ items: z.array(proposeItem.omit({ published_on: true })) });
-
-// The door that keeps the verdict of the checker on one act. The rules read it, so an act with a
-// passed check can be accepted with no step by hand.
-const RECORD_CHECK = 'SELECT public.record_act_check($1::uuid, $2, $3, $4, $5, $6)';
-
-// The part of the answer of the propose tool that names the act of each item.
-const proposed = z.object({
-  proposals: z.array(
-    z.object({
-      ref: z.string(),
-      proposalId: z.uuid(),
-      droppedBounds: z.array(z.string()).default([]),
-    }),
-  ),
+export const chunkAnswer = z.strictObject({
+  items: z.array(proposeItem.omit({ published_on: true })),
 });
-
-// Items that cite the same passages go to the checker in one question.
-const byPassage = (items: readonly ItemToCheck[]): ItemToCheck[][] => {
-  const groups = new Map<string, ItemToCheck[]>();
-  for (const item of items) {
-    const key = JSON.stringify(item.passages);
-    groups.set(key, [...(groups.get(key) ?? []), item]);
-  }
-  return [...groups.values()];
-};
 
 /** The extractor. It reads each chunk of the newest text of a document, and code proposes the
  * batch that the model gives through the same tool as the research AI. Before the write, a model
@@ -181,65 +152,8 @@ export const makeExtractor = (
       ];
     };
 
-    // A model of another family reads each item with its passage. A checker that fails gives no
-    // verdict, and each item of its question is then written as disputed: a failure never drops
-    // an item.
-    const checkGroup = async (
-      group: readonly ItemToCheck[],
-    ): Promise<(readonly [string, CheckVerdict])[]> => {
-      const refs = group.map((item) => item.ref);
-      let asked: Asked<z.output<typeof checkAnswer>>;
-      try {
-        asked = await context.ask(config.checker, {
-          messages: [
-            { role: 'system', content: checkPrompt },
-            {
-              role: 'user',
-              content: JSON.stringify({
-                passages: group[0]?.passages ?? [],
-                claims: group.map((item) => ({ ref: item.ref, ...item.claim })),
-              }),
-            },
-          ],
-          shape: checkAnswer,
-        });
-      } catch (cause) {
-        if (cause instanceof ModelFailure) return [];
-        throw cause;
-      }
-      if (asked.kind !== 'value') return [];
-      return verdictsOf(refs, asked.value);
-    };
-
-    const check = async (
-      items: readonly ItemToCheck[],
-    ): Promise<ReadonlyMap<string, CheckVerdict>> => {
-      const verdicts = new Map<string, CheckVerdict>();
-      for (const group of byPassage(items))
-        for (const [ref, verdict] of await checkGroup(group)) verdicts.set(ref, verdict);
-      return verdicts;
-    };
-
-    // Each act of the batch keeps the verdict of the checker on its item, also an act that an
-    // earlier job wrote with no check. The record keeps the first check of an act, so a second
-    // call changes nothing. An item with no verdict keeps no check.
-    const recordChecks = async (
-      output: unknown,
-      verdicts: ReadonlyMap<string, CheckVerdict>,
-    ): Promise<void> => {
-      for (const one of proposed.parse(output).proposals) {
-        const said = verdicts.get(one.ref);
-        if (said === undefined) continue;
-        await context.db.query(RECORD_CHECK, [
-          one.proposalId,
-          config.checker.model,
-          config.checker.family,
-          config.reader.family,
-          said.verdict,
-          said.verdict === 'supported' ? null : said.reason,
-        ]);
-      }
-    };
+    const check = (items: Parameters<typeof checkItems>[2]): ReturnType<typeof checkItems> =>
+      checkItems((question) => context.ask(config.checker, question), checkPrompt, items);
 
     // The model answers with the batch of one chunk. A refusal of the batch goes back to the
     // model once, with the sentence of the tool, and the model gives the whole batch again. The
@@ -290,7 +204,7 @@ export const makeExtractor = (
           },
         );
         if (made.ok) {
-          await recordChecks(made.output, verdicts);
+          await recordChecks(context.db, config, made.output, verdicts);
           // The propose tool drops a bound that no excerpt states, and the job counts it.
           for (const one of proposed.parse(made.output).proposals)
             if (one.droppedBounds.length > 0)

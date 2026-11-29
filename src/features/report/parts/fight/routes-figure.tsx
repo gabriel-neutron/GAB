@@ -129,7 +129,7 @@ export function RoutesFigure() {
         ))}
       </ol>
       <table className="sr-only">
-        <caption>{copy.flowText}</caption>
+        <caption className="sr-only">{copy.flowText}</caption>
         <thead>
           <tr>
             <th scope="col">{copy.step}</th>

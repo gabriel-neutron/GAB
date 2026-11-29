@@ -1,5 +1,6 @@
 /** A router loader returns these shapes, so they carry arrays and no `Map`. */
 
+import { documentMark, factMark, partyLabel } from '@gab/release/party-origin';
 import { relationDefinition } from '@gab/proposal/relation-types';
 import { SHARE_IMPUTED_KEY, SHARE_KEY, shareWords } from '@gab/proposal/share';
 import { relationLines } from '@/shared/canvas-label';
@@ -35,6 +36,11 @@ export interface SourceRef {
   /** The accessible name of the mark: `Source 7 for: <fact>`. It says which fact the button
    * documents, so no two buttons of one panel read the same. */
   readonly name: string;
+  /** The origin of the fact when a state body of one party to the conflict publishes each of its
+   * documents, in words, or ''. Each mark of one fact holds the same words. */
+  readonly partyLabel: string;
+  /** The short form of `partyLabel`, which names the state, or ''. */
+  readonly partyMark: string;
 }
 
 /** A relation that a document backs, as the reader meets it on the page. */
@@ -71,6 +77,8 @@ export interface SourceCardModel {
   readonly missing: boolean;
   /** The record holds the bytes of the document, so the worker can extract its claims. */
   readonly extractable: boolean;
+  /** The short mark of a document that a state body of a party to the conflict publishes, or ''. */
+  readonly partyMark: string;
 }
 
 export interface RecordRow {
@@ -192,6 +200,7 @@ const OP_WORDS: Readonly<Record<Proposal['op'], string>> = {
   undo_merge: 'Undoes a merge',
   map_document: 'Maps the columns of a table',
   create_observation: 'Adds a figure',
+  remove_act: 'Removes an accepted act',
 };
 
 function keysOf(payload: Proposal['payload']): readonly string[] {
@@ -252,6 +261,7 @@ function cardOf(
     holdsUp,
     missing: row === undefined,
     extractable: row?.sha256 !== undefined && row.sha256 !== null,
+    partyMark: documentMark(row?.uri ?? ''),
   };
 }
 
@@ -308,10 +318,21 @@ function sourceRegister(documentById: ReadonlyMap<DocId, DocumentRow>): SourceRe
   return {
     refsOf: (ids, text, listed = true) => {
       const fact = uniqueFact(text);
-      return [...new Set(ids)].map((id) => {
+      const unique = [...new Set(ids)];
+      const addresses = unique.map((id) => documentById.get(id)?.uri ?? '');
+      const party = partyLabel(addresses);
+      const mark = factMark(addresses);
+      return unique.map((id) => {
         const number = numberOf(id);
         if (listed) backed.set(id, [...(backed.get(id) ?? []), { key: fact, text: fact }]);
-        return { id, number, fact, name: `Source ${number} for: ${fact}` };
+        return {
+          id,
+          number,
+          fact,
+          name: `Source ${number} for: ${fact}`,
+          partyLabel: party,
+          partyMark: mark,
+        };
       });
     },
     cards: (holdsUpOf) =>
@@ -614,6 +635,9 @@ export function readDossier(
       case 'map_document':
       case 'create_observation':
         return false;
+      // A removal is decided when it is written, so it never waits.
+      case 'remove_act':
+        return false;
     }
   };
 
@@ -649,7 +673,10 @@ export function readDossier(
       .map((claim) => ({ key: claim.key, label: claim.label, text: claim.value.text })),
   );
 
-  const linkChoices: LinkChoices = {
+  // Only the edit view reads the choices, and the graph and the map read a dossier on each
+  // selection. One sorted name per entity of the record is built at the first read only.
+  let linkChoices: LinkChoices | null = null;
+  const buildLinkChoices = (): LinkChoices => ({
     types: [...new Set(read.relations.map((relation) => relation.type))].sort((one, other) =>
       one.localeCompare(other),
     ),
@@ -660,7 +687,7 @@ export function readDossier(
         name: `${candidate.label} — ${typeLabel(candidate.type, types)}`,
       }))
       .sort((one, other) => one.name.localeCompare(other.name)),
-  };
+  });
 
   // Where the map draws this entity, and whose point it borrowed. T4 puts the walk in SQL, so
   // this file reads the answer and repeats no rule of it.
@@ -720,7 +747,10 @@ export function readDossier(
     sources,
     relations,
     pending,
-    linkChoices,
+    get linkChoices() {
+      linkChoices ??= buildLinkChoices();
+      return linkChoices;
+    },
     typeChoices: typeChoicesOf(types, entity.type),
     facts: null,
   };

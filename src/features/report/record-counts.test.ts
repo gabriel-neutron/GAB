@@ -15,15 +15,19 @@ describe('record counts', () => {
       timeZone: 'UTC',
     });
     expect(text).toContain(
-      `On ${day}, the database holds ${format.format(counts.entities)} entities`,
+      `On ${day}, the date of the snapshot, the database holds ${format.format(counts.entities)} entities`,
     );
-    expect(text).toContain(`In total, ${format.format(counts.critical)} nodes are critical`);
-    expect(text).toContain(`For at least ${format.format(counts.official)} of them`);
+    expect(text).toContain(
+      `In the database, ${format.format(counts.critical)} entities are under watch`,
+    );
+    expect(text).toContain(
+      `For ${format.format(counts.official)} of the ${format.format(counts.critical)}`,
+    );
     expect(counts.official).toBeLessThanOrEqual(counts.critical);
   });
 
   it('refuses a text that no longer gives a count', () => {
-    const text = sources.en.text.replace('In total, ', 'Overall, ');
-    expect(() => recordCounts({ ...sources.en, text })).toThrow(/critical nodes/);
+    const text = sources.en.text.replace('In the database, ', 'Overall, ');
+    expect(() => recordCounts({ ...sources.en, text })).toThrow(/entities under watch/);
   });
 });

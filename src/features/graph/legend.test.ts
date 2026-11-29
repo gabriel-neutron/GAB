@@ -10,7 +10,7 @@ const counts = (byType: [string, number][], byRelationType: [string, number][]):
   byRelationType: new Map(byRelationType.map(([key, shown]) => [key, { shown, total: shown }])),
 });
 
-it('lists only the types and the families in view, in the order of the design system', () => {
+it('lists only the families in view, in the order of the design system', () => {
   const legend = legendOf(
     counts(
       [
@@ -24,21 +24,7 @@ it('lists only the types and the families in view, in the order of the design sy
       ],
     ),
   );
-  expect(legend.types.map(({ key }) => key)).toEqual(['vessel', 'company']);
   expect(legend.families.map(({ key }) => key)).toEqual(['ownership', 'transfer']);
-});
-
-it('counts a type with no glyph as unknown', () => {
-  const legend = legendOf(
-    counts(
-      [
-        ['invented', 2],
-        ['unknown', 1],
-      ],
-      [],
-    ),
-  );
-  expect(legend.types).toEqual([{ key: 'unknown', count: 3 }]);
 });
 
 it('counts the grey nodes: a node with no place counts as unplaced and not as an isolate', () => {

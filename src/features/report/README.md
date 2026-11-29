@@ -1,9 +1,8 @@
 # Report
 
-The application report lives at `/`; its notes live at `/bibliography`. The French report and its
-notes live under `/fr`. All these routes use the application header, theme, Geist fonts and
-semantic tokens. The static release writer prerenders them, writes the language of each page, and
-links each page to its twin in the other language (hreflang).
+The application report lives at `/`; its bibliography lives at `/bibliography`. The report is English only
+(`docs/decisions.md`, PU2). Both routes use the application header, theme, Geist fonts and
+semantic tokens. The static release writer prerenders them.
 
 ## Content
 
@@ -18,33 +17,21 @@ The counts of the database (entities, critical nodes, nodes on an official sourc
 date) come from the final English text: a parser reads them from its sentences, and a change of
 these sentences stops the build.
 
-## Locale and final text
+## Content copy and final text
 
-The content has one shape and one copy for each locale. A part, a mark or the frame reads the copy
-of the page locale from the content context, not from a direct import. The root gives no copy, so
-the page reads English; the route of another locale gives its copy to the provider. The part slugs,
-the node identifiers and the figure data stay the same in all locales. A figure component reads its
-labels from the copy too: the French copy gives each French label of the publication data as it
-is, and the French label for each English name of the data. The frame sets the language of the
-page. A text switch in the part bar and on the notes page goes to the same anchor in the other
-locale.
+The content has one copy. A part, a mark or the frame reads it from the content context, not from
+a direct import. The part slugs, the node identifiers and the figure data are the same in every
+use. The frame sets the language of the page.
 
-The French copy holds the French text (V4) of the author, in the blocks, figures and node marks of
-the English page. Its notes keep the ids of the English text: a committed map joins each English
-note to its French twin, and the source module gives each French marker the English id of the same
-place. The French notes page marks an English note with no twin; no machine translation fills it.
-The words of the page itself (controls, table heads) have no French source and are written in the
-French copy.
-
-The text of a part is the final text of the author, word for word. The source folder holds that
-text as the author delivers it, and the heading where each part starts. Only these changes are
+The text of a part is the final text of the authors, word for word. The source folder holds that
+text as the authors deliver it, and the heading where each part starts. Only these changes are
 allowed: a paragraph cut, a list item for each item of the text, a short heading, and the node
 marks. The notes keep the numbers of the final text. The parity test compares, for each part, the
 numbers, the months and the note markers of the body and of each figure caption with the source,
 and each note with the words of the source. A text change that adds, removes or moves one of
 them fails the test. A figure of the page that the final text does not have shows no number.
 When the text gives only a total, a dated data file can split it: the critical nodes of each layer
-come from the selection test of the author on the record (the nodes that meet the three conditions
+come from the selection test of the authors on the record (the nodes that meet the three conditions
 in the record, and the nodes of the first list that the record does not link yet), and a test
 checks that the layers sum to the total of the text.
 
@@ -57,8 +44,8 @@ head, the nodes of the part, and the blocks of the text.
 
 To design a part, write its component in a file of its own in the parts folder, and change one
 entry of the map. Use the block renderer, the rich text and the figure frame, so that the marks
-and the figure facts stay the same on all parts. A figure frame always shows the unit, the period
-and the sources of its chart.
+and the figure facts stay the same on all parts. A figure frame shows the title, the chart, and
+one short caption with the note and the sources; the chart gives its unit and period on its axes.
 
 ## Speed
 
@@ -91,24 +78,38 @@ parser splits a text into runs, and the rich text draws each run.
   position, the document identifiers and all fields of the node. It links to the entity page and
   to the graph when the node has a corpus record.
 - A chart opens the panel through the report hook, and gives the element that gets the focus back.
-- A note marker is a button with the number of the note; a screen reader says "Source" and the
-  number, and the open state. From 1280px, the note opens in the margin beside its paragraph;
-  under 1280px, it opens in a bottom sheet (a dialog). Escape closes it, and the focus goes back to
-  the marker. The note shows its reference, then its documents of the record, then its quote, and
-  links to the note on the notes page. A note with no document shows its reference only. A quote
-  shows only when the file holds one.
+- A note of the text is a short reference in the sentence (author and date for a publication or a
+  dataset, its own number for a legal act, a list or a press release of a government), before the
+  punctuation of the sentence. The note line of the source cites each entry of the bibliography
+  module with `@key`, then gives the locator (page, article, annex entry, table line, figure). A
+  ` | ` opens the short note: an explanation, a caveat or a counting rule that the page keeps
+  beside the reference, with a number. The reference is a link to its entry on the bibliography
+  page; a click opens the note: from 1280px in the margin beside its paragraph, under 1280px in a
+  bottom sheet (a dialog). Escape closes it, and the focus goes back to the reference. The note
+  shows the entries in full, the short note, the documents of the record and the quote. A figure
+  source line and a summary value already name their sources: there the reference is a small
+  marker.
+- The bibliography page lists one entry for each source, in groups, with the day of access and
+  the stored copies that the note-to-documents file gives, then the short notes, then the image
+  credits. The pages of Ukrainian military intelligence have a group of their own, as a party to
+  the conflict.
+- A command exports the full source list (each reference, its sentence, its section and its
+  entries) as a CSV file and a Markdown file into a folder that git ignores.
 - A committed, dated file joins each note to the documents of the record that support it, and a
   command on the operator PC builds it (ADR 0033).
 
 ## Cover and PDF
 
 The art of the page is decoration: it has no label, no caption and an empty alternative text. The
-notes page lists the credit of each image. A note marker beside the art opens its credit, as a
-note marker opens a note; its number is the place of the credit on the notes page. A value of the
+bibliography page lists the credit of each image. A note marker beside the art opens its credit, as a
+note marker opens a note; its number is the place of the credit on the bibliography page. A value of the
 summary has the marker of the note that its item cites. The download link of the first screen
-gives the PDF of the page language. A command makes the PDF of each language from the final text
+gives the PDF. A command makes the PDF from the final text
 and writes it to the public folder of the site, which the build serves as it is. The PDF has the
-text, the figures and the notes at the end. Each figure is a picture of the chart of the page, in
+text with its short references, the short notes at the foot of their pages, the figures and the
+bibliography at the end. The print adds the references, the short notes and the bibliography to
+the page templates from the final text and the bibliography module, so the templates hold no
+reference text. Each figure is a picture of the chart of the page, in
 the light theme with reduced motion, so the PDF shows the final state of each figure. A test fails
 when a PDF is older than its source text; it cannot take the pictures again, so a change to a
 figure alone needs a new run of the command. The authors sign
@@ -139,4 +140,4 @@ Each part has one layout. The layout follows what the reader must learn.
 - **ownership**: the text with a margin for its notes and the ownership chains in layered bands. The reader learns how far a sanction reaches through share chains, and where they stop.
 - **limits**: the limits as a numbered register, then the research leads. The reader learns what the data cannot prove.
 - **conclusion**: prose, and the answer split into its two routes. The reader learns the two routes around the sanctions.
-- **annex-method**: a technical sheet, the index of all named nodes, the scale of the research, and the way to the notes. The reader learns how each fact was sourced and can find every node.
+- **annex-method**: the index of all named nodes, the scale of the research, the way to Annex A and the way to the notes. The reader can find every node. Annex A (the research method) is on the About page: it reads the blocks of this part from the content, and the report does not show them. The final text keeps Annex A, because the record counts come from it.

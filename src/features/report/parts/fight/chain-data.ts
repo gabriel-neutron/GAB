@@ -68,6 +68,9 @@ const ANCHORS: Readonly<Record<string, readonly [number, number, Side]>> = {
   UAE: [54, 24, 'bottom'],
   Iran: [53, 32, 'right'],
   'Central Asia': [67, 45, 'top'],
+  // The Eurasian Economic Union without Russia: the source gives one share for the union, so its
+  // point stands on Kazakhstan, its largest member.
+  EEU: [68, 49, 'bottom'],
 };
 // The data files name one place in two ways.
 const ALIAS: Readonly<Record<string, string>> = { US: 'United States' };
@@ -235,3 +238,14 @@ export const flowLinks = (() => {
 
 /** A count of chains as a reader reads it: the data splits a chain in parts, so 13.0001 is 13. */
 export const chainCount = (value: number) => Number(value.toFixed(1)).toLocaleString('en-US');
+
+/** A share of the data, with its percent sign, in the number format of the locale. It keeps the
+ * decimals of the data: 41.0 stays 41.0. */
+export const shareText = (text: string, locale: string) => {
+  const decimals = text.split('.')[1]?.length ?? 0;
+  return (Number(text) / 100).toLocaleString(locale, {
+    style: 'percent',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+};

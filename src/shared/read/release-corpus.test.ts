@@ -8,7 +8,7 @@ import { readSiteRelease } from '@gab/release/site-release';
 import { SEEDED_RELATION_TYPES } from '@gab/proposal/relation-types';
 import { expect, test } from 'vitest';
 
-import { corpusFromRelease } from './release-corpus';
+import { corpusFromRelease, graphCorpusOf } from './release-corpus';
 
 const FOLDER = join(import.meta.dirname, '../../../packages/site/fixtures/release');
 
@@ -77,4 +77,13 @@ test('a relation starts and ends at an entity of the release', () => {
   expect(
     corpus.relations.filter((one) => !ids.has(one.srcId) || !ids.has(one.dstId)),
   ).toStrictEqual([]);
+});
+
+test('the corpus of the graph draws the same entities and relations as the whole corpus', () => {
+  const graph = graphCorpusOf(release.entities, release.relations, corpus.relationTypes);
+  const drawn = (read: typeof corpus) => ({
+    entities: read.entities.map(({ id, type, label }) => ({ id, type, label })),
+    relations: read.relations.map(({ id, type, srcId, dstId }) => ({ id, type, srcId, dstId })),
+  });
+  expect(drawn(graph)).toStrictEqual(drawn(corpus));
 });

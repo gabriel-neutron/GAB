@@ -113,7 +113,6 @@ $$;
 -- of the documents of all the values: each document of the old value, then the new ones. It does
 -- not link one value to one document. When the act adds no value, the old value stays as it is,
 -- so the promotion sees no change.
--- shortcut: no act removes a wrong value of a history key; add a remove op when one is found.
 CREATE OR REPLACE FUNCTION history_value(p_old jsonb, p_new jsonb)
 RETURNS jsonb
 LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
@@ -141,6 +140,26 @@ LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
         WHERE NOT coalesce(p_old->'src', '[]'::jsonb) @> jsonb_build_array(z.doc)),
       '[]'::jsonb))
 $$;
+
+-- A LIST WITH ONE VALUE LESS: each copy of the value leaves, and the other values keep their
+-- order. The src stays as it is. NULL when no value is left. A list that does not hold the value
+-- is refused. No role holds this step: the promotion runs it.
+CREATE OR REPLACE FUNCTION list_without(p_old jsonb, p_value jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql IMMUTABLE SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_list jsonb := public.history_list(p_old->'v');
+  v_kept jsonb;
+BEGIN
+  IF p_old IS NULL OR NOT v_list @> jsonb_build_array(p_value) THEN
+    RAISE EXCEPTION 'the target holds no value % under this key', p_value
+      USING CONSTRAINT = 'value_held', HINT = 'value';
+  END IF;
+  SELECT jsonb_agg(x.e ORDER BY x.n) INTO v_kept
+    FROM jsonb_array_elements(v_list) WITH ORDINALITY AS x(e, n) WHERE x.e <> p_value;
+  RETURN CASE WHEN v_kept IS NULL THEN NULL
+              ELSE jsonb_build_object('v', v_kept, 'src', p_old->'src') END;
+END $$;
 
 -- MORE DOCUMENTS FOR A ROW OF THE RECORD. The row-level list takes them when p_row is true, and
 -- the src of each named attribute takes them. A document that a list holds already is not added
@@ -1014,7 +1033,12 @@ BEGIN
     SELECT a.absorbed_id, a.survivor_id INTO v_absorbed, v_survivor
       FROM public.entity_alias a
      WHERE a.absorbed_id = v_target OR a.absorbed_id = ANY (v_names)
-        OR a.absorbed_id::text IN (v_payload::jsonb->>'src_id', v_payload::jsonb->>'dst_id')
+        -- As uuid and not as text: the shape accepts each spelling of a uuid. The cast is in the
+        -- select list, so an end that is no uuid reaches the refusal of the shape.
+        OR a.absorbed_id IN (SELECT x::uuid
+                               FROM unnest(ARRAY[v_payload::jsonb->>'src_id',
+                                                 v_payload::jsonb->>'dst_id']) AS x
+                              WHERE pg_input_is_valid(x, 'uuid'))
      LIMIT 1;
     IF FOUND THEN
       RAISE EXCEPTION 'item %: a merge absorbed the entity % into the entity %, so the act names '
@@ -1056,13 +1080,15 @@ BEGIN
        OR (v_item->>'op' = 'update_relation'
            AND NOT (jsonb_typeof(v_item->'payload') = 'object'
                     AND (((v_item->'payload') ? 'valid_to'
-                          AND (v_item->'payload') - 'valid_to' = '{}'::jsonb)
+                          AND (v_item->'payload') - 'valid_to' - 'end_rule' = '{}'::jsonb)
                          OR ((v_item->'payload') ? 'valid_from'
                              AND (v_item->'payload') - 'valid_from' = '{}'::jsonb)
                          OR ((v_item->'payload') ? 'type'
                              AND (v_item->'payload') - 'type' = '{}'::jsonb)
                          OR ((v_item->'payload') ? 'add_source'
-                             AND (v_item->'payload') - 'add_source' = '{}'::jsonb)))) THEN
+                             AND (v_item->'payload') - 'add_source' = '{}'::jsonb))))
+       -- A value leaves a list only through the door of a reviewer (ai_remove_value).
+       OR (jsonb_typeof(v_item->'payload') = 'object' AND (v_item->'payload') ? 'remove_value') THEN
       RAISE EXCEPTION 'item %: a machine proposes a new entity, a new relation, new attributes '
                       'or the start or end date of a relation, or the type change of a relation, or '
                       'a source for a relation, or '
@@ -1600,9 +1626,10 @@ BEGIN
 END $$;
 
 -- THE ACT THAT SET A VALUE OF AN ENTITY: the last accepted act that named the key on the entity,
--- or else the act that made the entity. A merge names each value that it moved to the survivor,
--- with the act that set it on the absorbed entity, so a moved value keeps its act. The label of
--- the views reads the same rule. No role holds this step.
+-- or else the act that made the entity. An act that a removal took away does not count. A merge
+-- names each value that it moved to the survivor, with the act that set it on the absorbed
+-- entity, so a moved value keeps its act. The label of the views reads the same rule. No role
+-- holds this step.
 CREATE OR REPLACE FUNCTION value_act(p_entity uuid, p_key text) RETURNS uuid
 LANGUAGE sql STABLE
 SET search_path = pg_catalog, public, pg_temp AS $$
@@ -1613,6 +1640,10 @@ SET search_path = pg_catalog, public, pg_temp AS $$
       WHERE u.status = 'accepted' AND u.target_kind = 'entity' AND u.target_id = p_entity
         AND ((u.op = 'update_attrs' AND u.payload->'attrs' ? p_key)
              OR (u.op = 'merge_entities' AND u.prior_value->'acts' ? p_key))
+        -- A removed act set no value that stands (remove_accepted_act).
+        AND NOT EXISTS (SELECT 1 FROM public.proposals x
+                         WHERE x.op = 'remove_act' AND x.names[1] = u.id
+                           AND x.status = 'accepted')
       ORDER BY u.decided_at DESC, u.id DESC LIMIT 1),
     (SELECT e.promoted_from FROM public.entities e WHERE e.id = p_entity))
 $$;
@@ -1719,8 +1750,11 @@ BEGIN
                 AND ((o.target_kind = 'entity' AND o.target_id = p_absorbed)
                      OR (o.target_kind = 'relation' AND o.target_id = ANY (v_dropped))
                      OR p_absorbed = ANY (o.names)
-                     OR o.payload->>'src_id' = p_absorbed::text
-                     OR o.payload->>'dst_id' = p_absorbed::text)) THEN
+                     -- As uuid and not as text: the shape accepts each spelling of a uuid.
+                     OR p_absorbed IN (SELECT x::uuid
+                                         FROM unnest(ARRAY[o.payload->>'src_id',
+                                                           o.payload->>'dst_id']) AS x
+                                        WHERE pg_input_is_valid(x, 'uuid')))) THEN
     RAISE EXCEPTION 'an act that waits names the absorbed entity, or a relation that the merge '
                     'removes: decide it first, and then merge the two entities'
       USING CONSTRAINT = 'merge_absorbed_free', HINT = 'absorbedId';
@@ -1983,6 +2017,293 @@ BEGIN
   RETURN jsonb_build_object('merge', v_alias.merged_by);
 END $$;
 
+-- THE ENTITY THAT HOLDS AN ENTITY TODAY: the entity itself, or the entity that a join or a merge
+-- absorbed it into. A later merge moves each alias to the new survivor, so one read is enough.
+-- No role holds this step.
+CREATE OR REPLACE FUNCTION joined_entity(p_id uuid) RETURNS uuid
+LANGUAGE sql STABLE
+SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce((SELECT a.survivor_id FROM public.entity_alias a WHERE a.absorbed_id = p_id),
+                  p_id)
+$$;
+
+-- THE ACT THAT SET A VALUE OF A RELATION: the last accepted act that named the key on the
+-- relation and that no removal took away, or else the act that made the relation. No role holds
+-- this step.
+CREATE OR REPLACE FUNCTION relation_value_act(p_relation uuid, p_key text) RETURNS uuid
+LANGUAGE sql STABLE
+SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce(
+    (SELECT u.id FROM public.proposals u
+      WHERE u.status = 'accepted' AND u.op = 'update_attrs' AND u.target_kind = 'relation'
+        AND u.target_id = p_relation AND u.payload->'attrs' ? p_key
+        AND NOT EXISTS (SELECT 1 FROM public.proposals x
+                         WHERE x.op = 'remove_act' AND x.names[1] = u.id
+                           AND x.status = 'accepted')
+      ORDER BY u.decided_at DESC, u.id DESC LIMIT 1),
+    (SELECT r.promoted_from FROM public.relations r WHERE r.id = p_relation))
+$$;
+
+-- A DOCUMENT THAT ANOTHER ACT OF A RELATION STILL CITES: the act that made the relation, or an
+-- accepted act on it that no removal took away, other than p_except. Its source, its sources or
+-- its passage counts. No role holds this step.
+CREATE OR REPLACE FUNCTION relation_doc_cited(p_relation uuid, p_doc text, p_except uuid)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.proposals u
+     WHERE u.status = 'accepted' AND u.id <> p_except
+       AND ((u.op = 'create_relation' AND u.id = p_relation)
+            OR (u.op IN ('update_relation', 'update_attrs') AND u.target_kind = 'relation'
+                AND u.target_id = p_relation
+                AND NOT (u.op = 'update_relation' AND u.payload ? 'remove_source')))
+       AND NOT EXISTS (SELECT 1 FROM public.proposals x
+                        WHERE x.op = 'remove_act' AND x.names[1] = u.id
+                          AND x.status = 'accepted')
+       AND (p_doc = ANY (u.src::text[])
+            OR (jsonb_typeof(u.payload->'sources') = 'array'
+                AND u.payload->'sources' @> jsonb_build_array(p_doc))
+            OR EXISTS (SELECT 1 FROM public.citation c
+                        WHERE c.claim_id = u.id AND c.doc_id = p_doc)))
+$$;
+
+-- THE REMOVAL OF AN ACCEPTED ACT (ADR 0035, ADR 0038). An accepted act is frozen, so the act
+-- `remove_act` takes away what it wrote, and the ledger keeps both acts. These acts can be
+-- removed:
+-- - a new relation (`create_relation`): the relation row leaves the graph, as a delete of the
+--   relation does, and the copy keeps the row. A relation that is an end of another relation
+--   stays. A relation that an act in the queue names stays: that act is decided first. Each
+--   later act on the relation leaves the count with it (public.removed_act).
+-- - a change of the values of an entity or of a relation (`update_attrs`): each value that the
+--   act set goes back to the value before the act, or leaves the row when it had none. The act
+--   must still be the last act that set each of its values: a later act wrote over it, and that
+--   act is removed first. When a join absorbed the entity, the values are on the entity that
+--   stays. A removal of one value of a list is an `update_attrs` act too, so its removal puts the
+--   list back.
+-- - a change of the name of an entity (`update_entity` with a label only): the name and the row
+--   sources go back to the copy, when the act still gave the name that stands.
+-- - a start, an end or a source of a relation (`update_relation`): the start or the end goes back
+--   to the copy, when the act still gave the date that stands. Each document that the act added
+--   leaves the row sources, unless another act of the relation that stands still cites it, and
+--   the relation keeps a source. The removal of a removed source puts the document back. A change
+--   of the type is refused: the operator decides it.
+-- Each other act is refused: a merge is undone by the operator, and an entity leaves through a
+-- join or a delete. The removal locks the removed act. Two removals of one act thus wait for each
+-- other, and the unique index refuses the second one. The answer is the copy of what the removal
+-- took away. No role holds this step: it runs inside the promotion.
+CREATE OR REPLACE FUNCTION remove_accepted_act(p_removal uuid, p_act uuid, p_target_kind text,
+                                               p_target uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  r       public.proposals%ROWTYPE;
+  v_kind  text;
+  v_id    uuid;
+  v_row   jsonb;
+  v_uses  bigint;
+  v_attrs jsonb;
+  v_was   jsonb := '{}'::jsonb;
+  v_back  jsonb := '{}'::jsonb;
+  v_key   text;
+  v_col   text;
+  v_docs  text[];
+  v_gone  text[] := '{}';
+  v_doc   text;
+BEGIN
+  SELECT * INTO r FROM public.proposals WHERE id = p_act FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'the record holds no act %', p_act
+      USING CONSTRAINT = 'proposal_exists', HINT = 'actId';
+  END IF;
+  IF r.status <> 'accepted' THEN
+    RAISE EXCEPTION 'the act % is %, and only an accepted act is removed: reject an act that '
+                    'waits', p_act, r.status
+      USING CONSTRAINT = 'remove_accepted', HINT = 'actId';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.proposals x
+              WHERE x.op = 'remove_act' AND x.names[1] = p_act AND x.status = 'accepted'
+                AND x.id <> p_removal) THEN
+    RAISE EXCEPTION 'the act % is removed already', p_act
+      USING CONSTRAINT = 'remove_once', HINT = 'actId';
+  END IF;
+  IF r.op = 'create_relation' THEN
+    v_kind := 'relation';
+    v_id := r.id;
+  ELSIF r.op = 'update_attrs' AND r.target_kind = 'entity' THEN
+    v_kind := 'entity';
+    v_id := public.joined_entity(r.target_id);
+  ELSIF r.op = 'update_attrs' AND r.target_kind = 'relation' THEN
+    v_kind := 'relation';
+    v_id := r.target_id;
+  ELSIF r.op = 'update_entity' AND r.payload - 'label' = '{}'::jsonb THEN
+    v_kind := 'entity';
+    v_id := public.joined_entity(r.target_id);
+  ELSIF r.op = 'update_relation'
+        AND r.payload ?| ARRAY['valid_to', 'valid_from', 'add_source', 'remove_source'] THEN
+    v_kind := 'relation';
+    v_id := r.target_id;
+  ELSE
+    RAISE EXCEPTION 'the act % is a % act, and only a new relation, a change of the values, a '
+                    'change of the name of an entity, or a start, an end or a source of a '
+                    'relation is removed', p_act, r.op
+      USING CONSTRAINT = 'remove_kind', HINT = 'actId';
+  END IF;
+  IF (p_target_kind, p_target) IS DISTINCT FROM (v_kind, v_id) THEN
+    RAISE EXCEPTION 'the removal targets % %, and the act % wrote % %', p_target_kind, p_target,
+                    p_act, v_kind, v_id
+      USING CONSTRAINT = 'remove_target', HINT = 'actId';
+  END IF;
+
+  IF r.op = 'create_relation' THEN
+    SELECT to_jsonb(x) INTO v_row FROM public.relations x WHERE x.id = v_id FOR UPDATE;
+    IF v_row IS NULL THEN
+      RAISE EXCEPTION 'the relation of the act % is not in the graph: a delete or a merge took '
+                      'it away already, and nothing is left to remove', p_act
+        USING CONSTRAINT = 'target_exists', HINT = 'actId';
+    END IF;
+    SELECT count(*) INTO v_uses FROM public.relations x
+     WHERE (x.src_kind = 'relation' AND x.src_id = v_id)
+        OR (x.dst_kind = 'relation' AND x.dst_id = v_id);
+    IF v_uses > 0 THEN
+      RAISE EXCEPTION 'the relation is an end of % other %, and it stays: remove those first',
+                      v_uses, CASE WHEN v_uses = 1 THEN 'relation' ELSE 'relations' END
+        USING CONSTRAINT = 'endpoint_free', HINT = 'actId';
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.proposals o
+                WHERE o.status = 'pending' AND o.op <> 'remove_act'
+                  AND ((o.target_kind = 'relation' AND o.target_id = v_id)
+                       OR v_id = ANY (o.names)
+                       OR v_id IN (SELECT x::uuid
+                                     FROM unnest(ARRAY[o.payload->>'src_id',
+                                                       o.payload->>'dst_id']) AS x
+                                    WHERE pg_input_is_valid(x, 'uuid')))) THEN
+      RAISE EXCEPTION 'an act in the queue names the relation: decide that act first, and then '
+                      'remove the relation'
+        USING CONSTRAINT = 'remove_named_free', HINT = 'actId';
+    END IF;
+    DELETE FROM public.relations WHERE id = v_id;
+    -- The same copy as a delete of the relation, so each read of the ends of a deleted relation
+    -- reads it.
+    RETURN v_row;
+  END IF;
+
+  IF v_kind = 'entity' THEN
+    SELECT to_jsonb(e) INTO v_row FROM public.entities e WHERE e.id = v_id FOR UPDATE;
+  ELSE
+    SELECT to_jsonb(x) INTO v_row FROM public.relations x WHERE x.id = v_id FOR UPDATE;
+  END IF;
+  IF v_row IS NULL THEN
+    RAISE EXCEPTION 'the % of the act % is not in the graph: a delete took it away already, and '
+                    'nothing is left to remove', v_kind, p_act
+      USING CONSTRAINT = 'target_exists', HINT = 'actId';
+  END IF;
+
+  -- THE NAME OF AN ENTITY.
+  IF r.op = 'update_entity' THEN
+    IF v_row->>'label' IS DISTINCT FROM r.payload->>'label'
+       OR EXISTS (SELECT 1 FROM public.proposals u
+                   WHERE u.status = 'accepted' AND u.op = 'update_entity'
+                     AND u.target_kind = 'entity' AND u.payload ? 'label' AND u.id <> r.id
+                     AND public.joined_entity(u.target_id) = v_id
+                     AND (u.decided_at, u.id) > (r.decided_at, r.id)
+                     AND NOT EXISTS (SELECT 1 FROM public.proposals x
+                                      WHERE x.op = 'remove_act' AND x.names[1] = u.id
+                                        AND x.status = 'accepted')) THEN
+      RAISE EXCEPTION 'a later act gave the entity its name: remove that act first'
+        USING CONSTRAINT = 'remove_last_value', HINT = 'actId';
+    END IF;
+    UPDATE public.entities
+       SET label = r.prior_value->>'label',
+           sources = ARRAY(SELECT jsonb_array_elements_text(r.prior_value->'sources'))::doc_id[],
+           updated_at = now()
+     WHERE id = v_id;
+    RETURN jsonb_build_object('label', v_row->'label', 'sources', v_row->'sources');
+  END IF;
+
+  -- A START, AN END OR A SOURCE OF A RELATION.
+  IF r.op = 'update_relation' THEN
+    IF r.payload ? 'remove_source' THEN
+      IF NOT (v_row->'sources') @> jsonb_build_array(r.payload->>'remove_source') THEN
+        UPDATE public.relations x
+           SET sources = x.sources || (r.payload->>'remove_source')::doc_id, updated_at = now()
+         WHERE x.id = v_id;
+      END IF;
+      RETURN jsonb_build_object('sources', v_row->'sources');
+    END IF;
+    v_col := CASE WHEN r.payload ? 'valid_to' THEN 'valid_to'
+                  WHEN r.payload ? 'valid_from' THEN 'valid_from' END;
+    IF v_col IS NOT NULL
+       AND (v_row->>v_col IS DISTINCT FROM r.payload->>v_col
+            OR EXISTS (SELECT 1 FROM public.proposals u
+                        WHERE u.status = 'accepted' AND u.op = 'update_relation'
+                          AND u.target_kind = 'relation' AND u.target_id = v_id
+                          AND u.payload ? v_col AND u.id <> r.id
+                          AND (u.decided_at, u.id) > (r.decided_at, r.id)
+                          AND NOT EXISTS (SELECT 1 FROM public.proposals x
+                                           WHERE x.op = 'remove_act' AND x.names[1] = u.id
+                                             AND x.status = 'accepted'))) THEN
+      RAISE EXCEPTION 'a later act set the % of the relation: remove that act first',
+                      CASE v_col WHEN 'valid_to' THEN 'end' ELSE 'start' END
+        USING CONSTRAINT = 'remove_last_value', HINT = 'actId';
+    END IF;
+    -- The documents that the act added to the row, and that no other act that stands cites.
+    SELECT array_agg(d.doc) INTO v_docs
+      FROM (SELECT x.doc FROM unnest(r.src::text[]) AS x(doc)
+            UNION SELECT c.doc_id::text FROM public.citation c WHERE c.claim_id = r.id) AS d
+     WHERE NOT coalesce(r.prior_value->'sources', '[]'::jsonb) @> jsonb_build_array(d.doc);
+    FOREACH v_doc IN ARRAY coalesce(v_docs, '{}') LOOP
+      IF NOT public.relation_doc_cited(v_id, v_doc, r.id) THEN
+        v_gone := v_gone || v_doc;
+      END IF;
+    END LOOP;
+    -- A relation keeps a source.
+    IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(v_row->'sources') AS s(doc)
+                    WHERE NOT s.doc = ANY (v_gone)) THEN
+      v_gone := '{}';
+    END IF;
+    UPDATE public.relations x
+       SET valid_to = CASE WHEN v_col = 'valid_to'
+                           THEN (r.prior_value->>'valid_to')::date ELSE x.valid_to END,
+           valid_from = CASE WHEN v_col = 'valid_from'
+                             THEN (r.prior_value->>'valid_from')::date ELSE x.valid_from END,
+           sources = ARRAY(SELECT s.doc FROM unnest(x.sources) WITH ORDINALITY AS s(doc, n)
+                            WHERE NOT s.doc::text = ANY (v_gone) ORDER BY s.n)::doc_id[],
+           updated_at = now()
+     WHERE x.id = v_id;
+    RETURN jsonb_build_object('sources', v_row->'sources')
+           || CASE WHEN v_col IS NULL THEN '{}'::jsonb
+                   ELSE jsonb_build_object(v_col, v_row->v_col) END;
+  END IF;
+
+  -- THE VALUES OF AN ENTITY OR OF A RELATION.
+  v_attrs := v_row->'attrs';
+  FOR v_key IN SELECT k FROM jsonb_object_keys(coalesce(r.payload->'attrs', '{}'::jsonb)) AS k
+                ORDER BY k LOOP
+    IF (CASE WHEN v_kind = 'entity' THEN public.value_act(v_id, v_key)
+             ELSE public.relation_value_act(v_id, v_key) END) IS DISTINCT FROM p_act THEN
+      RAISE EXCEPTION 'a later act set the value "%" of the %: remove that act first', v_key,
+                      v_kind
+        USING CONSTRAINT = 'remove_last_value', HINT = 'actId';
+    END IF;
+    IF v_attrs ? v_key THEN
+      v_was := v_was || jsonb_build_object(v_key, v_attrs->v_key);
+    END IF;
+    IF r.prior_value ? v_key THEN
+      v_back := v_back || jsonb_build_object(v_key, r.prior_value->v_key);
+    END IF;
+    v_attrs := v_attrs - v_key;
+  END LOOP;
+  IF v_kind = 'entity' THEN
+    UPDATE public.entities SET attrs = v_attrs || v_back, updated_at = now() WHERE id = v_id;
+  ELSE
+    UPDATE public.relations SET attrs = v_attrs || v_back, updated_at = now() WHERE id = v_id;
+  END IF;
+  RETURN jsonb_build_object('attrs', v_was, 'restored', v_back);
+END $$;
+
+
 -- THE STEP THAT WRITES THE EVIDENTIARY LAYER. No role holds it: it runs inside the doors below,
 -- which are owned by the same role. It encodes no rule about WHO may decide. The mode says how
 -- the operator decided: one unit, or a group action. The act that the operator signs is no
@@ -2003,6 +2324,7 @@ DECLARE
   v_uses  bigint;
   v_kind  text;
   v_keys  text[];
+  v_key   text;
   v_row   boolean;
   v_twin  public.proposals%ROWTYPE;
   v_cite  public.citation%ROWTYPE;
@@ -2146,6 +2468,71 @@ BEGIN
      WHERE r.id = p.target_id;
     v_id := p.target_id;
 
+  -- A SOURCE LEAVES A RELATION (ai_remove_source). The relation keeps at least one source, and a
+  -- start or an end keeps a document of its act. The copy is the list before.
+  ELSIF p.op = 'update_relation' AND p.payload ? 'remove_source' THEN
+    SELECT to_jsonb(r.sources) INTO v_old FROM public.relations r WHERE r.id = p.target_id
+       FOR UPDATE;
+    IF v_old IS NULL THEN
+      RAISE EXCEPTION 'the target % does not exist, and nothing was applied', p.target_id
+        USING CONSTRAINT = 'target_exists', HINT = 'targetId';
+    END IF;
+    IF NOT v_old @> jsonb_build_array(p.payload->>'remove_source') THEN
+      RAISE EXCEPTION 'the relation does not cite the document %', p.payload->>'remove_source'
+        USING CONSTRAINT = 'source_held', HINT = 'document';
+    END IF;
+    IF jsonb_array_length(v_old) = 1 THEN
+      RAISE EXCEPTION 'the document % is the one source of the relation, and a relation keeps a '
+                      'source: remove the relation with remove_act', p.payload->>'remove_source'
+        USING CONSTRAINT = 'source_last', HINT = 'document';
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.proposals b
+                WHERE b.status = 'accepted' AND b.op = 'update_relation'
+                  AND b.target_kind = 'relation' AND b.target_id = p.target_id
+                  AND b.payload ?| ARRAY['valid_from', 'valid_to']
+                  AND (p.payload->>'remove_source') = ANY (b.src::text[])
+                  AND NOT EXISTS (SELECT 1 FROM public.proposals x
+                                   WHERE x.op = 'remove_act' AND x.names[1] = b.id
+                                     AND x.status = 'accepted')
+                  AND NOT EXISTS (SELECT 1 FROM unnest(b.src::text[]) AS d(doc)
+                                   WHERE d.doc <> (p.payload->>'remove_source')
+                                     AND v_old @> jsonb_build_array(d.doc))) THEN
+      RAISE EXCEPTION 'the document % is the one source of the start or the end of the relation: '
+                      'remove that act first', p.payload->>'remove_source'
+        USING CONSTRAINT = 'source_of_bound', HINT = 'document';
+    END IF;
+    v_prior := jsonb_build_object('sources', v_old);
+    UPDATE public.relations r
+       SET sources = array_remove(r.sources, (p.payload->>'remove_source')::doc_id),
+           updated_at = now()
+     WHERE r.id = p.target_id;
+    v_id := p.target_id;
+
+  -- A VALUE LEAVES A LIST (ai_remove_value). Each copy of the value leaves, and the other values
+  -- keep their order. The src stays: it is one list for all the values, and it links no value to
+  -- one document. A list with no value left leaves the entity. A relation loses the value of one
+  -- of its keys in the same way (migration 0104), and the relation stays.
+  ELSIF p.op = 'update_attrs' AND p.payload ? 'remove_value' THEN
+    IF p.target_kind = 'entity'
+      THEN SELECT attrs INTO v_old FROM public.entities  WHERE id = p.target_id FOR UPDATE;
+      ELSE SELECT attrs INTO v_old FROM public.relations WHERE id = p.target_id FOR UPDATE;
+    END IF;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'the target % does not exist, and nothing was applied', p.target_id
+        USING CONSTRAINT = 'target_exists', HINT = 'targetId';
+    END IF;
+    SELECT k INTO v_key FROM jsonb_object_keys(p.payload->'attrs') AS k;
+    v_attrs := public.list_without(v_old->v_key, p.payload->'attrs'->v_key->'v');
+    v_prior := jsonb_build_object(v_key, v_old->v_key);
+    v_attrs := CASE WHEN v_attrs IS NULL THEN v_old - v_key
+                    ELSE v_old || jsonb_build_object(v_key, v_attrs) END;
+    IF p.target_kind = 'entity' THEN
+      UPDATE public.entities  SET attrs = v_attrs, updated_at = now() WHERE id = p.target_id;
+    ELSE
+      UPDATE public.relations SET attrs = v_attrs, updated_at = now() WHERE id = p.target_id;
+    END IF;
+    v_id := p.target_id;
+
   -- ------------------------------------------------------------------------------ updates --
   ELSIF p.op IN ('update_attrs','update_relation') THEN
     IF p.target_kind = 'entity'
@@ -2162,10 +2549,12 @@ BEGIN
     -- of the act alone, and prior_value keeps the old claim. A kept value keeps each document it
     -- already cites, and then adds the new ones, so no act loses a corroboration. jsonb equality
     -- reads 41200.0 as 41200, and the record compares the code of a jurisdiction (migration 0079).
-    -- A history key of an entity is the exception: history_value adds to it.
+    -- A history key or a list of names of an entity is the exception: history_value adds to it,
+    -- and a value leaves it only through its own act (ai_remove_value).
     SELECT jsonb_object_agg(n.k,
              CASE WHEN p.target_kind = 'entity' AND v_old ? n.k
-                       AND n.k IN ('mmsi_history', 'call_sign')
+                       AND n.k IN ('mmsi_history', 'call_sign', 'aliases', 'former_names',
+                                   'flag_history')
                   THEN public.history_value(v_old->n.k, n.val)
                   WHEN v_old ? n.k AND v_old->n.k->'v' = n.val->'v'
                   THEN jsonb_build_object('v', n.val->'v', 'src',
@@ -2432,12 +2821,16 @@ BEGIN
     RETURNING id INTO v_id;
 
   -- ------------------------------------------------------------------- a merge, an undo --
-  -- M12: identity is a judgement of the operator. A rule, an AI reviewer and a decision on the
-  -- queue give a mode or an origin, so only the merge doors of the operator reach the write.
+  -- M12: identity is a judgement of the operator. A rule and a decision on the queue give a
+  -- mode, so only the merge doors reach the write. The one exception is the join door of an AI
+  -- reviewer (ai_join_entities), which the operator asked for (ADR 0035): it gives the origin
+  -- of an AI reviewer and no mode, and it merges only. An undo stays with the operator.
   ELSIF p.op IN ('merge_entities','undo_merge') THEN
-    IF p_mode IS NOT NULL OR p_origin IS NOT NULL THEN
+    IF p_mode IS NOT NULL
+       OR (p_origin IS NOT NULL
+           AND NOT (p.op = 'merge_entities' AND p_origin = 'decided by an AI reviewer')) THEN
       RAISE EXCEPTION 'only the operator merges two entities or undoes a merge, through the '
-                      'merge doors'
+                      'merge doors, and an AI reviewer joins two entities through its join door'
         USING CONSTRAINT = 'merge_by_operator';
     END IF;
     IF p.op = 'merge_entities' THEN
@@ -2446,6 +2839,11 @@ BEGIN
     ELSE
       v_prior := public.restore_entity(p.target_id, p.names[1]);
     END IF;
+    v_id := p.target_id;
+
+  -- --------------------------------------------------------------------- a removal --
+  ELSIF p.op = 'remove_act' THEN
+    v_prior := public.remove_accepted_act(p.id, p.names[1], p.target_kind, p.target_id);
     v_id := p.target_id;
 
   ELSE
@@ -2500,7 +2898,8 @@ BEGIN
               UNION SELECT c.doc_id::text FROM public.citation c WHERE c.claim_id = v_twin.id));
       UPDATE public.proposals
          SET status = 'rejected', decided_at = now(), decided_by = p_decided_by,
-             decided_as = 'rule', reject_reason = 'duplicate',
+             -- The mode of the promotion: 'rule' only when a named rule promoted the act.
+             decided_as = p_mode, reject_reason = 'duplicate',
              reject_note = 'the same fact as the act ' || p.id || ', which is promoted',
              decision_origin = 'closed when the act ' || p.id || ' was promoted'
        WHERE id = v_twin.id;
@@ -2972,6 +3371,33 @@ SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT public.reject_relation_as(p_id, p_reason, p_note, p_decided_by, NULL, NULL)
 $$;
 
+-- A WAITING UNIT IS NOT FOR A REVIEWER (skill review-unit, ADR 0035). The lane "waiting" holds
+-- each unit that the rules before the sources do not decide (review_units): it waits for a better
+-- source, and only the rules or the operator promote it. An AI reviewer decides a doubt. A unit
+-- that the rules call impossible is blocked, and the check of the faults words its own refusal.
+-- No role holds these steps.
+CREATE OR REPLACE FUNCTION waiting_lane_said()
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = pg_catalog AS $$
+  SELECT 'the unit is in the lane "waiting", and the rule "a waiting unit is not for a reviewer" '
+         'applies: an AI reviewer decides a doubt only, and the rules or the operator decide '
+         'this unit'::text
+$$;
+
+CREATE OR REPLACE FUNCTION refuse_waiting_lane(p_unit uuid)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_faults jsonb;
+BEGIN
+  SELECT f.faults INTO v_faults FROM public.unit_faults(ARRAY[p_unit]) AS f;
+  IF v_faults IS NOT NULL AND public.rule_before_sources(p_unit, v_faults) IS NULL THEN
+    RAISE EXCEPTION '%', public.waiting_lane_said() USING CONSTRAINT = 'review_lane';
+  END IF;
+END $$;
+
 -- THE DECISIONS OF AN AI REVIEWER. Only the research role holds them. Each one is the decision of
 -- the page, with the same check of the faults, and it records its own origin, "decided by an AI
 -- reviewer", with the reason that the AI gives. It is not a rule and it is not a decision of the
@@ -3003,6 +3429,7 @@ BEGIN
     ELSE
       v_said := public.decision_said(p_id);
       IF p_kind = 'promote' THEN
+        PERFORM public.refuse_waiting_lane(p_id);
         PERFORM public.promote_unit_as(p_id, c_by, c_origin, v_why);
       ELSE
         PERFORM public.reject_unit_as(p_id, p_reason, p_note, c_by, c_origin, v_why);
@@ -3218,6 +3645,450 @@ EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_excepti
                 WHEN v_rule LIKE 'join\_%' THEN 'waitingId' END;
 END $$;
 
+-- THE CITED PASSAGE OF A REVIEW ACT: one span of one stored page, from the tool that found the
+-- excerpt in the page. The act cites the document of the passage. No role holds this step.
+CREATE OR REPLACE FUNCTION check_review_citation(p_citation jsonb)
+RETURNS void
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = pg_catalog AS $$
+BEGIN
+  IF coalesce(jsonb_typeof(p_citation), 'absent') <> 'object'
+     OR NOT p_citation ?& ARRAY['document', 'text_extractor', 'page', 'start', 'end']
+     OR coalesce(jsonb_typeof(p_citation->'document'), 'absent') <> 'string' THEN
+    RAISE EXCEPTION 'a review act cites one passage: the document, the text, the page and the span'
+      USING CONSTRAINT = 'review_passage';
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION put_review_citation(p_claim uuid, p_citation jsonb)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  PERFORM public.check_review_citation(p_citation);
+  BEGIN
+    INSERT INTO public.citation (claim_id, doc_id, text_extractor, page, start, "end", modality)
+    VALUES (p_claim, p_citation->>'document', p_citation->>'text_extractor',
+            (p_citation->>'page')::int, (p_citation->>'start')::int, (p_citation->>'end')::int,
+            'asserts');
+  EXCEPTION WHEN integrity_constraint_violation OR data_exception THEN
+    RAISE EXCEPTION 'the passage is not one span of a stored page of document %',
+                    p_citation->>'document'
+      USING CONSTRAINT = 'review_passage';
+  END;
+END $$;
+
+-- THE REASON OF AN AI REVIEWER, checked, as the decision doors check it. No role holds this step.
+CREATE OR REPLACE FUNCTION review_why(p_why text)
+RETURNS text
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = pg_catalog AS $$
+DECLARE
+  v_why text := btrim(coalesce(p_why, ''), E' \t\n\r\f\v');
+BEGIN
+  IF v_why = '' OR char_length(v_why) > 1000 THEN
+    RAISE EXCEPTION 'an AI reviewer gives the reason of its decision, in 1,000 characters at most'
+      USING CONSTRAINT = 'review_reason';
+  END IF;
+  RETURN v_why;
+END $$;
+
+-- AN AI REVIEWER REMOVES AN ACCEPTED ACT (ADR 0035). Only the research role holds it. The door
+-- writes the act `remove_act` with its cited passage and decides it in the same transaction, as
+-- the operator signs an act of its own (sign_change): the act adds no fact to the record, it only
+-- takes one away, and the reason and the passage are required. The act records the origin
+-- "decided by an AI reviewer", the reason, who and when. The removed act stays in the ledger, and
+-- `removed_act` names it, so a count of the accepted acts leaves it out. A refusal names its field.
+CREATE OR REPLACE FUNCTION ai_remove_act(p_act uuid, p_citation jsonb, p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  r        public.proposals%ROWTYPE;
+  v_why    text;
+  v_kind   text;
+  v_id     uuid;
+  v_name   text;
+  v_act    uuid;
+  v_text   text;
+  v_rule   text;
+  v_code   text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  SELECT * INTO r FROM public.proposals WHERE id = p_act;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'the record holds no act %', p_act USING CONSTRAINT = 'proposal_exists';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.proposals x
+              WHERE x.op = 'remove_act' AND x.names[1] = p_act AND x.status = 'accepted') THEN
+    RAISE EXCEPTION 'the act % is removed already', p_act USING CONSTRAINT = 'remove_once';
+  END IF;
+  v_kind := CASE WHEN r.op = 'create_relation' THEN 'relation' ELSE r.target_kind END;
+  v_id := CASE WHEN r.op = 'create_relation' THEN r.id
+               WHEN r.target_kind = 'entity' THEN public.joined_entity(r.target_id)
+               ELSE r.target_id END;
+  v_name := coalesce(public.element_name(v_id), v_id::text);
+  -- An act with no target cannot be removed, and the removal refuses it with its reason.
+  v_act := public.propose_change('remove_act', '{}'::jsonb, ARRAY[p_citation->>'document'],
+                                 coalesce(v_kind, 'entity'), coalesce(v_id, p_act),
+                                 ARRAY[p_act]);
+  PERFORM public.put_review_citation(v_act, p_citation);
+  PERFORM public.apply_proposal_as(v_act, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  RETURN jsonb_build_object('removal', v_act, 'act', p_act, 'name', v_name);
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                ELSE 'actId' END;
+END $$;
+
+-- AN AI REVIEWER JOINS TWO ENTITIES OF ONE THING (ADR 0035). Only the research role holds it.
+-- The operator gave this judgement of identity to an AI reviewer, with a reason and a cited
+-- passage. The older entity stays (the earlier creation, then the lower identifier), and the newer
+-- one is absorbed: the merge moves its values, its relations, its documents and its aliases to
+-- the older one, keeps its name as a former name, and keeps the full copy for an undo (M12). The
+-- act records the origin "decided by an AI reviewer" and the reason, and `entity_alias` names the
+-- act. The door refuses one entity named twice and two entities of two types; the merge checks
+-- the types again under its lock. An undo stays with the operator. A refusal names its field.
+CREATE OR REPLACE FUNCTION ai_join_entities(p_one uuid, p_other uuid, p_citation jsonb,
+                                            p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_why   text;
+  v_keep  public.entities%ROWTYPE;
+  v_gone  public.entities%ROWTYPE;
+  v_lock  bigint;
+  v_act   uuid;
+  v_text  text;
+  v_rule  text;
+  v_code  text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  IF p_one IS NOT DISTINCT FROM p_other THEN
+    RAISE EXCEPTION 'a join names two entities, and the two identifiers name one entity'
+      USING CONSTRAINT = 'join_two';
+  END IF;
+  SELECT * INTO v_keep FROM public.entities e WHERE e.id IN (p_one, p_other)
+   ORDER BY e.created_at, e.id LIMIT 1;
+  SELECT * INTO v_gone FROM public.entities e WHERE e.id IN (p_one, p_other)
+   ORDER BY e.created_at DESC, e.id DESC LIMIT 1;
+  IF v_keep.id IS NULL OR v_keep.id = v_gone.id THEN
+    RAISE EXCEPTION 'the entity % is not in the graph',
+                    CASE WHEN EXISTS (SELECT 1 FROM public.entities e WHERE e.id = p_one)
+                         THEN p_other ELSE p_one END
+      USING CONSTRAINT = 'target_exists';
+  END IF;
+  IF v_keep.type <> v_gone.type THEN
+    RAISE EXCEPTION 'the two entities have two types, % and %, and a join takes two entities of '
+                    'one type', least(v_keep.type, v_gone.type), greatest(v_keep.type, v_gone.type)
+      USING CONSTRAINT = 'merge_one_type';
+  END IF;
+  -- The advisory keys of a batch, as the merge door of the operator takes them.
+  FOR v_lock IN
+    SELECT DISTINCT hashtextextended('record_row:' || x.id::text, 0) AS k
+      FROM (SELECT v_keep.id AS id UNION SELECT v_gone.id
+            UNION SELECT r.id FROM public.relations r
+             WHERE (r.src_kind = 'entity' AND r.src_id = v_gone.id)
+                OR (r.dst_kind = 'entity' AND r.dst_id = v_gone.id)) AS x
+     ORDER BY k
+  LOOP
+    PERFORM pg_advisory_xact_lock(v_lock);
+  END LOOP;
+  v_act := public.propose_change('merge_entities', '{"keep_name": true}'::jsonb,
+                                 ARRAY[p_citation->>'document'], 'entity', v_keep.id,
+                                 ARRAY[v_gone.id]);
+  PERFORM public.put_review_citation(v_act, p_citation);
+  PERFORM public.apply_proposal_as(v_act, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  RETURN jsonb_build_object('join', v_act, 'kept', v_keep.id, 'absorbed', v_gone.id,
+                            'name', v_keep.label);
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                ELSE 'entityIds' END;
+END $$;
+
+-- THE CORRECTIONS OF AN AI REVIEWER (ADR 0038). Only the research role holds them. Each door
+-- signs its act with the cited passage and decides it in the same transaction, as ai_remove_act
+-- does. The act records the origin "decided by an AI reviewer", the reason, who and when, and its
+-- copy keeps what it changed, so remove_act takes it back. A refusal names its field.
+
+-- ONE VALUE LEAVES A LIST OF AN ENTITY: an alias, a former name, a flag, an MMSI or a call sign.
+-- Each copy of the value leaves, and the other values keep their order. ONE VALUE ALSO LEAVES A
+-- KEY OF A RELATION (migration 0104), and the relation stays: a source that gives a value for all
+-- the relations of a party does not give it for each one. The target is an entity or a relation.
+-- The parameter took a new name, so the function is made again.
+DROP FUNCTION IF EXISTS ai_remove_value(uuid, text, jsonb, jsonb, text);
+CREATE FUNCTION ai_remove_value(p_target uuid, p_key text, p_value jsonb,
+                                p_citation jsonb, p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_why   text;
+  v_id    uuid;
+  v_kind  text := 'entity';
+  v_act   uuid;
+  v_left  jsonb;
+  v_text  text;
+  v_rule  text;
+  v_code  text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  IF EXISTS (SELECT 1 FROM public.relations r WHERE r.id = p_target) THEN
+    v_kind := 'relation';
+    v_id := p_target;
+  ELSE
+    v_id := public.joined_entity(p_target);
+  END IF;
+  IF p_key IS NULL OR (v_kind = 'entity'
+                       AND p_key NOT IN ('aliases', 'former_names', 'flag_history',
+                                         'mmsi_history', 'call_sign')) THEN
+    RAISE EXCEPTION 'a value leaves one of these lists of an entity: aliases, former_names, '
+                    'flag_history, mmsi_history, call_sign, or one key of a relation'
+      USING CONSTRAINT = 'remove_value_key';
+  END IF;
+  IF coalesce(jsonb_typeof(p_value), 'absent') IN ('absent', 'null', 'array', 'object') THEN
+    RAISE EXCEPTION 'the value is one text or one number of the list'
+      USING CONSTRAINT = 'value_held';
+  END IF;
+  IF v_kind = 'entity' AND NOT EXISTS (SELECT 1 FROM public.entities e WHERE e.id = v_id) THEN
+    RAISE EXCEPTION 'the entity or the relation % is not in the graph', p_target
+      USING CONSTRAINT = 'target_exists';
+  END IF;
+  v_act := public.propose_change('update_attrs',
+             jsonb_build_object('attrs', jsonb_build_object(p_key, jsonb_build_object(
+               'v', p_value, 'src', jsonb_build_array(p_citation->>'document'))),
+               'remove_value', true),
+             ARRAY[p_citation->>'document'], v_kind, v_id);
+  PERFORM public.put_review_citation(v_act, p_citation);
+  PERFORM public.apply_proposal_as(v_act, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  IF v_kind = 'entity'
+    THEN SELECT e.attrs->p_key->'v' INTO v_left FROM public.entities e WHERE e.id = v_id;
+    ELSE SELECT r.attrs->p_key->'v' INTO v_left FROM public.relations r WHERE r.id = v_id;
+  END IF;
+  RETURN jsonb_build_object('removal', v_act, v_kind, v_id,
+                            'name', coalesce(public.element_name(v_id), v_id::text),
+                            'left', public.history_list(v_left));
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                WHEN v_rule = 'remove_value_key' THEN 'key'
+                WHEN v_rule = 'value_held' THEN 'value'
+                ELSE v_kind || 'Id' END;
+END $$;
+
+-- AN ENTITY TAKES ITS CURRENT NAME, and the name before goes to its former names or its aliases.
+-- Two acts: the change of the name (update_entity), and the old name added to the list
+-- (update_attrs). The change of a name gives the row its own sources, so the door gives the row
+-- back each document that it held before, and the copy of the act keeps them for a removal. A
+-- name that another entity of the same type holds is refused: that is a join.
+CREATE OR REPLACE FUNCTION ai_rename_entity(p_entity uuid, p_label text, p_keep_as text,
+                                            p_citation jsonb, p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_why    text;
+  v_label  text := btrim(coalesce(p_label, ''), E' \t\n\r\f\v');
+  v_row    public.entities%ROWTYPE;
+  v_rename uuid;
+  v_kept   uuid;
+  v_text   text;
+  v_rule   text;
+  v_code   text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  IF p_keep_as IS NULL OR p_keep_as NOT IN ('former_names', 'aliases') THEN
+    RAISE EXCEPTION 'the name before goes to former_names or to aliases'
+      USING CONSTRAINT = 'rename_keep_as';
+  END IF;
+  IF v_label = '' OR char_length(v_label) > 500 THEN
+    RAISE EXCEPTION 'the new name has 1 to 500 characters' USING CONSTRAINT = 'rename_label';
+  END IF;
+  SELECT * INTO v_row FROM public.entities e WHERE e.id = public.joined_entity(p_entity)
+     FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'the entity % is not in the graph', p_entity
+      USING CONSTRAINT = 'target_exists';
+  END IF;
+  -- A change of the case, the accents or the signs is a correction too.
+  IF v_label = v_row.label THEN
+    RAISE EXCEPTION 'the entity has this name already: "%"', v_row.label
+      USING CONSTRAINT = 'rename_label';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.entities o
+              WHERE o.id <> v_row.id AND o.type = v_row.type
+                AND public.name_key(o.label) = public.name_key(v_label)) THEN
+    RAISE EXCEPTION 'another % of the record has the name "%": join the two entities with '
+                    'join_entities', v_row.type, v_label
+      USING CONSTRAINT = 'rename_twin';
+  END IF;
+  v_rename := public.propose_change('update_entity', jsonb_build_object('label', v_label),
+                                    ARRAY[p_citation->>'document'], 'entity', v_row.id);
+  PERFORM public.put_review_citation(v_rename, p_citation);
+  PERFORM public.apply_proposal_as(v_rename, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  UPDATE public.entities e
+     SET sources = v_row.sources || ARRAY(SELECT x.d FROM unnest(e.sources) AS x(d)
+                                           WHERE NOT x.d = ANY (v_row.sources))
+   WHERE e.id = v_row.id;
+  v_kept := public.propose_change('update_attrs',
+              jsonb_build_object('attrs', jsonb_build_object(p_keep_as, jsonb_build_object(
+                'v', jsonb_build_array(v_row.label),
+                'src', jsonb_build_array(p_citation->>'document')))),
+              ARRAY[p_citation->>'document'], 'entity', v_row.id);
+  PERFORM public.put_review_citation(v_kept, p_citation);
+  PERFORM public.apply_proposal_as(v_kept, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  RETURN jsonb_build_object('rename', v_rename, 'kept', v_kept, 'entity', v_row.id,
+                            'before', v_row.label, 'after', v_label);
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                WHEN v_rule = 'rename_keep_as' THEN 'keepAs'
+                WHEN v_rule IN ('rename_label', 'rename_twin') THEN 'label'
+                ELSE 'entityId' END;
+END $$;
+
+-- ONE SOURCE LEAVES A RELATION. The relation keeps at least one source, and a start or an end
+-- keeps a document of its act: the promotion holds these rules.
+CREATE OR REPLACE FUNCTION ai_remove_source(p_relation uuid, p_document text, p_citation jsonb,
+                                            p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_why   text;
+  v_act   uuid;
+  v_left  text[];
+  v_text  text;
+  v_rule  text;
+  v_code  text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  IF NOT EXISTS (SELECT 1 FROM public.relations r WHERE r.id = p_relation) THEN
+    RAISE EXCEPTION 'the relation % is not in the graph', p_relation
+      USING CONSTRAINT = 'target_exists';
+  END IF;
+  v_act := public.propose_change('update_relation',
+                                 jsonb_build_object('remove_source', p_document),
+                                 ARRAY[p_citation->>'document'], 'relation', p_relation);
+  PERFORM public.put_review_citation(v_act, p_citation);
+  PERFORM public.apply_proposal_as(v_act, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  SELECT r.sources::text[] INTO v_left FROM public.relations r WHERE r.id = p_relation;
+  RETURN jsonb_build_object('removal', v_act, 'relation', p_relation,
+                            'name', coalesce(public.element_name(p_relation), p_relation::text),
+                            'sources', to_jsonb(v_left));
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                WHEN v_rule IN ('source_held', 'source_last', 'source_of_bound') THEN 'document'
+                ELSE 'relationId' END;
+END $$;
+
+-- THE TITLE OF A STORED DOCUMENT. A document is no act, so the history of its title is the table
+-- document_title_change: each change keeps the title before and after, who, when, why and the
+-- cited passage. The bytes, the hash and the address stay. A second change is the undo. No role
+-- holds this step: the two doors below run it.
+CREATE OR REPLACE FUNCTION change_document_title(p_document text, p_from text, p_to text,
+                                                 p_decided_by text, p_origin text,
+                                                 p_reason text, p_citation jsonb)
+RETURNS boolean
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_to text := btrim(coalesce(p_to, ''), E' \t\n\r\f\v');
+BEGIN
+  IF v_to = '' THEN
+    RAISE EXCEPTION 'the corrected title is blank'
+      USING ERRCODE = 'invalid_parameter_value', CONSTRAINT = 'title_text';
+  END IF;
+  UPDATE public.documents SET title = v_to
+   WHERE id = p_document::doc_id AND title = p_from AND title <> v_to;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+  INSERT INTO public.document_title_change
+    (document_id, before, after, decided_by, origin, reason, citation)
+  VALUES (p_document, p_from, v_to, p_decided_by, p_origin, p_reason, p_citation);
+  RETURN true;
+END $$;
+
+-- AN AI REVIEWER CORRECTS THE TITLE OF A DOCUMENT, with a reason and a cited passage.
+CREATE OR REPLACE FUNCTION ai_retitle_document(p_document text, p_title text, p_citation jsonb,
+                                               p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_why    text;
+  v_before text;
+  v_to     text := btrim(coalesce(p_title, ''), E' \t\n\r\f\v');
+  v_text   text;
+  v_rule   text;
+  v_code   text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  IF NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.id = (p_citation->>'document')) THEN
+    RAISE EXCEPTION 'the passage cites no stored document' USING CONSTRAINT = 'review_passage';
+  END IF;
+  IF v_to = '' OR char_length(v_to) > 500 THEN
+    RAISE EXCEPTION 'the new title has 1 to 500 characters' USING CONSTRAINT = 'title_text';
+  END IF;
+  SELECT d.title INTO v_before FROM public.documents d WHERE d.id = p_document FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'the record holds no document %', p_document
+      USING CONSTRAINT = 'document_exists';
+  END IF;
+  IF v_before = v_to THEN
+    RAISE EXCEPTION 'the document has this title already' USING CONSTRAINT = 'title_text';
+  END IF;
+  PERFORM public.change_document_title(p_document, v_before, v_to,
+                                       'an AI reviewer, through the MCP server',
+                                       'decided by an AI reviewer', v_why, p_citation);
+  RETURN jsonb_build_object('document', p_document, 'before', v_before, 'after', v_to);
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                WHEN v_rule = 'title_text' THEN 'title'
+                ELSE 'document' END;
+END $$;
+
 -- THE GROUP ACTION (P11): "promote the clean proposals of this group". No role holds this step:
 -- the door of the operator and the door of an AI reviewer run it. It takes the group and the exact list of units that the screen showed, so a unit that
 -- came after the view is never written. It locks the acts of the list, runs the check of the
@@ -3261,6 +4132,9 @@ BEGIN
     SELECT u.id, f.state,
            (SELECT string_agg(x->>'said', '; ') FROM jsonb_array_elements(f.faults) AS x
              WHERE x->>'level' IN ('blocks', 'not_clean')) AS stops,
+           -- An AI reviewer decides a doubt only (refuse_waiting_lane).
+           (p_origin IS NOT NULL AND f.faults IS NOT NULL
+            AND public.rule_before_sources(u.id, f.faults) IS NULL) AS waits,
            -- The group of a unit is the group of its head act: a relation of another group can
            -- join the unit of a pending entity.
            EXISTS (SELECT 1 FROM public.proposals p
@@ -3276,7 +4150,8 @@ BEGIN
       WHEN r.state IS NULL THEN 'The unit is decided already'
       WHEN NOT r.in_group THEN 'The unit is not in this group'
       WHEN r.state = 'blocked' THEN 'Blocked: ' || r.stops
-      WHEN r.state = 'not_clean' THEN 'Not clean: ' || r.stops END;
+      WHEN r.state = 'not_clean' THEN 'Not clean: ' || r.stops
+      WHEN r.waits THEN public.waiting_lane_said() END;
     IF v_said IS NULL THEN
       v_clean := v_clean || r.id;
     ELSE
@@ -5095,15 +5970,14 @@ $$;
 -- rules stand in rule_of_faults, which takes the faults as an argument, and a list of units checks
 -- its faults once in one call of unit_faults. unit_rule is the rule of one unit. No role holds
 -- rule_of_faults.
-CREATE OR REPLACE FUNCTION rule_of_faults(p_unit uuid, p_faults jsonb)
+--
+-- THE FIRST TWO RULES ARE IN THIS FUNCTION. It gives 'impossible', 'doubt', or NULL when a later rule decides. The
+-- lane of a unit reads only these two, so a read of the queue does not judge the sources of each
+-- fact. No role holds this step.
+CREATE OR REPLACE FUNCTION rule_before_sources(p_unit uuid, p_faults jsonb)
 RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
-DECLARE
-  v_all_f  boolean;
-  v_single text;
-  v_pair   text;
-  v_other  text;
 BEGIN
   IF p_faults IS NULL THEN
     RETURN NULL;
@@ -5115,12 +5989,13 @@ BEGIN
   -- A contradiction or a reported claim from an author F is no doubt: the unit waits, and the card
   -- shows the conflict. A reported claim reads the author of its act. A contradiction has no
   -- single act, so it reads every act of the unit: it waits only when each one is from an author F.
-  v_all_f := NOT EXISTS (SELECT 1 FROM public.proposals a
-                          WHERE a.unit_id = p_unit AND a.status = 'pending'
-                            AND (a.originator IS NULL OR public.letter_of(a.originator) <> 'F'));
   IF EXISTS (SELECT 1 FROM jsonb_array_elements(p_faults) AS x
               WHERE x->>'level' = 'not_clean'
-                AND NOT (x->>'kind' = 'contradiction' AND v_all_f)
+                AND NOT (x->>'kind' = 'contradiction'
+                         AND NOT EXISTS (SELECT 1 FROM public.proposals a
+                                          WHERE a.unit_id = p_unit AND a.status = 'pending'
+                                            AND (a.originator IS NULL
+                                                 OR public.letter_of(a.originator) <> 'F')))
                 AND NOT (x->>'kind' = 'reported_claim'
                          AND EXISTS (SELECT 1 FROM public.proposals r
                                       WHERE r.id = (x->>'act')::uuid AND r.originator IS NOT NULL
@@ -5128,6 +6003,26 @@ BEGIN
      OR public.unit_doubt_cause(p_unit) IS NOT NULL
   THEN
     RETURN 'doubt';
+  END IF;
+  RETURN NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION rule_of_faults(p_unit uuid, p_faults jsonb)
+RETURNS text
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_first  text;
+  v_single text;
+  v_pair   text;
+  v_other  text;
+BEGIN
+  IF p_faults IS NULL THEN
+    RETURN NULL;
+  END IF;
+  v_first := public.rule_before_sources(p_unit, p_faults);
+  IF v_first IS NOT NULL THEN
+    RETURN v_first;
   END IF;
   IF EXISTS (SELECT 1 FROM jsonb_array_elements(p_faults) AS x
               WHERE x->>'level' IN ('blocks', 'waits')) THEN
@@ -5291,6 +6186,11 @@ END $$;
 --
 -- Departure: no compiled plan (jit). Measured on the record on 2026-10-07: the compile of the
 -- check of the faults took longer than the check.
+--
+-- Departure: a plan for each call (plan_cache_mode). Measured on the record on 2026-11-29: the
+-- generic plan of the read of one unit is much slower than the plan for the given unit, and it
+-- hits the statement limit. A session gets the generic plan after five reads through one prepared
+-- statement.
 DROP FUNCTION IF EXISTS review_units(text[], int);
 DROP FUNCTION IF EXISTS review_units(text[], int, uuid, text, text, text, text);
 DROP FUNCTION IF EXISTS review_units(text[], int, uuid, text, text, text, text, uuid);
@@ -5300,6 +6200,7 @@ CREATE OR REPLACE FUNCTION review_units(p_after text[], p_size int, p_group uuid
 RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER
 SET jit = off
+SET plan_cache_mode = force_custom_plan
 SET search_path = pg_catalog, public, pg_temp AS $$
   WITH RECURSIVE size AS (
     SELECT greatest(1, least(coalesce(p_size, 50), 200)) AS n
@@ -5316,11 +6217,13 @@ SET search_path = pg_catalog, public, pg_temp AS $$
     SELECT f.unit_id, f.state, f.faults
       FROM public.unit_faults(ARRAY(SELECT h.unit_id FROM heads h)) AS f
   ), ruled AS (
-    -- The rule that matches each unit that waits. The doubt rule makes the lane "doubt", and any
-    -- other result is the lane "waiting".
+    -- The doubt rule makes the lane "doubt", and any other result is the lane "waiting". So the
+    -- read runs only the rules before the sources: the later rules cost the most and change no
+    -- lane. OFFSET 0 stops the planner from copying the call into the rule and the lane, so the
+    -- rule runs once for each unit and not twice.
     SELECT r.unit_id, r.rule, CASE WHEN r.rule = 'doubt' THEN 'doubt' ELSE 'waiting' END AS lane
-      FROM (SELECT f.unit_id, public.rule_of_faults(f.unit_id, f.faults) AS rule
-              FROM faulted f) AS r
+      FROM (SELECT f.unit_id, public.rule_before_sources(f.unit_id, f.faults) AS rule
+              FROM faulted f OFFSET 0) AS r
   ), groups AS (
     SELECT q.batch_id, q.subject, q.sort_key AS group_key FROM public.queue_groups() AS q
   ), tree (start, at, path, depth) AS (
@@ -6419,18 +7322,16 @@ END $$;
 -- UTF-8, so a page in another charset got a garbled title. The command that reads the stored
 -- bytes again gives the title that it read before (p_from) and the corrected one (p_to). The door
 -- changes the title only when the row still holds p_from, so a title that the operator or a later
--- run changed stays. It answers whether it changed the title. It changes no other column.
+-- run changed stays. It answers whether it changed the title. It changes no other column, and
+-- document_title_change keeps the change.
 CREATE OR REPLACE FUNCTION correct_document_title(p_document text, p_from text, p_to text)
 RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
-  IF p_to IS NULL OR btrim(p_to, E' \t\n\r\f\v') = '' THEN
-    RAISE EXCEPTION 'the corrected title is blank' USING ERRCODE = 'invalid_parameter_value';
-  END IF;
-  UPDATE public.documents SET title = p_to
-   WHERE id = p_document::doc_id AND title = p_from AND title <> p_to;
-  RETURN FOUND;
+  RETURN public.change_document_title(p_document, p_from, p_to,
+                                      'the command that reads the stored bytes again',
+                                      NULL, NULL, NULL);
 END $$;
 
 -- THE TYPE OF A DOCUMENT THAT STANDS AS `other`. A command reads the stored documents again and
@@ -6746,7 +7647,13 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'job % is not running, and only a running job completes', p_id;
   END IF;
-  PERFORM public.run_rules(public.units_of_job(p_id));
+  -- As in fail_job: a rule that raises must not undo the end of the job, because the runner then
+  -- fails a job whose proposals are written. The rules read the units again at the next decision.
+  BEGIN
+    PERFORM public.run_rules(public.units_of_job(p_id));
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'the rules of the completed job % raised: %', p_id, SQLERRM;
+  END;
   RETURN v_status;
 END $$;
 
@@ -6807,10 +7714,56 @@ SET search_path = pg_catalog, public, pg_temp AS $$
              JOIN public.document_provider p ON p.id = d.provider_id
             WHERE d.id = p_document
               AND d.id <> 'inherited'
-              AND p.licence IN ('public-domain', 'eu-reuse', 'ogl-v3', 'cc0', 'cc-by-4.0',
-                                'copernicus', 'own'))
+              AND p.licence IN (SELECT l.licence FROM public.open_licence l))
          THEN 'cc-by' ELSE 'internal' END
 $$;
+
+
+-- THE LEVEL AND THE CLASS OF A DOCUMENT, for a tool (migration 0097). SECURITY DEFINER, because a
+-- tool role holds no grant on the view. An id that names no document is below level A.
+CREATE OR REPLACE FUNCTION document_level(p_document text)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce((SELECT m.level FROM public.document_mark m WHERE m.id = p_document),
+                  'not_verified')
+$$;
+
+CREATE OR REPLACE FUNCTION document_restricted(p_document text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce((SELECT m.restricted FROM public.document_mark m WHERE m.id = p_document), true)
+$$;
+
+-- AN ADDRESS RULE SETS THE MARK ON THE ROW. public_document stands in each read of the public role,
+-- so it reads a column and no pattern. A pattern on each row of that view took each read past its
+-- limit, as measured on the test stack on 6 November 2026.
+CREATE OR REPLACE FUNCTION document_restricted_by_rule()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.document_level_rule r
+              WHERE r.restricted AND NEW.uri ~* r.pattern) THEN
+    NEW.restricted := true;
+  END IF;
+  RETURN NEW;
+END $$;
+
+-- THE MARK GOES ONE WAY: no function removes it.
+CREATE OR REPLACE FUNCTION fill_document_restricted(p_document text)
+RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  UPDATE public.documents SET restricted = true WHERE id = p_document::doc_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'document % does not exist', p_document
+      USING ERRCODE = 'foreign_key_violation';
+  END IF;
+  RETURN 'filled';
+END $$;
 
 
 -- ============================================================================== THE TRAVERSAL =
@@ -6835,7 +7788,9 @@ SET search_path = pg_catalog, public, pg_temp AS $$
       JOIN api.relation r
         ON r.src_kind = 'entity' AND r.dst_kind = 'entity'
        AND (r.src_id = w.entity_id OR r.dst_id = w.entity_id)
-     WHERE w.hop < depth
+     -- A cap on the depth: the walk keeps no visited set, so its cost grows with the depth.
+     -- The agent tool asks for 3 at most.
+     WHERE w.hop < least(depth, 6)
   )
   SELECT entity_id, min(hop) FROM walk GROUP BY entity_id;
 $$;
@@ -7965,6 +8920,20 @@ BEGIN
                                          WHERE l.document_id = c.doc_id)) THEN
     RETURN;
   END IF;
+  -- A search adds sources to a fact of a known author only, so a unit with an act of no author
+  -- (a mapping, an act of the operator) gets no search.
+  IF EXISTS (SELECT 1 FROM public.proposals a
+              WHERE a.unit_id = p_unit AND a.status = 'pending'
+                AND (a.originator IS NULL OR a.op = 'map_document')) THEN
+    RETURN;
+  END IF;
+  -- The costly test last. A unit that is blocked, or that waits for another unit, is not weak:
+  -- the rules read it again when it is free.
+  IF EXISTS (SELECT 1 FROM public.unit_faults(ARRAY[p_unit]) AS f
+                CROSS JOIN LATERAL jsonb_array_elements(f.faults) AS x
+               WHERE x->>'level' IN ('blocks', 'waits')) THEN
+    RETURN;
+  END IF;
   SELECT left('Find a better source for these acts: ' ||
               string_agg(a.op || ' ' || a.payload::text, '; ' ORDER BY a.id), 1900)
     INTO v_lead
@@ -8136,8 +9105,9 @@ END $$;
 -- PU1: no rejected act, no value of a person with no public source, no person with no public
 -- source. The functions then add the rules of a release:
 --
---   - a row stays only when one of its sources is a public document, and a row names only its
---     public documents (a bought file and an internal document are never named);
+--   - a row stays only when one of its sources is a public document that is not restricted
+--     (public.export_document, ADR 0039), and a row names only such documents (a bought file, an
+--     internal document and a restricted document are never named);
 --   - a person stays only when the record holds a relation "designated by" from the person to an
 --     element that is not a person, with a public source;
 --   - a relation stays only when both of its ends are entities of the release.
@@ -8182,7 +9152,7 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
     SELECT e.id, e.type, e.label, e.origin_label, e.geom,
            CASE WHEN e.geom IS NULL THEN NULL ELSE e.geom_method END AS geom_method,
            ARRAY(SELECT s.id::text FROM unnest(e.sources) AS s(id)
-                  WHERE EXISTS (SELECT 1 FROM public.public_document d WHERE d.id = s.id)
+                  WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id = s.id)
                   ORDER BY 1) AS sources,
            CASE WHEN e.geom IS NULL THEN '{}'::text[] ELSE ARRAY(
              SELECT DISTINCT s.id FROM unnest(coalesce(
@@ -8201,22 +9171,25 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
                   CROSS JOIN LATERAL unnest(g.docs) AS a(src)
                  WHERE x.id = e.id),
                e.sources::text[])) AS s(id)
-              WHERE EXISTS (SELECT 1 FROM public.public_document d WHERE d.id::text = s.id)
+              WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id::text = s.id)
               ORDER BY 1) END AS geom_sources
       FROM api.entity e
   ), sourced AS (
     SELECT * FROM shown WHERE cardinality(sources) > 0
   )
   SELECT h.id, h.type, h.label, h.origin_label, h.sources,
-         public.ST_AsGeoJSON(public.ST_ForcePolygonCCW(public.ST_SetSRID(
-           public.ST_GeomFromGeoJSON(h.geom), 4326)), 6)::jsonb,
-         h.geom_sources, h.geom_method
+         -- A geometry that no document of the release gives does not leave.
+         CASE WHEN cardinality(h.geom_sources) > 0
+              THEN public.ST_AsGeoJSON(public.ST_ForcePolygonCCW(public.ST_SetSRID(
+                     public.ST_GeomFromGeoJSON(h.geom), 4326)), 6)::jsonb END,
+         h.geom_sources,
+         CASE WHEN cardinality(h.geom_sources) > 0 THEN h.geom_method END
     FROM sourced h
    WHERE h.type <> 'person'
       OR EXISTS (SELECT 1 FROM api.relation r JOIN sourced t ON t.id = r.dst_id
                   WHERE r.type = 'designated_by' AND r.src_kind = 'entity'
                     AND r.dst_kind = 'entity' AND r.src_id = h.id AND t.type <> 'person'
-                    AND EXISTS (SELECT 1 FROM public.public_document d
+                    AND EXISTS (SELECT 1 FROM public.export_document d
                                  WHERE d.id = ANY (r.sources)))
 $$;
 
@@ -8228,12 +9201,12 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
   WITH held AS (SELECT e.id FROM public.release_entities() e)
   SELECT r.id, r.type, r.src_id, r.dst_id, r.valid_from, r.valid_to, r.origin_label,
          ARRAY(SELECT s.id::text FROM unnest(r.sources) AS s(id)
-                WHERE EXISTS (SELECT 1 FROM public.public_document d WHERE d.id = s.id)
+                WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id = s.id)
                 ORDER BY 1)
     FROM api.relation r
    WHERE r.src_kind = 'entity' AND r.dst_kind = 'entity'
      AND r.src_id IN (SELECT h.id FROM held h) AND r.dst_id IN (SELECT h.id FROM held h)
-     AND EXISTS (SELECT 1 FROM public.public_document d WHERE d.id = ANY (r.sources))
+     AND EXISTS (SELECT 1 FROM public.export_document d WHERE d.id = ANY (r.sources))
 $$;
 
 -- The identifier of a value is the identifier of its element, a slash and the key, so it stays
@@ -8320,7 +9293,7 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
            ARRAY(SELECT s.id FROM jsonb_array_elements_text(
                                     CASE jsonb_typeof(c.src) WHEN 'array' THEN c.src
                                          ELSE '[]'::jsonb END) AS s(id)
-                  WHERE EXISTS (SELECT 1 FROM public.public_document d WHERE d.id = s.id)
+                  WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id = s.id)
                   ORDER BY 1) AS public_sources,
            CASE WHEN jsonb_typeof(c.value) IN ('string', 'number', 'boolean')
                 THEN btrim(lower(regexp_replace(c.value #>> '{}', '[^[:alnum:]]+', ' ', 'g')))
@@ -8357,7 +9330,7 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
    WHERE cardinality(k.public_sources) > 0
 $$;
 
--- Each public document, with its provider and the licence of its provider. A document with no
+-- Each document that a release can name, with its provider and the licence of its provider. A document with no
 -- provider has none. The alignment matrix reads the regime of a designation from the provider.
 CREATE FUNCTION release_documents()
 RETURNS TABLE (id text, title text, uri text, retrieved_at date, licence text, provider text,
@@ -8367,13 +9340,14 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
   SELECT d.id::text, d.title, d.uri, d.retrieved_at, p.licence, p.id, d.doc_type
     FROM public.documents d
     LEFT JOIN public.document_provider p ON p.id = d.provider_id
-   WHERE d.id IN (SELECT o.id FROM public.public_document o)
+   WHERE d.id IN (SELECT o.id FROM public.export_document o)
 $$;
 
 -- THE FIGURES OF A RELEASE (ADR 0030). Each figure of the newest edition for its key, with the same
 -- licence filter as the public read. The function reads api.observation as its owner, and that view
 -- shows the owner only the figures with an open licence, so a figure with a restricted licence is
 -- not in a release. The view also hides a subject that the public read does not show.
+-- A figure whose document is restricted is not in a release either.
 CREATE FUNCTION release_observations()
 RETURNS TABLE (id uuid, measure text, value numeric, unit text, period text, method text,
                publisher text, reporter text, partner text, product text, subject_id uuid,
@@ -8383,6 +9357,7 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
   SELECT o.id, o.measure, o.value, o.unit, o.period, o.method, o.publisher, o.reporter, o.partner,
          o.product, o.subject_id, o.licence, o.document_id::text, o.page, o.span_start, o.span_end
     FROM api.observation o
+   WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id = o.document_id)
 $$;
 
 -- THE LOG OF THE MERGES (M12): each merge and each undo, with its label, and the entity that each

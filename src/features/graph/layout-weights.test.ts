@@ -2,7 +2,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it } from 'vitest';
 
 import { layoutInput, pairWeight } from './layout-weights';
-import { DEFAULT_VARIANT } from './variants';
+import { variantOf } from './variants';
 import type { EdgeAttrs, NodeAttrs } from './model';
 
 const node = (entityType: string): NodeAttrs => ({
@@ -27,7 +27,8 @@ const edge = (relationType: string, type: EdgeAttrs['type']): EdgeAttrs => ({
   validTo: null,
 });
 
-const W = DEFAULT_VARIANT.weights;
+// The weights of Power: they hold one weight for each family, and the cases below compare them.
+const W = variantOf('power').weights;
 
 const build = (): MultiDirectedGraph<NodeAttrs, EdgeAttrs> => {
   const graph = new MultiDirectedGraph<NodeAttrs, EdgeAttrs>();

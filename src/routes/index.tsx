@@ -1,8 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ReportNotice } from '@/features/report/report-notice';
+import { ReportPage } from '@/features/report/report-page';
 import { reportTitles } from '@/features/report/titles';
-// The report is out of production until its delivery: the page shows a notice.
 export const Route = createFileRoute('/')({
-  component: () => <ReportNotice />,
+  component: ReportPage,
   head: () => ({ meta: [{ title: `${reportTitles.en} · GAB` }] }),
 });
