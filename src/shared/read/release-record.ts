@@ -1,9 +1,9 @@
 // The release that the application was built with, read once and held.
 
 import type { SiteManifest } from '@gab/release/site-manifest';
-import { claimShardOf } from '@gab/release/claim-shards';
+import { CLAIM_COLUMNS, claimShardOf } from '@gab/release/claim-shards';
 import { readReleaseRows } from '@gab/release/release-table';
-import { CLAIM_COLUMNS, type SiteRelation, type SiteRelease } from '@gab/release/site-release';
+import type { SiteRelation, SiteRelease } from '@gab/release/site-release';
 
 import type { ShardAnswer } from './claim-shard-worker';
 import { readOnce } from './once';
@@ -68,7 +68,10 @@ export const loadClaimShard = (entityId: string): Promise<Rows> => {
   const held = shards.get(path);
   if (held !== undefined) return held;
   const read = fetchClaimShard(folder(), entityId).then(rowsOf);
-  read.catch(() => shards.delete(path));
+  // A read that ends after a forget must not remove the read that came after it.
+  read.catch(() => {
+    if (shards.get(path) === read) shards.delete(path);
+  });
   shards.set(path, read);
   return read;
 };

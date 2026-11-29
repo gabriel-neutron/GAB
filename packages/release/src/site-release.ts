@@ -1,6 +1,7 @@
 import { isDay } from '@gab/proposal/day';
 
 import { ids, readAlignmentRows, type AlignmentRow } from './alignment-rows.ts';
+import { CLAIM_COLUMNS } from './claim-shards.ts';
 import { readReleaseRows } from './release-table.ts';
 import { SiteReleaseFault } from './site-release-fault.ts';
 import { claimPage, entityPage, relationPage, SitePathFault, vesselPage } from './site-paths.ts';
@@ -175,27 +176,6 @@ const addTo = <T>(map: Map<string, T[]>, key: string, value: T): void => {
 };
 
 type Row = Readonly<Record<string, string>>;
-
-/** The columns of claims.csv that the site reads. */
-export const CLAIM_COLUMNS = [
-  'claim_id',
-  'claim_kind',
-  'subject_kind',
-  'subject_id',
-  'subject_label',
-  'attribute',
-  'value',
-  'origin_label',
-  'licence',
-  'document_id',
-  'document_title',
-  'document_address',
-  'document_read_on',
-  'page',
-  'excerpt',
-  'modality',
-  'transcribed',
-] as const;
 
 /** The columns of relations.csv that the site reads. */
 export const RELATION_COLUMNS = [
