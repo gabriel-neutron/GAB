@@ -284,7 +284,7 @@ test('counts apart what a critical node owes to facts of a party to the conflict
 
 // Downloads the release of the report once (7.6 MB, checked by its SHA-256) and pins the count.
 test(
-  'gives the count of the report on the release data-2026-11-30',
+  'gives the count of the report on the release data-2026-11-30.1',
   { timeout: 300_000 },
   async () => {
     const files = readRelease(await reportRelease());
