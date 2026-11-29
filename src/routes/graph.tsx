@@ -5,7 +5,7 @@ import { readDossier, readRelation } from '@/features/detail/dossier';
 import { RelationSidebar, Sidebar } from '@/features/detail/sidebar';
 import type { GraphSelection } from '@/features/graph/selection';
 import { GraphPage } from '@/features/graph/graph-page';
-import { loadCorpus, loadGraphCorpus } from '@/shared/read/corpus';
+import { loadEntityCorpus, loadGraphCorpus } from '@/shared/read/corpus';
 import { loadLayout } from '@/shared/read/layout';
 import type { Corpus, TypeVocabulary } from '@/shared/read/model';
 import { loadEntityTypes } from '@/shared/read/vocabulary';
@@ -59,13 +59,13 @@ export const Route = createFileRoute('/graph')({
 interface SelectionCardProps {
   readonly selection: GraphSelection;
   readonly types: TypeVocabulary;
-  /** The whole corpus, or the fault of its read. */
+  /** The corpus of the selection, or the fault of its read. */
   readonly read: Promise<Corpus | Error>;
 }
 
 // A read that fails gives its fault as a value, so the card states it and the canvas stays.
-const wholeRead = (): Promise<Corpus | Error> =>
-  loadCorpus().catch((cause: unknown) =>
+const entityRead = (entityId: string): Promise<Corpus | Error> =>
+  loadEntityCorpus(entityId).catch((cause: unknown) =>
     cause instanceof Error ? cause : new Error('The record cannot be read.'),
   );
 
@@ -122,15 +122,23 @@ function GraphRoute() {
   // `setSelection` is the same function at every render, so the canvas below is mounted one time.
   const [selection, setSelection] = useState<GraphSelection | null>(null);
 
-  // The card reads the whole corpus, with the claims. The read starts at the first selection
-  // only, so the canvas does not wait for the largest file of the release. It is held for the
-  // record on the screen: `use` must get the same promise at each render, and a new record (a
-  // refresh) reads again.
+  // The card reads the claims of one entity: the selected one, or the start of the selected
+  // relation, whose claims hold the relation. The read is held for the record and the entity on
+  // the screen: `use` must get the same promise at each render, and a new record (a refresh)
+  // reads again.
+  const readId =
+    selection === null
+      ? null
+      : selection.kind === 'entity'
+        ? selection.id
+        : (record.corpus.relations.find((one) => one.id === selection.id)?.srcId ?? selection.id);
   const [held, setHeld] = useState<{
     readonly record: typeof record;
+    readonly readId: string;
     readonly read: Promise<Corpus | Error>;
   } | null>(null);
-  if (selection !== null && held?.record !== record) setHeld({ record, read: wholeRead() });
+  if (readId !== null && (held?.record !== record || held.readId !== readId))
+    setHeld({ record, readId, read: entityRead(readId) });
 
   // The card stands in the island at all times, so a selection never changes the size of the
   // canvas. The page re-renders with the selection, and the live element is held by its own memo.

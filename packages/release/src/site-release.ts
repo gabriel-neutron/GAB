@@ -174,6 +174,137 @@ const addTo = <T>(map: Map<string, T[]>, key: string, value: T): void => {
   else list.push(value);
 };
 
+type Row = Readonly<Record<string, string>>;
+
+/** The columns of claims.csv that the site reads. */
+export const CLAIM_COLUMNS = [
+  'claim_id',
+  'claim_kind',
+  'subject_kind',
+  'subject_id',
+  'subject_label',
+  'attribute',
+  'value',
+  'origin_label',
+  'licence',
+  'document_id',
+  'document_title',
+  'document_address',
+  'document_read_on',
+  'page',
+  'excerpt',
+  'modality',
+  'transcribed',
+] as const;
+
+/** The columns of relations.csv that the site reads. */
+export const RELATION_COLUMNS = [
+  'id',
+  'type',
+  'from_id',
+  'from_label',
+  'to_id',
+  'to_label',
+  'valid_from',
+  'valid_to',
+  'origin_label',
+  'licence',
+] as const;
+
+/** The days of relations that the claims give, by claim identifier. A day that a later act gave
+ * is not on the relation row: the release gives it as a claim of its own, with the documents of
+ * that act. A value that is not a day is no date of the relation. */
+export const dayClaimsOf = (claimRows: readonly Row[]): ReadonlyMap<string, string> => {
+  const dayClaims = new Map<string, string>();
+  for (const row of claimRows)
+    if (row['subject_kind'] === 'relation' && row['claim_id']?.endsWith(`/${row['attribute']}`))
+      if (row['attribute'] === 'valid_from' || row['attribute'] === 'valid_to')
+        if (isDay(row['value'])) dayClaims.set(cell(row, 'claim_id'), cell(row, 'value'));
+  return dayClaims;
+};
+
+/** One row of relations.csv, with the days of `dayClaims` where the row has none. */
+export const relationOfRow = (row: Row, dayClaims: ReadonlyMap<string, string>): SiteRelation => ({
+  id: cell(row, 'id'),
+  type: cell(row, 'type'),
+  fromId: cell(row, 'from_id'),
+  fromLabel: cell(row, 'from_label'),
+  toId: cell(row, 'to_id'),
+  toLabel: cell(row, 'to_label'),
+  validFrom: orNull(row['valid_from']) ?? orNull(dayClaims.get(`${cell(row, 'id')}/valid_from`)),
+  validTo: orNull(row['valid_to']) ?? orNull(dayClaims.get(`${cell(row, 'id')}/valid_to`)),
+  originLabel: cell(row, 'origin_label'),
+  licence: cell(row, 'licence'),
+});
+
+/** The claims of the rows of claims.csv. The file has one row for each claim and each cited
+ * passage, so the rows of one claim are joined back, in the order of the file. A relation claim
+ * whose relation is not in `relationOf` stops the read. */
+export const claimsOf = (
+  claimRows: readonly Row[],
+  relationOf: ReadonlyMap<string, SiteRelation>,
+  showNatoPair: boolean,
+): SiteClaim[] => {
+  const byClaim = new Map<string, Row[]>();
+  for (const row of claimRows) addTo(byClaim, cell(row, 'claim_id'), row);
+  return [...byClaim].map(([id, group]): SiteClaim => {
+    const [first] = group;
+    if (first === undefined) throw new SiteReleaseFault(`claims.csv: the claim ${id} has no row`);
+    const sources = new Map<string, SiteSource>();
+    for (const row of group) {
+      const documentId = cell(row, 'document_id');
+      const known = sources.get(documentId);
+      const passage =
+        cell(row, 'excerpt') === ''
+          ? []
+          : [
+              {
+                page: cell(row, 'page'),
+                excerpt: cell(row, 'excerpt'),
+                modality: cell(row, 'modality'),
+                transcribed: cell(row, 'transcribed') === 'true',
+              },
+            ];
+      sources.set(documentId, {
+        documentId,
+        title: cell(row, 'document_title'),
+        address: orNull(row['document_address']),
+        readOn: orNull(row['document_read_on']),
+        ...(orNull(row['document_type']) === null ? {} : { docType: cell(row, 'document_type') }),
+        passages: [...(known?.passages ?? []), ...passage],
+      });
+    }
+    const letter = cell(first, 'nato_letter');
+    const digit = cell(first, 'nato_digit');
+    const trust: ClaimTrust = {
+      id,
+      originLabel: cell(first, 'origin_label'),
+      licence: cell(first, 'licence'),
+      sources: [...sources.values()],
+      // A claim with no full pair is "not rated", or empty in an older release: it has no pair.
+      pair:
+        showNatoPair && /^[A-F]$/u.test(letter) && /^[1-6]$/u.test(digit)
+          ? { letter, digit }
+          : null,
+    };
+    if (cell(first, 'claim_kind') === 'relation') {
+      const relation = relationOf.get(id);
+      if (relation === undefined)
+        throw new SiteReleaseFault(`claims.csv: the relation ${id} is not in relations.csv`);
+      return { ...trust, kind: 'relation', relation };
+    }
+    return {
+      ...trust,
+      kind: 'attribute',
+      subjectKind: cell(first, 'subject_kind') === 'relation' ? 'relation' : 'entity',
+      subjectId: cell(first, 'subject_id'),
+      subjectLabel: cell(first, 'subject_label'),
+      attribute: cell(first, 'attribute'),
+      value: cell(first, 'value'),
+    };
+  });
+};
+
 const STATES: readonly ConditionState[] = ['sourced', 'not sourced', 'no tick'];
 
 const stateOf = (path: string, text: string): ConditionState => {
@@ -236,121 +367,13 @@ export const readSiteRelease = (files: ReadonlyMap<string, string>): SiteRelease
     }),
   );
 
-  const claimFileRows = rows('claims.csv', [
-    'claim_id',
-    'claim_kind',
-    'subject_kind',
-    'subject_id',
-    'subject_label',
-    'attribute',
-    'value',
-    'origin_label',
-    'licence',
-    'document_id',
-    'document_title',
-    'document_address',
-    'document_read_on',
-    'page',
-    'excerpt',
-    'modality',
-    'transcribed',
-  ]);
-  // A day that a later act gave is not on the relation row: the release gives it as a claim of
-  // its own, with the documents of that act. The relation here still reads the day. A value that
-  // is not a day is no date of the relation.
-  const dayClaims = new Map<string, string>();
-  for (const row of claimFileRows)
-    if (row['subject_kind'] === 'relation' && row['claim_id']?.endsWith(`/${row['attribute']}`))
-      if (row['attribute'] === 'valid_from' || row['attribute'] === 'valid_to')
-        if (isDay(row['value'])) dayClaims.set(cell(row, 'claim_id'), cell(row, 'value'));
-
-  const relations = rows('relations.csv', [
-    'id',
-    'type',
-    'from_id',
-    'from_label',
-    'to_id',
-    'to_label',
-    'valid_from',
-    'valid_to',
-    'origin_label',
-    'licence',
-  ]).map((row) => ({
-    id: cell(row, 'id'),
-    type: cell(row, 'type'),
-    fromId: cell(row, 'from_id'),
-    fromLabel: cell(row, 'from_label'),
-    toId: cell(row, 'to_id'),
-    toLabel: cell(row, 'to_label'),
-    validFrom: orNull(row['valid_from']) ?? orNull(dayClaims.get(`${cell(row, 'id')}/valid_from`)),
-    validTo: orNull(row['valid_to']) ?? orNull(dayClaims.get(`${cell(row, 'id')}/valid_to`)),
-    originLabel: cell(row, 'origin_label'),
-    licence: cell(row, 'licence'),
-  }));
+  const claimFileRows = rows('claims.csv', CLAIM_COLUMNS);
+  const dayClaims = dayClaimsOf(claimFileRows);
+  const relations = rows('relations.csv', RELATION_COLUMNS).map((row) =>
+    relationOfRow(row, dayClaims),
+  );
   const relationOf = new Map(relations.map((one) => [one.id, one]));
-
-  // The claims file has one row for each claim and each cited passage, so the rows of one claim
-  // are joined back, in the order of the file.
-  const claimRows = new Map<string, Readonly<Record<string, string>>[]>();
-  for (const row of claimFileRows) {
-    addTo(claimRows, cell(row, 'claim_id'), row);
-  }
-  const claims = [...claimRows].map(([id, group]): SiteClaim => {
-    const [first] = group;
-    if (first === undefined) throw new SiteReleaseFault(`claims.csv: the claim ${id} has no row`);
-    const sources = new Map<string, SiteSource>();
-    for (const row of group) {
-      const documentId = cell(row, 'document_id');
-      const known = sources.get(documentId);
-      const passage =
-        cell(row, 'excerpt') === ''
-          ? []
-          : [
-              {
-                page: cell(row, 'page'),
-                excerpt: cell(row, 'excerpt'),
-                modality: cell(row, 'modality'),
-                transcribed: cell(row, 'transcribed') === 'true',
-              },
-            ];
-      sources.set(documentId, {
-        documentId,
-        title: cell(row, 'document_title'),
-        address: orNull(row['document_address']),
-        readOn: orNull(row['document_read_on']),
-        ...(orNull(row['document_type']) === null ? {} : { docType: cell(row, 'document_type') }),
-        passages: [...(known?.passages ?? []), ...passage],
-      });
-    }
-    const letter = cell(first, 'nato_letter');
-    const digit = cell(first, 'nato_digit');
-    const trust: ClaimTrust = {
-      id,
-      originLabel: cell(first, 'origin_label'),
-      licence: cell(first, 'licence'),
-      sources: [...sources.values()],
-      // A claim with no full pair is "not rated", or empty in an older release: it has no pair.
-      pair:
-        manifest.showNatoPair && /^[A-F]$/u.test(letter) && /^[1-6]$/u.test(digit)
-          ? { letter, digit }
-          : null,
-    };
-    if (cell(first, 'claim_kind') === 'relation') {
-      const relation = relationOf.get(id);
-      if (relation === undefined)
-        throw new SiteReleaseFault(`claims.csv: the relation ${id} is not in relations.csv`);
-      return { ...trust, kind: 'relation', relation };
-    }
-    return {
-      ...trust,
-      kind: 'attribute',
-      subjectKind: cell(first, 'subject_kind') === 'relation' ? 'relation' : 'entity',
-      subjectId: cell(first, 'subject_id'),
-      subjectLabel: cell(first, 'subject_label'),
-      attribute: cell(first, 'attribute'),
-      value: cell(first, 'value'),
-    };
-  });
+  const claims = claimsOf(claimFileRows, relationOf, manifest.showNatoPair);
 
   const aliases = new Map(
     rows('merges.csv', ['absorbed_id', 'resolves_to']).flatMap((row) =>

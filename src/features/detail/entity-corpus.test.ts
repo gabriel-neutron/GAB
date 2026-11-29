@@ -1,0 +1,80 @@
+// The panel of one entity reads one shard of the claims. Its dossier must be the dossier that the
+// whole release gives, for each entity and each relation of the fixture release.
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { claimShardOf, claimShards } from '@gab/release/claim-shards';
+import { SEEDED_RELATION_TYPES } from '@gab/proposal/relation-types';
+import { readReleaseRows } from '@gab/release/release-table';
+import {
+  CLAIM_COLUMNS,
+  readSiteRelease,
+  RELATION_COLUMNS,
+  relationOfRow,
+} from '@gab/release/site-release';
+import { expect, test } from 'vitest';
+
+import type { Corpus } from '@/shared/read/model';
+import { corpusFromRelease, entityCorpusOf } from '@/shared/read/release-corpus';
+
+import { readDossier, readRelation } from './dossier';
+
+const FOLDER = join(import.meta.dirname, '../../../packages/site/fixtures/release');
+const text = (path: string): string => readFileSync(join(FOLDER, path), 'utf8');
+
+const manifest = text('manifest.json');
+const listed: unknown = JSON.parse(manifest);
+const paths =
+  typeof listed === 'object' && listed !== null && 'files' in listed && Array.isArray(listed.files)
+    ? listed.files.flatMap((one: unknown) =>
+        typeof one === 'object' && one !== null && 'path' in one && typeof one.path === 'string'
+          ? [one.path]
+          : [],
+      )
+    : [];
+const release = readSiteRelease(
+  new Map([['manifest.json', manifest], ...paths.map((path) => [path, text(path)] as const)]),
+);
+const relationTypes = SEEDED_RELATION_TYPES.map((one) => ({ ...one, retired: false }));
+const whole = corpusFromRelease(release, relationTypes);
+const shards = claimShards(text('claims.csv'), text('relations.csv'), text('entities.csv'));
+
+// The relations as the page reads them: the days of the rows only. The shard gives the others.
+const relationRows = readReleaseRows('relations.csv', text('relations.csv'), RELATION_COLUMNS).map(
+  (row) => relationOfRow(row, new Map()),
+);
+
+const corpusOf = (entityId: string): Corpus =>
+  entityCorpusOf(
+    entityId,
+    release.entities,
+    relationRows,
+    readReleaseRows('claims.csv', shards.get(claimShardOf(entityId)) ?? '', CLAIM_COLUMNS),
+    relationTypes,
+  );
+
+// The panel of the graph does not show the place, and the edit view reads the choices of a link.
+const shown = (dossier: ReturnType<typeof readDossier>) =>
+  dossier === null ? null : { ...dossier, drawnOnMap: false, linkChoices: null };
+
+test('each shard is written, an empty one too, with the header of claims.csv', () => {
+  expect(shards.size).toBe(1024);
+  for (const shard of shards.values()) expect(shard).toContain('claim_id,claim_kind');
+});
+
+test('the dossier of each entity from its shard is the dossier of the whole release', () => {
+  expect(release.entities.length).toBeGreaterThan(0);
+  for (const entity of release.entities)
+    expect(shown(readDossier(corpusOf(entity.id), entity.id, [], []))).toStrictEqual(
+      shown(readDossier(whole, entity.id, [], [])),
+    );
+});
+
+test('the dossier of each relation from the shard of its start is the dossier of the whole release', () => {
+  expect(release.relations.length).toBeGreaterThan(0);
+  for (const relation of release.relations)
+    expect(readRelation(corpusOf(relation.fromId), relation.id)).toStrictEqual(
+      readRelation(whole, relation.id),
+    );
+});

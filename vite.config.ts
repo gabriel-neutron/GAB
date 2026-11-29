@@ -13,7 +13,7 @@ import {
   listedFiles,
   servedFiles,
 } from './tools/data-release.ts';
-import { releaseFolder, reportFolder } from './tools/release-folder.ts';
+import { claimShardFolder, releaseFolder, reportFolder } from './tools/release-folder.ts';
 import { isReleaseBuild } from '@gab/release/site-crawl';
 import { stagingHeaders } from './tools/staging-headers.ts';
 
@@ -61,6 +61,7 @@ export default defineConfig({
             : undefined,
         )
       : [releaseFolder(fetched, servedFiles(fetched)), largeFileRedirects(fetched)],
+    claimShardFolder(fetched ?? releaseDir),
     // An empty REPORT_DIR also takes the default, so the operator is not left with the root folder.
     reportFolder(
       reportDir === undefined || reportDir === ''
