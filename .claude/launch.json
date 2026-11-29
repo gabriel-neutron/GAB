@@ -9,6 +9,17 @@
         "dev"
       ],
       "port": 5173
+    },
+    {
+      "name": "staging",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        ".claude/worktrees/staging-review",
+        "run",
+        "dev"
+      ],
+      "port": 5173
     }
   ]
 }
