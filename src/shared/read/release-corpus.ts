@@ -2,12 +2,18 @@
 // and the rows pass through the same `toDomain` as the rows of the service. So a surface reads
 // one shape, and it cannot tell the two sources apart (ADR 0028).
 
-import type { SiteClaim, SiteRelease } from '@gab/release/site-release';
+import {
+  claimsOf,
+  dayClaimsOf,
+  type SiteClaim,
+  type SiteRelation,
+  type SiteRelease,
+} from '@gab/release/site-release';
 import { z } from 'zod';
 
 import { toDomain } from './map';
 import type { Corpus, RelationTypeVocabulary } from './model';
-import type { ReleaseEntity, ReleaseRelation } from './release-files';
+import type { ReleaseEntity } from './release-files';
 
 type Cited = Extract<SiteClaim, { kind: 'attribute' }>;
 
@@ -60,7 +66,9 @@ const unique = (list: readonly string[]): string[] => [...new Set(list)];
 /** Departure: the release gives a position to the entities that have one, and it gives no
  * precision word and no borrowed position. A position here is a drawn point and nothing more. */
 export function corpusFromRelease(
-  release: SiteRelease,
+  release: Pick<SiteRelease, 'relations' | 'claims' | 'claimById' | 'geojson'> & {
+    readonly entities: readonly ReleaseEntity[];
+  },
   relationTypes: RelationTypeVocabulary,
 ): Corpus {
   const features = geojson.parse(JSON.parse(release.geojson)).features;
@@ -158,7 +166,7 @@ export function corpusFromRelease(
  * of the release. A panel reads the whole corpus. */
 export function graphCorpusOf(
   entities: readonly ReleaseEntity[],
-  relations: readonly ReleaseRelation[],
+  relations: readonly Pick<SiteRelation, 'id' | 'type' | 'fromId' | 'toId'>[],
   relationTypes: RelationTypeVocabulary,
 ): Corpus {
   return {
@@ -195,4 +203,40 @@ export function graphCorpusOf(
     positions: [],
     relationTypes,
   };
+}
+
+/** The corpus of one entity: the entity, each relation that starts or ends at it, the entity at
+ * the far end of each, and the claims and the documents of these, from the rows of the shard of
+ * claims.csv that holds the entity (`claimShardOf`). A panel reads one entity, and the shard is a small part
+ * of the claims file. Departure: it holds no position, because the panel of the graph draws none. */
+export function entityCorpusOf(
+  entityId: string,
+  entities: readonly ReleaseEntity[],
+  relations: readonly SiteRelation[],
+  rows: readonly Readonly<Record<string, string>>[],
+  relationTypes: RelationTypeVocabulary,
+): Corpus {
+  const dayClaims = dayClaimsOf(rows);
+  const touching = relations
+    .filter((one) => one.fromId === entityId || one.toId === entityId)
+    .map((one) => ({
+      ...one,
+      validFrom: one.validFrom ?? dayClaims.get(`${one.id}/valid_from`) ?? null,
+      validTo: one.validTo ?? dayClaims.get(`${one.id}/valid_to`) ?? null,
+    }));
+  // The shard holds claims of other entities too. They give only documents to this corpus,
+  // because its rows are the rows of this entity and of its relations. The corpus carries no NATO
+  // pair, so the pair is not read.
+  const claims = claimsOf(rows, new Map(relations.map((one) => [one.id, one])), false);
+  const ends = new Set([entityId, ...touching.flatMap((one) => [one.fromId, one.toId])]);
+  return corpusFromRelease(
+    {
+      entities: entities.filter((one) => ends.has(one.id)),
+      relations: touching,
+      claims,
+      claimById: new Map(claims.map((one) => [one.id, one])),
+      geojson: '{"features":[]}',
+    },
+    relationTypes,
+  );
 }

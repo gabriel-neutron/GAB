@@ -7,7 +7,7 @@ import { REPORT_FILES } from '@gab/release/report-files';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 
-import { releaseAssets } from './release-folder.ts';
+import { claimShardFolder, releaseAssets } from './release-folder.ts';
 
 const FOLDER = join(import.meta.dirname, '../packages/site/fixtures/release');
 
@@ -28,6 +28,28 @@ test('the build copies every file of the release, byte for byte', () => {
   expect(copies.has('release/manifest.json')).toBe(true);
   // The downloads page links the changelog by the path that the manifest names.
   expect(copies.has(`release/${listed.changelog.path}`)).toBe(true);
+});
+
+test('the build writes each shard of the claims from the release folder', () => {
+  const emitted: { fileName: string; source: string }[] = [];
+  const plugin = claimShardFolder(FOLDER);
+  const write = plugin.generateBundle;
+  if (typeof write !== 'function') throw new Error('The plugin writes no file.');
+  Reflect.apply(write, { emitFile: (file: (typeof emitted)[number]) => emitted.push(file) }, []);
+  expect(emitted).toHaveLength(1024);
+  expect(
+    emitted.every((one) => /^release\/claim-shards\/[0-9a-f]{3}\.csv$/u.test(one.fileName)),
+  ).toBe(true);
+  expect(emitted.some((one) => one.source.split('\n').length > 3)).toBe(true);
+});
+
+test('a folder with no claims file gets no shard', () => {
+  const plugin = claimShardFolder(mkdtempSync(join(tmpdir(), 'gab-release-')));
+  const emitted: unknown[] = [];
+  const write = plugin.generateBundle;
+  if (typeof write !== 'function') throw new Error('The plugin writes no file.');
+  Reflect.apply(write, { emitFile: (file: unknown) => emitted.push(file) }, []);
+  expect(emitted).toStrictEqual([]);
 });
 
 test('the report folder copies the three data files and no other file', () => {

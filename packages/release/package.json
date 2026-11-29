@@ -15,6 +15,7 @@
     "./chain-fixture": "./src/chain-fixture.ts",
     "./chain-flows": "./src/chain-flows.ts",
     "./chain-map-data": "./src/chain-map-data.ts",
+    "./claim-shards": "./src/claim-shards.ts",
     "./claim-text": "./src/claim-text.ts",
     "./coverage": "./src/coverage.ts",
     "./csv": "./src/csv.ts",

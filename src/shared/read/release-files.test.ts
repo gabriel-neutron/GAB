@@ -45,11 +45,25 @@ test('the read of the relations fetches relations.csv only, and not the claims',
   stubFetch((path) => {
     asked.push(path);
     if (path.endsWith('relations.csv'))
-      return new Response('# preamble\nid,type,from_id,to_id,valid_from\nr1,owns,e1,e2,\n');
+      return new Response(
+        '# preamble\nid,type,from_id,from_label,to_id,to_label,valid_from,valid_to,origin_label,licence\n' +
+          'r1,owns,e1,One,e2,Two,2024-01-02,,Accepted,CC-BY-4.0\n',
+      );
     return new Response('no', { status: 500 });
   });
   expect(await fetchRelations(FOLDER)).toEqual([
-    { id: 'r1', type: 'owns', fromId: 'e1', toId: 'e2' },
+    {
+      id: 'r1',
+      type: 'owns',
+      fromId: 'e1',
+      fromLabel: 'One',
+      toId: 'e2',
+      toLabel: 'Two',
+      validFrom: '2024-01-02',
+      validTo: null,
+      originLabel: 'Accepted',
+      licence: 'CC-BY-4.0',
+    },
   ]);
   expect(asked).toEqual(['/release/relations.csv']);
 });

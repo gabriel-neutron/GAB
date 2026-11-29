@@ -10,9 +10,10 @@ import { row as rowOf } from './rows';
 import type { Corpus } from './model';
 import { forgetReadMode, readFrom, readMode } from './read-mode';
 import { setReadAt } from './read-time';
-import { corpusFromRelease, graphCorpusOf } from './release-corpus';
+import { corpusFromRelease, entityCorpusOf, graphCorpusOf } from './release-corpus';
 import {
   forgetRelease,
+  loadClaimShard,
   loadRelease,
   loadReleaseEntities,
   loadReleaseRelations,
@@ -114,6 +115,22 @@ export const loadCorpus = memory.load;
  * attribute, source or document. The graph does not wait for the claims file of a release or for
  * the whole rows of the service. */
 export const loadGraphCorpus = graphMemory.load;
+
+/** The corpus that the panel of one entity reads. With the release, it holds the entity, its
+ * relations and the entities at their far ends, from one shard of the claims, so a selection
+ * does not wait for the whole claims file. With the service, it is the whole corpus. The read of
+ * the graph sets the mode when no read did, because it does not read the claims file. */
+export async function loadEntityCorpus(entityId: string): Promise<Corpus> {
+  if (readMode() === null) await loadGraphCorpus();
+  if (readMode() !== 'release') return loadCorpus();
+  const [entities, relations, shard, relationTypes] = await Promise.all([
+    loadReleaseEntities(),
+    loadReleaseRelations(),
+    loadClaimShard(entityId),
+    loadRelationTypes(),
+  ]);
+  return entityCorpusOf(entityId, entities, relations, shard, relationTypes);
+}
 
 /** Forget each held answer, the decided acts too. A write that shows no corpus calls it alone,
  * so the next surface that opens reads the record again. */
