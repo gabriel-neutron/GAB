@@ -1,12 +1,13 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { Suspense, use, useMemo, useState } from 'react';
 
 import { readDossier, readRelation } from '@/features/detail/dossier';
 import { RelationSidebar, Sidebar } from '@/features/detail/sidebar';
 import type { GraphSelection } from '@/features/graph/selection';
 import { GraphPage } from '@/features/graph/graph-page';
-import { loadCorpus } from '@/shared/read/corpus';
+import { loadCorpus, loadGraphCorpus } from '@/shared/read/corpus';
 import { loadLayout } from '@/shared/read/layout';
+import type { TypeVocabulary } from '@/shared/read/model';
 import { loadEntityTypes } from '@/shared/read/vocabulary';
 
 // Departure: the address is the one store of what is examined. A write through the router
@@ -47,7 +48,7 @@ export const Route = createFileRoute('/graph')({
   // The router draws no component until this answer arrives, and every reader below takes the
   // record from here as a value. So no reader on this surface can meet a record that is absent.
   loader: async () => {
-    const [corpus, types] = await Promise.all([loadCorpus(), loadEntityTypes()]);
+    const [corpus, types] = await Promise.all([loadGraphCorpus(), loadEntityTypes()]);
     return { corpus, types, layout: await loadLayout(corpus.entities) };
   },
 
@@ -55,19 +56,20 @@ export const Route = createFileRoute('/graph')({
   head: () => ({ meta: [{ title: 'Graph · GAB dataset' }] }),
 });
 
-function GraphRoute() {
-  const record = Route.useLoaderData();
-  const { corpus, types } = record;
+interface SelectionCardProps {
+  readonly selection: GraphSelection;
+  readonly types: TypeVocabulary;
+}
 
-  // Do not seed this state from `Route.useSearch()`. The canvas is the authority on what it drew,
-  // and a second reader of the address gave the route and the canvas two different answers.
-  // `setSelection` is the same function at every render, so the canvas below is mounted one time.
-  const [selection, setSelection] = useState<GraphSelection | null>(null);
+// The card reads the whole corpus, with the claims. The read starts at the first selection only,
+// so the canvas does not wait for the largest file of the release.
+function SelectionCard({ selection, types }: SelectionCardProps) {
+  const corpus = use(loadCorpus());
 
   // The read is memoised: every other render of this route would walk the whole corpus again.
   const dossier = useMemo(
     () =>
-      selection === null || selection.kind === 'relation'
+      selection.kind === 'relation'
         ? null
         : // The side panel names no decision, so it reads no history: the entity page does.
           readDossier(corpus, selection.id, types, []),
@@ -75,24 +77,39 @@ function GraphRoute() {
   );
 
   const relation = useMemo(
-    () =>
-      selection === null || selection.kind === 'entity' ? null : readRelation(corpus, selection.id),
+    () => (selection.kind === 'entity' ? null : readRelation(corpus, selection.id)),
     [corpus, selection],
   );
+
+  return dossier !== null ? (
+    <Sidebar dossier={dossier} showOn="map" />
+  ) : relation !== null ? (
+    <RelationSidebar relation={relation} />
+  ) : (
+    <p aria-label="Detail" className="p-2">
+      {reportOf(selection)}
+    </p>
+  );
+}
+
+function GraphRoute() {
+  const record = Route.useLoaderData();
+  const { types } = record;
+
+  // Do not seed this state from `Route.useSearch()`. The canvas is the authority on what it drew,
+  // and a second reader of the address gave the route and the canvas two different answers.
+  // `setSelection` is the same function at every render, so the canvas below is mounted one time.
+  const [selection, setSelection] = useState<GraphSelection | null>(null);
 
   // The card stands in the island at all times, so a selection never changes the size of the
   // canvas. The page re-renders with the selection, and the live element is held by its own memo.
   const card =
-    dossier !== null ? (
-      <Sidebar dossier={dossier} showOn="map" />
-    ) : relation !== null ? (
-      <RelationSidebar relation={relation} />
-    ) : selection === null ? (
+    selection === null ? (
       <p className="p-2">Select a node or a relation on the graph, or a name in the list.</p>
     ) : (
-      <p aria-label="Detail" className="p-2">
-        {reportOf(selection)}
-      </p>
+      <Suspense fallback={<p className="p-2">Reading the record of the selection.</p>}>
+        <SelectionCard selection={selection} types={types} />
+      </Suspense>
     );
 
   return (
