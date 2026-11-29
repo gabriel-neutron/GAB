@@ -6188,8 +6188,9 @@ END $$;
 -- check of the faults took longer than the check.
 --
 -- Departure: a plan for each call (plan_cache_mode). Measured on the record on 2026-11-29: the
--- generic plan of the read of one unit took 87 s, and the plan for the given unit took 0.4 s. A
--- session gets the generic plan after five reads through one prepared statement.
+-- generic plan of the read of one unit is much slower than the plan for the given unit, and it
+-- hits the statement limit. A session gets the generic plan after five reads through one prepared
+-- statement.
 DROP FUNCTION IF EXISTS review_units(text[], int);
 DROP FUNCTION IF EXISTS review_units(text[], int, uuid, text, text, text, text);
 DROP FUNCTION IF EXISTS review_units(text[], int, uuid, text, text, text, text, uuid);
