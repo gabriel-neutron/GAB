@@ -6186,6 +6186,11 @@ END $$;
 --
 -- Departure: no compiled plan (jit). Measured on the record on 2026-10-07: the compile of the
 -- check of the faults took longer than the check.
+--
+-- Departure: a plan for each call (plan_cache_mode). Measured on the record on 2026-11-29: the
+-- generic plan of the read of one unit is much slower than the plan for the given unit, and it
+-- hits the statement limit. A session gets the generic plan after five reads through one prepared
+-- statement.
 DROP FUNCTION IF EXISTS review_units(text[], int);
 DROP FUNCTION IF EXISTS review_units(text[], int, uuid, text, text, text, text);
 DROP FUNCTION IF EXISTS review_units(text[], int, uuid, text, text, text, text, uuid);
@@ -6195,6 +6200,7 @@ CREATE OR REPLACE FUNCTION review_units(p_after text[], p_size int, p_group uuid
 RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER
 SET jit = off
+SET plan_cache_mode = force_custom_plan
 SET search_path = pg_catalog, public, pg_temp AS $$
   WITH RECURSIVE size AS (
     SELECT greatest(1, least(coalesce(p_size, 50), 200)) AS n
