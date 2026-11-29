@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { siteManifestShape } from '@gab/release/site-manifest';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { fetchEntities, fetchManifest, fetchRelease, ReleaseAbsent } from './release-files';
+import {
+  fetchEntities,
+  fetchManifest,
+  fetchRelations,
+  fetchRelease,
+  ReleaseAbsent,
+} from './release-files';
 
 const FOLDER = new URL('http://site.test/release/');
 
@@ -32,6 +38,20 @@ test('the read of the entities fetches the manifest and entities.csv, and not th
     { id: 'e1', type: 'vessel', label: 'ABHRA', documentIds: ['doc_a', 'doc_b'] },
   ]);
   expect(asked.sort()).toEqual(['/release/entities.csv', '/release/manifest.json']);
+});
+
+test('the read of the relations fetches relations.csv only, and not the claims', async () => {
+  const asked: string[] = [];
+  stubFetch((path) => {
+    asked.push(path);
+    if (path.endsWith('relations.csv'))
+      return new Response('# preamble\nid,type,from_id,to_id,valid_from\nr1,owns,e1,e2,\n');
+    return new Response('no', { status: 500 });
+  });
+  expect(await fetchRelations(FOLDER)).toEqual([
+    { id: 'r1', type: 'owns', fromId: 'e1', toId: 'e2' },
+  ]);
+  expect(asked).toEqual(['/release/relations.csv']);
 });
 
 test('a folder with no manifest is an absent release', async () => {

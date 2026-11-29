@@ -10,6 +10,7 @@ import { foldEveryUnit } from '@/shared/unit-folds';
 import { createDashedArrowProgram } from './dashed-edge-program';
 import { glyphSvg } from './glyph-svg';
 import { GLYPHS } from './glyphs';
+import { drawnGraphOf } from './drawn-graph';
 import { createGlyphProgram, setGround } from './glyph-node-program';
 import { FARTHEST_RATIO, NEAREST_RATIO, restorableCamera } from './camera-bounds';
 import { edgeRing, hopDistances } from './hop-distance';
@@ -266,6 +267,9 @@ export function mountGraph(
     target,
     relationType: attrs.relationType,
   }));
+  // The graph that Sigma draws, and the Sigma that draws it once it exists.
+  let drawn = model.graph;
+  let drawnOn: Sigma<NodeAttrs, EdgeAttrs> | null = null;
   // A view leaves the other entities out of the picture, as a switched-off type does.
   const applyPreset = (): void => {
     const kept = keptOf(preset, allLinks, anchor, hops);
@@ -273,6 +277,8 @@ export function mountGraph(
     model.graph.updateEachNodeAttributes((node, attrs) =>
       Object.assign(attrs, { outOfFocus: kept !== null && !kept.has(node) }),
     );
+    drawn = drawnGraphOf(model.graph, kept);
+    drawnOn?.setGraph(drawn);
   };
   applyPreset();
   // A switch of preset moves the nodes to new places, so the camera follows them to the end of the
@@ -528,7 +534,7 @@ export function mountGraph(
     return { ...data, color: dimOf(data.color), label: null };
   };
 
-  const sigma = new Sigma<NodeAttrs, EdgeAttrs>(model.graph, canvas, {
+  const sigma = new Sigma<NodeAttrs, EdgeAttrs>(drawn, canvas, {
     // The container is measured in the constructor, while the chrome around it is still built.
     // A container of no height throws here. The `ResizeObserver` below gives the true size at the
     // first delivery, so a container that is not laid out yet is not a fault.
@@ -631,6 +637,7 @@ export function mountGraph(
     },
   });
 
+  drawnOn = sigma;
   sigma.setCustomBBox(frame);
 
   const camera = sigma.getCamera();
@@ -968,6 +975,8 @@ export function mountGraph(
     preset = 'neighbourhood';
     anchor = restored.id;
     applyPreset();
+    // The layout run moves the few nodes of the neighbourhood, so the camera follows them.
+    refitting = true;
     selection = acceptable(restored);
   }
   if (!sameSelection(restored, selection)) {
@@ -1027,7 +1036,8 @@ export function mountGraph(
       for (const [node, from] of next) moves.set(node, from);
       // One event for all the nodes: an event for each node would wake Sigma 6000 times. The
       // event schedules the draw, so no refresh follows: a second one would run the work twice.
-      model.graph.updateEachNodeAttributes((node, attrs) => {
+      // Each node that moves is drawn, and only the drawn graph tells Sigma.
+      drawn.updateEachNodeAttributes((node, attrs) => {
         const at = places.get(node);
         return at === undefined ? attrs : Object.assign(attrs, at);
       });
@@ -1091,7 +1101,7 @@ export function mountGraph(
       sizes.set(node, isLeaf(node) ? 2 : sized(share));
     }
     for (const node of input.rest) sizes.set(node, 2);
-    model.graph.updateEachNodeAttributes((node, attrs) => {
+    drawn.updateEachNodeAttributes((node, attrs) => {
       const size = sizes.get(node);
       return size === undefined ? attrs : Object.assign(attrs, { size });
     });
