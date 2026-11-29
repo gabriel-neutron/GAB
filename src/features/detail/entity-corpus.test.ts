@@ -4,15 +4,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { claimShardOf, claimShards } from '@gab/release/claim-shards';
+import { CLAIM_COLUMNS, claimShardOf, claimShards } from '@gab/release/claim-shards';
 import { SEEDED_RELATION_TYPES } from '@gab/proposal/relation-types';
 import { readReleaseRows } from '@gab/release/release-table';
-import {
-  CLAIM_COLUMNS,
-  readSiteRelease,
-  RELATION_COLUMNS,
-  relationOfRow,
-} from '@gab/release/site-release';
+import { readSiteRelease, RELATION_COLUMNS, relationOfRow } from '@gab/release/site-release';
 import { expect, test } from 'vitest';
 
 import type { Corpus } from '@/shared/read/model';

@@ -5,6 +5,27 @@ import { SiteReleaseFault } from './site-release-fault.ts';
 // a 99th percentile of 0.3 MB. A shard that holds a hub entity stays as large as its claims.
 const SHARDS = 1024;
 
+/** The columns of claims.csv that the site reads. */
+export const CLAIM_COLUMNS = [
+  'claim_id',
+  'claim_kind',
+  'subject_kind',
+  'subject_id',
+  'subject_label',
+  'attribute',
+  'value',
+  'origin_label',
+  'licence',
+  'document_id',
+  'document_title',
+  'document_address',
+  'document_read_on',
+  'page',
+  'excerpt',
+  'modality',
+  'transcribed',
+] as const;
+
 /** The folder of the shards, beside claims.csv in the release folder of the site. */
 export const CLAIM_SHARD_FOLDER = 'claim-shards';
 
@@ -51,7 +72,9 @@ const partsOf = (path: string, text: string) => {
  * entities: a value of the entity, a relation that starts or ends at it, and a value of such a
  * relation. So a row of a relation is in the shard of each end. A document that backs an entity
  * and that no claim of it cites is described by other claims only, so the shard of the entity
- * also holds the first row that cites it. The rows keep the order of claims.csv. */
+ * also holds the first row that cites it. That row can be one row of a claim about another
+ * entity, so a shard is complete only for the claims of its own entities and of their relations.
+ * The rows keep the order of claims.csv. */
 export const claimShards = (
   claimsText: string,
   relationsText: string,

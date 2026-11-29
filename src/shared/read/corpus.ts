@@ -118,10 +118,10 @@ export const loadGraphCorpus = graphMemory.load;
 
 /** The corpus that the panel of one entity reads. With the release, it holds the entity, its
  * relations and the entities at their far ends, from one shard of the claims, so a selection
- * does not wait for the whole claims file. With the service, it is the whole corpus. Departure:
- * the mode is the one that the read of the page set, and before any read the whole corpus
- * decides. */
+ * does not wait for the whole claims file. With the service, it is the whole corpus. The read of
+ * the graph sets the mode when no read did, because it does not read the claims file. */
 export async function loadEntityCorpus(entityId: string): Promise<Corpus> {
+  if (readMode() === null) await loadGraphCorpus();
   if (readMode() !== 'release') return loadCorpus();
   const [entities, relations, shard, relationTypes] = await Promise.all([
     loadReleaseEntities(),
