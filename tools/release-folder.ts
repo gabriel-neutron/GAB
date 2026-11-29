@@ -3,9 +3,10 @@
 // answer. No folder named means no release: the application then has no files to fall back on.
 // The report folder is served the same way, under its own name.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { CLAIM_SHARD_FOLDER, claimShards } from '@gab/release/claim-shards';
 import { REPORT_FILES } from '@gab/release/report-files';
 import type { Plugin, PreviewServer, ViteDevServer } from 'vite';
 
@@ -82,3 +83,45 @@ export const releaseFolder = (folder: string | undefined, only?: readonly string
  * repository, and `REPORT_DIR` names another folder when a build needs other values. */
 export const reportFolder = (folder: string | undefined): Plugin =>
   folderPlugin('gab-report-folder', 'report', folder, Object.values(REPORT_FILES));
+
+/** The shards of claims.csv, under `release/`, written from the release folder at each build and
+ * served by the dev server. A release has no shard of its own, so a release written before the
+ * shards still gets them. The preview server serves the shards that the build wrote. */
+export const claimShardFolder = (folder: string | undefined): Plugin => {
+  const root = folder === undefined || folder === '' ? null : resolve(folder);
+  const has = root !== null && existsSync(join(root, 'claims.csv'));
+  let shards: ReadonlyMap<string, string> | null = null;
+  const shardsOf = (): ReadonlyMap<string, string> => {
+    if (root === null) return new Map();
+    shards ??= claimShards(
+      readFileSync(join(root, 'claims.csv'), 'utf8'),
+      readFileSync(join(root, 'relations.csv'), 'utf8'),
+      readFileSync(join(root, 'entities.csv'), 'utf8'),
+    );
+    return shards;
+  };
+  const prefix = `/release/${CLAIM_SHARD_FOLDER}/`;
+  return {
+    name: 'gab-claim-shards',
+    configureServer: ({ middlewares }) => {
+      if (!has) return;
+      middlewares.use((request, reply, next) => {
+        const address = request.url?.split('?')[0] ?? '';
+        const shard = address.startsWith(prefix)
+          ? shardsOf().get(address.slice('/release/'.length))
+          : undefined;
+        if (shard === undefined) {
+          next();
+          return;
+        }
+        reply.setHeader('Content-Type', typeOf(address));
+        reply.end(shard);
+      });
+    },
+    generateBundle() {
+      if (!has) return;
+      for (const [path, source] of shardsOf())
+        this.emitFile({ type: 'asset', fileName: `release/${path}`, source });
+    },
+  };
+};

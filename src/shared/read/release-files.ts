@@ -2,8 +2,15 @@
 // the files lives in `@gab/release`, and the writer of the release uses the same one.
 
 import { siteManifestShape, type SiteManifest } from '@gab/release/site-manifest';
+import { claimShardOf } from '@gab/release/claim-shards';
 import { readReleaseRows } from '@gab/release/release-table';
-import { readSiteRelease, type SiteRelease } from '@gab/release/site-release';
+import {
+  readSiteRelease,
+  RELATION_COLUMNS,
+  relationOfRow,
+  type SiteRelation,
+  type SiteRelease,
+} from '@gab/release/site-release';
 import { z } from 'zod';
 
 const listing = z.object({ files: z.array(z.object({ path: z.string() })) });
@@ -70,25 +77,20 @@ export async function fetchEntities(folder: URL): Promise<readonly ReleaseEntity
   );
 }
 
-/** One row of relations.csv: the two ends and the type, which is what the graph draws. */
-export interface ReleaseRelation {
-  readonly id: string;
-  readonly type: string;
-  readonly fromId: string;
-  readonly toId: string;
+/** Reads only relations.csv of the release at `folder`. The caller reads the manifest, through
+ * `fetchEntities`, so an absent release is found one time. A day that only a claim gives is not
+ * on a relation here: the claims of an entity give it (`dayClaimsOf`). */
+export async function fetchRelations(folder: URL): Promise<readonly SiteRelation[]> {
+  const text = await textOf(new URL('relations.csv', folder));
+  return readReleaseRows('relations.csv', text, RELATION_COLUMNS).map((row) =>
+    relationOfRow(row, new Map()),
+  );
 }
 
-/** Reads only relations.csv of the release at `folder`. The caller reads the manifest, through
- * `fetchEntities`, so an absent release is found one time. */
-export async function fetchRelations(folder: URL): Promise<readonly ReleaseRelation[]> {
-  const text = await textOf(new URL('relations.csv', folder));
-  return readReleaseRows('relations.csv', text, ['id', 'type', 'from_id', 'to_id']).map((row) => ({
-    id: row['id'] ?? '',
-    type: row['type'] ?? '',
-    fromId: row['from_id'] ?? '',
-    toId: row['to_id'] ?? '',
-  }));
-}
+/** Reads the shard of claims.csv that holds each claim about `entityId`. The shard holds the
+ * claims of other entities too. */
+export const fetchClaimShard = (folder: URL, entityId: string): Promise<string> =>
+  textOf(new URL(claimShardOf(entityId), folder));
 
 /** Reads the release at `folder`: its manifest, then each file that the manifest lists. */
 export async function fetchRelease(folder: URL): Promise<SiteRelease> {
