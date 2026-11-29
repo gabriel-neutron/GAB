@@ -5,6 +5,7 @@ import {
   arcs,
   cellsOf,
   chainCount,
+  shareText,
   flowLinks,
   placesOfNote,
   routeCounts,
@@ -36,6 +37,12 @@ describe('chain data', () => {
       ['Taiwan', '7.0%'],
     ]);
     expect(placesOfNote('China')[0]?.value).toBeUndefined();
+    // Each named place of the final sellers has a point: the EEU too.
+    expect(placesOfNote('Turkey 6.9, UAE 3.3, EEU 2.0, other 9.3').map((p) => p.name)).toEqual([
+      'Turkey',
+      'UAE',
+      'EEU',
+    ]);
   });
 
   it('gives each stage its document and page', () => {
@@ -127,5 +134,12 @@ describe('map helpers', () => {
     expect(wide.north - wide.south).toBe(150);
     expect(wide.north).toBeLessThanOrEqual(84);
     expect(wide.h).toBeCloseTo(187.5);
+  });
+});
+
+describe('the text of a share', () => {
+  it('keeps the decimals of the data in the format of the locale', () => {
+    expect(shareText('41.0', 'en-US')).toBe('41.0%');
+    expect(shareText('41.0', 'fr-FR')).toMatch(/^41,0\s%$/);
   });
 });

@@ -1,5 +1,5 @@
 // The live layout. A worker runs ForceAtlas2 for the shown nodes, so the page keeps its frame
-// rate on 3000 nodes, and the page paints each answer of the worker, until the picture settles.
+// rate on 3000 nodes, and the page paints each answer of the worker: one or two for each run.
 
 import type { LayoutInput } from './layout-weights';
 import type { InMessage, OutMessage } from './layout-worker';
@@ -36,13 +36,14 @@ export interface LiveLayout {
 
 /**
  * `raw` keeps the layout coordinates across runs. `write` receives the places of the nodes that
- * moved, scaled to the frame of the canvas, in one call. A node that is new to the run starts
- * near the middle of the nodes that it joins, so it returns to its neighbours.
+ * moved, scaled to the frame of the canvas, in one call, and `settled` is true on the last answer
+ * of a run. A node that is new to the run starts near the middle of the nodes that it joins, so it
+ * returns to its neighbours.
  */
 export function createLiveLayout(
   raw: Map<string, Point>,
   frame: { readonly cx: number; readonly cy: number; readonly span: number },
-  write: (places: ReadonlyMap<string, Point>) => void,
+  write: (places: ReadonlyMap<string, Point>, settled: boolean) => void,
   engine: LayoutEngine,
 ): LiveLayout {
   let known = new Set(raw.keys());
@@ -72,7 +73,7 @@ export function createLiveLayout(
       index += count;
       radius -= RING_GAP;
     }
-    write(places);
+    write(places, false);
     return rest.length === 0 ? 0.5 : Math.max(CORE_MIN, radius - RING_GAP);
   };
 
@@ -84,7 +85,7 @@ export function createLiveLayout(
   // The picture is centred on the median, and its radius is the radius of 98% of the nodes. A
   // node that the forces throw further is pulled back to a thin band outside that radius, so
   // one far node cannot shrink the rest, and the band is a circle and not a frame.
-  const paint = (nodes: readonly string[]): void => {
+  const paint = (nodes: readonly string[], settled: boolean): void => {
     const midX = median(nodes.map((node) => placeOf(node).x));
     const midY = median(nodes.map((node) => placeOf(node).y));
     const distances = nodes
@@ -102,16 +103,16 @@ export function createLiveLayout(
       const factor = far === 0 ? 0 : (shown / far) * scale;
       places.set(node, { x: frame.cx + dx * factor, y: frame.cy + dy * factor });
     }
-    write(places);
+    write(places, settled);
   };
 
   engine.onmessage = (event) => {
-    const { id, places } = event.data;
+    const { id, places, done } = event.data;
     if (id !== serial) return;
     order.forEach((node, index) => {
       raw.set(node, { x: places[2 * index] ?? 0, y: places[2 * index + 1] ?? 0 });
     });
-    paint(order);
+    paint(order, done);
   };
 
   const stop = (): void => {
@@ -126,6 +127,8 @@ export function createLiveLayout(
     order = nodes;
     if (nodes.length === 0) {
       known = new Set();
+      // The worker gets no run, so this is the last answer of the run.
+      write(new Map(), true);
       return;
     }
     const near = new Map<string, string[]>();

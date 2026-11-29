@@ -39,6 +39,15 @@ function Section({ title, children }: { readonly title: string; readonly childre
   );
 }
 
+/** A document id, with the mark of its origin when a state body of a party to the conflict
+ * publishes it. The mark sits on the document, and never on a condition of the node. */
+const withPartyMark = (doc: string): string => {
+  const mark = reportGraph.partyMark(doc);
+  return mark === '' ? doc : `${doc} · ${mark}`;
+};
+
+const HIDDEN_FIELDS: ReadonlySet<string> = new Set(['node_id', 'evidence_score_0_11']);
+
 /** The record of one node, as the panel shows it. */
 export function NodeRecord({ id }: { readonly id: string }) {
   const { ui } = useContent();
@@ -57,7 +66,7 @@ export function NodeRecord({ id }: { readonly id: string }) {
         </p>
         <Dialog.Title className="text-report-lead break-words">{node.name}</Dialog.Title>
         <Dialog.Description className="text-report-small text-muted-foreground">
-          {node.country} · {ui.node.evidence} {node.evidence_score_0_11} {ui.node.outOf}
+          {node.country}
         </Dialog.Description>
         {node.record_entity_id === '' ? null : (
           <div className="flex flex-wrap gap-2 pt-2">
@@ -105,7 +114,15 @@ export function NodeRecord({ id }: { readonly id: string }) {
                   </span>{' '}
                   {name(edge.target)}
                   <span className="block font-mono text-report-label text-label">
-                    {edge.state} · {edge.document_ids.split(';').filter(Boolean).join(' · ')}
+                    {[
+                      edge.state,
+                      ...edge.document_ids
+                        .split(';')
+                        .filter((doc) => doc !== '')
+                        .map((doc) => withPartyMark(doc)),
+                    ]
+                      .filter((part) => part !== '')
+                      .join(' · ')}
                   </span>
                 </li>
               );
@@ -131,7 +148,7 @@ export function NodeRecord({ id }: { readonly id: string }) {
         ) : (
           <ul className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-report-label">
             {documents.map((doc) => (
-              <li key={doc}>{doc}</li>
+              <li key={doc}>{withPartyMark(doc)}</li>
             ))}
           </ul>
         )}
@@ -139,7 +156,8 @@ export function NodeRecord({ id }: { readonly id: string }) {
       <Section title={ui.panel.record}>
         <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-1.5">
           {Object.entries(node)
-            .filter(([, value]) => value !== '')
+            // The report defines no evidence score, and the internal id says "node".
+            .filter(([key, value]) => value !== '' && !HIDDEN_FIELDS.has(key))
             .map(([key, value]) => (
               <div key={key} className="contents">
                 <dt className="font-mono text-report-label text-label break-words">

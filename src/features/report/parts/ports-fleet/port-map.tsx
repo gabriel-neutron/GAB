@@ -26,7 +26,11 @@ const LEADS: Readonly<Record<string, readonly [number, number]>> = {
   'N-P011': [1, 1],
   'N-P009': [-1, -1],
   'N-P007': [-1, 1],
+  // Vysotsk stands near Primorsk: its label goes to the other side.
+  'N-P012': [-1, -1],
 };
+// The least distance in px between two named terminals: their marks never cover each other.
+const MARK_GAP = 20;
 
 // The names of figure 6b for the terminals of the map.
 const CHANGE_NAMES: Readonly<Record<string, string>> = {
@@ -51,7 +55,7 @@ interface MapStep {
 export const MAP_STEPS: readonly MapStep[] = [
   {
     box: [26.5, 42.5, 41.5, 70.5],
-    named: ['N-P001', 'N-P002', 'N-P005', 'N-P011', 'N-P009'],
+    named: ['N-P001', 'N-P002', 'N-P005', 'N-P011', 'N-P009', 'N-P012'],
     tag: 'ban',
   },
   // The text names the ports of the Baltic, the Black Sea and the Pacific, so the camera holds both
@@ -70,7 +74,7 @@ const BASINS = [
   { name: 'Black Sea', ports: ['N-P005', 'N-P011'] },
   { name: 'Pacific', ports: ['N-P007'] },
 ] as const;
-const SHADOW = '“Shadow fleet”';
+const SHADOW = 'Shadow fleet';
 const crude = (basin: string) =>
   figureData.flows.filter((row) => row.panel === 'a' && row.from === `Crude · ${basin}`);
 const total = (basin: string) => crude(basin).reduce((sum, row) => sum + (row.value ?? 0), 0);
@@ -197,6 +201,19 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
     const [x, y] = mapGeometry.project(lon, lat);
     return { x: x * camera.scale + camera.x, y: y * camera.scale + camera.y };
   };
+  // The named terminals, moved apart when two are close at this scale. The label of each gives
+  // its true position.
+  const named = state.named.flatMap((one) => {
+    const terminal = terminalOf.get(one);
+    return terminal === undefined ? [] : [{ id: one, at: screen(terminal.lon, terminal.lat) }];
+  });
+  const spots = chartLayout.apart(
+    named.map((one) => one.at),
+    MARK_GAP,
+  );
+  const spot = new Map(named.map((one, index) => [one.id, spots[index] ?? one.at]));
+  const placeOf = (terminal: { id: string; lon: number; lat: number }) =>
+    spot.get(terminal.id) ?? screen(terminal.lon, terminal.lat);
   // The values stand in one row at the top of the band, 12px or more above the tallest column.
   const flowScale = (band - textHeight - 12) / MAX_FLOW;
   // Each column starts above the middle of its terminals and moves aside, so no two touch.
@@ -276,7 +293,7 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
   const covers = state.named.flatMap((one) => {
     const terminal = terminalOf.get(one);
     if (terminal === undefined) return [];
-    const at = screen(terminal.lon, terminal.lat);
+    const at = placeOf(terminal);
     const { box: area } = markerLayout({ ...terminal, tag: state.tag, big, dates });
     return [{ x0: at.x + area.x0, x1: at.x + area.x1, y0: at.y + area.y0, y1: at.y + area.y1 }];
   });
@@ -479,7 +496,7 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
             const traffic =
               state.tag === 'change' ? throughput.get(CHANGE_NAMES[terminal.id] ?? '') : undefined;
             if (traffic === undefined) return null;
-            const at = screen(terminal.lon, terminal.lat);
+            const at = placeOf(terminal);
             // Its area is the traffic of the port, at the scale of the step.
             return (
               <motion.circle
@@ -504,13 +521,13 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
               at={(id) => {
                 const terminal = terminalOf.get(id);
                 if (terminal === undefined) return null;
-                const point = screen(terminal.lon, terminal.lat);
+                const point = placeOf(terminal);
                 return hidden(point) && !state.named.includes(id) ? null : point;
               }}
             />
           ) : null}
           {TERMINALS.map((terminal) => {
-            const at = screen(terminal.lon, terminal.lat);
+            const at = placeOf(terminal);
             const order = state.named.indexOf(terminal.id);
             if (order < 0 && hidden(at)) return null;
             return (
@@ -543,7 +560,7 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
       {width === 0
         ? null
         : TERMINALS.map((terminal) => {
-            const at = screen(terminal.lon, terminal.lat);
+            const at = placeOf(terminal);
             // A terminal that the map does not draw gets no button.
             if (!state.named.includes(terminal.id) && hidden(at)) return null;
             return (
@@ -578,7 +595,9 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
             {visits ? (
               // On a phone the sources of this step fold, so the head leaves room for the map.
               <details className="pointer-events-auto">
-                <summary className="cursor-pointer">{copy.visits.sources}</summary>
+                <summary className="flex min-h-6 cursor-pointer items-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  {copy.visits.sources}
+                </summary>
                 <div className="grid gap-1 pt-1">{credit}</div>
               </details>
             ) : (
@@ -594,13 +613,19 @@ export function PortMap({ step, sources, still = false }: PortMapProps) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-map-water from-35% to-transparent"
           />
+          {/* The sources fold, so the foot keeps to the legend and leaves the map in view. */}
           <MapFoot
             ref={foot}
             className="absolute right-0 bottom-0 max-w-[84ch] justify-items-end pt-4 pr-8 pb-4 pl-24 text-right"
           >
             {gfw}
             {legend}
-            {credit}
+            <details className="pointer-events-auto">
+              <summary className="flex min-h-6 cursor-pointer items-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring">
+                {copy.visits.sources}
+              </summary>
+              <div className="grid gap-1 pt-1">{credit}</div>
+            </details>
           </MapFoot>
         </>
       ) : null}

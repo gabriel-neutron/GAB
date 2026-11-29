@@ -14,7 +14,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node --max-old-space-size=6144 node_modules/vite/bin/vite.js build",
     "deploy": "wrangler deploy",
     "deploy:check": "wrangler deploy --dry-run",
     "preview": "vite preview",
@@ -43,9 +43,15 @@
     "test:fast": "node --env-file=tools/offline.env node_modules/vitest/vitest.mjs run --project offline",
     "writer": "node --env-file=infra/.env packages/writer/src/main.ts",
     "mcp": "node packages/mcp/src/main.ts",
+    "closer:gate": "node --env-file=infra/.env packages/mcp/src/closer-gate.ts",
     "mcp:serve": "node packages/mcp/src/main.ts --http 7420",
     "worker": "node --env-file=infra/.env packages/worker/src/main.ts",
-    "speed:budget": "node tools/speed-budget.ts"
+    "speed:budget": "node tools/speed-budget.ts",
+    "critical:replay": "node tools/critical-nodes-replay.ts",
+    "report:excerpts": "node tools/report-excerpt-check.ts",
+    "node:audit": "node --env-file-if-exists=infra/.env tools/node-audit.ts",
+    "record-tunnel:open": "node --env-file=infra/.env tools/record-tunnel.ts open",
+    "record-tunnel:close": "node --env-file=infra/.env tools/record-tunnel.ts close"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

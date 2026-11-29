@@ -66,6 +66,32 @@ describe('the live layout', () => {
     expect(write).toHaveBeenCalledOnce();
   });
 
+  it('tells the page which answer ends the run', () => {
+    const engine = engineOf();
+    const write = vi.fn();
+    const live = createLiveLayout(new Map(), FRAME, write, engine);
+    live.run({ nodes: ['a', 'b'], rest: [], links: [], strength: NONE }, FORCES);
+    const run = engine.sent.at(-1);
+    const id = run?.type === 'run' ? run.id : -1;
+    // The rings are written when the run starts, before the run ends.
+    expect(write.mock.calls.map(([, settled]) => settled as boolean)).toEqual([false]);
+    write.mockClear();
+    const answer = (done: boolean): void => {
+      const places = new Float64Array([0, 0, 1, 1]);
+      engine.onmessage?.(new MessageEvent('message', { data: { id, places, done } }));
+    };
+    answer(false);
+    answer(true);
+    expect(write.mock.calls.map(([, settled]) => settled as boolean)).toEqual([false, true]);
+  });
+
+  it('ends a run with no linked node at once, because the worker gets no run', () => {
+    const write = vi.fn();
+    const live = createLiveLayout(new Map(), FRAME, write, engineOf());
+    live.run({ nodes: [], rest: ['a'], links: [], strength: NONE }, FORCES);
+    expect(write.mock.calls.at(-1)?.[1]).toBe(true);
+  });
+
   it('puts a returning node near its neighbours', () => {
     const raw = new Map([
       ['a', { x: 50, y: 50 }],

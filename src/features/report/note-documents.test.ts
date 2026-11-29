@@ -49,8 +49,8 @@ describe('the note-to-documents file', () => {
   });
 
   it('refuses an unknown note id', () => {
-    expect(noteDocumentFaults(fileWith({ id: '128', documents: [] }), NOTE_IDS)).toContain(
-      'note 128: unknown note id',
+    expect(noteDocumentFaults(fileWith({ id: '999', documents: [] }), NOTE_IDS)).toContain(
+      'note 999: unknown note id',
     );
   });
 

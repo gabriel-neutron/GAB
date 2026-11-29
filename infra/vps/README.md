@@ -2,7 +2,14 @@
 
 The VPS does the coding and the tooling. Claude Code runs there. The VPS also runs a **disposable** test stack and one service that holds no record of the
 project: SearXNG. The real database, the writer and the worker stay on the operator's Windows PC.
-The VPS never holds the real data.
+The VPS never holds the real data: no copy, no dump and no file of the record is on its disk. The one
+exception to "no access" is the tunnel of section 9: while the PC keeps it open, a VPS session reads
+the export documents of the record live, read only. The operator closes it on the PC.
+
+**The tenfold wave (`research/AGENTS.md`).** The operator decided that all work of this wave runs on
+the PC, also the code work in a worktree. The VPS and Tailscale take no part, and this runbook does
+not apply to the wave. A test on the PC uses a test stack (`pnpm stack:up`, `pnpm stack:down`). A
+fault test never runs on the real data.
 
 | File | Use |
 |---|---|
@@ -11,6 +18,7 @@ The VPS never holds the real data.
 | `services.compose.yml` | SearXNG, bound to the Tailscale address. |
 | `../searxng/settings.yml` | SearXNG settings, with JSON output on. One file serves this stack and the local stack. |
 | `claude-settings.local.example.json` | Copy to `.claude/settings.local.json` on the VPS. |
+| `~/gab-services/record-tunnel.env` | Written by the PC when it opens the tunnel (section 9), deleted when it closes it. Never in the checkout. |
 
 Conventions: a non-root user that runs the agents, with checkouts under `~/projects/`. GAB is at
 `~/projects/GAB`. Commands marked **PC** run in PowerShell on Windows. Commands marked
@@ -186,8 +194,9 @@ The docker compose rules of the allow list name one literal file,
 command must use this `~` form, not the full path. A general `docker compose` rule gives root on the
 host: a volume mount can read every file, and `down -v` of another project deletes its data.
 
-The work runs in a session that the operator starts, with the skills of `CLAUDE.md`. No cron job
-starts an agent.
+On the VPS, the work runs in a session that the operator starts, with the skills of `CLAUDE.md`. No
+cron job on the VPS starts an agent. A per-user scheduled task on the PC starts the workers of the
+wave.
 
 ```bash
 cd ~/projects/GAB
@@ -217,6 +226,158 @@ Tailscale. Every model call goes to OpenRouter (ADR 0010), and no VPS service ta
 **Check (PC):** `Invoke-RestMethod "http://<VPS_TS_IP>:8888/search?q=test&format=json"` returns
 results. Do not paste the key into a chat or a ticket.
 
-## 8. Rollback
+## 8. The node audit
+
+The audit takes the nodes of the report one by one, with the same checks for each node, and writes
+a verdict for each fact and each node. It changes nothing in the record. The method is the verdict of
+the panel of 2026-11-26 (osint-expert, software-architect, skeptic), in the head comment of the checks
+in `tools/`.
+
+On the VPS the audit reads only the public data release of the report, which the command downloads
+and checks against its pinned SHA-256. This is **release mode**. The VPS holds no document of the
+record, so the four checks of a stored document (the document exists, its hash, the excerpt at its
+page, its level) give `cannot_check` with the reason `needs_record`. A node with no other fault is
+`release_pass`, never `pass`. Run **record mode** on the PC for these four checks (`../README.md`,
+"The node audit"), or run three of them on the VPS through the tunnel of section 9.
+
+Release mode also reads each cited document at its public address, once, and checks that the cited
+excerpt is in the text of the page (`excerpt_at_source`). So the VPS can run the audit alone, with the
+PC off. The read uses the rules of the fetch tools: the deny list, the host lease and pace of a
+Russian host, and the hold after a CAPTCHA. It uses no browser and no paid proxy, and it solves no
+CAPTCHA. The text of a page is data: the audit only searches it for the excerpt.
+
+- `pass`: the excerpt is in the page.
+- `fail`, reason `excerpt_not_at_source`: the page was read, and no cited excerpt is in it. The page
+  can also have changed since the document was stored.
+- `cannot_check`, with the cause: `blocked` (a bot filter, a CAPTCHA, a 401, 403 or 429, a hold of the
+  host, the deny list), `unreachable` (no answer, a bad name, a timeout, an error status), `not_text`
+  (no text in the answer), `no_address` (no web address).
+
+Each document with a `cannot_check` goes into `local-check.txt`, one line for each document id with
+its reason. Later, on the PC, record mode reads the stored copy of these documents only:
+
+```powershell
+pnpm node:audit --record --local-check <the copy of local-check.txt>
+```
+
+```bash
+cd ~/projects/GAB && git switch staging && git pull --ff-only && pnpm install --frozen-lockfile
+pnpm node:audit                       # all nodes: report nodes, then critical nodes, then the rest
+pnpm node:audit --only-report-nodes   # only the nodes that the report pages name
+pnpm node:audit --limit 50            # the next 50 nodes, then stop
+```
+
+The first run downloads the release and reads each cited document on the web, so it takes much
+longer than the checks alone. A second run in the same folder audits only the nodes that are not done
+(the result file is the progress). It reads a page again only when the last read was blocked or got no answer (the folder `sources` keeps each read).
+To read the pages again, give a new folder. A run with other checks or another release in the same
+folder stops: give a new folder with `--out <folder>`.
+
+The results are in `node-audit-out/<release>-release/` in the checkout (not committed):
+
+| File | What it holds |
+|---|---|
+| `results.jsonl` | One header line, one start line (commit, counts of the release, report entities not in the release), then one line for each node: its group, its members, its verdict, and for each fact the result of each check (`pass`, `fail`, `cannot_check`, `not_applicable`, each with a reason). |
+| `summary.md` | The nodes by verdict, each check with its counts and its fail rate, the reasons of each fail, the stored "value in excerpt" against the recomputed one, who decided the claims, the flagged designations, and the failed nodes. |
+| `failed-claims.txt` | The id of each claim with a failed check. Give it to a reviewer (skill `review-unit`). |
+| `local-check.txt` | Each document that the VPS could not read, with the reason. Copy it to the PC for record mode. |
+| `sources/` | The result of the read of each document, and its text. |
+
+How to read a verdict:
+
+- `fail`: one check of the node or of one of its facts failed. Read the reason in `results.jsonl`.
+- `incomplete`: no check failed, but one check could not run (for example `name_only`: the official
+  document names the subject but gives no identifier of it).
+- `release_pass`: each check that the release allows passed. It is not a check of the stored document.
+- A designation with a citation of NATO letter C or F does not fail. `summary.md` lists it as flagged.
+
+**The model check** asks a model of another family whether the excerpts state each fact. It costs
+model credit, so it needs the operator. It reads the checker values of the PC environment file
+(`CHECKER_*` and `OPENROUTER_API_KEY`). Set them in the shell for the one run, never in a file of the
+checkout. Without `--go`, the command prints the number of nodes, the tokens and the estimated cost
+from the public price list of OpenRouter, and sends no call:
+
+```bash
+pnpm node:audit --model --only-report-nodes --token-cap 1000000        # estimate only
+pnpm node:audit --model --only-report-nodes --token-cap 1000000 --go   # spend
+```
+
+The model verdicts go into the same `results.jsonl`. A model verdict never makes a failed fixed check
+pass. The cap stops the run before a call that goes past it.
+
+What the audit cannot check: that a fact is true (only that its cited excerpt states it); that no
+designation is missing; the check digit of a tax number or a registration number; and the claims of an
+act or an event alone, which are in no node.
+
+## 9. The record through the tunnel
+
+The audit of every node with the newest data is too heavy for the PC, so the PC lends the record to
+the VPS for the time of a run. The verdict of the panel of 2026-11-26 (software-architect, skeptic)
+sets the rules:
+
+- **Nothing is copied.** The PC opens a reverse SSH tunnel. The VPS listens on its loopback address
+  only, on one port, and the tunnel goes to the database of the PC. The read API and the raw store
+  do not go through it.
+- **One role, two views.** A VPS session logs in as a role that reads only the documents that a
+  release can name (public and not restricted, ADR 0039), and the text of their pages. It reads no
+  table of the record, calls no function, and writes nothing. A perimeter test holds each of these.
+- **One secret, for one tunnel.** Each open gives the role a new password and an end time
+  (`GAB_TUNNEL_HOURS`, 8 hours by default). The close takes the login away. The password is in
+  `~/gab-services/record-tunnel.env` on the VPS, mode 600, and never in the checkout.
+- **What the VPS cannot read:** a restricted document (a register extract, a court act, a bank
+  statement, which name natural persons), a document of a provider whose licence refuses a
+  redistribution, a document that is not public,
+  the stored file of any document, the acts, the proposals and the jobs. The role sees only that the
+  id of such a document exists, so the audit can tell it from an absent document.
+- **The root login of the VPS is shared with another project.** Mode 600 does not stop root. While
+  the tunnel is open, each root process on the VPS can read the export documents and their text.
+  Keep the tunnel open only for a run, and close it after.
+
+### Once, by the operator only
+
+1. On the VPS, as root, add the public key of the PC to `~/.ssh/authorized_keys`, with this prefix
+   (the port is `GAB_TUNNEL_PORT`):
+
+   ```
+   restrict,port-forwarding,permitlisten="127.0.0.1:15432" <the public key of the PC>
+   ```
+
+   The prefix lets the key forward that one port, on the loopback address only. It does not stop a
+   command: the PC uses the same key to write and delete the secret file and to check the port. So
+   the key gives a shell as that user. Keep it on the PC only, and remove the line to cut it.
+2. **PC:** in `infra/.env` of the main checkout, set `GAB_TUNNEL_SSH` to `root@<VPS address>` and
+   `GAB_TUNNEL_KEY` to the private key file. `GAB_TUNNEL_PORT` and `GAB_TUNNEL_HOURS` are optional.
+3. **PC:** in the main checkout, run `pnpm db:migrate` and `pnpm db:apply`. They add the role and
+   the two views, and they change no row of the record.
+
+**Check (PC):** `ssh -i <key> root@<VPS address> true` exits 0 with no password prompt.
+
+### Each run
+
+| Where | You want | Run |
+|---|---|---|
+| PC, main checkout | Open the tunnel | `pnpm record-tunnel:open` |
+| VPS | The audit with the record | `pnpm node:audit --record --tunnel ~/gab-services/record-tunnel.env` |
+| VPS | The same, 5 report nodes | `pnpm node:audit --record --tunnel ~/gab-services/record-tunnel.env --only-report-nodes --limit 5` |
+| PC, main checkout | Close the tunnel | `pnpm record-tunnel:close` |
+
+The open starts the database if it is down. Then it checks as the role that it reads the views and
+is refused on a table of the record, opens the tunnel, writes the file on the VPS, and checks on the
+VPS that the port listens on `127.0.0.1` only. A failed step closes all again.
+
+The close takes the login of the role, ends its sessions, deletes the file on the VPS and stops the
+tunnel. Each step runs when another step fails, and a second close does no harm. When the PC is off,
+the end time of the password stops each new login. It does not stop a session that is open already,
+and the tunnel stays up while the PC runs: close it with the command.
+
+The audit refuses a tunnel file that another user can read, and a file with another host or another
+database. It never falls back to another role. The results are in
+`node-audit-out/<release>-tunnel/`, and a result file of a PC run is not resumed. The tunnel
+carries no store, so the hash check gives `cannot_check` with the reason `needs_store`, and a node
+with no other fault is `incomplete`. A cited document that the role may not read gives
+`cannot_check` with the reason `not_export_document`, not a fail. Run these checks on the PC
+(`../README.md`, "The node audit").
+
+## 10. Rollback
 
 To stop a service, run `docker compose down` on its file (SearXNG needs `--env-file ~/gab-services/.env`; `down -v` deletes test data only). To cut GitHub access, revoke the VPS PAT: the PC PAT stays valid. A `401 Bad credentials` means that the VPS PAT expired: replace it in `.claude/settings.local.json` (step 4). An agent lands its work as pull requests into `staging`: undo one with `git revert` on `staging`. Never force-push `staging`.

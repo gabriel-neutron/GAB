@@ -88,6 +88,11 @@ CREATE OR REPLACE TRIGGER reference_approval_append_only
   BEFORE UPDATE OR DELETE ON reference_approval
   FOR EACH ROW EXECUTE FUNCTION author_append_only_fn();
 
+-- A change of the title of a document is written once (ADR 0038).
+CREATE OR REPLACE TRIGGER document_title_change_append_only
+  BEFORE UPDATE OR DELETE ON document_title_change
+  FOR EACH ROW EXECUTE FUNCTION author_append_only_fn();
+
 -- The approval of a reference dataset is written once.
 CREATE OR REPLACE TRIGGER reference_dataset_append_only
   BEFORE UPDATE OR DELETE ON reference_dataset
@@ -143,5 +148,11 @@ ALTER TABLE relations ENABLE ALWAYS TRIGGER relations_interval;
 ALTER TABLE relations ENABLE ALWAYS TRIGGER relations_one_open;
 ALTER TABLE relation_type ENABLE ALWAYS TRIGGER relation_type_interval;
 ALTER TABLE jobs      ENABLE ALWAYS TRIGGER jobs_stamp_claimed_by;
+
+-- A document on an address that a rule restricts is restricted from its first row (migration 0097).
+CREATE OR REPLACE TRIGGER documents_restricted_by_rule
+  BEFORE INSERT OR UPDATE OF uri ON documents
+  FOR EACH ROW EXECUTE FUNCTION document_restricted_by_rule();
+ALTER TABLE documents ENABLE ALWAYS TRIGGER documents_restricted_by_rule;
 
 RESET ROLE;

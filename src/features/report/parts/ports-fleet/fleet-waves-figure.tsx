@@ -18,13 +18,13 @@ const PEAK = Math.max(
 );
 const TOP = Math.ceil(PEAK / 100) * 100;
 const TICKS = Array.from({ length: TOP / 100 }, (_, index) => (index + 1) * 100);
-const number = new Intl.NumberFormat('en-US');
 
 /** The tankers that the EU, the UK and OFAC designate, by quarter and by the regimes that
  * designate each tanker. A filter shows or hides a regime; each tanker stays in one group. */
 export function FleetWavesFigure() {
-  const { portsFleetUi } = useContent();
+  const { portsFleetUi, ui } = useContent();
   const copy = portsFleetUi.waves;
+  const number = new Intl.NumberFormat(ui.numberLocale);
   const [shown, setShown] = useState<ReadonlySet<Regime>>(() => new Set(REGIMES));
   const data = selectWaves(shown);
   const visible = REGIMES.filter((regime) => shown.has(regime));
@@ -85,7 +85,7 @@ export function FleetWavesFigure() {
               <div
                 key={one.quarter}
                 className={cn(
-                  'relative flex h-full flex-1 flex-col-reverse',
+                  'group relative flex h-full flex-1 flex-col-reverse',
                   // A partial quarter: a dashed frame and paler bars, named in the line below.
                   one.partial &&
                     'outline-1 -outline-offset-1 outline-foreground outline-dashed [&>span]:opacity-50',
@@ -98,6 +98,19 @@ export function FleetWavesFigure() {
                     style={{ height: `${String((one.values[regime] / TOP) * 100)}%` }}
                   />
                 ))}
+                {/* Hover: the counts of the quarter. The values table gives them to a screen
+                    reader. A div, so the fade of a partial quarter leaves it whole. */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 border border-border bg-background px-2 py-1 font-mono text-report-label whitespace-nowrap tabular-nums group-hover:block"
+                >
+                  <span className="block text-label">{one.quarter}</span>
+                  {visible.map((regime) => (
+                    <span key={regime} className="block">
+                      {`${copy.regimes[regime]} ${number.format(one.values[regime])}`}
+                    </span>
+                  ))}
+                </div>
                 {one.quarter.endsWith('Q1') ? (
                   <span
                     aria-hidden="true"

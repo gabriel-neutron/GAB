@@ -9,6 +9,7 @@ import { useContent } from '../../use-content';
 import { LayersFigure } from './layers-figure';
 import { NodeField } from './node-field';
 import { TimelineFigure, type ChartProps } from './timeline-figure';
+import { figureKey } from '../../figure-key';
 
 const charts: Readonly<Record<number, (props: ChartProps) => ReactNode>> = {
   1: TimelineFigure,
@@ -21,7 +22,7 @@ const COLUMN = 'max-w-[40rem] text-report-body/[1.65]  lg:col-span-8 lg:col-star
  * column, the layer diagram across the page, and the sanctions
  * timeline on scroll. */
 export function MethodChronologyPart({ part }: { readonly part: ReportPart }) {
-  const { figureTexts, methodUi, parts } = useContent();
+  const { figureTexts, parts } = useContent();
   const figureNotes: Readonly<Partial<Record<string, { readonly note: string }>>> =
     figureTexts.figures;
   const number = String(parts.indexOf(part) + 1).padStart(2, '0');
@@ -69,16 +70,9 @@ export function MethodChronologyPart({ part }: { readonly part: ReportPart }) {
           key={key}
           number={figure.number}
           title={figure.title}
-          unit={
-            figure.number === 2
-              ? methodUi.layers.unit
-              : figure.unit === ''
-                ? methodUi.timeline.unit
-                : figure.unit
-          }
-          period={figure.period === '' ? methodUi.layers.period : figure.period}
-          sources={figure.sources}
-          note={figureNotes[String(figure.number)]?.note}
+          // Figure 2 is a diagram of the authors: it needs no source line.
+          sources={figure.number === 2 ? undefined : figure.sources}
+          note={figureNotes[figureKey(figure.number) ?? '']?.note}
           partSlug={part.slug}
         >
           {Chart === undefined ? null : <Chart figure={figure} partSlug={part.slug} />}

@@ -185,7 +185,7 @@ export function NodesPage({ release, entityHref, vesselHref, claimHref }: NodesP
           the map
         </Link>{' '}
         or{' '}
-        <Link to="/search" className={READING_LINK}>
+        <Link to="/data" className={READING_LINK}>
           the search
         </Link>
         , or{' '}
@@ -205,30 +205,36 @@ export function NodesPage({ release, entityHref, vesselHref, claimHref }: NodesP
       )}
 
       <PageSection title="The labels">
-        <DisclaimerText markdown={manifest.disclaimer} />
+        <DisclaimerText markdown={manifest.disclaimer} withoutContacts />
       </PageSection>
 
-      <PageSection title="Critical nodes">
+      <PageSection title="Nodes under watch">
         <p className={PROSE}>
           A node is retained when two of the three conditions have a public source: sanctions,
           production or throughput in 2024-2026, and bypass routing.
         </p>
         <p>{summary}</p>
         {retained.length === 0 ? null : (
-          <DataTable
-            name="Retained nodes"
-            columns={columns}
-            rows={retained.map((row) => ({ id: row.id, row }))}
-            empty=""
-          />
+          <>
+            <h3 className="text-body-sm text-label">Retained nodes</h3>
+            <DataTable
+              name="Retained nodes"
+              columns={columns}
+              rows={retained.map((row) => ({ id: row.id, row }))}
+              empty=""
+            />
+          </>
         )}
         {others.length === 0 ? null : (
-          <DataTable
-            name="Other candidate nodes"
-            columns={columns}
-            rows={others.map((row) => ({ id: row.id, row }))}
-            empty=""
-          />
+          <>
+            <h3 className="text-body-sm text-label">Other candidate nodes</h3>
+            <DataTable
+              name="Other candidate nodes"
+              columns={columns}
+              rows={others.map((row) => ({ id: row.id, row }))}
+              empty=""
+            />
+          </>
         )}
       </PageSection>
     </ReadingPage>

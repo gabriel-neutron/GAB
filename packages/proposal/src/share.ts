@@ -19,7 +19,12 @@ type HeldAttrs = Readonly<Record<string, { readonly v: unknown } | undefined>>;
 export const shareWords = (attrs: HeldAttrs): string | null => {
   const share = attrs[SHARE_KEY]?.v;
   const estimated = attrs[SHARE_IMPUTED_KEY]?.v === true;
-  const amount = typeof share === 'number' && Number.isFinite(share) ? `${String(share)}%` : null;
+  // A register table gives the share as text, such as "38.37": a plain decimal number reads as
+  // the number, and other words give no share.
+  const number =
+    typeof share === 'string' && /^\d+(\.\d+)?$/.test(share.trim()) ? Number(share) : share;
+  const amount =
+    typeof number === 'number' && Number.isFinite(number) ? `${String(number)}%` : null;
   if (amount === null) return estimated ? `share ${ESTIMATED_BY_GEM}` : null;
   return estimated ? `share ${amount}, ${ESTIMATED_BY_GEM}` : `share ${amount}`;
 };
