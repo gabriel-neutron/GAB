@@ -77,6 +77,8 @@ const subjects = z.array(
   }),
 );
 
+const doneLine = z.object({ id: z.string(), dryRun: z.boolean().default(false) });
+
 const wholeNumber = (text: string, name: string): number => {
   const value = Number(text);
   if (!Number.isInteger(value) || value < 0) throw new Error(`--${name} is a whole number.`);
@@ -144,13 +146,29 @@ export const crossLinkCommand: SubCommand = async (args) => {
   const prompt = readFileSync(new URL('./cross-link/prompt.md', import.meta.url), 'utf8');
   const checkPrompt = readFileSync(new URL('./extractor/check-prompt.md', import.meta.url), 'utf8');
 
-  // The entities that an earlier run of this report file ended, with or without a proposal.
+  // The entities that an earlier run of this report file ended, with or without a proposal. A line
+  // of a dry-run ends nothing for a real run. A stop in the middle of a write leaves a part line:
+  // it counts for nothing, and the next line starts on a new row.
   const done = new Set<string>();
-  if (existsSync(given.out))
-    for (const text of readFileSync(given.out, 'utf8').split('\n'))
-      if (text.trim() !== '') done.add(z.object({ id: z.string() }).parse(JSON.parse(text)).id);
-
   mkdirSync(dirname(given.out), { recursive: true });
+  if (existsSync(given.out)) {
+    const held = readFileSync(given.out, 'utf8');
+    if (held !== '' && !held.endsWith('\n')) appendFileSync(given.out, '\n');
+    for (const text of held.split('\n')) {
+      let row: unknown;
+      try {
+        row = JSON.parse(text);
+      } catch {
+        continue;
+      }
+      const one = doneLine.safeParse(row);
+      if (one.success && one.data.dryRun === given.dryRun) done.add(one.data.id);
+    }
+  }
+
+  const write = (line: LinkLine): void => {
+    appendFileSync(given.out, `${JSON.stringify({ ...line, dryRun: given.dryRun })}\n`);
+  };
 
   const pool = new Pool({ connectionString: agentAddress(), max: given.concurrency + 2 });
   pool.on('error', (error) => {
@@ -173,93 +191,17 @@ export const crossLinkCommand: SubCommand = async (args) => {
       .slice(0, given.limit);
     console.log(`${String(waiting.length)} entities to read, ${String(done.size)} done before.`);
 
+    const options = given;
     // One connection holds the text of the search, and its queries run one after the other.
     const search = await pool.connect();
-    const [create, store, fill] = SEARCH_TEXT;
-    await search.query(create);
-    await search.query(store);
-    await search.query(fill, [given.skipDocTypes]);
-    // A connection runs one query at a time, so each search waits for the search before it.
-    let turn: Promise<unknown> = Promise.resolve();
-    const inTurn: Queryable = {
-      query: (text, values) => {
-        const answer = turn.then(() => search.query(text, values));
-        turn = answer.catch(() => undefined);
-        return answer;
-      },
-    };
-
     const totals = { asked: 0, proposed: 0, disputed: 0, failed: 0 };
     let failuresInARow = 0;
-    const slot = async (): Promise<void> => {
-      for (;;) {
-        const subject = waiting.shift();
-        if (subject === undefined || failuresInARow >= MAX_FAILURES_IN_A_ROW) return;
-        // One connection for each entity, so a dry-run undoes the writes of this entity alone.
-        const client = await pool.connect();
-        let line: LinkLine;
-        try {
-          await client.query('BEGIN');
-          line = await linkOne(
-            {
-              db: client,
-              config,
-              language,
-              prompt,
-              checkPrompt,
-              index,
-              keysOf: (type) => keys.get(type) ?? [],
-              search: inTurn,
-              minAttrs: given.minAttrs,
-              sleep: (ms) => sleepFor(ms),
-              now: () => performance.now(),
-            },
-            subject,
-          );
-          await client.query(given.dryRun ? 'ROLLBACK' : 'COMMIT');
-          failuresInARow = 0;
-        } catch (cause) {
-          // A failure of the model ends this entity only. The record keeps the failed call of a
-          // real run.
-          const failed = cause instanceof ModelFailure;
-          await client
-            .query(failed && !given.dryRun ? 'COMMIT' : 'ROLLBACK')
-            .catch(() => undefined);
-          if (!failed) throw cause;
-          totals.failed += 1;
-          console.error(`${subject.id} failed: ${cause.failure.reason}`);
-          if (SERVICE_FAULTS.has(cause.failure.kind)) {
-            failuresInARow += 1;
-            continue;
-          }
-          // The question of this entity is at fault, and a second run would fail and pay again.
-          // Its line names the reason, so the next run skips it.
-          failuresInARow = 0;
-          const failedLine: LinkLine = {
-            id: subject.id,
-            type: subject.type,
-            label: subject.label,
-            passages: 0,
-            known: 0,
-            proposed: 0,
-            disputed: 0,
-            dropped: {},
-            acts: [],
-            refusal: cause.failure.reason,
-          };
-          appendFileSync(given.out, `${JSON.stringify(failedLine)}\n`);
-          continue;
-        } finally {
-          client.release();
-        }
-        appendFileSync(given.out, `${JSON.stringify(line)}\n`);
-        if (line.skipped === undefined) totals.asked += 1;
-        totals.proposed += line.proposed;
-        totals.disputed += line.disputed;
-      }
-    };
     try {
-      await Promise.all(Array.from({ length: given.concurrency }, slot));
+      const [create, store, fill] = SEARCH_TEXT;
+      await search.query(create);
+      await search.query(store);
+      await search.query(fill, [given.skipDocTypes]);
+      await run(search);
     } finally {
       search.release(true);
     }
@@ -272,6 +214,96 @@ export const crossLinkCommand: SubCommand = async (args) => {
     if (failuresInARow >= MAX_FAILURES_IN_A_ROW)
       console.error('Stopped: the model failed five times in a row. Run the command again.');
     return totals.failed > 0 ? 1 : 0;
+
+    // The slots read the entities that wait, on the text of the search connection.
+    async function run(held: Queryable): Promise<void> {
+      // A connection runs one query at a time, so each search waits for the search before it.
+      let turn: Promise<unknown> = Promise.resolve();
+      const inTurn: Queryable = {
+        query: (text, values) => {
+          const answer = turn.then(() => held.query(text, values));
+          turn = answer.catch(() => undefined);
+          return answer;
+        },
+      };
+
+      // A fault that is not of the model stops each slot after the entity in hand. It goes up when
+      // all the slots ended, so no slot works on a connection that is gone.
+      let fault: { readonly cause: unknown } | undefined;
+      const slot = async (): Promise<void> => {
+        for (;;) {
+          const subject = waiting.shift();
+          if (subject === undefined || fault !== undefined) return;
+          if (failuresInARow >= MAX_FAILURES_IN_A_ROW) return;
+          // One connection for each entity, so a dry-run undoes the writes of this entity alone.
+          const client = await pool.connect();
+          let line: LinkLine;
+          try {
+            await client.query('BEGIN');
+            line = await linkOne(
+              {
+                db: client,
+                config,
+                language,
+                prompt,
+                checkPrompt,
+                index,
+                keysOf: (type) => keys.get(type) ?? [],
+                search: inTurn,
+                minAttrs: options.minAttrs,
+                sleep: (ms) => sleepFor(ms),
+                now: () => performance.now(),
+              },
+              subject,
+            );
+            await client.query(options.dryRun ? 'ROLLBACK' : 'COMMIT');
+            failuresInARow = 0;
+          } catch (cause) {
+            // A failure of the model ends this entity only. The record keeps the failed call of a
+            // real run.
+            const failed = cause instanceof ModelFailure;
+            await client
+              .query(failed && !options.dryRun ? 'COMMIT' : 'ROLLBACK')
+              .catch(() => undefined);
+            if (!failed) {
+              fault ??= { cause };
+              return;
+            }
+            totals.failed += 1;
+            console.error(`${subject.id} failed: ${cause.failure.reason}`);
+            if (SERVICE_FAULTS.has(cause.failure.kind)) {
+              failuresInARow += 1;
+              continue;
+            }
+            // The question of this entity is at fault, and a second run would fail and pay again.
+            // Its line names the reason, so the next run skips it.
+            failuresInARow = 0;
+            const failedLine: LinkLine = {
+              id: subject.id,
+              type: subject.type,
+              label: subject.label,
+              passages: 0,
+              known: 0,
+              proposed: 0,
+              disputed: 0,
+              dropped: {},
+              acts: [],
+              refusal: cause.failure.reason,
+            };
+            write(failedLine);
+            continue;
+          } finally {
+            client.release();
+          }
+          write(line);
+          if (line.skipped === undefined) totals.asked += 1;
+          totals.proposed += line.proposed;
+          totals.disputed += line.disputed;
+        }
+      };
+      await Promise.all(Array.from({ length: options.concurrency }, slot));
+      if (fault !== undefined) throw fault.cause;
+    }
   } finally {
     await pool.end();
   }

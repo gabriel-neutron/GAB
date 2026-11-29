@@ -53,6 +53,7 @@ test('a passage names an entity only by its whole name, and never by a name that
     entity('a', 'company', 'Gamma Bank'),
     entity('b', 'bank', 'Gamma Bank'),
     entity('c', 'vessel', 'Beta Holding', { imo: { v: '9074729' } }),
+    entity('d', 'person', 'IVANOV, Ivan Petrovich'),
   ]);
   const ids = (text: string): string[] => knownIn(text, index).map((one) => one.id);
   expect(ids('It is owned by Beta Holding.')).toEqual([OWNER]);
@@ -61,6 +62,7 @@ test('a passage names an entity only by its whole name, and never by a name that
   expect(ids('It is owned by MegaBeta Holdings.')).toEqual([]);
   expect(ids('Gamma Bank paid.')).toEqual([]);
   expect(ids('the tanker (IMO 9074729)')).toEqual(['c']);
+  expect(ids('It is controlled by Ivan Ivanov.')).toEqual(['d']);
 });
 
 test('a hit inside a longer word gives no passage, and the richest passage comes first', () => {

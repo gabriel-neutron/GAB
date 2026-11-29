@@ -94,7 +94,7 @@ export type LinkDrop =
   | 'passage_outside_the_question';
 
 // A private value of a natural person is never proposed: the publication rule of the extractor.
-const PRIVATE_KEY = /address|phone|e_?mail|passport|national_id|residen/u;
+const PRIVATE_KEY = /address|phone|e_?mail|passport|national_id|residen/iu;
 
 // A listing in a sanctions act has its own rules (a designation or a sectoral measure), and the
 // sanctions path proposes it. This command links actors.
@@ -146,7 +146,9 @@ export const screenLinks = (
     if (act.op === 'update_attrs') {
       if (act.targetKind !== 'entity' || act.targetId !== question.subject.id)
         return drop('end_outside_the_question');
-      const fresh = Object.entries(act.attrs).filter(([key]) => !(key in question.subject.attrs));
+      const fresh = Object.entries(act.attrs).filter(
+        ([key]) => !Object.hasOwn(question.subject.attrs, key),
+      );
       if (fresh.length === 0) return drop('value_in_the_record');
       const open =
         question.subject.type === 'person'
@@ -341,6 +343,9 @@ export const linkOne = async (deps: LinkDeps, subject: Subject): Promise<LinkLin
       return { ...line, ...counts, dropped };
     }
     let verdicts: ReadonlyMap<string, CheckVerdict> = new Map();
+    // A refusal of the door is an error of the database, and it ends the transaction of the caller.
+    // The savepoint keeps the transaction, so the second answer and the calls of the models stay.
+    await db.query('SAVEPOINT cross_link_propose');
     const made = await callTool(
       proposeOf(asked.callId),
       session,
@@ -364,6 +369,7 @@ export const linkOne = async (deps: LinkDeps, subject: Subject): Promise<LinkLin
         acts: screened.items.map((item) => ({ act: item.act, evidence: item.evidence })),
       };
     }
+    await db.query('ROLLBACK TO SAVEPOINT cross_link_propose');
     if (retries === 0) {
       drops();
       return { ...line, ...counts, dropped, refusal: made.refusal };

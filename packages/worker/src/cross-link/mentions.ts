@@ -39,7 +39,7 @@ const lowered = (text: string): string => text.normalize('NFKC').toLowerCase().t
 const valuesOf = (attrs: Subject['attrs'], key: string): string[] => {
   const held = attrs[key];
   if (typeof held !== 'object' || held === null || !('v' in held)) return [];
-  const list = Array.isArray(held.v) ? (held.v as unknown[]) : [held.v];
+  const list: readonly unknown[] = Array.isArray(held.v) ? held.v : [held.v];
   return list.flatMap((one) =>
     typeof one === 'string' || typeof one === 'number' ? [String(one)] : [],
   );
@@ -94,13 +94,21 @@ export const names = (text: string, needle: string): boolean => {
 export const indexOf = (entities: readonly Subject[]): Map<string, Known> => {
   const byNeedle = new Map<string, Known | null>();
   for (const one of entities) {
-    const [needle] =
-      one.type === 'vessel' ? valuesOf(one.attrs, 'imo').map(lowered) : [lowered(one.label)];
-    if (needle === undefined || needle.length < MIN_NEEDLE) continue;
-    byNeedle.set(
-      needle,
-      byNeedle.has(needle) ? null : { id: one.id, type: one.type, label: one.label },
-    );
+    // A person is found by each form of the name, because a press release writes the given name
+    // first.
+    const forms =
+      one.type === 'vessel'
+        ? valuesOf(one.attrs, 'imo')
+        : [one.label, ...(one.type === 'person' ? personForms(one.label) : [])];
+    for (const needle of new Set(forms.map(lowered))) {
+      if (needle.length < MIN_NEEDLE) continue;
+      const held = byNeedle.get(needle);
+      const same = held?.id === one.id;
+      byNeedle.set(
+        needle,
+        held === undefined || same ? { id: one.id, type: one.type, label: one.label } : null,
+      );
+    }
   }
   const index = new Map<string, Known>();
   for (const [needle, known] of byNeedle) if (known !== null) index.set(needle, known);
