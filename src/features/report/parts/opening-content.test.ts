@@ -11,19 +11,23 @@ describe('opening copy', () => {
     expect(items).toHaveLength(openingUi.summary.values.length);
     openingUi.summary.values.forEach(({ words, note }, index) => {
       expect(items[index]).toContain(words);
-      // The item on the price has no note.
       if (note !== '') expect(items[index]).toContain(`[^${note}]`);
     });
+    // The value column shows one number for each item; the other numbers stay in its sentence.
+    expect(items[7]).toContain('sixteen');
+    expect(items[2]).toContain('$19 to $27');
     const values = summaryValues(items, openingUi.summary.values).map((value) =>
       value.kind === 'number' ? `${value.label} ${value.format(value.value)}` : value.text,
     );
     expect(values).toEqual([
+      '637',
       'Customers 84%',
-      'Ships 79%',
-      'almost doubled',
-      'less than one fifth',
+      '$19 to $27',
+      '18.5%',
       'Currency 53%',
       'Components 77%',
+      'Fleet 79%',
+      'sixteen',
     ]);
   });
 

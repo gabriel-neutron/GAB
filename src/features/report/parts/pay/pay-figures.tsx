@@ -1,19 +1,9 @@
-import { useState } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { payUi as enPay } from '../../content';
 import { NodeRef } from '../../node-ref';
-import { layout } from '../../primitives/layout';
 import { useContent, type ReportContent } from '../../use-content';
 import { FADE, GLYPH, LineChart, type LineSeries, type Scales } from './line-chart';
-import {
-  buyerYears,
-  crossing,
-  monthIndex,
-  monthName,
-  payData,
-  valuesInYear,
-  type Point,
-} from './pay-data';
+import { crossing, monthIndex, monthName, payData, type Point } from './pay-data';
 
 const PANEL_TITLE = 'font-mono text-report-label uppercase text-label';
 const LEGEND = 'mt-2 font-mono text-report-label/4 text-label';
@@ -141,7 +131,6 @@ export function BuyersChart() {
   const { payUi: copy, figureTexts } = useContent();
   const f3 = figureTexts.figures['3'];
   const f3Names = namesOf(f3);
-  const [chosen, setChosen] = useState(buyerYears.at(-1) ?? 0);
   const [a, b] = f3.panels;
   const panels = [
     {
@@ -172,49 +161,9 @@ export function BuyersChart() {
   ];
   return (
     <div className="grid gap-10 md:grid-cols-2 md:gap-8">
-      {/* On a phone the panels stack: the slider sticks under the part bar, so it stays in view
-          over the second panel. */}
-      <div
-        className={cn(
-          'flex items-center gap-4 font-mono text-report-label md:col-span-2',
-          'sticky z-10 bg-background md:static',
-          layout.top,
-        )}
-      >
-        <span aria-hidden="true" className="uppercase text-label">
-          {copy.year}
-        </span>
-        <input
-          type="range"
-          aria-label={copy.year}
-          min={buyerYears[0]}
-          max={buyerYears.at(-1)}
-          step={1}
-          value={chosen}
-          onChange={(event) => {
-            setChosen(Number(event.target.value));
-          }}
-          className="h-11 min-w-0 flex-1 cursor-pointer accent-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        />
-        <output aria-hidden="true" className="text-report-lead tabular-nums">
-          {chosen}
-        </output>
-      </div>
       {panels.map((panel) => (
         <div key={panel.title} className="min-w-0">
           <p className={PANEL_TITLE}>{panel.title}</p>
-          {/* The values of the chosen year, next to the scrubber. */}
-          <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 font-mono text-report-label tabular-nums">
-            {valuesInYear(panel.rows, chosen).map(({ key, point }) => (
-              <div key={key} className="contents">
-                <dt className="border-b border-divider py-1 text-label">{f3Names[key] ?? key}</dt>
-                <dd className="border-b border-divider py-1 text-right">
-                  {point === null ? '' : point.y.toFixed(0)}
-                  {point?.hollow === true ? ` (${copy.estimated})` : ''}
-                </dd>
-              </div>
-            ))}
-          </dl>
           <div className="mt-3">
             <LineChart
               tableLabel={copy.table}
@@ -235,33 +184,16 @@ export function BuyersChart() {
                 })),
               }}
               layers={(scales) => ({
-                under: (
-                  <>
-                    <EventRule at={INVASION} label={f3.labels.invasion} scales={scales} />
-                    {/* The cursor of the scrubber: it slides to the year, and hides before the
-                        first year of the panel. */}
-                    <line
-                      x1={0}
-                      x2={0}
-                      y1={scales.top}
-                      y2={scales.bottom}
-                      strokeWidth={1.5}
-                      style={{ transform: `translateX(${String(scales.x(chosen))}px)` }}
-                      className={cn(
-                        'stroke-signal transition-[transform,opacity] duration-200 motion-reduce:transition-none',
-                        chosen < panel.x[0] ? 'opacity-0' : 'opacity-100',
-                      )}
-                    />
-                  </>
-                ),
+                under: <EventRule at={INVASION} label={f3.labels.invasion} scales={scales} />,
                 over: <Crossings rows={panel.rows} pairs={panel.pairs} scales={scales} />,
               })}
             />
           </div>
         </div>
       ))}
-      <p className={cn(LEGEND, 'md:col-span-2')}>{copy.estimate}</p>
-      <p className={cn(LEGEND, 'md:col-span-2')}>{copy.crossingNote}</p>
+      <p className={cn(LEGEND, 'md:col-span-2')}>
+        {copy.estimate}. {copy.crossingNote}
+      </p>
     </div>
   );
 }
@@ -323,13 +255,10 @@ export function PriceChart({
   step,
   focus = false,
   fill = false,
-  whatIf,
 }: {
   readonly step: number;
   readonly focus?: boolean;
   readonly fill?: boolean;
-  /** A what-if line across all months, with its label; the three real caps stay. */
-  readonly whatIf?: { readonly value: number; readonly label: string } | undefined;
 }) {
   const [first, ...lower] = f4.caps;
   const point = focus ? focusPoint(step) : undefined;
@@ -360,8 +289,7 @@ export function PriceChart({
         <LineChart
           fill={fill}
           spec={{
-            // The second chart, with the what-if line, gets its own name.
-            label: whatIf === undefined ? payUi.f4.label : `${payUi.f4.label}, ${whatIf.label}`,
+            label: payUi.f4.label,
             unit: figureTexts.figures['4'].panels[0]?.unit ?? '',
             x: [0, f4.last],
             y: [0, 125],
@@ -434,25 +362,6 @@ export function PriceChart({
                       className="stroke-foreground"
                     />
                   </g>
-                  {whatIf === undefined ? null : (
-                    <g>
-                      <path
-                        d={capLine(0, f4.last, whatIf.value)}
-                        strokeWidth={1.5}
-                        className="stroke-foreground"
-                      />
-                      {/* At the left end, clear of the end labels; the halo keeps it legible over a line. */}
-                      <text
-                        x={scales.left + 4}
-                        y={scales.y(whatIf.value) - 6}
-                        strokeWidth={4}
-                        paintOrder="stroke"
-                        className="fill-foreground stroke-background"
-                      >
-                        {whatIf.label}
-                      </text>
-                    </g>
-                  )}
                   {point === undefined ? null : (
                     <g key={step}>
                       <circle
@@ -481,7 +390,7 @@ const facts = (points: readonly Point[]) => points.map((point) => (point?.hollow
 const plans = (points: readonly Point[]) => points.map((point) => (point?.hollow ? point : null));
 
 /** Figure 5: the share of oil and gas in revenue, and the revenue against defence. The
- * January-September values and the planned budgets are hollow points; 2023 has no figure. */
+ * January-September values, the SIPRI estimates and the planned budgets are hollow points. */
 export function BudgetChart() {
   const f5 = useContent().figureTexts.figures['5'];
   const [a, b] = f5.panels;
@@ -521,7 +430,6 @@ export function BudgetChart() {
             })}
           />
         </div>
-        <p className={LEGEND}>{f5.labels['janvier-septembre (2026 provisoire)']}</p>
       </div>
       <div className="min-w-0">
         <p className={PANEL_TITLE}>{b?.title}</p>
@@ -559,24 +467,14 @@ export function BudgetChart() {
               ],
             }}
             layers={(scales) => ({
-              under: (
-                <>
-                  <EventRule at={INVASION} label={f5.labels.invasion} scales={scales} />
-                  <text
-                    x={scales.x(2023)}
-                    y={scales.bottom - 8}
-                    textAnchor="middle"
-                    className="fill-label"
-                  >
-                    {f5.labels['2023 : pas de chiffre']}
-                  </text>
-                </>
-              ),
+              under: <EventRule at={INVASION} label={f5.labels.invasion} scales={scales} />,
             })}
           />
         </div>
-        <p className={LEGEND}>{f5.labels['point vide : budget prévu ; 2022 d’après Reuters']}</p>
       </div>
+      <p className={cn(LEGEND, 'md:col-span-2')}>
+        {`${f5.labels['janvier-septembre (2026 provisoire)']} · ${f5.labels['point vide : estimation ou budget prévu ; 2022 d’après Reuters']}`}
+      </p>
     </div>
   );
 }

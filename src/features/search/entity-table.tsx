@@ -21,7 +21,12 @@ import {
 
 interface EntityTableProps {
   readonly rows: readonly EntityRow[];
+  /** The rows with every attribute. A download reads them, because `rows` can hold none. */
+  readonly completeRows: () => Promise<readonly EntityRow[]>;
   readonly hrefOf: (entityId: string) => string;
+  /** The lines that each saved file holds before its rows: the dataset, the licence, the
+   * disclaimer. */
+  readonly heading: readonly string[];
 }
 
 // A page shows this many rows, and a button adds as many. A few thousand rows stay fast, and
@@ -45,15 +50,31 @@ function save(text: string, name: string, type: string): void {
   link.href = address;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(address);
+  // External constraint: Safari reads the address after the click returns, so the revoke waits.
+  setTimeout(() => {
+    URL.revokeObjectURL(address);
+  }, 1000);
 }
 
 /** A table of every entity: sort by a header, narrow by text and type, tick rows and save them
  * as CSV or JSON in the browser. */
-export function EntityTable({ rows, hrefOf }: EntityTableProps) {
+export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTableProps) {
+  const [file, setFile] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const saving = file === 'saving';
+  // From a release, the complete rows wait for the claims file, so a download can take seconds.
+  const download = async (write: (full: readonly EntityRow[]) => void): Promise<void> => {
+    setFile('saving');
+    try {
+      write((await completeRows()).filter((row) => selected.has(row.id)));
+      setFile('idle');
+    } catch {
+      setFile('failed');
+    }
+  };
   const [text, setText] = useState('');
   const [type, setType] = useState<string | null>(null);
-  const [sort, setSort] = useState<Sort>({ key: 'label', direction: 'ascending' });
+  // The entities that cite the most documents come first: the count is in each row already.
+  const [sort, setSort] = useState<Sort>({ key: 'sources', direction: 'descending' });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [shown, setShown] = useState(PAGE);
   const [typeOpen, setTypeOpen] = useState(false);
@@ -157,13 +178,15 @@ export function EntityTable({ rows, hrefOf }: EntityTableProps) {
         <button
           type="button"
           className={ACTION}
-          disabled={chosen.length === 0}
+          disabled={chosen.length === 0 || saving}
           onClick={() => {
-            save(
-              csvOf(chosen, commonKeys(chosen, Infinity)),
-              'selection.csv',
-              'text/csv;charset=utf-8',
-            );
+            void download((full) => {
+              save(
+                csvOf(full, commonKeys(full, Infinity), heading),
+                'selection.csv',
+                'text/csv;charset=utf-8',
+              );
+            });
           }}
         >
           Download selection (CSV)
@@ -171,9 +194,11 @@ export function EntityTable({ rows, hrefOf }: EntityTableProps) {
         <button
           type="button"
           className={ACTION}
-          disabled={chosen.length === 0}
+          disabled={chosen.length === 0 || saving}
           onClick={() => {
-            save(jsonOf(chosen), 'selection.json', 'application/json');
+            void download((full) => {
+              save(jsonOf(full, heading), 'selection.json', 'application/json');
+            });
           }}
         >
           Download selection (JSON)
@@ -183,6 +208,8 @@ export function EntityTable({ rows, hrefOf }: EntityTableProps) {
       <p role="status" className="text-label text-body-sm">
         {sorted.length} of {rows.length} {rows.length === 1 ? 'entity' : 'entities'}.{' '}
         {chosen.length} selected.
+        {file === 'saving' ? ' Preparing the file.' : ''}
+        {file === 'failed' ? ' The file could not be prepared. Try again.' : ''}
       </p>
 
       {sorted.length === 0 ? null : (

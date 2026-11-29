@@ -1,6 +1,6 @@
 import { holdsOnlyDeclaredKeys, readWorkspace, writeWorkspace } from '@/shared/storage';
 
-import { DEFAULT_PRESET, PRESETS, type PresetId } from './presets';
+import { DEFAULT_PRESET, isPresetId, type PresetId } from './presets';
 
 const FEATURE = 'graph';
 
@@ -40,7 +40,8 @@ export const DEFAULT_GRAPH_WORKSPACE: GraphWorkspace = {
 // A record saved before a switch existed has no key for it. It stays valid, so the camera, the
 // filters and the rail of that reader are kept, and the switch takes its default.
 type StoredWorkspace = Omit<GraphWorkspace, 'showUnplaced' | 'hiddenRelationTypes' | 'preset'> & {
-  readonly preset?: PresetId;
+  // A string, not a `PresetId`: a view that a later version removed must not cost the camera.
+  readonly preset?: string;
   readonly showUnplaced?: boolean;
   readonly hiddenRelationTypes?: readonly string[];
 };
@@ -87,7 +88,7 @@ const isWorkspace = (value: unknown): value is StoredWorkspace => {
     typeof w['railWidth'] === 'number' &&
     Number.isFinite(w['railWidth']) &&
     (w['showUnplaced'] === undefined || typeof w['showUnplaced'] === 'boolean') &&
-    (w['preset'] === undefined || PRESETS.some(({ id }) => id === w['preset'])) &&
+    (w['preset'] === undefined || typeof w['preset'] === 'string') &&
     (w['hiddenRelationTypes'] === undefined ||
       (Array.isArray(w['hiddenRelationTypes']) &&
         w['hiddenRelationTypes'].every((type) => typeof type === 'string')))
@@ -103,7 +104,11 @@ export function readGraphWorkspace(): GraphWorkspace {
     railWidth: stored.railWidth,
     showUnplaced: stored.showUnplaced ?? DEFAULT_GRAPH_WORKSPACE.showUnplaced,
     hiddenRelationTypes: stored.hiddenRelationTypes ?? DEFAULT_GRAPH_WORKSPACE.hiddenRelationTypes,
-    preset: stored.preset ?? DEFAULT_GRAPH_WORKSPACE.preset,
+    // The neighbourhood needs an entity, and the address carries it, so it never opens from here.
+    preset:
+      isPresetId(stored.preset) && stored.preset !== 'neighbourhood'
+        ? stored.preset
+        : DEFAULT_GRAPH_WORKSPACE.preset,
   };
 }
 

@@ -8,9 +8,9 @@ const part = parts.find((one) => one.slug === 'ports-fleet');
 
 describe('ports and fleet', () => {
   it('splits the paragraphs of the map scene into whole sentences that give the text back', () => {
-    // The scene shows the paragraphs 1, 2 and 4 of the part: two, three and four sentences.
+    // The scene shows the paragraphs 1, 2 and 4 of the part: three, three and four sentences.
     for (const [index, count] of [
-      [1, 2],
+      [1, 3],
       [2, 3],
       [4, 4],
     ] as const) {
@@ -47,6 +47,17 @@ describe('ports and fleet', () => {
     expect(chartLayout.spread([10, 12, 50], 10, 0, 100)).toEqual([10, 20, 50]);
     expect(chartLayout.spread([90, 95], 10, 0, 100)).toEqual([90, 100]);
     expect(chartLayout.spread([96, 99], 10, 0, 100)).toEqual([90, 100]);
+    // Two close marks move apart to the gap; a far mark stays.
+    const [a, b, c] = chartLayout.apart(
+      [
+        { x: 0, y: 0 },
+        { x: 6, y: 8 },
+        { x: 100, y: 0 },
+      ],
+      20,
+    );
+    expect(Math.hypot((b?.x ?? 0) - (a?.x ?? 0), (b?.y ?? 0) - (a?.y ?? 0))).toBeCloseTo(20);
+    expect(c).toEqual({ x: 100, y: 0 });
   });
 
   it('reads the traffic of the four oil ports in the last year of figure 6a', () => {

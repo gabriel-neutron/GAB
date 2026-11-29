@@ -54,25 +54,27 @@ const POWER: Variant = {
   seedByType: false,
 };
 
+const CONCENTRATION: Variant = {
+  id: 'concentration',
+  label: 'Concentration',
+  reading:
+    'A node of many relations grows and draws to the middle; the satellites stand around it.',
+  weights: flat(1),
+  forces: {
+    linLogMode: false,
+    strongGravityMode: true,
+    gravity: 1,
+    scalingRatio: 8,
+    outboundAttractionDistribution: false,
+  },
+  // A linear size: only a true hub is large, and the rest stay small.
+  sizeOf: (share) => 4 + 36 * share,
+  seedByType: false,
+};
+
 export const VARIANTS: readonly Variant[] = [
   POWER,
-  {
-    id: 'concentration',
-    label: 'Concentration',
-    reading:
-      'A node of many relations grows and draws to the middle; the satellites stand around it.',
-    weights: flat(1),
-    forces: {
-      linLogMode: false,
-      strongGravityMode: true,
-      gravity: 1,
-      scalingRatio: 8,
-      outboundAttractionDistribution: false,
-    },
-    // A linear size: only a true hub is large, and the rest stay small.
-    sizeOf: (share) => 4 + 36 * share,
-    seedByType: false,
-  },
+  CONCENTRATION,
   {
     id: 'links',
     label: 'Links',
@@ -107,7 +109,8 @@ export const VARIANTS: readonly Variant[] = [
   },
 ];
 
-export const DEFAULT_VARIANT: Variant = POWER;
+// A visual review of the four layouts on the key network gave Concentration the clearest hubs.
+export const DEFAULT_VARIANT: Variant = CONCENTRATION;
 
 export const variantOf = (id: VariantId): Variant =>
   VARIANTS.find((variant) => variant.id === id) ?? DEFAULT_VARIANT;

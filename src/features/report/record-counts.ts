@@ -6,7 +6,7 @@ export interface RecordCounts {
   readonly date: Date;
   readonly entities: number;
   readonly critical: number;
-  /** The text says "at least" this count. */
+  /** The critical nodes whose three conditions each rest on an official document. */
   readonly official: number;
 }
 
@@ -37,16 +37,22 @@ export function recordCounts(source: Source): RecordCounts {
   const { body } = readSource(source);
   const method = (body.get('method-chronology') ?? []).join(' ');
   const annex = (body.get('annex-method') ?? []).join(' ');
-  const day = /On (\d+) (\w+) (\d{4}), the database holds/.exec(annex);
+  const day = /On (\d+) (\w+) (\d{4}), (?:the date of the snapshot, )?the database holds/.exec(
+    annex,
+  );
   const month = MONTHS.indexOf(day?.[2] ?? '');
   if (day === null || month < 0) throw new Error('The final text gives no date of the counts.');
   return {
     date: new Date(Date.UTC(Number(day[3]), month, Number(day[1]))),
     entities: number(annex, /the database holds ([\d,]+) entities/, 'entities'),
-    critical: number(method, /In total, ([\d,]+) nodes are critical/, 'critical nodes'),
+    critical: number(
+      method,
+      /In the database, ([\d,]+) entities are under watch/,
+      'entities under watch',
+    ),
     official: number(
       method,
-      /For at least ([\d,]+) of them, the three conditions rest on a document from an official issuer/,
+      /For ([\d,]+) of the [\d,]+, each condition rests on an official document/,
       'nodes with an official source',
     ),
   };

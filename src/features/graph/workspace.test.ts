@@ -30,7 +30,7 @@ describe('the saved workspace of the graph', () => {
       railWidth: 300,
       showUnplaced: true,
       hiddenRelationTypes: [],
-      preset: 'all',
+      preset: 'key',
     });
   });
 
@@ -71,21 +71,35 @@ describe('the saved workspace of the graph', () => {
     expect(readGraphWorkspace().hiddenRelationTypes).toEqual([]);
   });
 
-  it('keeps a saved preset', () => {
-    store({ camera: null, hiddenTypes: [], railOpen: true, railWidth: 256, preset: 'focus' });
+  it('keeps a saved view', () => {
+    store({ camera: null, hiddenTypes: [], railOpen: true, railWidth: 256, preset: 'flows' });
 
-    expect(readGraphWorkspace().preset).toBe('focus');
+    expect(readGraphWorkspace().preset).toBe('flows');
   });
 
-  it('drops a record whose preset is not one of the two', () => {
-    store({ camera: null, hiddenTypes: [], railOpen: true, railWidth: 256, preset: 'bogus' });
+  it('reads a view that no longer exists as the key network, and keeps the camera', () => {
+    const camera = { x: 0.2, y: 0.3, ratio: 0.5 };
+    store({ camera, hiddenTypes: [], railOpen: true, railWidth: 256, preset: 'focus' });
 
-    expect(readGraphWorkspace().preset).toBe('all');
+    expect(readGraphWorkspace().preset).toBe('key');
+    expect(readGraphWorkspace().camera).toEqual(camera);
   });
 
-  it('reads a record saved before the presets as the whole corpus', () => {
+  it('never opens the neighbourhood from the store, because it needs an entity', () => {
+    store({
+      camera: null,
+      hiddenTypes: [],
+      railOpen: true,
+      railWidth: 256,
+      preset: 'neighbourhood',
+    });
+
+    expect(readGraphWorkspace().preset).toBe('key');
+  });
+
+  it('reads a record saved before the views as the key network', () => {
     store({ camera: null, hiddenTypes: [], railOpen: true, railWidth: 256 });
 
-    expect(readGraphWorkspace().preset).toBe('all');
+    expect(readGraphWorkspace().preset).toBe('key');
   });
 });

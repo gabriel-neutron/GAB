@@ -10,6 +10,7 @@ import { foldEveryUnit } from '@/shared/unit-folds';
 import { createDashedArrowProgram } from './dashed-edge-program';
 import { glyphSvg } from './glyph-svg';
 import { GLYPHS } from './glyphs';
+import { drawnGraphOf } from './drawn-graph';
 import { createGlyphProgram, setGround } from './glyph-node-program';
 import { FARTHEST_RATIO, NEAREST_RATIO, restorableCamera } from './camera-bounds';
 import { edgeRing, hopDistances } from './hop-distance';
@@ -27,7 +28,7 @@ import { createLiveLayout } from './live-layout';
 import { keptNames } from './name-overlap';
 import { morph } from './morph';
 import { layoutInput } from './layout-weights';
-import { focusOf, type PresetId } from './presets';
+import { groupsOf, keptOf, type Hops, type PresetId } from './presets';
 import { DEFAULT_VARIANT, variantOf, type Variant, type VariantId } from './variants';
 import { graphPositions } from './positions';
 import { FAMILIES, lookOf } from './relation-families';
@@ -56,8 +57,13 @@ export interface GraphView {
   readonly unplaced: number;
   /** Whether the canvas draws them. */
   readonly showUnplaced: boolean;
-  /** The preset in view. */
+  /** The view in force. */
   readonly preset: PresetId;
+  /** The entity of the neighbourhood, and its label. */
+  readonly anchor: { readonly id: string; readonly label: string } | null;
+  readonly hops: Hops;
+  /** How many separate groups the entities of the view make. Absent for `all`. */
+  readonly groups: number | null;
   /** How many entities the first view draws as faint dust: fewer than three shown links. */
   readonly dust: number;
   /** The identifier of the prototype in view. */
@@ -80,8 +86,10 @@ export interface GraphController {
   readonly setShowUnplaced: (show: boolean) => void;
   /** Switches the prototype of the graph: the weights, the forces and the sizes. */
   readonly setVariant: (id: VariantId) => void;
-  /** Switches the preset: the key entities and what they touch, or the whole corpus. */
+  /** Switches the view. The neighbourhood opens on the selected entity. */
   readonly setPreset: (id: PresetId) => void;
+  /** How many steps the neighbourhood takes. */
+  readonly setHops: (hops: Hops) => void;
   /** The rail was unfolded or folded. The workspace keeps it, so the next open finds it there. */
   readonly setRailOpen: (open: boolean) => void;
   /** The rail edge was dragged. The workspace keeps the width, as it keeps the fold. */
@@ -116,9 +124,13 @@ const MAX_ASPECT = 1.7;
 // neighbours. A hover still names each node.
 const NAME_CAP = 15;
 
-// The first view names this many hubs. Origin: tuned on a screen, fewer than the cap above so the
-// names of a crowded core stay apart.
-const HUB_NAMES = 12;
+// The first view names this many hubs. Origin: tuned on a screen. At 12 the long legal names of
+// the core covered each other on release 2026-11; a hover still names each node.
+const HUB_NAMES = 6;
+
+// A view other than `all` holds a few dozen hubs, so it names more of them. The overlap test still
+// hides a name that covers another. Origin: tuned on a screen with the key network.
+const VIEW_NAMES = 40;
 
 // A node with this many shown links is a hub, and the first view draws it in full. Origin: measured
 // on release 2026-10-28, where 318 of 2,840 linked nodes reach it, a core that a screen can hold.
@@ -247,28 +259,31 @@ export function mountGraph(
   let showUnplaced = stored.showUnplaced;
   let variant: Variant = DEFAULT_VARIANT;
   let preset: PresetId = stored.preset;
-  // The focus leaves the other entities out of the picture, as a switched-off type does.
+  let anchor: string | null = null;
+  let hops: Hops = 1;
+  let groups: number | null = null;
+  const allLinks = model.graph.mapEdges((_edge, attrs, source, target) => ({
+    source,
+    target,
+    relationType: attrs.relationType,
+  }));
+  // The graph that Sigma draws, and the Sigma that draws it once it exists.
+  let drawn = model.graph;
+  let drawnOn: Sigma<NodeAttrs, EdgeAttrs> | null = null;
+  // A view leaves the other entities out of the picture, as a switched-off type does.
   const applyPreset = (): void => {
-    const kept =
-      preset === 'focus'
-        ? focusOf(
-            model.graph.mapEdges((_edge, attrs, source, target) => ({
-              source,
-              target,
-              family: attrs.type,
-            })),
-          )
-        : null;
+    const kept = keptOf(preset, allLinks, anchor, hops);
+    groups = kept === null ? null : groupsOf(kept, allLinks);
     model.graph.updateEachNodeAttributes((node, attrs) =>
       Object.assign(attrs, { outOfFocus: kept !== null && !kept.has(node) }),
     );
+    drawn = drawnGraphOf(model.graph, kept);
+    drawnOn?.setGraph(drawn);
   };
   applyPreset();
-  // A switch of preset moves the nodes to new places, so the camera follows them while the layout
-  // runs. The layout stops within this time, and the camera is then the reader's again.
+  // A switch of preset moves the nodes to new places, so the camera follows them to the end of the
+  // layout run. A gesture of the reader on the canvas ends the follow.
   let refitting = false;
-  let refitTimer: number | null = null;
-  const REFIT_MS = 6000;
 
   // The stored picture is the frame. The camera fits are computed in this frame, so it is fixed
   // here and given to Sigma, and the two never differ.
@@ -356,6 +371,21 @@ export function mountGraph(
   const nodeConsidered = (node: string): boolean =>
     model.graph.hasNode(node) && passesFilter(model.graph.getNodeAttributes(node));
 
+  /** The filter keeps the node, and only the view can leave it out. */
+  const filterKeeps = (node: string): boolean =>
+    model.graph.hasNode(node) &&
+    isShown({ ...model.graph.getNodeAttributes(node), outOfFocus: false }, hidden, showUnplaced);
+
+  // A neighbourhood whose entity the filter hides draws the neighbours of nothing, so the stored
+  // view takes its place.
+  const leaveHiddenAnchor = (): void => {
+    if (preset !== 'neighbourhood' || anchor === null || filterKeeps(anchor)) return;
+    preset = readGraphWorkspace().preset;
+    anchor = null;
+    applyPreset();
+    refitting = true;
+  };
+
   /** A relation of a type that the legend switches off is not drawn, and it joins nothing. */
   const typeShown = (edge: string): boolean =>
     !hiddenRelations.has(model.graph.getEdgeAttribute(edge, 'relationType'));
@@ -390,6 +420,15 @@ export function mountGraph(
 
   /** The names the canvas draws: the selection, then the first ring by degree, to the cap. */
   let shownNames: readonly string[] = [];
+  // A name changes its size only here, so it is measured once and not on each frame: a measure
+  // forces a layout of the page.
+  const nameBoxes = new Map<HTMLElement, { readonly width: number; readonly height: number }>();
+  // A web font that loads after the first measure changes each width.
+  const onFontLoaded = (): void => {
+    if (destroyed) return;
+    nameBoxes.clear();
+    sigma.scheduleRender();
+  };
 
   function nameReach(): void {
     const degreeOf = (node: string): number => model.graph.getNodeAttribute(node, 'degree');
@@ -399,8 +438,8 @@ export function mountGraph(
         ? [...hubStrength]
             .sort(([one, a], [two, b]) => b - a || one.localeCompare(two))
             .map(([node]) => node)
-            .filter((node) => litNodes.has(node))
-            .slice(0, HUB_NAMES)
+            .filter((node) => litNodes.has(node) && !dust.has(node))
+            .slice(0, preset === 'all' ? HUB_NAMES : VIEW_NAMES)
         : nearOf()
             .sort(
               (one, two) =>
@@ -410,6 +449,7 @@ export function mountGraph(
             )
             .slice(0, NAME_CAP);
     sizeLabelPool(names, shownNames.length, NEIGHBOUR_NAME);
+    nameBoxes.clear();
     shownNames.forEach((node, index) => {
       const element = names[index];
       if (element === undefined) return;
@@ -494,7 +534,7 @@ export function mountGraph(
     return { ...data, color: dimOf(data.color), label: null };
   };
 
-  const sigma = new Sigma<NodeAttrs, EdgeAttrs>(model.graph, canvas, {
+  const sigma = new Sigma<NodeAttrs, EdgeAttrs>(drawn, canvas, {
     // The container is measured in the constructor, while the chrome around it is still built.
     // A container of no height throws here. The `ResizeObserver` below gives the true size at the
     // first delivery, so a container that is not laid out yet is not a fault.
@@ -576,8 +616,10 @@ export function mountGraph(
         // At rest the links are faint, so the hubs and the dust read before the lines do.
         if (hopOf.size === 0) {
           const [from, to] = model.graph.extremities(edge);
-          // A link between two hubs keeps its colour: it is the skeleton of the picture.
-          return dust.has(from) || dust.has(to)
+          // A link between two hubs keeps its colour: it is the skeleton of the picture. A
+          // designation is a legal fact, and a list names hundreds of nodes: in full colour, the
+          // designations covered the whole core.
+          return dust.has(from) || dust.has(to) || data.type === 'designation'
             ? { ...data, color: dimEdgeOf(data.color), size: 1 }
             : { ...data, size: 1 };
         }
@@ -595,6 +637,7 @@ export function mountGraph(
     },
   });
 
+  drawnOn = sigma;
   sigma.setCustomBBox(frame);
 
   const camera = sigma.getCamera();
@@ -651,12 +694,24 @@ export function mountGraph(
   // `getNodeDisplayData` answers in the framed coordinate system. Its answer is paired with
   // `framedGraphToViewport` below, and never with `graphToViewport`. The wrong pair puts every
   // overlay element near the middle of the canvas, and it looks correct for a node near the origin.
-  const framedPointOf = (id: string): Coordinates | null => {
+  // The display data holds the end of a move. The node program draws the node on the way, at the
+  // same mix of the two places, so an overlay element stays on its node during the layout.
+  const drawnPointOf = (id: string): Coordinates | undefined => {
     const node = sigma.getNodeDisplayData(id);
-    if (node !== undefined) return { x: node.x, y: node.y };
+    if (node === undefined) return undefined;
+    const from = moves.get(id);
+    if (from === undefined) return { x: node.x, y: node.y };
+    return {
+      x: from.fromX + (node.x - from.fromX) * morph.progress,
+      y: from.fromY + (node.y - from.fromY) * morph.progress,
+    };
+  };
+  const framedPointOf = (id: string): Coordinates | null => {
+    const node = drawnPointOf(id);
+    if (node !== undefined) return node;
     if (!model.graph.hasEdge(id)) return null;
-    const source = sigma.getNodeDisplayData(model.graph.source(id));
-    const target = sigma.getNodeDisplayData(model.graph.target(id));
+    const source = drawnPointOf(model.graph.source(id));
+    const target = drawnPointOf(model.graph.target(id));
     if (source === undefined || target === undefined) return null;
     // The middle of two framed points is a framed point, because the frame is linear.
     return { x: (source.x + target.x) / 2, y: (source.y + target.y) / 2 };
@@ -691,7 +746,6 @@ export function mountGraph(
 
   // A name stands above its node. A name that meets a name of a higher rank is hidden, and the
   // hover label still names each node one at a time.
-  // `NAME_CAP` bounds the names, so the measure of each name is cheap.
   const drawNames = (): void => {
     const spots = shownNames.map((id, index) => {
       const element = names[index];
@@ -699,21 +753,23 @@ export function mountGraph(
       if (element === undefined || spot === null || outsideOf(spot)) return null;
       const radius = sigma.scaleSize(sigma.getNodeDisplayData(id)?.size ?? 0) + NAME_OFFSET;
       // A hidden element has no size, so it is shown before it is measured.
-      element.hidden = false;
+      if (!nameBoxes.has(element)) element.hidden = false;
       return { element, x: spot.x, y: spot.y - radius };
     });
     // The box of a name is read before the transform is set: the transform does not change it.
+    const boxOf = (element: HTMLElement): { readonly width: number; readonly height: number } => {
+      const known = nameBoxes.get(element);
+      if (known !== undefined) return known;
+      const box = { width: element.offsetWidth, height: element.offsetHeight };
+      if (box.width > 0) nameBoxes.set(element, box);
+      return box;
+    };
     const kept = keptNames(
-      spots.map((at) =>
-        at === null
-          ? null
-          : {
-              x: at.x - at.element.offsetWidth / 2,
-              y: at.y - at.element.offsetHeight,
-              width: at.element.offsetWidth,
-              height: at.element.offsetHeight,
-            },
-      ),
+      spots.map((at) => {
+        if (at === null) return null;
+        const { width, height } = boxOf(at.element);
+        return { x: at.x - width / 2, y: at.y - height, width, height };
+      }),
     );
     spots.forEach((at, index) => {
       if (at === null) {
@@ -847,6 +903,10 @@ export function mountGraph(
     unplaced: placement.unplaced.size,
     dust: dust.size,
     preset,
+    anchor:
+      anchor === null ? null : { id: anchor, label: model.graph.getNodeAttribute(anchor, 'label') },
+    hops,
+    groups,
     variant: variant.id,
     showUnplaced,
     railOpen,
@@ -908,6 +968,17 @@ export function mountGraph(
   const restored = readSelectionAddress();
   reveal(restored);
   selection = acceptable(restored);
+  // A link names an entity on purpose. Where only the view leaves it out, its neighbourhood
+  // opens, because a link that opens on nothing drops the evidence in silence. The stored view
+  // stays the choice of the reader for the next open.
+  if (selection === null && restored?.kind === 'entity' && filterKeeps(restored.id)) {
+    preset = 'neighbourhood';
+    anchor = restored.id;
+    applyPreset();
+    // The layout run moves the few nodes of the neighbourhood, so the camera follows them.
+    refitting = true;
+    selection = acceptable(restored);
+  }
   if (!sameSelection(restored, selection)) {
     // The address named an element that this graph does not mark. The address is corrected, so
     // that the picture and the address never state two different things.
@@ -924,12 +995,14 @@ export function mountGraph(
   // The first render occurs inside the constructor of Sigma, so this listener never hears that
   // first frame. One refresh, after the listener exists, puts the ring and each marker up.
   sigma.on('afterRender', drawOverlay);
+  document.fonts.addEventListener('loadingdone', onFontLoaded);
   sigma.refresh();
 
   // The shown nodes and relations pull the layout. A switch of a type or a family starts a new
   // run from the places the nodes hold, so they move to the new place and do not jump.
   const raw = new Map(positions);
-  // A move takes this long. It is a little under the time between two answers of the worker.
+  // A move takes this long. The worker answers one or two times for each run, so a run moves the
+  // picture at most two times and then leaves it still.
   const MOVE_MS = 400;
   let moveStart = 0;
   let moveFrame = 0;
@@ -946,7 +1019,7 @@ export function mountGraph(
   const liveLayout = createLiveLayout(
     raw,
     { cx: frameX, cy: frameY, span: frameSpan },
-    (places) => {
+    (places, settled) => {
       // Each node that moves starts from the place where it is drawn now, which can be on the way
       // of an earlier move. The card does the move, so a frame of it is as cheap as a pan.
       const next = new Map<string, { fromX: number; fromY: number }>();
@@ -963,11 +1036,16 @@ export function mountGraph(
       for (const [node, from] of next) moves.set(node, from);
       // One event for all the nodes: an event for each node would wake Sigma 6000 times. The
       // event schedules the draw, so no refresh follows: a second one would run the work twice.
-      model.graph.updateEachNodeAttributes((node, attrs) => {
+      // Each node that moves is drawn, and only the drawn graph tells Sigma.
+      drawn.updateEachNodeAttributes((node, attrs) => {
         const at = places.get(node);
         return at === undefined ? attrs : Object.assign(attrs, at);
       });
-      if (refitting) fitCamera(model.graph.filterNodes((node) => nodeConsidered(node)));
+      if (refitting) {
+        fitCamera(model.graph.filterNodes((node) => nodeConsidered(node)));
+        // The follow ends with the run, so a later filter does not move the camera.
+        if (settled) refitting = false;
+      }
       morph.progress = 0;
       moveStart = performance.now();
       if (moveFrame === 0) moveFrame = requestAnimationFrame(stepMove);
@@ -1008,9 +1086,9 @@ export function mountGraph(
       links.set(source, (links.get(source) ?? 0) + 1);
       links.set(target, (links.get(target) ?? 0) + 1);
     }
-    // The focus draws every entity it keeps in full: it is small enough to read.
+    // A view other than `all` draws every entity it keeps in full: it is small enough to read.
     const isLeaf = (node: string): boolean =>
-      preset !== 'focus' && (links.get(node) ?? 0) < HUB_LINKS;
+      preset === 'all' && (links.get(node) ?? 0) < HUB_LINKS;
     const leaves = input.nodes.filter(isLeaf);
     // A crowd shrinks the hubs, so they do not cover one another. The leaves do not count: they
     // are 2px dust. 1500 hubs is the count where the largest glyph still leaves room.
@@ -1023,7 +1101,7 @@ export function mountGraph(
       sizes.set(node, isLeaf(node) ? 2 : sized(share));
     }
     for (const node of input.rest) sizes.set(node, 2);
-    model.graph.updateEachNodeAttributes((node, attrs) => {
+    drawn.updateEachNodeAttributes((node, attrs) => {
       const size = sizes.get(node);
       return size === undefined ? attrs : Object.assign(attrs, { size });
     });
@@ -1078,13 +1156,49 @@ export function mountGraph(
   camera.on('updated', onCameraUpdated);
 
   // The selection and the camera move together: the reader sees the entity and its first ring.
+  // A camera move of the reader ends the follow of a preset switch, or the next layout step undoes it.
+  const stopRefit = (): void => {
+    refitting = false;
+  };
+
   const selectEntity = (id: string): void => {
-    if (destroyed || !nodeConsidered(id)) return;
+    if (destroyed) return;
+    // A search reaches every entity. One that the view leaves out opens its neighbourhood.
+    if (!nodeConsidered(id)) {
+      openNeighbourhood(id);
+      return;
+    }
+    stopRefit();
     const next: GraphSelection = { kind: 'entity', id };
     reveal(next);
     settle(next);
     fitCamera(nearOf(), SELECT_RATIO);
   };
+
+  // The neighbourhood is not stored: with no entity in the address it has nothing to open on.
+  const openNeighbourhood = (id: string): void => {
+    if (!filterKeeps(id)) return;
+    preset = 'neighbourhood';
+    anchor = id;
+    applyPreset();
+    refitting = true;
+    relayout();
+    const next: GraphSelection = { kind: 'entity', id };
+    reveal(next);
+    settle(acceptable(next) ?? acceptable(selection));
+  };
+
+  // A drag or a wheel on the canvas is a camera move of the reader as well.
+  for (const event of [
+    'downStage',
+    'downNode',
+    'downEdge',
+    'wheelStage',
+    'wheelNode',
+    'wheelEdge',
+  ] as const) {
+    sigma.on(event, stopRefit);
+  }
 
   // The picking layer of Sigma answers with a dimmed node as well, so the guard is in the call.
   sigma.on('clickNode', ({ node }) => {
@@ -1241,6 +1355,7 @@ export function mountGraph(
         filter = { hiddenTypes: [...next.hiddenTypes] };
         hidden = new Set(filter.hiddenTypes);
         patchGraphWorkspace({ hiddenTypes: filter.hiddenTypes });
+        leaveHiddenAnchor();
         relayout();
       }
       // **A filter that excludes the selection drops the selection.**
@@ -1258,16 +1373,30 @@ export function mountGraph(
       settle(acceptable(selection));
     },
     setPreset: (id) => {
-      if (destroyed || id === preset) return;
+      if (destroyed) return;
+      if (id === 'neighbourhood') {
+        if (selection?.kind === 'entity') openNeighbourhood(selection.id);
+        return;
+      }
+      // A link can open a neighbourhood for this open only, so a click on a view still stores it.
+      patchGraphWorkspace({ preset: id });
+      if (id === preset) return;
       preset = id;
-      patchGraphWorkspace({ preset });
+      anchor = null;
       applyPreset();
       refitting = true;
-      if (refitTimer !== null) window.clearTimeout(refitTimer);
-      refitTimer = window.setTimeout(() => {
-        refitting = false;
-        refitTimer = null;
-      }, REFIT_MS);
+      relayout();
+      settle(acceptable(selection));
+    },
+    setHops: (next) => {
+      if (destroyed || next === hops) return;
+      hops = next;
+      if (preset !== 'neighbourhood') {
+        publish();
+        return;
+      }
+      applyPreset();
+      refitting = true;
       relayout();
       settle(acceptable(selection));
     },
@@ -1282,6 +1411,7 @@ export function mountGraph(
       if (destroyed || show === showUnplaced) return;
       showUnplaced = show;
       patchGraphWorkspace({ showUnplaced });
+      leaveHiddenAnchor();
       relayout();
       settle(acceptable(selection));
     },
@@ -1311,6 +1441,7 @@ export function mountGraph(
     },
     zoom: (direction) => {
       if (destroyed) return;
+      stopRefit();
       const state = camera.getState();
       const ratio = state.ratio * (direction === 'in' ? 0.5 : 2);
       moveCamera({
@@ -1336,7 +1467,7 @@ export function mountGraph(
       return () => selectListeners.delete(listener);
     },
     destroy: () => {
-      if (refitTimer !== null) window.clearTimeout(refitTimer);
+      document.fonts.removeEventListener('loadingdone', onFontLoaded);
       liveLayout.destroy();
       cancelAnimationFrame(moveFrame);
       morph.progress = 1;

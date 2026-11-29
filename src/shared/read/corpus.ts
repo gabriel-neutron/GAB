@@ -3,14 +3,21 @@
 
 import { forgetDecidedActs } from './decided-acts';
 import { readRows } from './http';
+import { forgetProviders } from './providers';
 import { toDomain } from './map';
 import { readOnce } from './once';
+import { row as rowOf } from './rows';
 import type { Corpus } from './model';
 import { forgetReadMode, readFrom, readMode } from './read-mode';
 import { setReadAt } from './read-time';
-import { corpusFromRelease } from './release-corpus';
-import { setReleaseNote } from './release-note';
-import { forgetRelease, loadRelease } from './release-record';
+import { corpusFromRelease, entityCorpusOf, graphCorpusOf } from './release-corpus';
+import {
+  forgetRelease,
+  loadClaimShard,
+  loadRelease,
+  loadReleaseEntities,
+  loadReleaseRelations,
+} from './release-record';
 import { forgetVocabulary, loadRelationTypes } from './vocabulary';
 
 // Only the pending acts are read. Every surface of the corpus filters on that status, and the
@@ -41,44 +48,104 @@ async function readFromService(): Promise<Corpus> {
 
 // The service does not answer: the files of the release give the same shapes. The release has no
 // pending act, because the review is a part that writes, and it is hidden.
-// The page names the version only here: with the service up, the record is the live one.
 let generation = 0;
 
 async function readFromRelease(): Promise<Corpus> {
-  const own = generation;
   const [release, relationTypes] = await Promise.all([loadRelease(), loadRelationTypes()]);
-  // A load that ends after a forget must not show the release note: the service may be back.
-  if (own === generation)
-    setReleaseNote({
-      version: release.manifest.version,
-      date: release.manifest.date,
-      reportError: release.manifest.contacts.reportError,
-      rightOfReply: release.manifest.contacts.rightOfReply,
-    });
   return corpusFromRelease(release, relationTypes);
 }
 
-const memory = readOnce(async () => {
-  const own = generation;
-  const read = await readFrom(readFromService, readFromRelease);
-  // A read that ends after a forget is not the record on the screen.
-  if (own === generation) setReadAt(new Date());
-  return read;
+async function readGraphFromRelease(): Promise<Corpus> {
+  const relations = loadReleaseRelations();
+  const relationTypes = loadRelationTypes();
+  // The read of the entities reads the manifest, so it states an absent release first. The two
+  // other reads still run beside it, and their fault then is not the one that is reported.
+  relations.catch(() => undefined);
+  relationTypes.catch(() => undefined);
+  const entities = await loadReleaseEntities();
+  return graphCorpusOf(entities, await relations, await relationTypes);
+}
+
+const graphEntity = rowOf.entity.pick({ id: true, type: true, label: true });
+const graphRelation = rowOf.relation.pick({
+  id: true,
+  type: true,
+  src_kind: true,
+  src_id: true,
+  dst_kind: true,
+  dst_id: true,
 });
 
+// The graph reads the columns that it draws. A whole row of an entity carries its attributes and
+// its sources, and a slow read of them must not hold the canvas.
+async function readGraphFromService(): Promise<Corpus> {
+  const [entities, relations, proposals, relationTypes] = await Promise.all([
+    readRows('entity', {}, Object.keys(graphEntity.shape)),
+    readRows('relation', {}, Object.keys(graphRelation.shape)),
+    readRows('proposal', { status: 'pending' }),
+    loadRelationTypes(),
+  ]);
+  const graph = graphCorpusOf(
+    entities.map((row) => ({ ...graphEntity.parse(row), documentIds: [] })),
+    relations
+      .map((row) => graphRelation.parse(row))
+      // A relation that ends on a relation has no line on the graph.
+      .filter((one) => one.src_kind === 'entity' && one.dst_kind === 'entity')
+      .map((one) => ({ id: one.id, type: one.type, fromId: one.src_id, toId: one.dst_id })),
+    relationTypes,
+  );
+  return { ...graph, proposals: proposals.map((row) => toDomain.proposal(row)) };
+}
+
+const heldRead = (service: () => Promise<Corpus>, release: () => Promise<Corpus>) =>
+  readOnce(async () => {
+    const own = generation;
+    const read = await readFrom(service, release);
+    // A read that ends after a forget is not the record on the screen.
+    if (own === generation) setReadAt(new Date());
+    return read;
+  });
+
+const memory = heldRead(readFromService, readFromRelease);
+const graphMemory = heldRead(readGraphFromService, readGraphFromRelease);
+
 export const loadCorpus = memory.load;
+
+/** The corpus that the graph draws: the entities, the relations and the pending acts, with no
+ * attribute, source or document. The graph does not wait for the claims file of a release or for
+ * the whole rows of the service. */
+export const loadGraphCorpus = graphMemory.load;
+
+/** The corpus that the panel of one entity reads. With the release, it holds the entity, its
+ * relations and the entities at their far ends, from one shard of the claims, so a selection
+ * does not wait for the whole claims file. With the service, it is the whole corpus. The read of
+ * the graph sets the mode when no read did, because it does not read the claims file. */
+export async function loadEntityCorpus(entityId: string): Promise<Corpus> {
+  if (readMode() === null) await loadGraphCorpus();
+  if (readMode() !== 'release') return loadCorpus();
+  const [entities, relations, shard, relationTypes] = await Promise.all([
+    loadReleaseEntities(),
+    loadReleaseRelations(),
+    loadClaimShard(entityId),
+    loadRelationTypes(),
+  ]);
+  return entityCorpusOf(entityId, entities, relations, shard, relationTypes);
+}
 
 /** Forget each held answer, the decided acts too. A write that shows no corpus calls it alone,
  * so the next surface that opens reads the record again. */
 export function forgetCorpus(): void {
   memory.forget();
+  graphMemory.forget();
   forgetDecidedActs();
   // A retry asks the service again. The words of the vocabulary stay when the service gave them.
-  if (readMode() === 'release') forgetVocabulary();
+  if (readMode() === 'release') {
+    forgetVocabulary();
+    forgetProviders();
+  }
   forgetReadMode();
   forgetRelease();
   generation += 1;
-  setReleaseNote(null);
 }
 
 /** Forget each held answer, then run the loaders again through `reload`. The order is the whole

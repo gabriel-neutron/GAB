@@ -46,8 +46,8 @@ hue means the stage and nothing else.
   the graph. No page builds a second card. An exit point is a ring and not a record, so it has
   no card.
 - **A selection on the graph keeps every node.** A click on a node puts its neighbours forward and
-  never removes the other nodes. The graph has no focus view that draws one node and its
-  neighbours alone.
+  never removes the other nodes. Only the neighbourhood view, which the reader opens on purpose,
+  draws one entity and its neighbours alone.
 
 ## What the pages do now
 
@@ -66,14 +66,30 @@ hue means the stage and nothing else.
 - **The marker meter.** When the cap cuts markers, a small bar on the graph shows the part that is
   drawn and the number that is not. It has the shape and the colour of a marker, so it needs no
   legend. It is absent when the cap cuts nothing.
-- **The presets of the graph.** One switch gives two readings of one corpus. `All` draws every
-  entity and every relation. An entity with fewer than three links is small and dim, and its
-  links stay drawn. `Focus` draws the twelve most connected entities and what they touch at one
-  step, with the relations among the entities it draws. A drawn neighbour can hold more relations
-  than the focus shows, because its other end is out of the picture. The status line states the
-  shown count against the total, so the reader sees the cut. The legend switches a family of
-  relations off in both.
-- **The key entities.** The release 2026-10-28 lists no critical entity, so the focus takes the
-  twelve entities with the most operational links. A link of designation does not rank them,
-  because a legal act lists hundreds of entities. The page says "most connected" and never
-  "critical" until a release names them, and the focus then takes the named entities.
+- **The views of the graph.** The whole corpus drawn at one time is a ball of nodes that answers no
+  question. So each view draws only the entities that one question needs, and the switch names the
+  view in force. A caption under the switch states the rule of the view, and the record count of
+  separate groups, so a reader does not read a broken chain as one chain.
+  - *Key network*, the default: who are the central players, and how do they connect? It draws the
+    entities with the most operational links and each entity that links two of them. A flag link
+    and a link of designation rank no entity, because a flag registry and a legal act are
+    administrative stars of hundreds of links.
+  - *Neighbourhood*: what is around this entity? It draws one entity and each relation it has, of
+    every family. A second step goes through the operational links only, for the same reason. A
+    search pick, a link into the graph, or the switch with an entity selected opens it. The
+    address holds the entity, so the store never opens this view.
+  - *Oil and gas*: how does oil and gas move from the field and the refinery, through the port and
+    the tanker, to the buyer? It draws the entities that a flow, a load, a discharge or a
+    ship-to-ship transfer touches.
+  - *Military supply*: who supplies the arms industry? It draws the entities that a supply of items
+    touches.
+  - *All*: every entity and every relation, as an explicit choice. An entity with fewer than three
+    links is small and dim.
+  A drawn entity can hold more relations than the view shows, because the other end is out of the
+  picture. The status line states the shown count against the total, so the reader sees the cut.
+  The search of the page reaches every entity, also one out of the view.
+- **How the views were chosen.** A panel of experts chose them for the release of 2026-11-30. The
+  release lists no critical entity, so the key network ranks by links. The page says "most
+  connected" and never "critical" until a release names them. A view of the designated network
+  and a view of ownership were refused: each draws thousands of entities, and the neighbourhood
+  answers the same question for one entity.
