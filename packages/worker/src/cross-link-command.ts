@@ -77,6 +77,10 @@ const subjects = z.array(
   }),
 );
 
+// External constraint: PostgreSQL gives this state to a statement that its time limit stopped.
+const TIME_LIMIT = '57014';
+const SLOW = 'the database stopped a statement at its time limit';
+
 const doneLine = z.object({ id: z.string(), dryRun: z.boolean().default(false) });
 
 const wholeNumber = (text: string, name: string): number => {
@@ -265,13 +269,17 @@ export const crossLinkCommand: SubCommand = async (args) => {
             await client
               .query(failed && !options.dryRun ? 'COMMIT' : 'ROLLBACK')
               .catch(() => undefined);
-            if (!failed) {
+            // The agent role stops a statement after its time limit. A search for a very common
+            // name can pass it. The entity is not written, so the next run reads it again.
+            const slow = cause instanceof Error && 'code' in cause && cause.code === TIME_LIMIT;
+            if (!failed && !slow) {
               fault ??= { cause };
               return;
             }
+            const reason = failed ? cause.failure.reason : SLOW;
             totals.failed += 1;
-            console.error(`${subject.id} failed: ${cause.failure.reason}`);
-            if (SERVICE_FAULTS.has(cause.failure.kind)) {
+            console.error(`${subject.id} failed: ${reason}`);
+            if (!failed || SERVICE_FAULTS.has(cause.failure.kind)) {
               failuresInARow += 1;
               continue;
             }
@@ -288,7 +296,7 @@ export const crossLinkCommand: SubCommand = async (args) => {
               disputed: 0,
               dropped: {},
               acts: [],
-              refusal: cause.failure.reason,
+              refusal: reason,
             };
             write(failedLine);
             continue;
