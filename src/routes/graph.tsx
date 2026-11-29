@@ -7,7 +7,7 @@ import type { GraphSelection } from '@/features/graph/selection';
 import { GraphPage } from '@/features/graph/graph-page';
 import { loadCorpus, loadGraphCorpus } from '@/shared/read/corpus';
 import { loadLayout } from '@/shared/read/layout';
-import type { TypeVocabulary } from '@/shared/read/model';
+import type { Corpus, TypeVocabulary } from '@/shared/read/model';
 import { loadEntityTypes } from '@/shared/read/vocabulary';
 
 // Departure: the address is the one store of what is examined. A write through the router
@@ -59,13 +59,34 @@ export const Route = createFileRoute('/graph')({
 interface SelectionCardProps {
   readonly selection: GraphSelection;
   readonly types: TypeVocabulary;
+  /** The whole corpus, or the fault of its read. */
+  readonly read: Promise<Corpus | Error>;
 }
 
-// The card reads the whole corpus, with the claims. The read starts at the first selection only,
-// so the canvas does not wait for the largest file of the release.
-function SelectionCard({ selection, types }: SelectionCardProps) {
-  const corpus = use(loadCorpus());
+// A read that fails gives its fault as a value, so the card states it and the canvas stays.
+const wholeRead = (): Promise<Corpus | Error> =>
+  loadCorpus().catch((cause: unknown) =>
+    cause instanceof Error ? cause : new Error('The record cannot be read.'),
+  );
 
+function SelectionCard({ selection, types, read }: SelectionCardProps) {
+  const answer = use(read);
+  return answer instanceof Error ? (
+    <p aria-label="Detail" className="p-2">
+      {`The record of the selection cannot be read: ${answer.message}`}
+    </p>
+  ) : (
+    <SelectionDossier selection={selection} types={types} corpus={answer} />
+  );
+}
+
+interface SelectionDossierProps {
+  readonly selection: GraphSelection;
+  readonly types: TypeVocabulary;
+  readonly corpus: Corpus;
+}
+
+function SelectionDossier({ selection, types, corpus }: SelectionDossierProps) {
   // The read is memoised: every other render of this route would walk the whole corpus again.
   const dossier = useMemo(
     () =>
@@ -101,14 +122,24 @@ function GraphRoute() {
   // `setSelection` is the same function at every render, so the canvas below is mounted one time.
   const [selection, setSelection] = useState<GraphSelection | null>(null);
 
+  // The card reads the whole corpus, with the claims. The read starts at the first selection
+  // only, so the canvas does not wait for the largest file of the release. It is held for the
+  // record on the screen: `use` must get the same promise at each render, and a new record (a
+  // refresh) reads again.
+  const [held, setHeld] = useState<{
+    readonly record: typeof record;
+    readonly read: Promise<Corpus | Error>;
+  } | null>(null);
+  if (selection !== null && held?.record !== record) setHeld({ record, read: wholeRead() });
+
   // The card stands in the island at all times, so a selection never changes the size of the
   // canvas. The page re-renders with the selection, and the live element is held by its own memo.
   const card =
-    selection === null ? (
+    selection === null || held === null ? (
       <p className="p-2">Select a node or a relation on the graph, or a name in the list.</p>
     ) : (
       <Suspense fallback={<p className="p-2">Reading the record of the selection.</p>}>
-        <SelectionCard selection={selection} types={types} />
+        <SelectionCard selection={selection} types={types} read={held.read} />
       </Suspense>
     );
 

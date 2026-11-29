@@ -55,12 +55,14 @@ async function readFromRelease(): Promise<Corpus> {
 }
 
 async function readGraphFromRelease(): Promise<Corpus> {
-  const [entities, relations, relationTypes] = await Promise.all([
-    loadReleaseEntities(),
-    loadReleaseRelations(),
-    loadRelationTypes(),
-  ]);
-  return graphCorpusOf(entities, relations, relationTypes);
+  const relations = loadReleaseRelations();
+  const relationTypes = loadRelationTypes();
+  // The read of the entities reads the manifest, so it states an absent release first. The two
+  // other reads still run beside it, and their fault then is not the one that is reported.
+  relations.catch(() => undefined);
+  relationTypes.catch(() => undefined);
+  const entities = await loadReleaseEntities();
+  return graphCorpusOf(entities, await relations, await relationTypes);
 }
 
 const graphEntity = rowOf.entity.pick({ id: true, type: true, label: true });
