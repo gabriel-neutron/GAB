@@ -270,7 +270,7 @@ export const crossLinkCommand: SubCommand = async (args) => {
               .query(failed && !options.dryRun ? 'COMMIT' : 'ROLLBACK')
               .catch(() => undefined);
             // The agent role stops a statement after its time limit. A search for a very common
-            // name can pass it. The entity is not written, so the next run reads it again.
+            // name can pass it each time, so the line of the entity names it and the next run skips it.
             const slow = cause instanceof Error && 'code' in cause && cause.code === TIME_LIMIT;
             if (!failed && !slow) {
               fault ??= { cause };
@@ -279,7 +279,7 @@ export const crossLinkCommand: SubCommand = async (args) => {
             const reason = failed ? cause.failure.reason : SLOW;
             totals.failed += 1;
             console.error(`${subject.id} failed: ${reason}`);
-            if (!failed || SERVICE_FAULTS.has(cause.failure.kind)) {
+            if (failed && SERVICE_FAULTS.has(cause.failure.kind)) {
               failuresInARow += 1;
               continue;
             }
