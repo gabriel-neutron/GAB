@@ -2073,8 +2073,8 @@ export const ui = {
     mark: 'src',
     documents: 'Documents of the record',
     retrieved: 'retrieved',
-    // The name of the marker that opens the credit of an image.
-    image: 'Image',
+    // The word that opens the credit of an image.
+    credit: 'Credit',
   },
   index: {
     title: 'Entities named in the report',
@@ -2166,11 +2166,11 @@ export const openingUi = {
   links: {
     label: 'Report links',
     read: 'Scroll down to read',
-    data: 'Data',
     pdf: 'Download the report',
-    // The two ways into the record, under the actions.
-    chain: 'See the oil chain',
-    graph: 'Explore the graph',
+    // The three ways into the record, with equal weight.
+    map: 'Map',
+    graph: 'Graph',
+    data: 'Data',
   },
   summary: {
     // The plate of the summary head on a wide screen: an old chart of the Black Sea, in two tones.

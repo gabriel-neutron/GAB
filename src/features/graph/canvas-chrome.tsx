@@ -1,6 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 
 import { cn } from '@/shared/lib/utils';
+import { PHONE_BAR_BUTTON } from '@/shared/phone-bar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 
 import { legendOf, type GreyCounts } from './legend';
@@ -27,11 +28,7 @@ export function StatusBar({
   return (
     <p
       role="status"
-      // On a phone the line stops before the layout button at the top right, and wraps.
-      className={cn(
-        'absolute top-2 left-2 z-10 bg-background px-1 font-mono max-md:right-36',
-        CAPTION,
-      )}
+      className={cn('absolute top-2 left-2 z-10 bg-background px-1 font-mono', CAPTION)}
     >
       {of(counts.entities, 'entities')} · {of(counts.relations, 'relations')}
       {dust === 0 ? null : ` · ${String(dust)} faint: fewer than 3 links`}
@@ -190,8 +187,7 @@ export function PresetSwitch({
   readonly onHops: (hops: Hops) => void;
 }) {
   return (
-    // The status line wraps to three lines on a phone, so the switch stands lower there.
-    <div className="absolute top-16 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col gap-1 md:top-8 md:max-w-md">
+    <div className="absolute top-8 left-2 z-10 flex max-w-md flex-col gap-1">
       <div
         role="group"
         aria-label="View"
@@ -280,6 +276,112 @@ export function VariantSwitch({
                 {label}
               </span>
               <span className="text-caption text-muted-foreground">{reading}</span>
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** What the reader asks of the view menu of a phone. */
+export type ViewAct =
+  | { readonly kind: 'preset'; readonly id: PresetId }
+  | { readonly kind: 'hops'; readonly hops: Hops }
+  | { readonly kind: 'variant'; readonly id: VariantId };
+
+const MENU_ROW = cn(
+  'flex min-h-11 w-full items-center gap-2 px-2 py-1.5 text-left',
+  'transition-colors duration-100 hover:bg-muted aria-pressed:bg-muted disabled:opacity-60',
+  'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
+);
+
+/** The view and the layout on a phone, behind one button of the phone bar. The menu holds the
+ * counts and the sentence of the view, which the wide screen shows over the canvas. */
+export function ViewMenu({
+  view,
+  entitySelected,
+  onAct,
+}: {
+  readonly view: ViewState & {
+    readonly counts: ShownCounts;
+    readonly dust: number;
+    readonly variant: VariantId;
+  };
+  readonly entitySelected: boolean;
+  readonly onAct: (act: ViewAct) => void;
+}) {
+  const label = PRESETS.find(({ id }) => id === view.preset)?.label ?? '';
+  return (
+    <Popover>
+      <PopoverTrigger aria-label={`View: ${label}`} className={PHONE_BAR_BUTTON}>
+        <span className="truncate">{label}</span>
+        <ChevronUp aria-hidden="true" className="size-3.5 shrink-0" />
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        sideOffset={8}
+        aria-label="View"
+        className="flex max-h-[70svh] w-[calc(100vw-1.5rem)] flex-col overflow-y-auto p-1"
+      >
+        <p role="status" className={cn(CAPTION, 'px-2 py-1.5 font-mono')}>
+          {of(view.counts.entities, 'entities')} · {of(view.counts.relations, 'relations')}
+          {view.dust === 0 ? null : ` · ${String(view.dust)} faint: fewer than 3 links`}
+        </p>
+        {view.preset === 'neighbourhood' && view.anchor !== null ? (
+          // The one view whose sentence names more than its line in the list: the entity.
+          <p className="px-2 pb-2 text-data text-foreground">{captionOf(view)}</p>
+        ) : null}
+        {view.preset === 'neighbourhood' && view.anchor !== null ? (
+          <button
+            type="button"
+            aria-pressed={view.hops === 2}
+            className={MENU_ROW}
+            onClick={() => {
+              onAct({ kind: 'hops', hops: view.hops === 1 ? 2 : 1 });
+            }}
+          >
+            <span className="text-data text-foreground">Add a second step</span>
+          </button>
+        ) : null}
+        <div role="group" aria-label="Views" className="border-t border-border pt-1">
+          {PRESETS.map(({ id, label: name, reading }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === view.preset}
+              disabled={id === 'neighbourhood' && !entitySelected && view.preset !== id}
+              className={MENU_ROW}
+              onClick={() => {
+                onAct({ kind: 'preset', id });
+              }}
+            >
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-data text-foreground">{name}</span>
+                <span className="text-caption text-muted-foreground">{reading}</span>
+              </span>
+              {id === view.preset ? (
+                <Check aria-hidden="true" className="size-3.5 shrink-0" />
+              ) : null}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="Layouts" className="mt-1 border-t border-border pt-1">
+          <p className={cn(CAPTION, 'px-2 py-1.5')}>Layout</p>
+          {VARIANTS.map(({ id, label: name }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === view.variant}
+              className={MENU_ROW}
+              onClick={() => {
+                onAct({ kind: 'variant', id });
+              }}
+            >
+              <span className="flex-1 text-data text-foreground">{name}</span>
+              {id === view.variant ? (
+                <Check aria-hidden="true" className="size-3.5 shrink-0" />
+              ) : null}
             </button>
           ))}
         </div>

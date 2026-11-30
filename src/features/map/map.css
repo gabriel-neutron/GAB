@@ -75,6 +75,14 @@
   letter-spacing: -0.24px;
   text-transform: uppercase;
 }
+/* On a phone the bar of the controls stands at the foot of the map: 44px and a 12px gap. The
+   scale and the credit stand above it. Change this offset with the height of the bar. */
+@media (max-width: 767.98px) {
+  .maplibregl-ctrl-bottom-left,
+  .maplibregl-ctrl-bottom-right {
+    bottom: 60px;
+  }
+}
 
 /* The attribution is a plain control: the tokens, no white disc. */
 .maplibregl-ctrl-attrib.maplibregl-compact {

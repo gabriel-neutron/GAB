@@ -15,15 +15,10 @@ const PRIMARY = cn(
   ACTION,
   'border-foreground bg-foreground text-background hover:bg-signal hover:border-signal',
 );
+
 const SECONDARY = cn(
   ACTION,
-  'border-foreground/40 bg-background/60 text-foreground hover:border-signal',
-);
-
-const TEXT_LINK = cn(
-  'inline-flex min-h-11 items-center gap-2 font-mono text-report-label tracking-[0.06em] uppercase underline decoration-foreground/40 underline-offset-4',
-  'transition-colors duration-150 hover:decoration-signal',
-  'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring',
+  'justify-center border-foreground/40 bg-background/60 text-foreground hover:border-signal',
 );
 
 // A fixed film grain: fractal noise in an inline SVG.
@@ -77,26 +72,27 @@ export function ReportCover() {
           <ScrambleText text={report.title} />
         </h1>
         <p className="mt-4 font-mono text-report-label text-label md:mt-6">{report.byline}</p>
-        <nav aria-label={links.label} className="mt-6 flex flex-wrap items-center gap-2 md:mt-10">
+        {/* On a phone the download takes a row, and the three ways into the record share the next. */}
+        <nav
+          aria-label={links.label}
+          className="mt-6 grid grid-cols-3 gap-2 md:mt-10 md:flex md:flex-wrap md:items-center"
+        >
           <a
             href={`${import.meta.env.BASE_URL}report/gab-report-${ui.lang}.pdf`}
             download=""
-            className={PRIMARY}
+            className={cn(PRIMARY, 'col-span-3 justify-center')}
           >
             {links.pdf} <span aria-hidden="true">↓</span>
           </a>
-          <Link to="/data" className={SECONDARY}>
-            {links.data} <span aria-hidden="true">→</span>
+          <a href={reportAddress('map?chain=1')} className={SECONDARY}>
+            {links.map}
+          </a>
+          <Link to="/graph" search={{ entity: '', relation: '' }} className={SECONDARY}>
+            {links.graph}
           </Link>
-          {/* The ways into the record: a second row of text links under the actions. */}
-          <span className="flex basis-full flex-wrap gap-x-6">
-            <a href={reportAddress('map?chain=1')} className={TEXT_LINK}>
-              {links.chain} <span aria-hidden="true">↗</span>
-            </a>
-            <Link to="/graph" search={{ entity: '', relation: '' }} className={TEXT_LINK}>
-              {links.graph} <span aria-hidden="true">↗</span>
-            </Link>
-          </span>
+          <Link to="/data" className={SECONDARY}>
+            {links.data}
+          </Link>
         </nav>
         <a
           href="#summary"
@@ -112,7 +108,6 @@ export function ReportCover() {
           screen edge is at its right, so its note opens at its left, clear of the words. A
           ground keeps the caption legible on the photograph. */}
       <p className="absolute right-4 bottom-3 w-fit bg-background/80 px-1 font-mono text-report-label uppercase text-label md:right-8 md:bottom-10 lg:right-12 lg:bottom-12">
-        <span aria-hidden="true">{ui.note.image}</span>
         <ImageCredit src={openingUi.cover.src} />
       </p>
     </header>

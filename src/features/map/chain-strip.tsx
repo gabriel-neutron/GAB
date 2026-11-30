@@ -47,7 +47,7 @@ export const stepCounts = (step: ChainStep): string => {
 export function ChainStrip({ steps, state, onAct }: ChainStripProps) {
   const shown = steps.find((one) => one.key === state.step);
   return (
-    <div className="pointer-events-none absolute bottom-8 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
+    <div className="pointer-events-none absolute bottom-8 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1 max-md:hidden">
       {/* The region stands while the Chain mode is on, so a screen reader announces each new
         sentence. Empty, it takes no room on the screen. */}
       {state.chain ? (
