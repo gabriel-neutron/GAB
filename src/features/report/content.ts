@@ -2166,11 +2166,13 @@ export const openingUi = {
   links: {
     label: 'Report links',
     read: 'Scroll down to read',
-    data: 'Data',
     pdf: 'Download the report',
-    // The two ways into the record, under the actions.
-    chain: 'See the oil chain',
-    graph: 'Explore the graph',
+    // The three ways into the record, with equal weight.
+    doors: {
+      map: { title: 'Map', hint: 'The oil chain, from the field to the port of exit' },
+      graph: { title: 'Graph', hint: 'The companies, vessels and acts, and their links' },
+      data: { title: 'Data', hint: 'Every entity and relation, each with its sources' },
+    },
   },
   summary: {
     // The plate of the summary head on a wide screen: an old chart of the Black Sea, in two tones.

@@ -15,16 +15,23 @@ const PRIMARY = cn(
   ACTION,
   'border-foreground bg-foreground text-background hover:bg-signal hover:border-signal',
 );
-const SECONDARY = cn(
-  ACTION,
-  'border-foreground/40 bg-background/60 text-foreground hover:border-signal',
-);
 
-const TEXT_LINK = cn(
-  'inline-flex min-h-11 items-center gap-2 font-mono text-report-label tracking-[0.06em] uppercase underline decoration-foreground/40 underline-offset-4',
-  'transition-colors duration-150 hover:decoration-signal',
+const DOOR = cn(
+  'flex min-h-11 flex-col gap-1 border border-foreground/40 bg-background/60 px-3 py-2 text-foreground md:px-4',
+  'transition-colors duration-150 hover:border-signal',
   'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring',
 );
+
+function DoorText({ door }: { readonly door: { readonly title: string; readonly hint: string } }) {
+  return (
+    <>
+      <span className="font-mono text-report-label tracking-[0.06em] uppercase md:tracking-[0.08em]">
+        {door.title} <span aria-hidden="true">→</span>
+      </span>
+      <span className="text-body-sm text-muted-foreground">{door.hint}</span>
+    </>
+  );
+}
 
 // A fixed film grain: fractal noise in an inline SVG.
 const GRAIN =
@@ -36,6 +43,7 @@ const GRAIN =
 export function ReportCover() {
   const { openingUi, report, ui } = useContent();
   const { links } = openingUi;
+  const { doors } = links;
   return (
     <header className="relative isolate overflow-hidden border-b border-border bg-background text-foreground">
       <div className="absolute inset-0 -z-10 bg-signal">
@@ -85,16 +93,16 @@ export function ReportCover() {
           >
             {links.pdf} <span aria-hidden="true">↓</span>
           </a>
-          <Link to="/data" className={SECONDARY}>
-            {links.data} <span aria-hidden="true">→</span>
-          </Link>
-          {/* The ways into the record: a second row of text links under the actions. */}
-          <span className="flex basis-full flex-wrap gap-x-6">
-            <a href={reportAddress('map?chain=1')} className={TEXT_LINK}>
-              {links.chain} <span aria-hidden="true">↗</span>
+          {/* The three ways into the record, with equal weight: a box each, with its use. */}
+          <span className="grid basis-full gap-2 sm:grid-cols-3">
+            <a href={reportAddress('map?chain=1')} className={DOOR}>
+              <DoorText door={doors.map} />
             </a>
-            <Link to="/graph" search={{ entity: '', relation: '' }} className={TEXT_LINK}>
-              {links.graph} <span aria-hidden="true">↗</span>
+            <Link to="/graph" search={{ entity: '', relation: '' }} className={DOOR}>
+              <DoorText door={doors.graph} />
+            </Link>
+            <Link to="/data" className={DOOR}>
+              <DoorText door={doors.data} />
             </Link>
           </span>
         </nav>

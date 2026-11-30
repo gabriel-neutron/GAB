@@ -29,7 +29,7 @@ export function StatusBar({
       role="status"
       // On a phone the line stops before the layout button at the top right, and wraps.
       className={cn(
-        'absolute top-2 left-2 z-10 bg-background px-1 font-mono max-md:right-36',
+        'absolute top-2 left-2 z-10 bg-background px-1 font-mono max-md:right-40',
         CAPTION,
       )}
     >
@@ -257,7 +257,9 @@ export function VariantSwitch({
           'outline-none focus-visible:ring-2 focus-visible:ring-ring',
         )}
       >
-        Layout: {variantOf(current).label}
+        {/* On a phone the word goes to a screen reader only, so the count line keeps its room. */}
+        <span className="max-md:sr-only">Layout: </span>
+        {variantOf(current).label}
         <ChevronDown aria-hidden="true" className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent align="end" aria-label="Layout" className="flex w-72 flex-col p-1">

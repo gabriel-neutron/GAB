@@ -37,9 +37,10 @@ export const Route = createFileRoute('/map')({
     };
   },
 
-  // The adapter reads the chain mode and the projection from the workspace at the mount.
+  // The adapter reads the chain mode and the projection from the workspace at the mount. A camera
+  // from an earlier visit goes, so the map frames the whole chain.
   beforeLoad: ({ search }) => {
-    if (search.chain === true) patchMapWorkspace({ chain: true, globe: true });
+    if (search.chain === true) patchMapWorkspace({ chain: true, globe: true, camera: null });
   },
 
   // An empty key never reaches the address bar. **The adapter reads the address itself**, and an
