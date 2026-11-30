@@ -14,7 +14,12 @@ import { argv } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { completeness, type Entity, type Item, type State } from './map-completeness-rules.ts';
+import {
+  completeness,
+  type Entity,
+  type SearchRecord,
+  type State,
+} from './map-completeness-rules.ts';
 
 /** One read of the database, as this report needs it. */
 export interface Reader {
@@ -50,7 +55,7 @@ export const readReport = async (reader: Reader, today: string) => {
     `SELECT to_regclass('api.search_record') IS NOT NULL AS held`,
   );
   const records = view?.held
-    ? await rows<{ entityId: string; item: Item; day: string }>(
+    ? await rows<SearchRecord>(
         reader,
         `SELECT entity_id AS "entityId", item, created_at::date::text AS day, documents
          FROM api.search_record ORDER BY created_at, id`,
