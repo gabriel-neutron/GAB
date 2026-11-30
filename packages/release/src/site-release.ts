@@ -2,6 +2,7 @@ import { isDay } from '@gab/proposal/day';
 
 import { ids, readAlignmentRows, type AlignmentRow } from './alignment-rows.ts';
 import { CLAIM_COLUMNS } from './claim-shards.ts';
+import { EVENT_IMAGES_FILE, readEventImages, type EventImages } from './event-images.ts';
 import { readReleaseRows } from './release-table.ts';
 import { SiteReleaseFault } from './site-release-fault.ts';
 import { claimPage, entityPage, relationPage, SitePathFault, vesselPage } from './site-paths.ts';
@@ -160,6 +161,9 @@ export interface SiteRelease {
   readonly alignment: readonly AlignmentRow[];
   /** The GeoJSON file of the release, as the release wrote it. */
   readonly geojson: string;
+  /** The Sentinel-2 images of each claimed strike, by event. A release written before the images
+   * has none. */
+  readonly imagesOfEvent: ReadonlyMap<string, EventImages>;
 }
 
 const MANIFEST = 'manifest.json';
@@ -494,5 +498,8 @@ export const readSiteRelease = (files: ReadonlyMap<string, string>): SiteRelease
       ? readAlignmentRows(fileOf('alignment-matrix.csv'))
       : [],
     geojson: fileOf('entities.geojson'),
+    imagesOfEvent: files.has(EVENT_IMAGES_FILE)
+      ? readEventImages(fileOf(EVENT_IMAGES_FILE))
+      : new Map(),
   };
 };

@@ -17,6 +17,12 @@ const EXEMPT_CASCADES = {
   entity_layout_entity_fkey:
     'A position is presentation, not evidence. The cascade destroys the drawing of a row that ' +
     'is already deleted, and no caller loses an evidentiary row through it.',
+  event_image_event_fkey:
+    'An image link states no claim. The cascade removes the images of a strike that a merge or ' +
+    'a delete already removed, and no caller loses an evidentiary row through it.',
+  event_image_document_fkey:
+    'An image link states no claim. A delete of the image keeps the scene of the side, and the ' +
+    'release leaves out a side whose image is gone.',
 };
 
 // A departure: the table set is read from the catalogue and never written by hand, so a table

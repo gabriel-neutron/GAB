@@ -116,6 +116,19 @@ const observationRow = z.object({
   span_end: z.number().int(),
 });
 
+const eventImageRow = z.object({
+  event_id: z.uuid(),
+  side: z.enum(['before', 'after']),
+  document_id: z.string().nullable(),
+  s3_key: z.string().nullable(),
+  sha256: z.string().nullable(),
+  scene_id: z.string().nullable(),
+  scene_day: z.string().nullable(),
+  cloud: z.number().nullable(),
+  attribution: z.string().nullable(),
+  tried: z.string().nullable(),
+});
+
 const disclaimerRow = z.object({ disclaimer: z.string() });
 
 const candidateCounts = z.object({
@@ -130,6 +143,7 @@ export type ReleaseClaim = z.output<typeof claimRow>;
 export type ReleaseDocument = z.output<typeof documentRow>;
 export type ReleaseMerge = z.output<typeof mergeRow>;
 export type ReleaseObservation = z.output<typeof observationRow>;
+export type ReleaseEventImage = z.output<typeof eventImageRow>;
 export type NameCandidateCounts = z.output<typeof candidateCounts>;
 
 /** What a release publishes: the public part of the record, as the release functions of the
@@ -145,6 +159,9 @@ export interface ReleaseRecord {
   /** Each figure of the newest edition for its key, with an open licence. A test record may leave
    * it out, and it holds no figure then. */
   readonly observations?: readonly ReleaseObservation[];
+  /** Each side of a public event that has an image or a miss, in the order of the event and the
+   * side. A side whose image is no longer stored is left out. A test record may leave it out. */
+  readonly eventImages?: readonly ReleaseEventImage[];
   /** The number of merge candidates across a Latin and a Cyrillic spelling in each state. */
   readonly nameCandidates: NameCandidateCounts;
   /** The disclaimer of the dataset, in Markdown, with its two contact links still to fill. */
@@ -212,6 +229,18 @@ export const readReleaseRecord = async (
   // A figure whose document is not a public document of the release is left out.
   const publicIds = new Set(documents.map((one) => one.id));
   const observations = observed.filter((one) => publicIds.has(one.document_id));
+  // The release reads only this link, and never matches an image to a strike by box or day.
+  const events = new Set(entities.filter((one) => one.type === 'event').map((one) => one.id));
+  const eventImages = (
+    await rowsOf(
+      db,
+      eventImageRow,
+      `SELECT i.event_id, i.side, i.document_id, d.s3_key, d.sha256, i.scene_id,
+              i.scene_day::text AS scene_day, round(i.cloud::numeric, 3)::float8 AS cloud, i.attribution, i.tried
+         FROM public.event_image i LEFT JOIN public.documents d ON d.id = i.document_id
+        ORDER BY i.event_id, i.side DESC`,
+    )
+  ).filter((one) => events.has(one.event_id) && (one.document_id !== null || one.tried !== null));
   const [said] = await rowsOf(
     db,
     disclaimerRow,
@@ -239,6 +268,7 @@ export const readReleaseRecord = async (
     claims,
     merges,
     observations,
+    eventImages,
     nameCandidates,
     documents: new Map(documents.filter((one) => cited.has(one.id)).map((one) => [one.id, one])),
     disclaimer: said.disclaimer,
