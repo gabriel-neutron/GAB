@@ -51,6 +51,7 @@
     "critical:replay": "node tools/critical-nodes-replay.ts",
     "report:excerpts": "node tools/report-excerpt-check.ts",
     "node:audit": "node --env-file-if-exists=infra/.env tools/node-audit.ts",
+    "passages:sample": "node --env-file=infra/.env tools/passage-sample.ts",
     "record-tunnel:open": "node --env-file=infra/.env tools/record-tunnel.ts open",
     "record-tunnel:close": "node --env-file=infra/.env tools/record-tunnel.ts close"
   },

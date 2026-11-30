@@ -163,6 +163,8 @@ const startRunner = (): ChildProcess => {
       OPENROUTER_BASE_URL: `http://127.0.0.1:${String(address.port)}/v1`,
       SEARXNG_URL: `http://127.0.0.1:${String(address.port)}`,
       BRAVE_SEARCH_API_KEY: '',
+      // No embedding model answers here, so the run writes no vector.
+      OLLAMA_URL: 'http://127.0.0.1:9',
       LEAD_TOKEN_CAP: '10000',
       OPENROUTER_API_KEY: 'a-stub-key',
       EXTRACTOR_MODEL: MODEL,
@@ -319,6 +321,9 @@ const deleteRowsOf = async (documents: readonly string[]): Promise<void> => {
     );
     await db.query('DELETE FROM public.proposals WHERE src::text[] && $1::text[]', [documents]);
     await db.query(`DELETE FROM public.model_call WHERE job_id IN (${jobIds})`, [documents]);
+    await db.query('DELETE FROM public.document_vector WHERE document_id = ANY($1::text[])', [
+      documents,
+    ]);
     await db.query('DELETE FROM public.document_text WHERE document_id = ANY($1::text[])', [
       documents,
     ]);

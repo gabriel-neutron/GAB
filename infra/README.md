@@ -50,6 +50,20 @@ The VPS runs the same service on the Tailscale address. See `vps/README.md`.
 Every model call goes to OpenRouter. No local service runs it. Put `OPENROUTER_API_KEY` in `.env`.
 The key is a paid key. Set a credit limit on it in the OpenRouter dashboard.
 
+## The embedding model
+
+The search by meaning uses a free model that Ollama runs on this PC. No text leaves the PC.
+
+| You want | Run, in the main checkout |
+|---|---|
+| Get the model, once | `ollama pull bge-m3` |
+| Build or complete the index | `pnpm worker index-text` |
+| Check the search against known facts | `pnpm passages:sample` |
+
+Ollama must run for a build and for a search. The worker also completes the index while it runs.
+Set `OLLAMA_URL` only when Ollama listens on another address. A change of the model needs an
+empty index and a new build.
+
 ## Every day
 
 | You want | Run |
