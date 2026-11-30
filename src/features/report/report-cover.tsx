@@ -27,6 +27,8 @@ function DoorText({ door }: { readonly door: { readonly title: string; readonly 
     <>
       <span className="font-mono text-report-label tracking-[0.06em] uppercase md:tracking-[0.08em]">
         {door.title} <span aria-hidden="true">→</span>
+        {/* A screen reader reads the title and the hint as two phrases. */}
+        <span className="sr-only">.</span>
       </span>
       <span className="text-body-sm text-muted-foreground">{door.hint}</span>
     </>
