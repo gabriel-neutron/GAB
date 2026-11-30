@@ -4,6 +4,7 @@
 import { z } from 'zod';
 
 import { rowsOf } from './fields.ts';
+import { tableFormatOf } from './table.ts';
 import type { Session } from './tool.ts';
 
 /** The vectors of some texts, one for each text and in their order. */
@@ -13,11 +14,11 @@ export type Embed = (texts: readonly string[]) => Promise<number[][]>;
  * the model changes each vector: empty document_vector then and build the index again. */
 export const EMBEDDING_MODEL = 'bge-m3';
 
-// Origin of the numbers: decided by the panel of issue #1533, not calibrated. The known-link check
-// (tools/passage-sample.ts) measures their result.
+// Origin of the numbers: decided, not calibrated. The known-link check (tools/passage-sample.ts)
+// measures their result.
 export const WINDOW = 2000;
 const STEP = 1800;
-// A table in CSV form can hold millions of rows of numbers. The index holds its head only, and
+// A CSV or TSV table can hold millions of rows of numbers. The index holds its head only, and
 // find_line finds an exact row of it.
 export const TABLE_CAP = 200_000;
 const BATCH = 32;
@@ -59,8 +60,7 @@ export const windowsOf = (page: string, cap = Infinity): { start: number; text: 
 };
 
 // A document with a readable newest text set and no vector of that set.
-const PENDING = `SELECT d.id::text AS id, e.extractor,
-         coalesce(lower(btrim(split_part(d.mime, ';', 1))) = 'text/csv', false) AS "table"
+const PENDING = `SELECT d.id::text AS id, e.extractor, d.mime
     FROM public.documents d
    CROSS JOIN LATERAL (SELECT public.newest_text_extractor(d.id::text) AS extractor) e
    WHERE e.extractor IS NOT NULL
@@ -77,12 +77,11 @@ const UNREADABLE = `SELECT d.id::text AS id
                       WHERE t.document_id = d.id AND t.extractor = e.extractor AND t.text ~ '\\S')
    ORDER BY d.id`;
 
-const CAPPED = `SELECT d.id::text AS id
+const LARGE = `SELECT d.id::text AS id, d.mime
     FROM public.documents d
     JOIN public.document_text t
       ON t.document_id = d.id AND t.extractor = public.newest_text_extractor(d.id::text)
-   WHERE lower(btrim(split_part(d.mime, ';', 1))) = 'text/csv'
-   GROUP BY d.id HAVING sum(length(t.text)) > $1::int
+   GROUP BY d.id, d.mime HAVING sum(length(t.text)) > $1::int
    ORDER BY d.id`;
 
 // One page for each read, so the memory and the time of a statement do not grow with a file.
@@ -92,7 +91,14 @@ const PAGE = `SELECT page::int AS page, text FROM public.document_text
 
 const PUT = 'SELECT public.put_document_vectors($1, $2, $3::jsonb) AS n';
 
-const pending = z.object({ id: z.string(), extractor: z.string(), table: z.boolean() });
+const largeRow = z.object({ id: z.string(), mime: z.string().nullable() });
+const pending = largeRow.extend({ extractor: z.string() });
+
+// A table of lines, as CSV or TSV. A JSON answer of an API is indexed in full.
+const isTable = (mime: string | null): boolean => {
+  const format = tableFormatOf(mime);
+  return format === 'csv' || format === 'tsv';
+};
 const pageRow = z.object({ page: z.number().int(), text: z.string() });
 const idRow = z.object({ id: z.string() });
 
@@ -102,13 +108,14 @@ const indexDocument = async (
   held: z.output<typeof pending>,
 ): Promise<number> => {
   const chunks: { page: number; start: number; embedding: string }[] = [];
-  let room = held.table ? TABLE_CAP : Infinity;
+  const table = isTable(held.mime);
+  let room = table ? TABLE_CAP : Infinity;
   for (let after = 0; room > 0;) {
     const [page] = await rowsOf(db, pageRow, PAGE, [held.id, held.extractor, after]);
     if (page === undefined) break;
     after = page.page;
     const windows = windowsOf(page.text, room);
-    if (held.table) room -= Array.from(page.text).length;
+    if (table) room -= Array.from(page.text).length;
     for (let at = 0; at < windows.length; at += BATCH) {
       const batch = windows.slice(at, at + BATCH);
       const vectors = await embed(batch.map((one) => one.text));
@@ -129,12 +136,19 @@ export interface IndexRun {
   readonly indexed: number;
   readonly passages: number;
   readonly failed: readonly { readonly id: string; readonly reason: string }[];
+  /** The documents that the run did not try. */
+  readonly left: number;
 }
 
-// One fault of the service fails each document that follows, so a run stops after a few in a row.
-const FAULTS_IN_A_ROW = 3;
+// After the fault of a document, a short text tells whether the service itself is down.
+const answers = (embed: Embed): Promise<boolean> =>
+  embed(['test']).then(
+    () => true,
+    () => false,
+  );
 
-/** Puts each document that is absent from the index into it. A run that stops loses only the
+/** Puts each document that is absent from the index into it. The fault of one document does not
+ * stop the others, and a service that is down ends the run. A run that stops loses only the
  * document in hand. */
 export const indexPending = async (
   db: Session,
@@ -145,20 +159,18 @@ export const indexPending = async (
   const failed: { id: string; reason: string }[] = [];
   let indexed = 0;
   let passages = 0;
-  let inARow = 0;
   for (const held of found) {
-    if (options.signal?.aborted === true || inARow >= FAULTS_IN_A_ROW) break;
+    if (options.signal?.aborted === true) break;
     try {
       passages += await indexDocument(db, embed, held);
       indexed += 1;
-      inARow = 0;
     } catch (cause) {
-      inARow += 1;
       failed.push({ id: held.id, reason: cause instanceof Error ? cause.message : String(cause) });
+      if (!(await answers(embed))) break;
     }
     options.progress?.(indexed + failed.length, found.length);
   }
-  return { indexed, passages, failed };
+  return { indexed, passages, failed, left: found.length - indexed - failed.length };
 };
 
 /** The documents that the index cannot hold in full: with no readable text, and the large tables
@@ -167,5 +179,7 @@ export const indexGaps = async (
   db: Session,
 ): Promise<{ unreadable: string[]; capped: string[] }> => ({
   unreadable: (await rowsOf(db, idRow, UNREADABLE, [])).map((row) => row.id),
-  capped: (await rowsOf(db, idRow, CAPPED, [TABLE_CAP])).map((row) => row.id),
+  capped: (await rowsOf(db, largeRow, LARGE, [TABLE_CAP]))
+    .filter((row) => isTable(row.mime))
+    .map((row) => row.id),
 });
