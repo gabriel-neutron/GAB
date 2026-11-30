@@ -61,6 +61,11 @@ GRANT SELECT (id, op, target_kind, target_id, payload, src, names, prior_value, 
 GRANT SELECT ON document_text TO gabriel_app, gabriel_agent, gabriel_research;
 REVOKE ALL ON FUNCTION newest_text_extractor(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION newest_text_extractor(text) TO gabriel_app, gabriel_agent, gabriel_research;
+-- The vectors of the passages are derived from this private text, so the same three roles read
+-- them. One door writes them, and the worker holds it.
+GRANT SELECT ON document_vector TO gabriel_app, gabriel_agent, gabriel_research;
+REVOKE ALL ON FUNCTION put_document_vectors(text,text,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_document_vectors(text,text,jsonb) TO gabriel_agent;
 -- The dry join of a mapping reads the text set that the mapping job read.
 GRANT EXECUTE ON FUNCTION mapping_text_set(uuid) TO gabriel_agent;
 -- The load finds an entity by the name rule of the record, and the index on name_key serves it.
@@ -162,6 +167,7 @@ REVOKE ALL ON FUNCTION complete_job(uuid,int,int,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION refused_parts_said(int,text)   FROM PUBLIC;
 REVOKE ALL ON FUNCTION start_lead(text)            FROM PUBLIC;
 REVOKE ALL ON FUNCTION record_lead_document(uuid,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION record_nothing_found(uuid,text,text[],text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION lead_jobs()                 FROM PUBLIC;
 REVOKE ALL ON FUNCTION runner_settings()           FROM PUBLIC;
 REVOKE ALL ON FUNCTION set_entity_layout(jsonb)    FROM PUBLIC;
@@ -382,6 +388,10 @@ GRANT EXECUTE ON FUNCTION start_lead(text)         TO gabriel_app, gabriel_resea
 GRANT EXECUTE ON FUNCTION record_lead_document(uuid,text) TO gabriel_agent;
 GRANT EXECUTE ON FUNCTION lead_jobs()              TO gabriel_app, gabriel_research;
 
+-- A SEARCH THAT FOUND NOTHING IS RECORDED BY THE RESEARCH AI OR THE OPERATOR (ADR 0040).
+GRANT EXECUTE ON FUNCTION record_nothing_found(uuid,text,text[],text)
+  TO gabriel_app, gabriel_research;
+
 -- THE QUEUE OF THE REVIEW IS gabriel_app AND gabriel_research. It holds the cited passages, the
 -- reason of each dispute and the reason and the note of each rejection. The operator reads them in
 -- the review page, and the research AI reads them as an AI reviewer. The worker does not, because
@@ -514,6 +524,8 @@ GRANT SELECT ON api.entity, api.entity_alias, api.relation, api.proposal, api.do
   TO gabriel_app, gabriel_agent, gabriel_research;
 GRANT EXECUTE ON FUNCTION api.neighbourhood(uuid,int)
   TO gabriel_app, gabriel_agent, gabriel_research;
+-- The records of a search that found nothing (ADR 0040).
+GRANT SELECT ON api.search_record TO gabriel_app, gabriel_research;
 
 -- An api view is auto-updatable and runs with the rights of ITS OWNER. Measured: a role holding
 -- nothing on public.entities inserted a row through an ordinary api view. A probe built on a

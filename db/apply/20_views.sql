@@ -21,6 +21,7 @@
 SET ROLE gabriel_owner;
 
 -- ------------------------------------------------------------------------------------------
+DROP VIEW IF EXISTS api.search_record;
 DROP VIEW IF EXISTS api.observation;
 DROP VIEW IF EXISTS api.area_code;
 DROP VIEW IF EXISTS api.entity_alias;
@@ -806,5 +807,15 @@ COMMENT ON VIEW api.observation IS
   'its page and the span of its row. Only the newest edition of a table gives a figure for each '
   'key. A figure is not an entity: the operator promoted the mapping of its table once. The '
   'public read shows a figure only when its licence is open.';
+
+
+-- ADR 0040: a search of the held documents that found nothing. A private read: the public read
+-- role holds no grant on it.
+CREATE VIEW api.search_record AS
+  SELECT id, entity_id, item, documents, note, author, created_at FROM public.search_record;
+COMMENT ON VIEW api.search_record IS
+  'One search of the held documents that found nothing for one item (operator, parent or '
+  'downstream) of one entity: the documents that were read, the role that searched and the day. '
+  'It is no fact of the graph. entity_id can name an entity that a merge absorbed since.';
 
 RESET ROLE;
