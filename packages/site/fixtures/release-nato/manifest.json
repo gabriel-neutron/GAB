@@ -220,6 +220,11 @@
       "sha256": "69dceef0003eca0a0afc2b2d3c63858e2bc2905a08d60625c599dc13cebcfd69"
     },
     {
+      "path": "event-images.csv",
+      "bytes": 1809,
+      "sha256": "763349e0b857820e7f08176e37feedd5fa21f0bc149e93164e0d2abd7975187f"
+    },
+    {
       "path": "credits.md",
       "bytes": 2453,
       "sha256": "77b4ab1c3f40a8d18cd41a58b8ef7a1724406d2e05907fbe5efd8cb99619e7c3"
@@ -244,5 +249,6 @@
       "bytes": 4200,
       "sha256": "85eba9a873ee2c39fa8a9bcf5a83996e096d5fcbc79ea747c28d547f46d6944c"
     }
-  ]
+  ],
+  "images": []
 }

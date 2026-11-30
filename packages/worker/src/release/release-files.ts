@@ -11,6 +11,7 @@ import { criticalNodes } from './critical-nodes.ts';
 import type { SheetRow } from './critical-nodes-sheet.ts';
 import { csvExport, type ReleaseFile } from './csv-export.ts';
 import { releaseDisclaimer } from './disclaimer.ts';
+import { eventImagesExport, type ReleaseImage } from './event-images.ts';
 import { geojsonExport } from './geojson-export.ts';
 import { geolocationCoverageOf } from './geolocation-coverage.ts';
 import { jsonldExport } from './jsonld-export.ts';
@@ -34,13 +35,15 @@ const FILE_MANIFEST = 'manifest.json';
  * identifiers from the file manifest. The file manifest also gives the number of merge candidates
  * across a Latin and a Cyrillic spelling that wait, that the operator confirmed and refused. The
  * rows of the volume table that the volumes table rejects, and the rows whose asset label names
- * more than one entity, come back beside the files. */
+ * more than one entity, come back beside the files. The file manifest lists the `images` of the
+ * strikes apart from the files, with the size and the checksum of each. */
 export const releaseFiles = (
   record: ReleaseRecord,
   manifest: ReleaseManifest,
   sheet: readonly SheetRow[] | null,
   previous: PreviousRelease | null,
   volumes: VolumeTable | null,
+  images: readonly ReleaseImage[] = [],
 ): {
   readonly files: readonly ReleaseFile[];
   readonly volumeRejections: readonly VolumeRejection[];
@@ -60,6 +63,7 @@ export const releaseFiles = (
     assetLinks(record, preamble),
     volumeTable.file,
     observationExport(record, preamble),
+    eventImagesExport(record, preamble),
     releaseCredits(heading, claimProviders(record)),
     releaseNotes(
       heading,
@@ -73,14 +77,12 @@ export const releaseFiles = (
   const changelog = releaseChangelog(previous, exports, heading);
   const files = [...exports, changelog.file];
 
-  const listed = files.map((file) => {
-    const bytes = Buffer.from(file.text, 'utf8');
-    return {
-      path: file.path,
-      bytes: bytes.length,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    };
+  const listedOf = (path: string, bytes: Uint8Array) => ({
+    path,
+    bytes: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
   });
+  const listed = files.map((file) => listedOf(file.path, Buffer.from(file.text, 'utf8')));
   const fileManifest = {
     dataset: 'GAB',
     version: manifest.version,
@@ -100,6 +102,7 @@ export const releaseFiles = (
     geolocationCoverage,
     undatedDesignations: undatedDesignations(record),
     files: listed,
+    images: images.map((one) => listedOf(one.path, one.bytes)),
   };
   return {
     files: [...files, { path: FILE_MANIFEST, text: `${JSON.stringify(fileManifest, null, 2)}\n` }],

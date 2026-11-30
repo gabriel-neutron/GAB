@@ -16,16 +16,19 @@ const TYPES: Readonly<Record<string, string>> = {
   '.csv': 'text/csv; charset=utf-8',
   '.geojson': 'application/geo+json',
   '.md': 'text/markdown; charset=utf-8',
+  '.jpg': 'image/jpeg',
 };
 
 const typeOf = (name: string): string =>
   TYPES[name.slice(name.lastIndexOf('.'))] ?? 'application/octet-stream';
 
+// A list can name a file below the folder, as an image of a strike under `images/`.
 const filesOf = (folder: string, only?: readonly string[]): readonly string[] =>
-  readdirSync(folder, { withFileTypes: true })
-    .filter((one) => one.isFile() && !one.name.startsWith('.'))
-    .map((one) => one.name)
-    .filter((name) => only === undefined || only.includes(name));
+  only === undefined
+    ? readdirSync(folder, { withFileTypes: true })
+        .filter((one) => one.isFile() && !one.name.startsWith('.'))
+        .map((one) => one.name)
+    : only.filter((name) => existsSync(join(folder, name)));
 
 /** The files that the build copies beside the application, each one a copy byte for byte. */
 export const releaseAssets = (

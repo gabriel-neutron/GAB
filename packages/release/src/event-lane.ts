@@ -1,5 +1,6 @@
 import { CLAIMED_ATTACK, EVENT_DAYS, EVENT_KIND, EVENT_PRECISION } from '@gab/proposal/event-keys';
 
+import type { EventImages } from './event-images.ts';
 import type { SiteClaim, SitePassage, SiteRelease, SiteSource } from './site-release.ts';
 import { elementsOf } from './value-elements.ts';
 
@@ -25,6 +26,9 @@ export interface SiteEvent {
   /** The documents that assert the event. */
   readonly documents: readonly SiteSource[];
   readonly denials: readonly Denial[];
+  /** The Sentinel-2 images before and after the claimed day. Absent when the release links no
+   * image to the event, as in a release written before the images. */
+  readonly images?: EventImages;
 }
 
 const DENIES = 'denies';
@@ -56,7 +60,9 @@ const eventOf = (release: SiteRelease, id: string): SiteEvent => {
       for (const passage of source.passages)
         if (passage.modality === DENIES) denials.push({ claim, source, passage });
     }
+  const images = release.imagesOfEvent.get(id);
   return {
+    ...(images === undefined ? {} : { images }),
     id,
     kind: valueOf(attributes, EVENT_KIND)?.value ?? null,
     days: day === undefined ? [] : elementsOf(day.value),

@@ -103,6 +103,50 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
       [NIGHT, '2026-05-14', '2026-05-15'],
     ]);
     expect(strikes[0]).toMatchObject({ latitude: 44.86, longitude: 38.65 });
+
+    // The worker links the strike to its two sides through the door, and a second run replaces
+    // the row of a side.
+    const put = (side: string, document: string | null, tried: string | null) =>
+      client.query('SELECT public.put_event_image($1, $2, $3, $4, $5, $6, $7, $8)', [
+        STRIKE,
+        side,
+        document,
+        document === null ? null : 'S2_scene',
+        document === null ? null : '2026-05-13',
+        document === null ? null : 0.05,
+        document === null ? null : 'Contains modified Copernicus Sentinel data 2026',
+        tried,
+      ]);
+    await put('before', sources[0] ?? null, null);
+    await put('after', null, 'no clear image after (window 2026-05-16 to 2026-05-30): first');
+    await put('after', null, 'no clear image after (window 2026-05-16 to 2026-05-30): second');
+    const { rows: links } = await client.query<{ side: string; document: boolean; tried: string }>(
+      `SELECT side, document_id IS NOT NULL AS document, right(tried, 6) AS tried
+         FROM public.event_image WHERE event_id = $1 ORDER BY side`,
+      [STRIKE],
+    );
+    expect(links).toEqual([
+      { side: 'after', document: false, tried: 'second' },
+      { side: 'before', document: true, tried: null },
+    ]);
+    await client.query('SAVEPOINT refused');
+    await expect(put('before', sources[0] ?? null, 'both')).rejects.toThrow(/not both/u);
+    await client.query('ROLLBACK TO SAVEPOINT refused');
+    await expect(
+      client.query('SELECT public.put_event_image($1, $2, NULL, NULL, NULL, NULL, NULL, $3)', [
+        SITE,
+        'before',
+        'tried',
+      ]),
+    ).rejects.toThrow(/not an event/u);
+    await client.query('ROLLBACK TO SAVEPOINT refused');
+    await expect(
+      client.query('INSERT INTO public.event_image (event_id, side, tried) VALUES ($1, $2, $3)', [
+        STRIKE,
+        'other',
+        'x',
+      ]),
+    ).rejects.toThrow(/permission denied/u);
   } finally {
     await client.query('ROLLBACK');
     client.release();

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import type { Queryable } from '../queryable.ts';
 import { CriticalNodesSheetFault, readCriticalNodesSheet } from './critical-nodes-sheet.ts';
+import { readEventImages } from './event-images.ts';
 import { PreviousReleaseFault, readPreviousRelease } from './previous-release.ts';
 import { releaseFiles } from './release-files.ts';
 import type { ReleaseManifest } from './release-manifest.ts';
@@ -71,13 +72,17 @@ const readVolumes = async (path: string | null): Promise<VolumeTable | null> => 
  * the same date is never overwritten. `finish` gets the hidden folder with each file, before the
  * folder takes its name: when it fails, no release folder is left. A sheet of the candidate nodes that is refused, a
  * volume table that cannot be read, or a previous release that is refused or not earlier, stops
- * the release before it writes a file. */
+ * the release before it writes a file. `readImage` gives the bytes of one object of the raw store:
+ * the release copies the image of each strike to the folder, and an image that does not match its
+ * hash, or images above the cap, stop the release before it writes a file. */
 export const writeRelease = async (
   db: Queryable,
   manifest: ReleaseManifest,
   root: string,
   previousFolder: string | null = null,
   finish: ((folder: string) => Promise<void>) | null = null,
+  readImage: (key: string) => Promise<Uint8Array> = () =>
+    Promise.reject(new Error('this release has no raw store to read an image')),
 ): Promise<WrittenRelease> => {
   const folder = join(root, `gab-release-${manifest.date}`);
   if (await exists(folder))
@@ -96,12 +101,14 @@ export const writeRelease = async (
     natoPair: manifest.showNatoPair,
     cited: new Set(volumes?.rows.map((one) => one.document)),
   });
+  const images = await readEventImages(record, readImage);
   const { files, volumeRejections, volumesUnjoined } = releaseFiles(
     record,
     manifest,
     sheet,
     previous,
     volumes,
+    images,
   );
 
   // The files go to a hidden folder first, so a run that stops leaves no half release under the
@@ -110,6 +117,8 @@ export const writeRelease = async (
   const partial = await mkdtemp(join(root, '.gab-release-'));
   try {
     for (const file of files) await writeFile(join(partial, file.path), file.text);
+    if (images.length > 0) await mkdir(join(partial, 'images'));
+    for (const image of images) await writeFile(join(partial, image.path), image.bytes);
     if (finish !== null) await finish(partial);
     await rename(partial, folder);
   } catch (fault) {

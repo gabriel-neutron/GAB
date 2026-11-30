@@ -8,13 +8,17 @@ import { expect, test } from 'vitest';
 
 import { pairStrikes, strikesOf } from './sentinel2-pairs.ts';
 
-const sessionOf = (rows: readonly unknown[]): Session => {
+const sessionOf = (rows: readonly unknown[], links: unknown[][] = []): Session => {
   const inner = hashDatabase();
   return {
-    query: (statement, values) =>
-      statement.includes('occurred_at')
-        ? Promise.resolve({ rows })
-        : inner.query(statement, values),
+    query: (statement, values) => {
+      if (statement.includes('occurred_at')) return Promise.resolve({ rows });
+      if (statement.includes('put_event_image')) {
+        links.push([...values]);
+        return Promise.resolve({ rows: [] });
+      }
+      return inner.query(statement, values);
+    },
   };
 };
 
@@ -68,14 +72,28 @@ test('the run counts the strikes with a pair, one image and none, and lists the 
       return bytes(Buffer.from([0xff, 0xd8, 0xff, 0xe0]));
     },
   );
+  const links: unknown[][] = [];
   const report = await pairStrikes(
-    sessionOf([]),
+    sessionOf([], links),
     { web, store: memoryStore(), now: () => new Date('2026-10-27T10:00:00Z') },
     [{ ref: 'one', day: '2026-05-15', until: '2026-05-15', ...point }],
   );
   expect(report).toMatchObject({ pair: 0, one: 1, none: 0, error: 0 });
-  expect(report.lines).toEqual([
-    'one: no clear image after (window 2026-05-16 to 2026-05-30): tried 2026-05-18 (90 percent cloud)',
+  const miss =
+    'no clear image after (window 2026-05-16 to 2026-05-30): tried 2026-05-18 (90 percent cloud)';
+  expect(report.lines).toEqual([`one: ${miss}`]);
+  expect(links).toEqual([
+    [
+      'one',
+      'before',
+      expect.stringMatching(/^doc_/u),
+      'S2_before',
+      '2026-05-13',
+      0,
+      'Contains modified Copernicus Sentinel data 2026',
+      null,
+    ],
+    ['one', 'after', null, null, null, null, null, miss],
   ]);
 });
 
@@ -85,12 +103,33 @@ test('a refused client stops the run with a sentence that holds no secret', asyn
     { cdseClientId: 'id', cdseClientSecret: 'the-secret' },
     () => bytes('{}', 401),
   );
+  const links: unknown[][] = [];
   const report = await pairStrikes(
-    sessionOf([]),
+    sessionOf([], links),
     { web, store: memoryStore(), now: () => new Date('2026-10-27T10:00:00Z') },
     [{ ref: 'one', day: '2026-05-15', until: '2026-05-15', ...point }],
   );
+  expect(links).toEqual([]);
   expect(report.stopped).toContain('401');
   expect(report.stopped).not.toContain('the-secret');
   expect(report.pair + report.one + report.none + report.error).toBe(0);
+});
+
+test('a strike with an error links no image, so the rows of a run before stay', async () => {
+  const web = stubWeb(
+    () => text('', 404),
+    { cdseClientId: 'id', cdseClientSecret: 'secret' },
+    (asked) =>
+      asked.url.pathname.endsWith('/token')
+        ? bytes(JSON.stringify({ access_token: 't', expires_in: 600 }))
+        : bytes('{}', 500),
+  );
+  const links: unknown[][] = [];
+  const report = await pairStrikes(
+    sessionOf([], links),
+    { web, store: memoryStore(), now: () => new Date('2026-10-27T10:00:00Z') },
+    [{ ref: 'one', day: '2026-05-15', until: '2026-05-15', ...point }],
+  );
+  expect(report).toMatchObject({ pair: 0, one: 0, none: 0, error: 1 });
+  expect(links).toEqual([]);
 });

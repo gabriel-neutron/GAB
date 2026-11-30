@@ -4,7 +4,8 @@ import type { Reach, Session } from '@gab/tools/tool';
 import { z } from 'zod';
 
 // The accepted strikes of the record that have a day and a site point, and the run of the tool
-// sentinel2_pairs over them. The tool stores the images. This code reads the strikes and counts.
+// sentinel2_pairs over them. The tool stores the images. This code reads the strikes, links each
+// strike to its images and counts.
 
 // Origin of the number: decided, not calibrated. One call to the tool makes at most 100 strikes,
 // and a batch of 5 keeps a stop (a limit of the service) from losing the counts of many strikes.
@@ -74,6 +75,36 @@ export const strikesOf = async (session: Session): Promise<Strikes> => {
   return { strikes, skipped };
 };
 
+type Made = Awaited<ReturnType<typeof sentinel2Pairs.run>>;
+
+const PUT = 'SELECT public.put_event_image($1, $2, $3, $4, $5, $6, $7, $8)';
+
+/** Writes the two sides of one strike: the stored image, or the note of the miss. A strike with
+ * an error writes nothing, so a fault keeps the rows of a run before. */
+const linkSides = async (session: Session, result: Made['results'][number]): Promise<void> => {
+  if (result.outcome === 'error') return;
+  // The tool gives one note for each side with no image, the side before first.
+  const misses = [...result.notes];
+  for (const [name, side] of [
+    ['before', result.before],
+    ['after', result.after],
+  ] as const) {
+    const image = side?.image ?? null;
+    const tried = image === null ? (misses.shift() ?? null) : null;
+    if (image === null && tried === null) continue;
+    await session.query(PUT, [
+      result.ref,
+      name,
+      image?.document ?? null,
+      image?.scene ?? null,
+      image?.date ?? null,
+      image?.cloud ?? null,
+      image?.attribution ?? null,
+      tried,
+    ]);
+  }
+};
+
 export interface PairsReport {
   pair: number;
   one: number;
@@ -85,7 +116,7 @@ export interface PairsReport {
   stopped?: string;
 }
 
-/** Runs the tool over the strikes in batches. A refusal of the access stops the run and keeps the
+/** Runs the tool over the strikes in batches, and links each strike to its two sides. A refusal of the access stops the run and keeps the
  * counts of the batches that finished. */
 export const pairStrikes = async (
   session: Session,
@@ -115,6 +146,7 @@ export const pairStrikes = async (
       report.one += made.one;
       report.none += made.none;
       report.error += made.error;
+      for (const result of made.results) await linkSides(session, result);
       for (const result of made.results)
         if (result.outcome !== 'pair')
           report.lines.push(`${result.ref}: ${result.error ?? result.notes.join('; ')}`);

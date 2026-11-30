@@ -16,6 +16,7 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { IMAGE_PATH } from '@gab/release/event-images';
 import type { Plugin } from 'vite';
 import { z } from 'zod';
 
@@ -61,16 +62,14 @@ export const fetchDataRelease = async (
 
 const sha256Of = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
 
+const checksum = z.string().regex(/^[0-9a-f]{64}$/u);
 const manifestFiles = z.object({
-  files: z.array(
-    z.object({
-      path: z.string().regex(/^[\w-][\w.-]*$/u),
-      sha256: z.string().regex(/^[0-9a-f]{64}$/u),
-    }),
-  ),
+  files: z.array(z.object({ path: z.string().regex(/^[\w-][\w.-]*$/u), sha256: checksum })),
+  // A release before the images of the strikes has no member.
+  images: z.array(z.object({ path: z.string().regex(IMAGE_PATH), sha256: checksum })).default([]),
 });
 
-/** The files that manifest.json of the folder lists, and manifest.json. Only these are published: a
+/** The files and the images that manifest.json of the folder lists, and manifest.json. Only these are published: a
  * file beside them that the release writer did not write never reaches the site. Throws when the
  * manifest is absent. With `verify`, it also throws when a listed file is absent or has another
  * checksum. */
@@ -78,7 +77,8 @@ export const listedFiles = (folder: string, verify = true): readonly string[] =>
   const at = join(folder, 'manifest.json');
   if (!existsSync(at))
     throw new Error(`The release folder ${folder} has no manifest.json at its top.`);
-  const { files } = manifestFiles.parse(JSON.parse(readFileSync(at, 'utf8')));
+  const listed = manifestFiles.parse(JSON.parse(readFileSync(at, 'utf8')));
+  const files = [...listed.files, ...listed.images];
   for (const { path, sha256 } of verify ? files : []) {
     const file = join(folder, path);
     if (!existsSync(file) || sha256Of(readFileSync(file)) !== sha256)
