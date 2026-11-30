@@ -2073,8 +2073,8 @@ export const ui = {
     mark: 'src',
     documents: 'Documents of the record',
     retrieved: 'retrieved',
-    // The name of the marker that opens the credit of an image.
-    image: 'Image',
+    // The word that opens the credit of an image.
+    credit: 'Credit',
   },
   index: {
     title: 'Entities named in the report',
@@ -2168,11 +2168,9 @@ export const openingUi = {
     read: 'Scroll down to read',
     pdf: 'Download the report',
     // The three ways into the record, with equal weight.
-    doors: {
-      map: { title: 'Map', hint: 'The oil chain, from the field to the port of exit' },
-      graph: { title: 'Graph', hint: 'The companies, vessels and acts, and their links' },
-      data: { title: 'Data', hint: 'Every entity and relation, each with its sources' },
-    },
+    map: 'Map',
+    graph: 'Graph',
+    data: 'Data',
   },
   summary: {
     // The plate of the summary head on a wide screen: an old chart of the Black Sea, in two tones.

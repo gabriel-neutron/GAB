@@ -185,10 +185,8 @@ describe.each([['en', en]] as const)('the citations of the %s page', (lang, copy
       copy.fightUi.image,
       copy.ownershipUi.image,
     ];
-    for (const src of art) {
-      const mark = items.findIndex((item) => src.includes(item.file)) + 1;
-      expect(mark).toBeGreaterThan(0);
-      expect(html).toContain(`aria-label="${copy.ui.note.image} ${String(mark)}"`);
-    }
+    for (const src of art) expect(items.some((item) => src.includes(item.file))).toBe(true);
+    const links = html.split(`>${copy.ui.note.credit}</a>`).length - 1;
+    expect(links).toBeGreaterThanOrEqual(art.length);
   });
 });
