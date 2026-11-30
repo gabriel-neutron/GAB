@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { ImageCredit } from '../note-ref';
 import { ScrambleText } from '../scramble-text';
-import { useContent } from '../use-content';
 import { AsciiImage } from './ascii-image';
 import { layout } from './layout';
 
@@ -31,7 +30,6 @@ interface ChapterBreakProps {
  * an optional decorative ASCII background with its credit marker. Put it first in the part
  * section. The head sits at the foot of the break, with or without art. */
 export function ChapterBreak({ number, title, image, credit, children }: ChapterBreakProps) {
-  const { ui } = useContent();
   const art = credit ?? image;
   return (
     <div
@@ -66,7 +64,6 @@ export function ChapterBreak({ number, title, image, credit, children }: Chapter
         </div>
         {art === undefined ? null : (
           <p className="mt-4 w-fit font-mono text-report-label uppercase text-label">
-            <span aria-hidden="true">{ui.note.image}</span>
             <ImageCredit src={art} />
           </p>
         )}

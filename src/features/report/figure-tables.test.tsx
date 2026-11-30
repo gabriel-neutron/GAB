@@ -185,10 +185,18 @@ describe.each([['en', en]] as const)('the citations of the %s page', (lang, copy
       copy.fightUi.image,
       copy.ownershipUi.image,
     ];
+    // React escapes the text of a page, so the credit is escaped the same way before the match.
+    const escaped = (text: string): string =>
+      text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#x27;');
     for (const src of art) {
-      const mark = items.findIndex((item) => src.includes(item.file)) + 1;
-      expect(mark).toBeGreaterThan(0);
-      expect(html).toContain(`aria-label="${copy.ui.note.image} ${String(mark)}"`);
+      const item = items.find((one) => src.includes(one.file));
+      expect(item).toBeDefined();
+      expect(html).toContain(`: ${escaped(item?.credit ?? '')}</span>`);
     }
   });
 });
