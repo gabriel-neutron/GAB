@@ -2,6 +2,10 @@
 # turn starts its own Ollama, so a hung one does not last. A second start goes on where the first
 # one ended.
 
+# A second start would stop the Ollama of the first one.
+$only = New-Object System.Threading.Mutex($false, 'gab-index-night')
+if (-not $only.WaitOne(0)) { Write-Host 'The night run already runs.'; exit 1 }
+
 Set-Location (Split-Path $PSScriptRoot)
 $log = Join-Path $env:TEMP 'gab-index.log'
 $ollama = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'

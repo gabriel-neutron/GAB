@@ -12,6 +12,8 @@ import type { Embed } from '@gab/tools/passage-index';
 const BATCH = 8;
 const HOT_CELSIUS = 75;
 const LOW_BYTES = 600e6;
+// After the first batch the model is in memory, so less free memory is normal.
+const LOADED_LOW_BYTES = 200e6;
 const WAIT_MS = 30_000;
 // A wait this long ends the run, so the script that started it can start again.
 const MAX_WAITS = 40;
@@ -42,15 +44,15 @@ const thisMachine: Machine = {
 };
 
 /** The same vectors as `embed` gives, at about half of the load. */
-export const gentleEmbed =
-  (embed: Embed, machine: Machine = thisMachine): Embed =>
-  async (texts) => {
+export const gentleEmbed = (embed: Embed, machine: Machine = thisMachine): Embed => {
+  let floor = LOW_BYTES;
+  return async (texts) => {
     const vectors: number[][] = [];
     for (let at = 0; at < texts.length; at += BATCH) {
       for (let waits = 0; ; waits += 1) {
         const celsius = await machine.celsius();
         const free = machine.freeBytes();
-        if (celsius < HOT_CELSIUS && free >= LOW_BYTES) break;
+        if (celsius < HOT_CELSIUS && free >= floor) break;
         if (waits === MAX_WAITS)
           throw new Error('the PC stayed too hot or too full for a load of the model');
         console.log(`waits: GPU at ${celsius} °C, ${Math.round(free / 1e6)} MB of memory free`);
@@ -58,7 +60,9 @@ export const gentleEmbed =
       }
       const started = machine.now();
       vectors.push(...(await embed(texts.slice(at, at + BATCH))));
+      floor = LOADED_LOW_BYTES;
       await machine.sleep(machine.now() - started);
     }
     return vectors;
   };
+};

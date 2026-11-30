@@ -67,7 +67,8 @@ empty index and a new build.
 
 The night run writes `gab-index.log` in the temporary folder. It stops each Ollama that runs and
 starts its own, and it keeps the PC awake. Keep the lid open and the power plugged in, run
-no worker at the same time. A second start goes on where the first one ended.
+no worker at the same time. It needs `nvidia-smi`: with no reading of the GPU temperature it sends
+no text. A start after a stop goes on where the first one ended.
 
 ## Every day
 
