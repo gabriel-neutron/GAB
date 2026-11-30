@@ -37,9 +37,13 @@ export const Route = createFileRoute('/map')({
     };
   },
 
-  // The adapter reads the chain mode and the projection from the workspace at the mount.
-  beforeLoad: ({ search }) => {
-    if (search.chain === true) patchMapWorkspace({ chain: true, globe: true });
+  // The adapter reads the chain mode and the projection from the workspace at the mount. The link
+  // of the report writes `chain=1`, and the router writes it back as `chain=true`. So only the
+  // entry from the report drops a camera from an earlier visit, and a reload keeps the camera.
+  beforeLoad: ({ search, location }) => {
+    if (search.chain !== true) return;
+    const fromReport = new URLSearchParams(location.searchStr).get('chain') === '1';
+    patchMapWorkspace({ chain: true, globe: true, ...(fromReport ? { camera: null } : {}) });
   },
 
   // An empty key never reaches the address bar. **The adapter reads the address itself**, and an

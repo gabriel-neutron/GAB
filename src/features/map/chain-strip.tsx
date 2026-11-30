@@ -22,7 +22,7 @@ interface ChainStripProps {
 // It floats over a canvas, so `pointer-events-auto` takes the pointer back from it. A state change
 // stays under the 120 ms ceiling.
 const CONTROL = cn(
-  'pointer-events-auto flex h-6 items-center gap-1.5 border border-input bg-popover px-1.5',
+  'pointer-events-auto flex h-6 shrink-0 items-center gap-1.5 border border-input bg-popover px-1.5 whitespace-nowrap',
   'text-small/4 text-popover-foreground transition-colors duration-100 hover:bg-muted',
   'aria-pressed:bg-foreground aria-pressed:text-background',
   'outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -58,7 +58,8 @@ export function ChainStrip({ steps, state, onAct }: ChainStripProps) {
           {shown?.sentence}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-1">
+      {/* On a phone the controls are one row that scrolls sideways, so the map keeps its room. */}
+      <div className="flex max-w-full gap-1 md:flex-wrap max-md:overflow-x-auto max-md:py-1">
         <button
           type="button"
           className={CONTROL}
@@ -80,7 +81,7 @@ export function ChainStrip({ steps, state, onAct }: ChainStripProps) {
           Globe
         </button>
         {state.chain ? (
-          <ol aria-label="Steps of the chain" className="flex flex-wrap gap-1">
+          <ol aria-label="Steps of the chain" className="flex gap-1 md:flex-wrap">
             {steps.map((one) => (
               <li key={one.key}>
                 <button
