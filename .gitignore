@@ -83,3 +83,6 @@ figures-out/
 .agents/
 skills-lock.json
 node-audit-out/
+
+# The files of a run of pnpm map:completeness
+map-completeness-out/

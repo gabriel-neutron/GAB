@@ -98,6 +98,11 @@ CREATE OR REPLACE TRIGGER reference_dataset_append_only
   BEFORE UPDATE OR DELETE ON reference_dataset
   FOR EACH ROW EXECUTE FUNCTION author_append_only_fn();
 
+-- A record of a search that found nothing is written once (ADR 0040).
+CREATE OR REPLACE TRIGGER search_record_append_only
+  BEFORE UPDATE OR DELETE ON search_record
+  FOR EACH ROW EXECUTE FUNCTION author_append_only_fn();
+
 -- The taker of a job, from the connection and never from a label the caller passed.
 CREATE OR REPLACE TRIGGER jobs_stamp_claimed_by
   BEFORE UPDATE OF claimed_at ON jobs

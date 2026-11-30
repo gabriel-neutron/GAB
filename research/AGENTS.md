@@ -245,6 +245,11 @@ operator to accept" a proposal.
   unit never decides it. It starts a new reviewer subagent, which follows the skill
   `review-unit` and gets only the ids, not the history. Each decision records "decided by an AI
   reviewer" and the reason of the reviewer.
+- **Record a search that finds nothing.** When you read the main source of a civil node and the
+  related documents, and no one states the operator or owner of a map point, the parent of its
+  company, or the downstream installation of a field or a pipeline segment, call
+  `record_nothing_found` with the documents that you read. Name for a parent the company whose
+  parent you searched. No call removes a record, so call it only after the search (ADR 0040).
 - **You can propose linked facts in one batch.** For example: a company, its vessels and the
   relations between them. A relation names an entity of an earlier item by its `ref`.
 
