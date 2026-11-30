@@ -187,7 +187,9 @@ operator to accept" a proposal.
   `read_group`, `read_decided`, `read_leads`.
 - Write: `archive_snapshot`, `fetch_document`, `eu_act`, `ofac_sdn`, `uk_sanctions_list`,
   `firms_detections`, `gfw_port_visits`, `gfw_presence_grid`, `comtrade_data`, `egrul_extract`, `sentinel2_pairs`, `site_image`, `store_saved_file`, `telegram_channel`,
-  `enqueue_extract`, `enqueue_mapping`, `start_lead`, `propose`. Each write runs with no question.
+  `enqueue_extract`, `enqueue_mapping`, `start_lead`, `propose`, `record_nothing_found`. Each write
+  runs with no question, except `record_nothing_found`, which asks the operator in a session of a
+  person.
   `enqueue_extract`, `enqueue_mapping` and `start_lead` spend model credit: call them only when
   the operator asks for it. A worker reads "A run with no person".
 - Decide as an AI reviewer: `promote_unit`, `reject_unit`, `reject_relation`, `join_unit`,

@@ -25,6 +25,8 @@ export interface SearchRecord {
   readonly item: Item;
   /** The day of the search, YYYY-MM-DD. */
   readonly day: string;
+  /** The documents that were read. */
+  readonly documents: readonly string[];
 }
 
 export type Item = 'operator' | 'parent' | 'downstream';
@@ -171,7 +173,10 @@ export const completeness = (input: {
     .map((entity) => {
       const { id } = entity;
       const isParty = PARTIES.has(entity.type);
-      const direct = (operators.get(id) ?? []).filter((one) => one !== id);
+      // Only a party is an operator or an owner, so each end of a chain can take a record.
+      const direct = (operators.get(id) ?? []).filter(
+        (one) => one !== id && PARTIES.has(civil.get(one)?.type ?? ''),
+      );
 
       let operator: State = 'na';
       if (!isParty) {
@@ -211,8 +216,8 @@ export const completeness = (input: {
         todo('asset_kind', id, id);
       }
 
-      const parties = direct.filter((one) => PARTIES.has(civil.get(one)?.type ?? ''));
-      const above = [...chainOf(start)].filter((one) => one !== id && !start.includes(one));
+      // Each node counts one time: the point, its direct operators, and the parents above them.
+      const above = [...chain].filter((one) => one !== id && !direct.includes(one));
       return {
         entity,
         inMain: main.has(id),
@@ -224,7 +229,7 @@ export const completeness = (input: {
         ),
         operators: direct,
         parents: above,
-        fields: { point: fieldsOf(id), companies: sum(parties), parents: sum(above) },
+        fields: { point: fieldsOf(id), companies: sum(direct), parents: sum(above) },
       };
     });
 
