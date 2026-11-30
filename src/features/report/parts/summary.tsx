@@ -132,7 +132,7 @@ const layout = (finding: Finding, partSlug: string): ReactNode => (
  * method and the result under it, then each finding of the list as one value on the same grid. On a phone the opening is one row, so that the first screen
  * shows the start of the text. */
 export function SummaryPart({ part }: { readonly part: ReportPart }) {
-  const { openingUi, parts, ui } = useContent();
+  const { openingUi, parts } = useContent();
   const copy = openingUi.summary;
   const number = String(parts.indexOf(part) + 1).padStart(2, '0');
   // A paragraph in bold only that comes before a list item is the head of a group of findings.
@@ -191,7 +191,6 @@ export function SummaryPart({ part }: { readonly part: ReportPart }) {
             className="block aspect-[16/10] w-full object-cover mix-blend-multiply [image-rendering:pixelated] dark:mix-blend-screen dark:invert"
           />
           <p className="mt-2 w-fit font-mono text-report-label uppercase text-label">
-            <span aria-hidden="true">{ui.note.image}</span>
             <ImageCredit src={copy.art} />
           </p>
         </div>
