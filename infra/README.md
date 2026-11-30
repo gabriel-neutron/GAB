@@ -58,11 +58,15 @@ The search by meaning uses a free model that Ollama runs on this PC. No text lea
 |---|---|
 | Get the model, once | `ollama pull bge-m3` |
 | Build or complete the index | `pnpm worker index-text` |
+| Build it over a night, at a low load | `powershell -File tools/index-night.ps1` |
 | Check the search against known facts | `pnpm passages:sample` |
 
 Ollama must run for a build and for a search. The worker also completes the index while it runs.
 Set `OLLAMA_URL` only when Ollama listens on another address. A change of the model needs an
 empty index and a new build.
+
+The night run writes `gab-index.log` in the temporary folder. It needs a PC that does not sleep,
+and no worker run at the same time. A second start goes on where the first one ended.
 
 ## Every day
 
