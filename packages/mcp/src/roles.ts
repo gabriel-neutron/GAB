@@ -67,7 +67,15 @@ const DECIDE = [
 ] as const satisfies readonly ToolName[];
 
 export const WORKER_ROLES = {
-  proposer: [...READ_RECORD, ...SEARCH, ...STORE, 'enqueue_extract', 'enqueue_mapping', 'propose'],
+  proposer: [
+    ...READ_RECORD,
+    ...SEARCH,
+    ...STORE,
+    'enqueue_extract',
+    'enqueue_mapping',
+    'propose',
+    'record_nothing_found',
+  ],
   reviewer: [...READ_RECORD, ...SEARCH, ...DECIDE],
   // A closer stores nothing: find_line is its line path for a list file, and read_page its live read.
   fact_closer: [...READ_RECORD, ...SEARCH, 'read_page'],

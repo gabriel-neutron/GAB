@@ -188,6 +188,7 @@ test('the tool list, in the order of the surface, with the hint of each tool', a
       "enqueue_extract: write",
       "enqueue_mapping: write",
       "start_lead: write",
+      "record_nothing_found: write",
       "propose: write",
       "promote_unit: write",
       "reject_unit: write",

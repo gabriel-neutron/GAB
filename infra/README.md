@@ -112,6 +112,15 @@ are absolute: the folder of the checkpoint, and the environment file of the rese
 | Add or change the task | `powershell -File tools/ais-collector-task.ps1 -Folder <folder> -EnvFile <file>` |
 | Read the checkpoint of the last 48 hours | `node tools/ais-collector.ts report <folder> 48` |
 
+## The completeness of the map points
+
+A read-only report gives, for each civil map point, what it needs to be complete, the information
+fields around it and the isolated civil groups (ADR 0040).
+
+| You want | Run, in the main checkout |
+|---|---|
+| The report, with its files in `map-completeness-out/` | `pnpm map:completeness` |
+
 ## The setup check
 
 The operator connects once and then does nothing, so a silent missing item would look like a dead
