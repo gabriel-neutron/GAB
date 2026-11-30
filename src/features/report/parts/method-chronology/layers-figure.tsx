@@ -9,7 +9,8 @@ import { useReport } from '../../use-report';
 const LAYER_KEYS = ['Pay', 'Finance', 'Fight'] as const;
 
 // From 1024px, the place of each layer and link in the triangle: Pay on top, Fight and Finance
-// under it. The grid has five columns: an arrow, two card halves, an arrow gap and two card halves.
+// under it. The grid has two equal columns, a 6rem column for the Finance-to-Fight arrow, and two
+// equal columns.
 const PLACES: Readonly<Record<string, string>> = {
   Pay: 'lg:col-start-2 lg:col-span-3 lg:row-start-1',
   Fight: 'lg:col-start-1 lg:col-span-2 lg:row-start-2',
@@ -35,32 +36,27 @@ const FOCUS =
 export function LayersFigure() {
   const { figureTexts, methodUi } = useContent();
   const { layers, arrows, conditions } = figureTexts.fig1;
+  const order = (key: string) => layers.findIndex((layer) => layer.k === key);
   return (
     <div className="grid gap-12 py-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
-      {/* A column on a phone; from 1024px a triangle in the left column. */}
       <ol
         aria-label={methodUi.layers.label}
         className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-y-10"
       >
         {layers.map((layer, index) => (
           <Fragment key={layer.k}>
-            <li
-              className={cn(
-                'min-w-0 border border-border bg-background p-4',
-                PLACES[LAYER_KEYS[index] ?? layer.k],
-              )}
-            >
-              <LayerColumn index={index} layer={layer} />
-            </li>
+            {/* Each link comes just before the layer it points to, so a reader meets the source
+                of a link before the link. */}
             {arrows
-              .filter((arrow) => arrow.from === layer.k)
+              .filter((arrow) => arrow.to === layer.k)
+              .toSorted((a, b) => order(b.from) - order(a.from))
               .map((arrow) => {
                 const key = `${arrow.from}>${arrow.to}`;
                 return (
                   <li
                     key={key}
                     className={cn(
-                      'flex items-center gap-3 py-3 pl-6 lg:flex-col lg:gap-3 lg:p-2',
+                      'flex items-center gap-3 py-3 pr-6 pl-6 lg:flex-col lg:gap-3 lg:p-2',
                       PLACES[key],
                     )}
                   >
@@ -69,6 +65,14 @@ export function LayersFigure() {
                   </li>
                 );
               })}
+            <li
+              className={cn(
+                'min-w-0 border border-border bg-background p-4',
+                PLACES[LAYER_KEYS[index] ?? layer.k],
+              )}
+            >
+              <LayerColumn index={index} layer={layer} />
+            </li>
           </Fragment>
         ))}
       </ol>
