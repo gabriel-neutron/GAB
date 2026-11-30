@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type CSSProperties } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { ArrowDownRight } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { reportGraph, type GraphNode } from '../../report-graph';
@@ -7,9 +7,6 @@ import { useReport } from '../../use-report';
 
 // The layer of the report graph for each layer of the figure, in the same order in all locales.
 const LAYER_KEYS = ['Pay', 'Finance', 'Fight'] as const;
-
-// The width of the arrow columns between the cards in the row.
-const GAP = '7rem';
 
 const FOCUS =
   'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring';
@@ -33,8 +30,7 @@ export function LayersFigure() {
           Fight as a bracket under the row. */}
       <ol
         aria-label={methodUi.layers.label}
-        style={{ '--gap': GAP } as CSSProperties}
-        className="mt-4 grid lg:grid-cols-[minmax(0,1fr)_var(--gap)_minmax(0,1fr)_var(--gap)_minmax(0,1fr)]"
+        className="mt-4 grid [--gap:7rem] lg:grid-cols-[minmax(0,1fr)_var(--gap)_minmax(0,1fr)_var(--gap)_minmax(0,1fr)]"
       >
         {layers.map((layer, index) => {
           const arrow = next(index);
