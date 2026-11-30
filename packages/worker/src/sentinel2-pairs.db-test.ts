@@ -85,7 +85,9 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
       { ...kind('claimed attack'), occurred_on: { v: '2026-05-17', src: sources } },
       false,
     );
+    // The strike has two occurred_at relations to its site, and the query reads it once.
     for (const [event, site] of [
+      [STRIKE, SITE],
       [STRIKE, SITE],
       [NIGHT, SITE],
       [FIRE, SITE],
