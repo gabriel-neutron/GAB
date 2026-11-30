@@ -4,6 +4,7 @@
 import { indexGaps, indexPending } from '@gab/tools/passage-index';
 import { searchPassages } from '@gab/tools/search-passages';
 import { expect, test } from 'vitest';
+import { z } from 'zod';
 
 import { probe, type Ask } from './probe.ts';
 
@@ -86,6 +87,34 @@ test('a newer text set leaves no passage of the older one', () =>
         READABLE,
       ]),
     ).toStrictEqual([{ extractor: 'text-2' }]);
+  }));
+
+test('an entity gives the question, and its cited documents can be left out', () =>
+  rolledBack(async (ask) => {
+    await stored(ask);
+    await indexPending(sessionOf(ask), embed);
+    const [held] = z.array(z.object({ id: z.string(), document: z.string() })).parse(
+      await ask(
+        `SELECT e.id::text AS id, v.document_id::text AS document
+           FROM public.entities e
+           JOIN public.document_vector v ON v.document_id::text = ANY(e.sources::text[])
+          ORDER BY 1, 2 LIMIT 1`,
+      ),
+    );
+    if (held === undefined) throw new Error('the fixture holds no entity with an indexed source');
+    await ask('SET LOCAL SESSION AUTHORIZATION gabriel_research');
+    const found = async (uncitedOnly: boolean): Promise<string[]> =>
+      (
+        await searchPassages.run(
+          sessionOf(ask),
+          { entity: held.id, uncitedOnly, limit: 30 },
+          { embed, now: () => new Date() },
+        )
+      ).passages.map((one) => one.document);
+    expect(await found(false)).toContain(held.document);
+    const uncited = await found(true);
+    expect(uncited).toContain(READABLE);
+    expect(uncited).not.toContain(held.document);
   }));
 
 test('the research role holds no door to the vectors', () =>

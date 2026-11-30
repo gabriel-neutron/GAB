@@ -26,7 +26,8 @@ const record = (table: boolean, pages: readonly string[]) => {
         const held = pages[next - 1];
         return Promise.resolve({ rows: held === undefined ? [] : [{ page: next, text: held }] });
       }
-      return Promise.resolve({ rows: [{ id: 'doc_1', extractor: 'e', table }] });
+      const mime = table ? 'application/vnd.sdmx.data+csv' : 'text/plain';
+      return Promise.resolve({ rows: [{ id: 'doc_1', extractor: 'e', mime }] });
     },
   };
   return { session, put };
@@ -48,7 +49,34 @@ test('a model that fails writes nothing and names the document', async () => {
   const held = record(false, ['text']);
   const run = await indexPending(held.session, () => Promise.reject(new Error('down')));
   expect(held.put).toStrictEqual([]);
-  expect(run).toStrictEqual({ indexed: 0, passages: 0, failed: [{ id: 'doc_1', reason: 'down' }] });
+  expect(run).toStrictEqual({
+    indexed: 0,
+    passages: 0,
+    failed: [{ id: 'doc_1', reason: 'down' }],
+    left: 0,
+  });
+});
+
+test('the fault of one document does not stop the next one, and a dead service does', async () => {
+  const ids = ['doc_1', 'doc_2', 'doc_3'];
+  const session: Session = {
+    query: (text, values) => {
+      if (text.includes('put_document_vectors')) return Promise.resolve({ rows: [] });
+      if (text.includes('page > $3'))
+        return Promise.resolve({
+          rows: values[2] === 0 ? [{ page: 1, text: String(values[0]) }] : [],
+        });
+      return Promise.resolve({
+        rows: ids.map((id) => ({ id, extractor: 'e', mime: 'text/plain' })),
+      });
+    },
+  };
+  const one = await indexPending(session, (texts) =>
+    texts[0] === 'doc_1' ? Promise.reject(new Error('bad text')) : embed(texts),
+  );
+  expect(one).toMatchObject({ indexed: 2, left: 0 });
+  const none = await indexPending(session, () => Promise.reject(new Error('down')));
+  expect(none).toMatchObject({ indexed: 0, left: 2 });
 });
 
 test('a vector is short text', () => {

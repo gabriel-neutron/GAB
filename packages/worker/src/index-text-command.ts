@@ -29,6 +29,7 @@ export const indexTextCommand: SubCommand = async (args) => {
     for (const id of gaps.capped) console.log(`  ${id}`);
     console.log(`failed: ${run.failed.length} documents`);
     for (const one of run.failed) console.log(`  ${one.id}: ${one.reason}`);
+    if (run.left > 0) console.log(`not tried, the model service is down: ${run.left} documents`);
     return run.failed.length === 0 ? 0 : 1;
   } finally {
     await client.end();

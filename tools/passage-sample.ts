@@ -11,7 +11,7 @@ import { chosenDatabase } from './test-database.ts';
 
 const SIZE = 50;
 const TOP = 10;
-// Origin of the number: the panel of issue #1533 set it before the first run.
+// Origin of the number: decided before the first run, not calibrated.
 const BAR = 0.7;
 
 // The question of a fact comes from names and values of the record, never from the cited words,
@@ -41,7 +41,7 @@ const SAMPLE = `WITH fact AS (
     JOIN public.documents d ON d.id = c.doc_id
    WHERE f.name IS NOT NULL
    GROUP BY f.id, f.name, f.sentence
-   ORDER BY md5(f.id::text || 'issue-1533')
+   ORDER BY md5(f.id::text || 'passage-sample')
    LIMIT $1::int`;
 
 const fact = z.object({

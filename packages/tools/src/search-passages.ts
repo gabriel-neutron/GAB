@@ -42,10 +42,16 @@ export const NEAREST = `WITH best AS (
     JOIN api.document d ON d.id = top.document_id
    ORDER BY top.distance, top.document_id`;
 
-// The length in bytes reads no text. A page of blanks alone counts too, which is rare.
-const ABSENT = `SELECT count(DISTINCT t.document_id)::int AS n FROM public.document_text t
-   WHERE octet_length(t.text) > 0
-     AND NOT EXISTS (SELECT 1 FROM public.document_vector v WHERE v.document_id = t.document_id)`;
+// A document whose newest text set the index does not hold. The length in bytes reads no text. A
+// page of blanks alone counts too, which is rare.
+const ABSENT = `SELECT count(*)::int AS n
+    FROM public.documents d
+   CROSS JOIN LATERAL (SELECT public.newest_text_extractor(d.id::text) AS extractor) e
+   WHERE EXISTS (SELECT 1 FROM public.document_text t
+                  WHERE t.document_id = d.id AND t.extractor = e.extractor
+                    AND octet_length(t.text) > 0)
+     AND NOT EXISTS (SELECT 1 FROM public.document_vector v
+                      WHERE v.document_id = d.id AND v.extractor = e.extractor)`;
 
 const node = z.strictObject({ label: z.string(), words: z.string(), cited: z.array(z.string()) });
 
@@ -69,7 +75,7 @@ export const searchPassages = defineTool({
     'nearest first. A result is a lead only and no proof: a similar text or an equal name does ' +
     'not prove an identity or a link. Read the page with document_text, from "page" and ' +
     '"fromCharacter", and cite it through propose. The index holds only the head of a large CSV ' +
-    'table: find_line finds an exact name or identifier in one document. "notIndexed" counts ' +
+    'or TSV table: find_line finds an exact name or identifier in one document. "notIndexed" counts ' +
     'the documents with a text that the index does not hold yet. It changes nothing.',
   input: z
     .strictObject({

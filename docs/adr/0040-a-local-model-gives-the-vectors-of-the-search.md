@@ -16,7 +16,7 @@ command builds them again, and the worker adds each new text. A search reads eac
 vector index.
 
 **The index holds each document with a readable text.** It holds only the head of a large table in
-CSV form, because rows of numbers have little meaning and are most of the text. The command lists
+CSV or TSV form, because rows of numbers have little meaning and are most of the text. The command lists
 these tables, and the documents with no readable text.
 
 **A result is a lead.** The search writes nothing in the record, and a fact still needs a cited
