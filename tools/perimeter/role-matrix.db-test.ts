@@ -90,6 +90,7 @@ test('the role matrix of the doors', async () => {
       "public.propose_mapping": "agent",
       "public.put_document": "app",
       "public.put_document_text": "agent app research",
+      "public.put_document_vectors": "agent",
       "public.put_fetched_document": "agent research",
       "public.put_load_report": "agent",
       "public.put_observations": "agent",

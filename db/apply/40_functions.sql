@@ -7324,6 +7324,27 @@ BEGIN
   RETURN v_count;
 END $$;
 
+-- THE VECTORS OF THE PASSAGES OF A DOCUMENT (migration 0106). The door replaces all the rows of
+-- one document, so a newer text set leaves no vector of an older one. The lock makes two runs of
+-- the index command on one document follow each other. The foreign key refuses a page that the
+-- text set does not hold.
+CREATE OR REPLACE FUNCTION put_document_vectors(p_document text, p_extractor text, p_chunks jsonb)
+RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_count int;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  DELETE FROM public.document_vector WHERE document_id = p_document::doc_id;
+  INSERT INTO public.document_vector (document_id, extractor, page, start, embedding)
+  SELECT p_document::doc_id, p_extractor, (e.c->>'page')::int, (e.c->>'start')::int,
+         (e.c->>'embedding')::halfvec
+    FROM jsonb_array_elements(p_chunks) AS e(c);
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END $$;
+
 -- PU1, THE ADDRESS OF A KNOWN UPLOAD. The same bytes are stored once, so a second upload of a file
 -- reaches the row of the first one. An older upload can have no address, and the address makes
 -- it a public document. This door gives the address to such a row, and it never changes an
