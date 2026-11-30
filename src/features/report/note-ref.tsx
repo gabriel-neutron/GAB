@@ -150,17 +150,25 @@ export function NoteRef({ partSlug, id, compact = false }: NoteRefProps) {
   );
 }
 
-/** The credit of one image of the page, with the note marker: the number of the image on the notes
- * page. An image with no credit shows no marker. */
+/** The credit of one image of the page, behind the word "Credit". An image with no credit shows no
+ * link. */
 export function ImageCredit({ src }: { readonly src: string }) {
   const { ui } = useContent();
   const { items } = ui.bibliography.images;
-  const index = items.findIndex((item) => src.includes(item.file));
-  const item = items[index];
+  const item = items.find((one) => src.includes(one.file));
   if (item === undefined) return null;
-  const mark = String(index + 1);
   return (
-    <Marker name={`${ui.note.image} ${mark}`} mark={mark}>
+    <Marker
+      name={ui.note.credit}
+      inline={
+        <>
+          {ui.note.credit}
+          {/* Many credits stand on one page: a screen reader names each one by its image. */}
+          <span className="sr-only">: {item.credit}</span>
+        </>
+      }
+      href={`${ui.paths.notes}#notes-images`}
+    >
       <a
         href={item.href}
         // A credit is words, not a long address: it breaks between words.
