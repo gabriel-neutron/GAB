@@ -113,6 +113,9 @@ file. To publish a report:
    public read role, and of the acts the waiting ones only. Correct each read that it fails.
    Then continue.
 2. Write the release with `pnpm worker release` and upload it as a GitHub release.
+   Make `release.tar.gz` with GNU tar and `--owner=0 --group=0 --numeric-owner`, or the archive
+   publishes the user name of the machine. Before the upload, `tar -tvzf release.tar.gz` must show
+   `0/0` on each line.
 3. Pin its tag and checksum in `tools/data-release.ts`.
 4. Run `pnpm report:pdf`, and commit the PDF files and the stamp together.
 
