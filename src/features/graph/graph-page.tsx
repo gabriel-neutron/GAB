@@ -18,7 +18,15 @@ import { useScreenQuery } from '@/shared/screen-query';
 import { SelectionPanel } from '@/shared/selection-panel';
 
 import { mountGraph, type GraphController, type GraphView } from './controller';
-import { Legend, PresetSwitch, StatusBar, VariantSwitch, ZoomButtons } from './canvas-chrome';
+import { PHONE_BAR_BUTTON, PhoneBar } from '@/shared/phone-bar';
+import {
+  Legend,
+  PresetSwitch,
+  StatusBar,
+  VariantSwitch,
+  ViewMenu,
+  ZoomButtons,
+} from './canvas-chrome';
 import { MarkerMeter } from './marker-meter';
 import { greyCountsOf } from './legend';
 import type { GraphModel, NodeAttrs } from './model';
@@ -301,45 +309,60 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
           <GraphCanvas canvas={canvas} overlay={overlay} />
           {snapshot === null ? null : (
             <>
-              <StatusBar counts={snapshot.view.counts} dust={snapshot.view.dust} />
-              <PresetSwitch
-                view={snapshot.view}
-                entitySelected={snapshot.view.selection?.kind === 'entity'}
-                onPick={(id) => controller.current?.setPreset(id)}
-                onHops={(next) => controller.current?.setHops(next)}
-              />
-              <VariantSwitch
-                current={snapshot.view.variant}
-                onPick={(id) => controller.current?.setVariant(id)}
-              />
+              {narrow ? null : (
+                <>
+                  <StatusBar counts={snapshot.view.counts} dust={snapshot.view.dust} />
+                  <PresetSwitch
+                    view={snapshot.view}
+                    entitySelected={snapshot.view.selection?.kind === 'entity'}
+                    onPick={(id) => controller.current?.setPreset(id)}
+                    onHops={(next) => controller.current?.setHops(next)}
+                  />
+                  <VariantSwitch
+                    current={snapshot.view.variant}
+                    onPick={(id) => controller.current?.setVariant(id)}
+                  />
+                </>
+              )}
               <Legend counts={snapshot.view.counts} greys={greys} />
-              <ZoomButtons
-                onZoom={(direction) => {
-                  controller.current?.zoom(direction);
-                }}
-              />
+              {narrow ? null : (
+                <ZoomButtons
+                  onZoom={(direction) => {
+                    controller.current?.zoom(direction);
+                  }}
+                />
+              )}
               <MarkerMeter
                 drawn={snapshot.view.markersDrawn}
                 hidden={snapshot.view.markersOverCap}
               />
             </>
           )}
-          <button
-            ref={typesButton}
-            type="button"
-            aria-expanded={drawerOpen}
-            onClick={() => {
-              setDrawerOpen(true);
-            }}
-            className={cn(
-              'absolute bottom-2 left-2 z-10 h-6 rounded-sm border border-input bg-background px-2 text-small/4',
-              'text-foreground transition-colors duration-100 hover:bg-muted md:hidden',
-              'outline-none focus-visible:border-ring focus-visible:ring-3',
-              'focus-visible:ring-ring/50',
+          <PhoneBar label="Graph controls">
+            {snapshot === null ? null : (
+              <ViewMenu
+                view={snapshot.view}
+                entitySelected={snapshot.view.selection?.kind === 'entity'}
+                onAct={(act) => {
+                  const live = controller.current;
+                  if (act.kind === 'preset') live?.setPreset(act.id);
+                  else if (act.kind === 'hops') live?.setHops(act.hops);
+                  else live?.setVariant(act.id);
+                }}
+              />
             )}
-          >
-            Types
-          </button>
+            <button
+              ref={typesButton}
+              type="button"
+              aria-expanded={drawerOpen}
+              onClick={() => {
+                setDrawerOpen(true);
+              }}
+              className={PHONE_BAR_BUTTON}
+            >
+              Types
+            </button>
+          </PhoneBar>
         </div>
 
         <SelectionPanel

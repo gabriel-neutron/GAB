@@ -155,12 +155,10 @@ export function NoteRef({ partSlug, id, compact = false }: NoteRefProps) {
 export function ImageCredit({ src }: { readonly src: string }) {
   const { ui } = useContent();
   const { items } = ui.bibliography.images;
-  const index = items.findIndex((item) => src.includes(item.file));
-  const item = items[index];
+  const item = items.find((one) => src.includes(one.file));
   if (item === undefined) return null;
-  const mark = String(index + 1);
   return (
-    <Marker name={`${ui.note.image} ${mark}`} mark={mark}>
+    <Marker name={ui.note.credit} inline={ui.note.credit} href={`${ui.paths.notes}#notes-images`}>
       <a
         href={item.href}
         // A credit is words, not a long address: it breaks between words.
