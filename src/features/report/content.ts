@@ -2212,8 +2212,6 @@ export const methodUi = {
     label: 'Layers',
     open: 'Open the entities of the page data',
     conditions: 'Three conditions of an entity under watch',
-    // The arrows show the argument of the report; no edge of the data backs them.
-    schematic: 'Schematic of the argument of the report, not a measured relation.',
   },
   timeline: {
     label: 'Sanctions, 2014-2026',

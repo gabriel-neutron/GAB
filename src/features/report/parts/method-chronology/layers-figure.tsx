@@ -22,15 +22,12 @@ export function LayersFigure() {
     arrows.find((arrow) => arrow.from === layers[index]?.k && arrow.to === layers[index + 1]?.k);
   const long = arrows.find((arrow) => !layers.some((_, index) => next(index) === arrow));
   return (
-    <div className="bg-[linear-gradient(var(--color-chart-grid)_1px,transparent_1px),linear-gradient(90deg,var(--color-chart-grid)_1px,transparent_1px)] bg-size-[2rem_2rem] py-6">
-      <p className="bg-background font-mono text-report-label/4 text-label">
-        {methodUi.layers.schematic}
-      </p>
+    <div className="py-6">
       {/* A column on a phone; from 1024px one row: Pay, Finance, Fight, with the link from Pay to
           Fight as a bracket under the row. */}
       <ol
         aria-label={methodUi.layers.label}
-        className="mt-4 grid [--gap:7rem] lg:grid-cols-[minmax(0,1fr)_var(--gap)_minmax(0,1fr)_var(--gap)_minmax(0,1fr)]"
+        className="grid [--gap:7rem] lg:grid-cols-[minmax(0,1fr)_var(--gap)_minmax(0,1fr)_var(--gap)_minmax(0,1fr)]"
       >
         {layers.map((layer, index) => {
           const arrow = next(index);
@@ -69,12 +66,9 @@ export function LayersFigure() {
       </ol>
       <section
         aria-label={methodUi.layers.conditions}
-        className="mt-12 border-t border-foreground bg-background pt-3"
+        className="mt-12 border-t border-foreground pt-6"
       >
-        <h4 className="font-mono text-report-label uppercase text-label">
-          {methodUi.layers.conditions}
-        </h4>
-        <ol className="mt-6 grid gap-8 lg:grid-cols-3">
+        <ol className="grid gap-8 lg:grid-cols-3">
           {conditions.map((one) => (
             <li
               key={one.letter}
