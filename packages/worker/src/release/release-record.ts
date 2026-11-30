@@ -236,7 +236,7 @@ export const readReleaseRecord = async (
       db,
       eventImageRow,
       `SELECT i.event_id, i.side, i.document_id, d.s3_key, d.sha256, i.scene_id,
-              i.scene_day::text AS scene_day, i.cloud::float8 AS cloud, i.attribution, i.tried
+              i.scene_day::text AS scene_day, round(i.cloud::numeric, 3)::float8 AS cloud, i.attribution, i.tried
          FROM public.event_image i LEFT JOIN public.documents d ON d.id = i.document_id
         ORDER BY i.event_id, i.side DESC`,
     )

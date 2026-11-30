@@ -9,7 +9,7 @@ const days = (count: number): string => `${String(count)} ${count === 1 ? 'day' 
 
 /** The gap in days between the day of an image and the claimed day, in words. A claim with more
  * than one stored day, as a night, gives the gap at least and at most. Null when the stored days
- * are not full days. */
+ * are not full days, or when the image is on the wrong side of the claimed day. */
 export const gapWords = (
   side: 'before' | 'after',
   imageDay: string,
@@ -20,6 +20,8 @@ export const gapWords = (
   if (!isDay(first) || !isDay(last) || !isDay(imageDay)) return null;
   const near = side === 'before' ? between(imageDay, first) : between(last, imageDay);
   const far = side === 'before' ? between(imageDay, last) : between(first, imageDay);
+  // The CSV of a release is not trusted: an image on the wrong side of the claimed day gives no gap.
+  if (near < 0 || far < 0) return null;
   return near === far
     ? `${days(near)} ${side} the claimed day`
     : `at least ${days(near)} and at most ${days(far)} ${side} the claimed days`;

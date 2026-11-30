@@ -20,3 +20,8 @@ test('a month or no stored day gives no gap', () => {
   expect(gapWords('before', '2026-05-10', ['2026-05'])).toBeNull();
   expect(gapWords('after', '2026-05-10', [])).toBeNull();
 });
+
+test('an image on the wrong side of the claimed day gives no gap', () => {
+  expect(gapWords('before', '2026-05-14', ['2026-05-12'])).toBeNull();
+  expect(gapWords('after', '2026-05-10', ['2026-05-12'])).toBeNull();
+});

@@ -56,7 +56,7 @@ export const eventImagesExport = (record: ReleaseRecord, preamble: string): Rele
 /** Reads the bytes of each image that the record links, once for each document. An image that
  * does not match its stored hash, or a total above `cap`, stops the release before a file is
  * written. */
-export const readEventImages = async (
+export const readImageBytes = async (
   record: ReleaseRecord,
   read: (key: string) => Promise<Uint8Array>,
   cap = MAX_IMAGE_TOTAL_BYTES,

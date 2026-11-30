@@ -5,7 +5,7 @@ import { siteManifestShape } from '@gab/release/site-manifest';
 import { expect, test } from 'vitest';
 
 import { csvExport } from './csv-export.ts';
-import { EventImageFault, eventImagesExport, readEventImages } from './event-images.ts';
+import { EventImageFault, eventImagesExport, readImageBytes } from './event-images.ts';
 import { releaseFiles } from './release-files.ts';
 import { readReleaseManifest } from './release-manifest.ts';
 import { geojsonExport } from './geojson-export.ts';
@@ -109,7 +109,7 @@ test('the release copies each image once, and lists it apart from the files', as
     ...WITH_IMAGES,
     eventImages: [side('before', 'doc_s2'), side('after', 'doc_s2')],
   };
-  const images = await readEventImages(twice, (key) => {
+  const images = await readImageBytes(twice, (key) => {
     keys.push(key);
     return Promise.resolve(JPEG);
   });
@@ -130,13 +130,13 @@ test('the release copies each image once, and lists it apart from the files', as
 
 test('an image that does not match its hash, or images above the cap, stop the release', async () => {
   await expect(
-    readEventImages(WITH_IMAGES, () => Promise.resolve(new Uint8Array([1]))),
+    readImageBytes(WITH_IMAGES, () => Promise.resolve(new Uint8Array([1]))),
   ).rejects.toThrow(EventImageFault);
   await expect(
-    readEventImages(WITH_IMAGES, () => Promise.resolve(JPEG), JPEG.length - 1),
+    readImageBytes(WITH_IMAGES, () => Promise.resolve(JPEG), JPEG.length - 1),
   ).rejects.toThrow(/above/u);
 });
 
 test('a release with no image reads no object of the store', async () => {
-  expect(await readEventImages(RECORD, () => Promise.reject(new Error('no store')))).toEqual([]);
+  expect(await readImageBytes(RECORD, () => Promise.reject(new Error('no store')))).toEqual([]);
 });

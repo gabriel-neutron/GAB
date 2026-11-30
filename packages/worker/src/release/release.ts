@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { Queryable } from '../queryable.ts';
 import { CriticalNodesSheetFault, readCriticalNodesSheet } from './critical-nodes-sheet.ts';
-import { readEventImages } from './event-images.ts';
+import { readImageBytes } from './event-images.ts';
 import { PreviousReleaseFault, readPreviousRelease } from './previous-release.ts';
 import { releaseFiles } from './release-files.ts';
 import type { ReleaseManifest } from './release-manifest.ts';
@@ -101,7 +101,7 @@ export const writeRelease = async (
     natoPair: manifest.showNatoPair,
     cited: new Set(volumes?.rows.map((one) => one.document)),
   });
-  const images = await readEventImages(record, readImage);
+  const images = await readImageBytes(record, readImage);
   const { files, volumeRejections, volumesUnjoined } = releaseFiles(
     record,
     manifest,
