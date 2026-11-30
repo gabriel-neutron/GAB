@@ -23,6 +23,7 @@ const COMMANDS = {
   'gem-duplicates': async () => (await import('./gem-duplicates-command.ts')).gemDuplicatesCommand,
   'geolocation-method': async () =>
     (await import('./geolocation-method-command.ts')).geolocationMethodCommand,
+  'index-text': async () => (await import('./index-text-command.ts')).indexTextCommand,
   ingest: async () => (await import('./ingest-command.ts')).ingestCommand,
   layout: async () => (await import('./layout-command.ts')).layoutCommand,
   'merge-act': async () => (await import('./merge-act-command.ts')).mergeActCommand,

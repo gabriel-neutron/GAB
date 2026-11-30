@@ -61,6 +61,11 @@ GRANT SELECT (id, op, target_kind, target_id, payload, src, names, prior_value, 
 GRANT SELECT ON document_text TO gabriel_app, gabriel_agent, gabriel_research;
 REVOKE ALL ON FUNCTION newest_text_extractor(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION newest_text_extractor(text) TO gabriel_app, gabriel_agent, gabriel_research;
+-- The vectors of the passages are derived from this private text, so the same three roles read
+-- them. One door writes them, and the worker holds it.
+GRANT SELECT ON document_vector TO gabriel_app, gabriel_agent, gabriel_research;
+REVOKE ALL ON FUNCTION put_document_vectors(text,text,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_document_vectors(text,text,jsonb) TO gabriel_agent;
 -- The dry join of a mapping reads the text set that the mapping job read.
 GRANT EXECUTE ON FUNCTION mapping_text_set(uuid) TO gabriel_agent;
 -- The load finds an entity by the name rule of the record, and the index on name_key serves it.

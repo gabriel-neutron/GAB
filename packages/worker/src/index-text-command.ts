@@ -1,0 +1,36 @@
+import { indexGaps, indexPending } from '@gab/tools/passage-index';
+import { Client } from 'pg';
+
+import { agentAddress } from './address.ts';
+import type { SubCommand } from './command.ts';
+
+const USAGE = 'Usage: pnpm worker index-text';
+
+/** Puts each stored text that the search by meaning does not hold into its index, and lists the
+ * documents that it cannot hold in full. It gives 1 when a document failed. */
+export const indexTextCommand: SubCommand = async (args) => {
+  if (args.length > 0) {
+    console.error(USAGE);
+    return 2;
+  }
+  const client = new Client({ connectionString: agentAddress() });
+  await client.connect();
+  try {
+    const run = await indexPending(client, undefined, {
+      progress: (done, of) => {
+        if (done % 100 === 0 || done === of) console.log(`${done} of ${of} documents`);
+      },
+    });
+    const gaps = await indexGaps(client);
+    console.log(`indexed: ${run.indexed} documents, ${run.passages} passages`);
+    console.log(`no readable text: ${gaps.unreadable.length} documents`);
+    for (const id of gaps.unreadable) console.log(`  ${id}`);
+    console.log(`large table, head only in the index: ${gaps.capped.length} documents`);
+    for (const id of gaps.capped) console.log(`  ${id}`);
+    console.log(`failed: ${run.failed.length} documents`);
+    for (const one of run.failed) console.log(`  ${one.id}: ${one.reason}`);
+    return run.failed.length === 0 ? 0 : 1;
+  } finally {
+    await client.end();
+  }
+};

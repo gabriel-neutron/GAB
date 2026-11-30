@@ -16,6 +16,7 @@ const READ_RECORD = [
   'find_document',
   'document_text',
   'find_line',
+  'search_passages',
   'file_schema_sample',
   'job_status',
   'read_doubts',
