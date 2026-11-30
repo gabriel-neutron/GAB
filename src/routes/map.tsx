@@ -9,6 +9,9 @@ import { SelectionPanel } from '@/shared/selection-panel';
 import { UnplacedNotice } from '@/features/detail/unplaced-notice';
 import { loadCorpus } from '@/shared/read/corpus';
 import { loadReleaseOrNull } from '@/shared/read/release-record';
+
+// The types that a strike can happen at.
+const SITE_TYPES: ReadonlySet<string> = new Set(['facility', 'port']);
 import { loadEntityTypes } from '@/shared/read/vocabulary';
 import { patchMapWorkspace } from '@/features/map/workspace';
 
@@ -175,16 +178,25 @@ function MapRoute() {
       <UnplacedNotice words={unplaced} />
     );
 
-  // The release is read at the first selection only, because the map itself does not need it. A
-  // release that cannot be read gives no pop-up, and the map stays.
-  const selected = entity !== '';
+  // The release is read at the first selection of a site only, because the map itself does not
+  // need it. A read that fails gives its fault as a value, so the pop-up states it and the map stays.
+  // shortcut: this reads the whole release for the image rows of one site; add a light read of
+  // event-images.csv and the claim shards if the first click on a site is slow.
+  const site = dossier !== null && SITE_TYPES.has(dossier.type);
   const release = useMemo(
-    () => (selected ? loadReleaseOrNull().catch(() => null) : null),
-    [selected],
+    () =>
+      site
+        ? loadReleaseOrNull().catch((cause: unknown) =>
+            cause instanceof Error ? cause : new Error('The release cannot be read.'),
+          )
+        : null,
+    [site],
   );
-  // The pop-up closes for one selection. The next selection opens it again.
+  // The pop-up closes for one selection. A new selection, or the same site again after a
+  // deselection, opens it again.
   const [closedFor, setClosedFor] = useState<string | null>(null);
   const closePopUp = useCallback(() => setClosedFor(entity), [entity]);
+  if (entity === '' && closedFor !== null) setClosedFor(null);
 
   // The row states a height. A flex row of automatic height grows to the tallest item, so
   // `overflow-y-auto` on the sidebar gives no scroll and the window scrolls both panes together.
