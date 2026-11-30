@@ -50,7 +50,7 @@ export function LayersFigure() {
           Finance under it, and each layer linked to the two others. */}
       <ol
         aria-label={methodUi.layers.label}
-        className="mt-4 grid lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-6 lg:gap-y-16"
+        className="mx-auto mt-4 grid max-w-4xl lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-4 lg:gap-y-6"
       >
         {layers.map((layer, index) => (
           <Fragment key={layer.k}>
@@ -70,13 +70,13 @@ export function LayersFigure() {
                       aria-hidden="true"
                       viewBox="0 0 48 12"
                       className={cn(
-                        'h-3 w-12 shrink-0 rotate-90 overflow-visible stroke-foreground',
+                        'h-3 w-16 shrink-0 rotate-90 overflow-visible stroke-foreground',
                         link?.turn,
                       )}
                     >
                       <path d="M0 6 H46 M40 1 L46 6 L40 11" fill="none" strokeWidth="1.25" />
                     </svg>
-                    <span className="font-mono text-report-label/4 text-label uppercase">
+                    <span className="max-w-[18ch] font-mono text-report-label/4 text-foreground uppercase">
                       <span className="lg:sr-only">
                         {arrow.from} → {arrow.to}:{' '}
                       </span>
@@ -87,7 +87,7 @@ export function LayersFigure() {
               })}
             <li
               className={cn(
-                'min-w-0 border border-border bg-background p-4 md:p-6',
+                'min-w-0 border border-border bg-background p-4',
                 CELLS[LAYER_KEYS[index] ?? layer.k],
               )}
             >
@@ -167,11 +167,11 @@ function LayerColumn({ index, layer }: LayerColumnProps) {
           />
         </button>
       </div>
-      <h4 className="mt-2 text-report-heading leading-[0.95] tracking-[-0.045em]">{layer.k}</h4>
-      <p className="mt-3 text-report-small text-balance text-muted-foreground">{layer.d}</p>
-      <ul className="mt-5 border-t border-divider">
+      <h4 className="mt-1 text-report-lead font-medium tracking-[-0.02em]">{layer.k}</h4>
+      <p className="mt-1 text-report-small text-balance text-muted-foreground">{layer.d}</p>
+      <ul className="mt-3 border-t border-divider">
         {layer.items.map((item) => (
-          <li key={item} className="border-b border-divider py-2 text-report-small">
+          <li key={item} className="border-b border-divider py-1.5 text-report-small">
             {item}
           </li>
         ))}
