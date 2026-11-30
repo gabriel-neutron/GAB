@@ -30,6 +30,7 @@
     "db:load-fixture": "node --env-file=infra/.env tools/db-load-fixture.ts",
     "db:types": "node --env-file=infra/.env tools/db-types.ts",
     "db:drift": "node --env-file=infra/.env tools/db-drift.ts",
+    "read:check": "node --env-file=infra/.env tools/read-limit-check.ts",
     "db:sql": "node --env-file=infra/.env tools/db-sql.ts",
     "stack:up": "node tools/stack.ts up",
     "stack:down": "node tools/stack.ts down",

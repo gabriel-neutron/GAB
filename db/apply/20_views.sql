@@ -59,22 +59,23 @@ CREATE VIEW public.open_licence AS
 -- the graph. A removed relation takes each accepted act on it with it: a start, an end, a type or
 -- a source. A count of the accepted acts leaves out each act of this view. An act has one row.
 CREATE VIEW public.removed_act AS
-  WITH removal AS (
-    SELECT p.names[1] AS act_id, p.id AS removal_id, p.decided_at AS removed_at,
-           p.decided_by AS removed_by, p.decision_origin, p.decision_reason, p.target_kind,
-           p.target_id
-      FROM public.proposals p
-     WHERE p.op = 'remove_act' AND p.status = 'accepted')
-  SELECT r.act_id, r.removal_id, r.removed_at, r.removed_by, r.decision_origin, r.decision_reason
-    FROM removal r
+  SELECT p.names[1] AS act_id, p.id AS removal_id, p.decided_at AS removed_at,
+         p.decided_by AS removed_by, p.decision_origin, p.decision_reason
+    FROM public.proposals p
+   WHERE p.op = 'remove_act' AND p.status = 'accepted'
   UNION ALL
-  SELECT u.id, r.removal_id, r.removed_at, r.removed_by, r.decision_origin, r.decision_reason
-    FROM removal r
-    JOIN public.proposals u ON u.target_kind = 'relation' AND u.target_id = r.act_id
-                           AND u.status = 'accepted' AND u.op = 'update_relation'
-   -- Only the removal of a new relation takes the later acts on it: its act is the relation.
-   WHERE r.target_kind = 'relation' AND r.target_id = r.act_id
-     AND NOT EXISTS (SELECT 1 FROM removal d WHERE d.act_id = u.id);
+  -- NO CTE OF THE REMOVALS, AND THAT WAS MEASURED (#1532). The label reads ask about one act
+  -- (act_id) for each value of each row. A CTE read two times probed that one act one time for
+  -- each removal, and the entity read passed the time limit. Each join here reads an index.
+  SELECT u.id, r.id, r.decided_at, r.decided_by, r.decision_origin, r.decision_reason
+    FROM public.proposals u
+    JOIN public.proposals r ON r.op = 'remove_act' AND r.status = 'accepted'
+                           AND r.names[1] = u.target_id
+   WHERE u.target_kind = 'relation' AND u.status = 'accepted' AND u.op = 'update_relation'
+     -- Only the removal of a new relation takes the later acts on it: its act is the relation.
+     AND r.target_kind = 'relation' AND r.target_id = r.names[1]
+     AND NOT EXISTS (SELECT 1 FROM public.proposals d
+                      WHERE d.op = 'remove_act' AND d.status = 'accepted' AND d.names[1] = u.id);
 
 
 -- ---------------------------------------------------------------------- PU1, a person fact ---
