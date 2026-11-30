@@ -35,6 +35,7 @@ import { readLeads } from './read-leads.ts';
 import { readPage } from './read-page.ts';
 import { readUnit } from './read-unit.ts';
 import { readWaiting } from './read-waiting.ts';
+import { recordNothingFound } from './record-nothing-found.ts';
 import { rejectRelation } from './reject-relation.ts';
 import { removeAct } from './remove-act.ts';
 import { removeSource } from './remove-source.ts';
@@ -105,6 +106,7 @@ export const CATALOGUE = [
   enqueueExtract,
   enqueueMapping,
   startLead,
+  recordNothingFound,
   propose,
   promoteUnit,
   rejectUnit,

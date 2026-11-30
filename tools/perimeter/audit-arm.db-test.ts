@@ -367,11 +367,13 @@ const MACHINE_VIEWS = [
   'relation_type',
 ];
 
-// A departure: the ten views are named, and ALL TABLES is not used, so a view added later opens
-// to no tool until a person writes it in.
-test('the three tool roles hold SELECT on ten api views and on nothing else of api', async () => {
+// A departure: the views are named, and ALL TABLES is not used, so a view added later opens to no
+// tool until a person writes it in. The worker reads no record of a search (ADR 0040).
+test('the three tool roles hold SELECT on the named api views and on nothing else of api', async () => {
   const expected = ['gabriel_agent', 'gabriel_app', 'gabriel_research'].flatMap((role) =>
-    MACHINE_VIEWS.map((view) => `${role} api.${view} SELECT`),
+    [...MACHINE_VIEWS, ...(role === 'gabriel_agent' ? [] : ['search_record'])]
+      .sort()
+      .map((view) => `${role} api.${view} SELECT`),
   );
   expect(await foundBy(MACHINE_HOLDS)).toStrictEqual(expected);
 });
