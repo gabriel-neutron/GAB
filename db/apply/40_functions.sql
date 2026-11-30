@@ -4952,6 +4952,57 @@ BEGIN
   RETURN v_id;
 END $$;
 
+-- THE ONLY WAY INTO search_record (ADR 0040). An item must fit the entity: an operator is searched
+-- for a located asset, a parent for a party, and a downstream link for a field or a pipeline
+-- segment. Each document must hold a text, because a search reads the text. The author is the
+-- role of the connection.
+CREATE OR REPLACE FUNCTION record_nothing_found(
+  p_entity uuid, p_item text, p_documents text[], p_note text)
+RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_type    text;
+  v_kind    text;
+  v_located boolean;
+  v_unread  text;
+  v_id      uuid;
+BEGIN
+  SELECT e.type, e.attrs #>> '{asset_kind,v}', e.geom IS NOT NULL
+    INTO v_type, v_kind, v_located
+    FROM public.entities e WHERE e.id = p_entity;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'entity % does not exist', p_entity USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF NOT coalesce(
+       CASE p_item
+         WHEN 'operator' THEN
+           v_located AND v_type NOT IN ('military_unit', 'company', 'bank', 'person', 'state_body')
+         WHEN 'parent' THEN v_type IN ('company', 'bank', 'person', 'state_body')
+         WHEN 'downstream' THEN v_kind IN ('field', 'pipeline_segment')
+       END, false) THEN
+    RAISE EXCEPTION 'the item % does not fit entity %: operator is for a located asset, parent for a company, a bank, a person or a state body, downstream for a field or a pipeline segment',
+      coalesce(p_item, 'nothing'), p_entity
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF coalesce(cardinality(p_documents), 0) = 0 THEN
+    RAISE EXCEPTION 'a record names the documents that were read'
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  SELECT coalesce(d, 'nothing') INTO v_unread
+    FROM unnest(p_documents) AS d
+   WHERE NOT EXISTS (SELECT 1 FROM public.document_text t WHERE t.document_id = d)
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'document % holds no stored text, so no search read it', v_unread
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  INSERT INTO public.search_record (entity_id, item, documents, note, author)
+  VALUES (p_entity, p_item, p_documents, nullif(btrim(p_note, E' \t\n\r\f\v'), ''), session_user)
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+
 -- THE RECORD OF WHAT A LEAD STORED. Only the worker that runs the lead calls it, and only while
 -- the lead runs. A second record of one document is no fault, and it writes nothing.
 CREATE OR REPLACE FUNCTION record_lead_document(p_job uuid, p_document text)
