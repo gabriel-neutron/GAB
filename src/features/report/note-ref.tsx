@@ -150,8 +150,8 @@ export function NoteRef({ partSlug, id, compact = false }: NoteRefProps) {
   );
 }
 
-/** The credit of one image of the page, with the note marker: the number of the image on the notes
- * page. An image with no credit shows no marker. */
+/** The credit of one image of the page, behind the word "Credit". An image with no credit shows no
+ * link. */
 export function ImageCredit({ src }: { readonly src: string }) {
   const { ui } = useContent();
   const { items } = ui.bibliography.images;
