@@ -16,24 +16,10 @@ const PRIMARY = cn(
   'border-foreground bg-foreground text-background hover:bg-signal hover:border-signal',
 );
 
-const DOOR = cn(
-  'flex min-h-11 flex-col gap-1 border border-foreground/40 bg-background/60 px-3 py-2 text-foreground md:px-4',
-  'transition-colors duration-150 hover:border-signal',
-  'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring',
+const SECONDARY = cn(
+  ACTION,
+  'justify-center border-foreground/40 bg-background/60 text-foreground hover:border-signal',
 );
-
-function DoorText({ door }: { readonly door: { readonly title: string; readonly hint: string } }) {
-  return (
-    <>
-      <span className="font-mono text-report-label tracking-[0.06em] uppercase md:tracking-[0.08em]">
-        {door.title} <span aria-hidden="true">→</span>
-        {/* A screen reader reads the title and the hint as two phrases. */}
-        <span className="sr-only">.</span>
-      </span>
-      <span className="text-body-sm text-muted-foreground">{door.hint}</span>
-    </>
-  );
-}
 
 // A fixed film grain: fractal noise in an inline SVG.
 const GRAIN =
@@ -45,7 +31,6 @@ const GRAIN =
 export function ReportCover() {
   const { openingUi, report, ui } = useContent();
   const { links } = openingUi;
-  const { doors } = links;
   return (
     <header className="relative isolate overflow-hidden border-b border-border bg-background text-foreground">
       <div className="absolute inset-0 -z-10 bg-signal">
@@ -87,26 +72,27 @@ export function ReportCover() {
           <ScrambleText text={report.title} />
         </h1>
         <p className="mt-4 font-mono text-report-label text-label md:mt-6">{report.byline}</p>
-        <nav aria-label={links.label} className="mt-6 flex flex-wrap items-center gap-2 md:mt-10">
+        {/* On a phone the download takes a row, and the three ways into the record share the next. */}
+        <nav
+          aria-label={links.label}
+          className="mt-6 grid grid-cols-3 gap-2 md:mt-10 md:flex md:flex-wrap md:items-center"
+        >
           <a
             href={`${import.meta.env.BASE_URL}report/gab-report-${ui.lang}.pdf`}
             download=""
-            className={PRIMARY}
+            className={cn(PRIMARY, 'col-span-3 justify-center')}
           >
             {links.pdf} <span aria-hidden="true">↓</span>
           </a>
-          {/* The three ways into the record, with equal weight: a box each, with its use. */}
-          <span className="grid basis-full gap-2 sm:grid-cols-3">
-            <a href={reportAddress('map?chain=1')} className={DOOR}>
-              <DoorText door={doors.map} />
-            </a>
-            <Link to="/graph" search={{ entity: '', relation: '' }} className={DOOR}>
-              <DoorText door={doors.graph} />
-            </Link>
-            <Link to="/data" className={DOOR}>
-              <DoorText door={doors.data} />
-            </Link>
-          </span>
+          <a href={reportAddress('map?chain=1')} className={SECONDARY}>
+            {links.map}
+          </a>
+          <Link to="/graph" search={{ entity: '', relation: '' }} className={SECONDARY}>
+            {links.graph}
+          </Link>
+          <Link to="/data" className={SECONDARY}>
+            {links.data}
+          </Link>
         </nav>
         <a
           href="#summary"
@@ -122,7 +108,6 @@ export function ReportCover() {
           screen edge is at its right, so its note opens at its left, clear of the words. A
           ground keeps the caption legible on the photograph. */}
       <p className="absolute right-4 bottom-3 w-fit bg-background/80 px-1 font-mono text-report-label uppercase text-label md:right-8 md:bottom-10 lg:right-12 lg:bottom-12">
-        <span aria-hidden="true">{ui.note.image}</span>
         <ImageCredit src={openingUi.cover.src} />
       </p>
     </header>
