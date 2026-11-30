@@ -168,24 +168,17 @@ export function MapPage({ corpus, types, onSelect, onChooseRelation, mapRef }: M
       ) : null}
       <div className="relative flex min-w-0 flex-1">
         {canvas}
-        <button
-          type="button"
-          aria-expanded={drawerOpen}
-          onClick={() => {
-            setDrawerOpen(true);
-          }}
-          className={cn(
-            'absolute bottom-2 left-2 z-10 h-6 border border-input bg-background px-2 text-small/4',
-            'text-foreground transition-colors duration-100 hover:bg-muted md:hidden',
-            'outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
-          )}
-        >
-          Types
-        </button>
         {mapReady ? <GroundControl key={`ground ${String(mounts)}`} map={mapRef} /> : null}
         <FamilyLegend links={projection.links} />
         {mapReady ? (
-          <ChainControl key={`chain ${String(mounts)}`} map={mapRef} steps={chain.steps} />
+          <ChainControl
+            key={`chain ${String(mounts)}`}
+            map={mapRef}
+            steps={chain.steps}
+            onOpenTypes={() => {
+              setDrawerOpen(true);
+            }}
+          />
         ) : null}
       </div>
     </div>
