@@ -27,3 +27,14 @@ test('small batches, a rest after each one, and a wait while the PC is hot or fu
   expect(sizes).toStrictEqual([8, 2]);
   expect(slept).toStrictEqual([30_000, 30_000, 100, 100]);
 });
+
+test('a PC that stays hot ends the run', async () => {
+  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  const embed = gentleEmbed(() => Promise.reject(new Error('no load')), {
+    celsius: () => Promise.resolve(Infinity),
+    freeBytes: () => 1e9,
+    now: () => 0,
+    sleep: () => Promise.resolve(),
+  });
+  await expect(embed(['a'])).rejects.toThrow(/too hot/u);
+});
