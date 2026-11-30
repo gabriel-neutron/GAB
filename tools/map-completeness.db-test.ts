@@ -28,17 +28,26 @@ const one = async (text: string): Promise<string> => {
   return row.id;
 };
 const aField = () =>
-  one(`SELECT id FROM api.entity WHERE type = 'facility' AND geom IS NOT NULL ORDER BY id LIMIT 1`);
+  one(`SELECT e.id FROM api.entity e WHERE e.type = 'facility' AND e.geom IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM api.relation r
+                         WHERE r.dst_id = e.id AND r.type IN ('owns', 'operates'))
+        AND NOT EXISTS (SELECT 1 FROM api.search_record s WHERE s.entity_id = e.id)
+       ORDER BY e.id LIMIT 1`);
 const aDocument = () => one('SELECT document_id AS id FROM public.document_text LIMIT 1');
 
 test('the research role records a search, and the report reads it', async () => {
   const [entity, document] = await Promise.all([aField(), aDocument()]);
+  const open = async () => {
+    const report = await readReport(app, '2026-11-30');
+    return report.work.some((w) => w.item === 'operator' && w.entity === entity);
+  };
+  expect(await open()).toBe(true);
   await research.query(RECORD, [entity, 'operator', [document], 'searched the operator']);
+  expect(await open()).toBe(false);
   const report = await readReport(app, '2026-11-30');
   expect(report.recordsHeld).toBe(true);
-  expect(report.work.some((w) => w.item === 'operator' && w.entity === entity)).toBe(false);
   expect(summaryOf(report).civilPoints).toBeGreaterThan(0);
-  expect(Object.keys(filesOf(report))).toHaveLength(4);
+  expect(Object.keys(filesOf(report))).toHaveLength(5);
 });
 
 test('the door refuses an item that does not fit, and an unread document', async () => {

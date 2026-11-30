@@ -5,7 +5,7 @@
 // pnpm map:completeness [--out <folder>]
 //
 // The summary goes to the console. The folder gets points.csv (each point), work.csv (each open
-// search; a "nothing found" record closes it), nodes.csv (the information fields of each point,
+// search; a "nothing found" record closes it), records.csv (each "nothing found" record), nodes.csv (the information fields of each point,
 // company and parent, the emptiest first) and groups.csv (each isolated civil group).
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -52,12 +52,13 @@ export const readReport = async (reader: Reader, today: string) => {
   const records = view?.held
     ? await rows<{ entityId: string; item: Item; day: string }>(
         reader,
-        `SELECT entity_id AS "entityId", item, created_at::date::text AS day
-         FROM api.search_record`,
+        `SELECT entity_id AS "entityId", item, created_at::date::text AS day, documents
+         FROM api.search_record ORDER BY created_at, id`,
       )
     : [];
   return {
     recordsHeld: view?.held === true,
+    records,
     ...completeness({
       entities,
       relations,
@@ -169,6 +170,11 @@ export const filesOf = (report: Report): Readonly<Record<string, string>> => {
     'nodes.csv': csv(
       ['id', 'role', 'fields'],
       report.nodes.map((n) => [n.id, n.role, n.fields]),
+    ),
+    // The input of a later decision on external research.
+    'records.csv': csv(
+      ['item', 'entity_id', 'day', 'document_ids'],
+      report.records.map((r) => [r.item, r.entityId, r.day, r.documents.join(' ')]),
     ),
     'groups.csv': csv(
       ['size', 'entity_ids'],

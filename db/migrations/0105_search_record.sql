@@ -22,7 +22,8 @@ CREATE TABLE search_record (
               CONSTRAINT search_record_item CHECK (item IN ('operator', 'parent', 'downstream')),
   documents   text[] NOT NULL
               CONSTRAINT search_record_documents CHECK (cardinality(documents) > 0),
-  note        text CONSTRAINT search_record_note CHECK (char_length(note) <= 2000),
+  note        text CONSTRAINT search_record_note
+              CHECK (note IS NULL OR char_length(note) <= 2000),
   author      text NOT NULL,
   created_at  timestamptz NOT NULL DEFAULT now()
 );

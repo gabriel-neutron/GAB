@@ -115,7 +115,7 @@ const ASKS_FIRST = new Set([
   'record_nothing_found',
 ]);
 
-test('the Claude Code settings allow each tool of the server, except the ones that spend credit', () => {
+test('the Claude Code settings allow each tool of the server, except the ones that ask first', () => {
   const settings = z
     .strictObject({
       permissions: z.strictObject({ allow: z.array(z.string()), deny: z.array(z.string()) }),

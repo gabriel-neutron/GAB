@@ -24,6 +24,7 @@ const on = (item: SearchRecord['item'], entityId: string): SearchRecord => ({
   item,
   entityId,
   day: '2026-11-30',
+  documents: ['doc'],
 });
 
 // The main network: three parties that own each other. `lone` operates a field and has no parent.
@@ -79,6 +80,20 @@ test('the three items of a point', () => {
     downstream: 'open',
   });
   expect(point(report, 'ended')).toMatchObject({ operator: 'open', parent: 'waits' });
+});
+
+test('a company on the map counts each owner one time', () => {
+  const report = completeness({
+    entities: [
+      entity('works', 'company', { geometry: 'Point' }),
+      entity('owner', 'company', { attributeKeys: ['inn', 'lei'] }),
+    ],
+    relations: [relation('owner', 'owns', 'works')],
+    records: [],
+    aliases: new Map(),
+    today: '2026-11-30',
+  });
+  expect(report.points[0]?.fields).toStrictEqual({ point: 0, companies: 2, parents: 0 });
 });
 
 test('a "nothing found" record closes the work, also under a merged id', () => {
