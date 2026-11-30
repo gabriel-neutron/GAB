@@ -1,5 +1,5 @@
 -- =============================================================================================
--- 0105 — the passages of a document have a vector                                        ORDERED
+-- 0106 — the passages of a document have a vector                                        ORDERED
 --
 -- A RESEARCH AGENT MUST FIND A DOCUMENT THAT NO NODE CITES. Each row is one window of a page of
 -- the newest text set, as the vector that a local embedding model gives for it. The window starts

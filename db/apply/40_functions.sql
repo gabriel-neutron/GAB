@@ -7324,7 +7324,7 @@ BEGIN
   RETURN v_count;
 END $$;
 
--- THE VECTORS OF THE PASSAGES OF A DOCUMENT (migration 0105). The door replaces all the rows of
+-- THE VECTORS OF THE PASSAGES OF A DOCUMENT (migration 0106). The door replaces all the rows of
 -- one document, so a newer text set leaves no vector of an older one. The lock makes two runs of
 -- the index command on one document follow each other. The foreign key refuses a page that the
 -- text set does not hold.
