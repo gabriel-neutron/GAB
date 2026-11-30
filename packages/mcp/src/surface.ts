@@ -193,6 +193,13 @@ export const RESEARCH_TOOLS = {
     idempotentHint: false,
     openWorldHint: false,
   },
+  // Each call writes one more record.
+  record_nothing_found: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
   // The door returns the act that waits, so a retry writes nothing twice.
   propose: {
     readOnlyHint: false,
