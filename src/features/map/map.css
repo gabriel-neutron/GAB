@@ -75,7 +75,8 @@
   letter-spacing: -0.24px;
   text-transform: uppercase;
 }
-/* On a phone the Types button stands in the bottom left corner, so the scale goes to its right. */
+/* On a phone the Types button of the map page stands in the bottom left corner, so the scale goes
+   to its right. The offset is the width of that button and its gap: change both together. */
 @media (max-width: 767px) {
   .maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale {
     margin-left: 64px;

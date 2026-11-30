@@ -59,7 +59,7 @@ export function ChainStrip({ steps, state, onAct }: ChainStripProps) {
         </p>
       ) : null}
       {/* On a phone the controls are one row that scrolls sideways, so the map keeps its room. */}
-      <div className="flex max-w-full gap-1 md:flex-wrap max-md:pointer-events-auto max-md:overflow-x-auto">
+      <div className="flex max-w-full gap-1 md:flex-wrap max-md:overflow-x-auto max-md:py-1">
         <button
           type="button"
           className={CONTROL}
