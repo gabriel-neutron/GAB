@@ -81,6 +81,7 @@ const LARGE = `SELECT d.id::text AS id, d.mime
     FROM public.documents d
     JOIN public.document_text t
       ON t.document_id = d.id AND t.extractor = public.newest_text_extractor(d.id::text)
+   WHERE d.mime ~* 'csv|tab-separated'
    GROUP BY d.id, d.mime HAVING sum(length(t.text)) > $1::int
    ORDER BY d.id`;
 

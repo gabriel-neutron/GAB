@@ -1,4 +1,4 @@
-# ADR 0040 — A local model gives the vectors of the search by meaning
+# ADR 0041 — A local model gives the vectors of the search by meaning
 
 **Status** Accepted · 30 November 2026
 
