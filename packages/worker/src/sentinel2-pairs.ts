@@ -20,15 +20,17 @@ export interface Strike {
 }
 
 // An accepted strike is an entity of type event with the kind "claimed attack", linked by
-// occurred_at to a facility that has a point.
-const STRIKES = `SELECT e.id::text AS id, e.attrs->'occurred_on'->'v' AS days,
+// occurred_at to a facility that has a point. The record can hold two occurred_at relations for one
+// event, and the link of the images holds one row for each event and side, so one row per event:
+// the site with the lowest identifier.
+const STRIKES = `SELECT DISTINCT ON (e.id) e.id::text AS id, e.attrs->'occurred_on'->'v' AS days,
          ST_Y(s.geom) AS latitude, ST_X(s.geom) AS longitude
     FROM public.entities e
     JOIN public.relations r ON r.type = 'occurred_at' AND r.src_id = e.id
     JOIN public.entities s ON s.id = r.dst_id AND s.type = 'facility'
    WHERE e.type = 'event' AND e.attrs->'event_kind'->>'v' = 'claimed attack'
      AND s.geom IS NOT NULL AND GeometryType(s.geom) = 'POINT'
-   ORDER BY e.id`;
+   ORDER BY e.id, s.id`;
 
 const rows = z.array(
   z.object({
