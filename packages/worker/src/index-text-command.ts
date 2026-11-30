@@ -1,22 +1,24 @@
-import { indexGaps, indexPending } from '@gab/tools/passage-index';
+import { indexGaps, indexPending, ollamaEmbed } from '@gab/tools/passage-index';
 import { Client } from 'pg';
 
 import { agentAddress } from './address.ts';
 import type { SubCommand } from './command.ts';
+import { gentleEmbed } from './gentle-embed.ts';
 
-const USAGE = 'Usage: pnpm worker index-text';
+const USAGE = 'Usage: pnpm worker index-text [--gentle]';
 
 /** Puts each stored text that the search by meaning does not hold into its index, and lists the
  * documents that it cannot hold in full. It gives 1 when a document failed. */
 export const indexTextCommand: SubCommand = async (args) => {
-  if (args.length > 0) {
+  const gentle = args[0] === '--gentle';
+  if (args.length > (gentle ? 1 : 0)) {
     console.error(USAGE);
     return 2;
   }
   const client = new Client({ connectionString: agentAddress() });
   await client.connect();
   try {
-    const run = await indexPending(client, undefined, {
+    const run = await indexPending(client, gentle ? gentleEmbed(ollamaEmbed) : ollamaEmbed, {
       progress: (done, of) => {
         if (done % 100 === 0 || done === of) console.log(`${done} of ${of} documents`);
       },

@@ -59,7 +59,8 @@ export const windowsOf = (page: string, cap = Infinity): { start: number; text: 
   return windows;
 };
 
-// A document with a readable newest text set and no vector of that set.
+// A document with a readable newest text set and no vector of that set. The shortest come first,
+// so a run that stops early holds as many documents as it can.
 const PENDING = `SELECT d.id::text AS id, e.extractor, d.mime
     FROM public.documents d
    CROSS JOIN LATERAL (SELECT public.newest_text_extractor(d.id::text) AS extractor) e
@@ -68,7 +69,8 @@ const PENDING = `SELECT d.id::text AS id, e.extractor, d.mime
                       WHERE v.document_id = d.id AND v.extractor = e.extractor)
      AND EXISTS (SELECT 1 FROM public.document_text t
                   WHERE t.document_id = d.id AND t.extractor = e.extractor AND t.text ~ '\\S')
-   ORDER BY d.id`;
+   ORDER BY (SELECT sum(octet_length(t.text)) FROM public.document_text t
+              WHERE t.document_id = d.id AND t.extractor = e.extractor), d.id`;
 
 const UNREADABLE = `SELECT d.id::text AS id
     FROM public.documents d
