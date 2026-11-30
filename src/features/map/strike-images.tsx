@@ -2,7 +2,7 @@ import type { ImageSide, SiteImage } from '@gab/release/event-images';
 import type { SiteEvent } from '@gab/release/event-lane';
 
 import { gapWords } from './image-gap';
-import { DATA } from './style';
+const DATA = 'font-mono text-data tabular-nums';
 
 const NOTICE =
   'These images show the site on two days. They do not show if a strike caused a change. This registry states no damage.';

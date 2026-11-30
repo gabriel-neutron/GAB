@@ -6,7 +6,6 @@ import { safeHref } from '@gab/release/safe-href';
 import { entityHref } from './address';
 import { Band } from './band';
 import type { EventLine } from './release-facts';
-import { StrikeImages } from './strike-images';
 import { DATA, GHOST_LINK } from './style';
 
 export interface EventLaneProps {
@@ -67,7 +66,6 @@ function EventItem({ line }: { readonly line: EventLine }) {
               </span>
             ))}
       </p>
-      <StrikeImages event={event} />
       {event.denials.length === 0 ? (
         <p className="text-muted-foreground">Counter-statement: no counter-statement stored.</p>
       ) : (

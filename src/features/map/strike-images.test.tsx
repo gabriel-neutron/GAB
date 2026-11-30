@@ -1,13 +1,32 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { eventsAt } from '@gab/release/event-lane';
-import { ACCEPTED_STRIKE, FIRE, SITE, STRIKE, UNSEEN_STRIKE } from '@gab/release/event-fixture';
+import {
+  ACCEPTED_STRIKE,
+  FIRE,
+  SITE,
+  STRIKE,
+  UNSEEN_STRIKE,
+  withEvents,
+} from '@gab/release/event-fixture';
+import { readSiteRelease } from '@gab/release/site-release';
 import { expect, test } from 'vitest';
 
-import { EVENTS_RELEASE } from './fixture-release';
 import { StrikeImages } from './strike-images';
 
+const FILES = import.meta.glob<string>('../../../packages/site/fixtures/release/*', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const EVENTS = readSiteRelease(
+  withEvents(
+    new Map(Object.entries(FILES).map(([path, text]) => [path.split('/').pop() ?? path, text])),
+  ),
+);
+
 const htmlOf = (id: string): string => {
-  const event = eventsAt(EVENTS_RELEASE, SITE).find((one) => one.id === id);
+  const event = eventsAt(EVENTS, SITE).find((one) => one.id === id);
   if (event === undefined) throw new Error(`The fixture has no event ${id}.`);
   return renderToStaticMarkup(<StrikeImages event={event} />);
 };
