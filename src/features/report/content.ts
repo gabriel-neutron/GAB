@@ -2137,9 +2137,9 @@ export const ui = {
         },
         {
           credit:
-            '"Pair of Flintlock Pistols of Empress Catherine the Great (1729–1796)", Johan Adolph Grecke, 1786. The Metropolitan Museum of Art, Open Access, CC0',
-          href: 'https://www.metmuseum.org/art/collection/search/24927',
-          file: 'met-24927-flintlock-pistols',
+            '"Watch, with a portrait of Alexander II, czar of Russia (r. 1855–81)", unknown maker, ca. 1860–70. The Metropolitan Museum of Art, Open Access, CC0',
+          href: 'https://www.metmuseum.org/art/collection/search/207364',
+          file: 'met-207364-alexander-ii-watch',
         },
         {
           credit:
@@ -2379,7 +2379,7 @@ export const financeUi = {
 } as const;
 
 export const fightUi = {
-  image: import.meta.env.BASE_URL + 'report-media/met-24927-flintlock-pistols.jpg',
+  image: import.meta.env.BASE_URL + 'report-media/met-207364-alexander-ii-watch.jpg',
   suppliers: {
     a: 'a. By reporting country',
     b: 'b. Nine third countries',
