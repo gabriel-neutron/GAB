@@ -13,7 +13,7 @@ const views = z.array(z.object({ name: z.string() })).min(1);
 const ASKED: Readonly<Record<string, string>> = { proposal: "WHERE status = 'pending'" };
 
 // The role stops a read at 5s. A read above this value is near that limit: correct it now.
-const NEAR_LIMIT_MS = 4000;
+const NEAR_LIMIT_MS = 3000;
 
 const VIEWS = `SELECT c.relname AS name FROM pg_catalog.pg_class c
    WHERE c.relnamespace = 'api'::regnamespace AND c.relkind = 'v'
@@ -26,7 +26,10 @@ await probe('read', async (ask) => {
     const start = performance.now();
     let fault = '';
     try {
-      await ask(`SELECT * FROM api."${name}" ${ASKED[name] ?? ''}`);
+      // The shape of the query of the read service. It evaluates each column of a row two times,
+      // so a plain SELECT of the same view takes about half the time.
+      await ask(`WITH s AS (SELECT * FROM api."${name}" ${ASKED[name] ?? ''})
+                 SELECT count(t), json_agg(t) FROM (SELECT * FROM s) t`);
     } catch (error) {
       fault = error instanceof Error ? error.message : String(error);
     }

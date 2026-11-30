@@ -523,12 +523,20 @@ CREATE VIEW api.entity AS
                     ORDER BY u.decided_at DESC, u.id DESC LIMIT 1),
                   (SELECT c.origin_label FROM api.proposal c WHERE c.id = e.promoted_from))
            AS origin_label,
-         coalesce((SELECT jsonb_object_agg(k.key, coalesce(
+         -- THE UPDATES OF THE ENTITY ARE READ ONCE FOR EACH ROW, AND NOT ONCE FOR EACH VALUE
+         -- (#1532). Each read of an act applies the person rule, and the read service evaluates
+         -- this column two times. One read for each value passed the time limit.
+         coalesce((WITH updates AS MATERIALIZED (
+                     SELECT u.payload->'attrs' AS attrs, u.origin_label AS label, u.decided_at,
+                            u.id
+                       FROM api.proposal u
+                      WHERE u.status = 'accepted' AND u.op = 'update_attrs'
+                        AND u.target_kind = 'entity' AND u.target_id = e.id
+                        AND u.removed_by IS NULL)
+                   SELECT jsonb_object_agg(k.key, coalesce(
                      (SELECT x.label FROM (
-                        SELECT u.origin_label AS label, u.decided_at, u.id FROM api.proposal u
-                         WHERE u.status = 'accepted' AND u.op = 'update_attrs'
-                           AND u.target_kind = 'entity' AND u.target_id = e.id
-                           AND u.payload->'attrs' ? k.key AND u.removed_by IS NULL
+                        SELECT u.label, u.decided_at, u.id FROM updates u
+                         WHERE u.attrs ? k.key
                         UNION ALL
                         SELECT (SELECT c.origin_label FROM api.proposal c
                                  WHERE c.id = (m.prior_value->'acts'->>k.key)::uuid),
