@@ -338,31 +338,34 @@ export function GraphPage({ record, onSelect, card }: GraphPageProps) {
               />
             </>
           )}
-          <PhoneBar label="Graph controls">
-            {snapshot === null ? null : (
-              <ViewMenu
-                view={snapshot.view}
-                entitySelected={snapshot.view.selection?.kind === 'entity'}
-                onAct={(act) => {
-                  const live = controller.current;
-                  if (act.kind === 'preset') live?.setPreset(act.id);
-                  else if (act.kind === 'hops') live?.setHops(act.hops);
-                  else live?.setVariant(act.id);
+          {/* Rendered on a phone only: a menu open over a hidden trigger would lose its anchor. */}
+          {narrow ? (
+            <PhoneBar label="Graph controls">
+              {snapshot === null ? null : (
+                <ViewMenu
+                  view={snapshot.view}
+                  entitySelected={snapshot.view.selection?.kind === 'entity'}
+                  onAct={(act) => {
+                    const live = controller.current;
+                    if (act.kind === 'preset') live?.setPreset(act.id);
+                    else if (act.kind === 'hops') live?.setHops(act.hops);
+                    else live?.setVariant(act.id);
+                  }}
+                />
+              )}
+              <button
+                ref={typesButton}
+                type="button"
+                aria-expanded={drawerOpen}
+                onClick={() => {
+                  setDrawerOpen(true);
                 }}
-              />
-            )}
-            <button
-              ref={typesButton}
-              type="button"
-              aria-expanded={drawerOpen}
-              onClick={() => {
-                setDrawerOpen(true);
-              }}
-              className={PHONE_BAR_BUTTON}
-            >
-              Types
-            </button>
-          </PhoneBar>
+                className={PHONE_BAR_BUTTON}
+              >
+                Types
+              </button>
+            </PhoneBar>
+          ) : null}
         </div>
 
         <SelectionPanel
