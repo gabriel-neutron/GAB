@@ -44,6 +44,7 @@ import { retitleDocument } from './retitle-document.ts';
 import { rejectUnit } from './reject-unit.ts';
 import { sanctionsMatch } from './sanctions-match.ts';
 import { searchGraph } from './search-graph.ts';
+import { searchPassages } from './search-passages.ts';
 import { sentinel2Pairs } from './sentinel2-pairs.ts';
 import { siteImage } from './site-image.ts';
 import { startLead } from './start-lead.ts';
@@ -59,6 +60,7 @@ import { wikidataIds } from './wikidata-ids.ts';
 /** Every tool that is built, once. A surface adapts a part of this list and holds no logic. */
 export const CATALOGUE = [
   searchGraph,
+  searchPassages,
   readEntity,
   neighbourhood,
   listVocabulary,

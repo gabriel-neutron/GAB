@@ -153,6 +153,7 @@ test('the tool list, in the order of the surface, with the hint of each tool', a
       "find_document: read",
       "document_text: read",
       "find_line: read",
+      "search_passages: read",
       "file_schema_sample: read",
       "job_status: read",
       "read_doubts: read",
