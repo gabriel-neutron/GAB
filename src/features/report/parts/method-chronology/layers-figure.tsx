@@ -8,71 +8,79 @@ import { useReport } from '../../use-report';
 // The layer of the report graph for each layer of the figure, in the same order in all locales.
 const LAYER_KEYS = ['Pay', 'Finance', 'Fight'] as const;
 
+// From 1024px, the place of each layer and link in the triangle: Pay on top, Fight and Finance
+// under it. The grid has five columns: an arrow, two card halves, an arrow gap and two card halves.
+const PLACES: Readonly<Record<string, string>> = {
+  Pay: 'lg:col-start-2 lg:col-span-3 lg:row-start-1',
+  Fight: 'lg:col-start-1 lg:col-span-2 lg:row-start-2',
+  Finance: 'lg:col-start-4 lg:col-span-2 lg:row-start-2',
+  'Pay>Fight': 'lg:col-start-1 lg:row-start-1 lg:items-end lg:justify-end lg:text-right',
+  'Pay>Finance': 'lg:col-start-5 lg:row-start-1 lg:items-start lg:justify-end lg:text-left',
+  'Finance>Fight': 'lg:col-start-3 lg:row-start-2 lg:items-center lg:justify-center lg:text-center',
+};
+
+// Each arrow turns to point from one layer to the other.
+const TURNS: Readonly<Record<string, string>> = {
+  'Pay>Fight': 'lg:rotate-135',
+  'Pay>Finance': 'lg:rotate-45',
+  'Finance>Fight': 'lg:rotate-180',
+};
+
 const FOCUS =
   'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring';
 
-/** Figure 2: the three layers in one row in the order of the money, the three links between them,
- * and the three conditions of an entity under watch as a list with hanging letters. The figure
- * gives no count: the squares of the page data were not the counts of the release. */
+/** Figure 2: the three layers as a triangle with the three links between them, and beside it the
+ * three conditions of an entity under watch as a list with hanging letters. The figure gives no
+ * count: the squares of the page data were not the counts of the release. */
 export function LayersFigure() {
   const { figureTexts, methodUi } = useContent();
   const { layers, arrows, conditions } = figureTexts.fig1;
-  // A link between two neighbours goes between their cards; the other link goes under the row.
-  const next = (index: number) =>
-    arrows.find((arrow) => arrow.from === layers[index]?.k && arrow.to === layers[index + 1]?.k);
-  const long = arrows.find((arrow) => !layers.some((_, index) => next(index) === arrow));
   return (
-    <div className="py-6">
-      {/* A column on a phone; from 1024px one row: Pay, Finance, Fight, with the link from Pay to
-          Fight as a bracket under the row. */}
+    <div className="grid gap-12 py-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
+      {/* A column on a phone; from 1024px a triangle in the left column. */}
       <ol
         aria-label={methodUi.layers.label}
-        className="grid [--gap:7rem] lg:grid-cols-[minmax(0,1fr)_var(--gap)_minmax(0,1fr)_var(--gap)_minmax(0,1fr)]"
+        className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-y-10"
       >
-        {layers.map((layer, index) => {
-          const arrow = next(index);
-          return (
-            <Fragment key={layer.k}>
-              <li className="min-w-0 border border-border bg-background p-4">
-                <LayerColumn index={index} layer={layer} />
-              </li>
-              {arrow === undefined ? null : (
-                <li className="flex items-center gap-3 py-3 pl-6 lg:flex-col lg:justify-center lg:gap-2 lg:p-2 lg:text-center">
-                  <Arrow className="rotate-90 lg:rotate-0" />
-                  <ArrowLabel arrow={arrow} />
-                </li>
+        {layers.map((layer, index) => (
+          <Fragment key={layer.k}>
+            <li
+              className={cn(
+                'min-w-0 border border-border bg-background p-4',
+                PLACES[LAYER_KEYS[index] ?? layer.k],
               )}
-            </Fragment>
-          );
-        })}
-        {long === undefined ? null : (
-          <li className="flex items-center gap-3 py-3 pl-6 lg:col-span-full lg:block lg:p-0">
-            <Arrow className="rotate-90 lg:hidden" />
-            {/* The bracket runs from the middle of the first card to the middle of the last. */}
-            <div className="contents lg:relative lg:mx-[calc((100%-2*var(--gap))/6)] lg:block lg:h-8 lg:border-x lg:border-b lg:border-foreground">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 12 8"
-                className="absolute -top-px -right-[6.5px] hidden h-2 w-3 overflow-visible stroke-foreground lg:block"
-              >
-                <path d="M1 7 L6 1 L11 7" fill="none" strokeWidth="1.25" />
-              </svg>
-              <span className="lg:absolute lg:-bottom-2 lg:left-1/2 lg:-translate-x-1/2 lg:bg-background lg:px-2 lg:whitespace-nowrap">
-                <ArrowLabel arrow={long} />
-              </span>
-            </div>
-          </li>
-        )}
+            >
+              <LayerColumn index={index} layer={layer} />
+            </li>
+            {arrows
+              .filter((arrow) => arrow.from === layer.k)
+              .map((arrow) => {
+                const key = `${arrow.from}>${arrow.to}`;
+                return (
+                  <li
+                    key={key}
+                    className={cn(
+                      'flex items-center gap-3 py-3 pl-6 lg:flex-col lg:gap-3 lg:p-2',
+                      PLACES[key],
+                    )}
+                  >
+                    <Arrow className={cn('rotate-90', TURNS[key])} />
+                    <ArrowLabel arrow={arrow} />
+                  </li>
+                );
+              })}
+          </Fragment>
+        ))}
       </ol>
       <section
         aria-label={methodUi.layers.conditions}
-        className="mt-12 border-t border-foreground pt-6"
+        className="border-t border-foreground pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
       >
-        <ol className="grid gap-8 lg:grid-cols-3">
+        <ol className="grid gap-8">
           {conditions.map((one) => (
             <li
               key={one.letter}
-              className="grid grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-[6rem_minmax(0,1fr)]"
+              className="grid grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-[6rem_minmax(0,1fr)] lg:grid-cols-[4rem_minmax(0,1fr)]"
             >
               <span
                 aria-hidden="true"
