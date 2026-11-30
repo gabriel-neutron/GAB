@@ -2,7 +2,12 @@
 // test sees a read that grows past the time limit. This reads each view the public read role may
 // select, as that role, and changes nothing. Run it on the record before a data release.
 
+import { z } from 'zod';
+
 import { probe } from './probe.ts';
+import { chosenDatabase } from './test-database.ts';
+
+const views = z.array(z.object({ name: z.string() })).min(1);
 
 // The app reads the waiting acts only. It reads the history one act at a time.
 const ASKED: Readonly<Record<string, string>> = { proposal: "WHERE status = 'pending'" };
@@ -16,8 +21,8 @@ const VIEWS = `SELECT c.relname AS name FROM pg_catalog.pg_class c
    ORDER BY 1`;
 
 await probe('read', async (ask) => {
-  for (const row of await ask(VIEWS)) {
-    const { name } = row as { name: string };
+  console.log(`database ${chosenDatabase(process.env)}`);
+  for (const { name } of views.parse(await ask(VIEWS))) {
     const start = performance.now();
     let fault = '';
     try {
