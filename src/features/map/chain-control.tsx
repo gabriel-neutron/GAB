@@ -2,6 +2,8 @@ import type { ChainStep } from '@gab/proposal/chain-steps';
 import { useState, type RefObject } from 'react';
 
 import type { MapHandle } from './adapter';
+import { useNarrowScreen } from '@/shared/narrow-screen';
+
 import { ChainPhoneBar } from './chain-phone-bar';
 import { ChainStrip, type ChainAct } from './chain-strip';
 
@@ -39,11 +41,15 @@ export function ChainControl({ map, steps, onOpenTypes }: ChainControlProps) {
     }
   };
 
+  const narrow = useNarrowScreen();
   const state = { chain, globe, step };
   return (
     <>
       <ChainStrip steps={steps} state={state} onAct={act} />
-      <ChainPhoneBar steps={steps} state={state} onAct={act} onOpenTypes={onOpenTypes} />
+      {/* On a phone only: a menu open over a hidden trigger would lose its anchor. */}
+      {narrow ? (
+        <ChainPhoneBar steps={steps} state={state} onAct={act} onOpenTypes={onOpenTypes} />
+      ) : null}
     </>
   );
 }

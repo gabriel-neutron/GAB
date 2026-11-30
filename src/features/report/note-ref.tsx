@@ -158,7 +158,17 @@ export function ImageCredit({ src }: { readonly src: string }) {
   const item = items.find((one) => src.includes(one.file));
   if (item === undefined) return null;
   return (
-    <Marker name={ui.note.credit} inline={ui.note.credit} href={`${ui.paths.notes}#notes-images`}>
+    <Marker
+      name={ui.note.credit}
+      inline={
+        <>
+          {ui.note.credit}
+          {/* Many credits stand on one page: a screen reader names each one by its image. */}
+          <span className="sr-only">: {item.credit}</span>
+        </>
+      }
+      href={`${ui.paths.notes}#notes-images`}
+    >
       <a
         href={item.href}
         // A credit is words, not a long address: it breaks between words.
