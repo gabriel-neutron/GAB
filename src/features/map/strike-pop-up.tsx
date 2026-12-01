@@ -47,7 +47,7 @@ export function StrikePopUp({ siteId, read, onClose }: StrikePopUpProps) {
       }}
       className={cn(FRAME, 'flex max-h-[calc(100%-3rem)] flex-col gap-2 overflow-y-auto')}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start gap-2">
         {strikes.length > 1 ? (
           <select
             aria-label="Claimed strike"
@@ -55,16 +55,26 @@ export function StrikePopUp({ siteId, read, onClose }: StrikePopUpProps) {
             onChange={(change) => setChosen(change.target.value)}
             className={cn(CONTROL, 'min-w-0 bg-surface')}
           >
-            {strikes.map((one) => (
-              <option key={one.id} value={one.id}>
-                {one.days.length === 0 ? 'No day stored' : one.days.join(' to ')}
-              </option>
-            ))}
+            {strikes.map((one, index) => {
+              const days = one.days.length === 0 ? 'No day stored' : one.days.join(' to ');
+              // Two strikes can carry the same days, so a repeated label gets its rank.
+              const rank = strikes
+                .slice(0, index + 1)
+                .filter((other) => other.days.join() === one.days.join()).length;
+              return (
+                <option key={one.id} value={one.id}>
+                  {rank === 1 ? days : `${days} (${String(rank)})`}
+                </option>
+              );
+            })}
           </select>
-        ) : (
-          <span />
-        )}
-        <button type="button" onClick={onClose} className={CONTROL} aria-label="Close the images">
+        ) : null}
+        <button
+          type="button"
+          onClick={onClose}
+          className={cn(CONTROL, 'ml-auto')}
+          aria-label="Close the images"
+        >
           <X size={14} aria-hidden="true" />
         </button>
       </div>
