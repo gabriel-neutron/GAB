@@ -1,6 +1,8 @@
 // The corpus, read once and held. A caller awaits `loadCorpus`; a caller that has changed the
 // record calls `refreshCorpus`, which is the one way a later state reaches a surface.
 
+import { claimShardOf } from '@gab/release/claim-shards';
+
 import { forgetDecidedActs } from './decided-acts';
 import { readRows } from './http';
 import { forgetProviders } from './providers';
@@ -24,7 +26,6 @@ import {
   loadReleaseRelations,
 } from './release-record';
 import { forgetVocabulary, loadRelationTypes } from './vocabulary';
-import { claimShardOf } from '@gab/release/claim-shards';
 
 // Only the pending acts are read. Every surface of the corpus filters on that status, and the
 // history of the review reads the decided acts on its own.
@@ -138,7 +139,7 @@ export async function loadEntityCorpus(entityId: string): Promise<Corpus> {
   return entityCorpusOf(entityId, entities, relations, shard, relationTypes);
 }
 
-// The origin of the numbers: a shard has a median of 51 kB, so 256 shards are near the size of the
+// The origin of the numbers: a shard of the release of 2026-11-30 has a median of 51 kB, so 256 shards are near the size of the
 // whole claims file, and a browser opens six connections to one host.
 const MOST_SHARDS = 256;
 const AT_ONCE = 6;
@@ -162,10 +163,17 @@ export async function loadSelectedEntities(
   const queue = [...byShard.values()];
   const rows: Readonly<Record<string, string>>[] = [];
   let done = 0;
+  // A failed shard stops the other readers, so no progress follows the fault.
+  let failed = false;
   onProgress(done, queue.length);
   const next = async (): Promise<void> => {
-    for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
-      for (const row of await loadClaimShard(id)) rows.push(row);
+    for (let id = queue.pop(); id !== undefined && !failed; id = queue.pop()) {
+      try {
+        for (const row of await loadClaimShard(id)) rows.push(row);
+      } catch (cause) {
+        failed = true;
+        throw cause;
+      }
       done += 1;
       onProgress(done, byShard.size);
     }

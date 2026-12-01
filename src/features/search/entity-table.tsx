@@ -1,4 +1,4 @@
-import { Check, Download, X } from 'lucide-react';
+import { Check, ChevronDown, Download, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { cn } from '@/shared/lib/utils';
@@ -41,6 +41,7 @@ type FileState =
   | {
       readonly kind: 'saving';
       readonly format: Format;
+      readonly size: number;
       readonly done: number | null;
       readonly total: number | null;
     }
@@ -94,10 +95,12 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
   const saving = file.kind === 'saving';
 
   const download = async (format: Format): Promise<void> => {
-    setFile({ kind: 'saving', format, done: null, total: null });
+    const size = selected.size;
+    setFile({ kind: 'saving', format, size, done: null, total: null });
     try {
       const full = await completeRows(selected, (done, total) => {
-        setFile({ kind: 'saving', format, done, total });
+        // A progress that arrives after the end of the download does not change the state.
+        setFile((now) => (now.kind === 'saving' ? { ...now, done, total } : now));
       });
       if (format === 'CSV')
         save(
@@ -137,8 +140,13 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
     setShown(PAGE);
   };
 
+  const select = (next: (now: ReadonlySet<string>) => ReadonlySet<string>): void => {
+    setSelected(next);
+    setFile({ kind: 'idle' });
+  };
+
   const toggle = (id: string): void => {
-    setSelected((now) => {
+    select((now) => {
       const next = new Set(now);
       if (!next.delete(id)) next.add(id);
       return next;
@@ -146,7 +154,7 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
   };
 
   const toggleAll = (): void => {
-    setSelected((now) => {
+    select((now) => {
       const next = new Set(now);
       for (const row of sorted) {
         if (allChosen) next.delete(row.id);
@@ -187,9 +195,7 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
                 className="min-w-40 justify-between"
               >
                 <span id="entity-type-value">{type === null ? 'All types' : typeLabel(type)}</span>
-                <span aria-hidden className="text-label">
-                  ▾
-                </span>
+                <ChevronDown aria-hidden className="text-label" />
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="flex w-56 flex-col gap-0 p-1">
@@ -238,7 +244,7 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
         className="sticky top-0 z-10 flex flex-col gap-2 border border-border bg-background px-3 py-2"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p aria-live="polite" className="text-body-sm">
+          <p className="text-body-sm">
             {selected.size === 0 ? (
               <span className="text-label">
                 No entity selected. Tick the rows to download, or select all.
@@ -258,7 +264,7 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
               variant="link"
               disabled={saving}
               onClick={() => {
-                setSelected(new Set());
+                select(() => new Set());
               }}
             >
               Clear selection
@@ -283,13 +289,18 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
           </div>
         </div>
 
+        <p role="status" className="text-body-sm text-label empty:hidden">
+          {file.kind === 'saving'
+            ? `Reading the attributes of ${entities(file.size)}${file.total === null ? ' from the whole dataset. This can take a minute' : ''}.`
+            : ''}
+        </p>
         {file.kind === 'saving' ? (
           <div className="flex flex-col gap-1">
-            <p role="status" className="text-body-sm text-label">
-              {file.total === null
-                ? `Reading the attributes of ${entities(selected.size)}. A large selection can take a minute.`
-                : `Reading the attributes: part ${count(file.done ?? 0)} of ${count(file.total)}.`}
-            </p>
+            {file.total === null ? null : (
+              <p aria-hidden className="text-body-sm text-label">
+                Part {count(file.done ?? 0)} of {count(file.total)}.
+              </p>
+            )}
             <div
               role="progressbar"
               aria-label={`Preparing the ${file.format} file`}
@@ -358,6 +369,7 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
                     type="checkbox"
                     aria-label={narrowed ? 'Select all entities that match' : 'Select all entities'}
                     checked={allChosen}
+                    disabled={saving}
                     ref={(box) => {
                       if (box !== null) box.indeterminate = someChosen;
                     }}
@@ -407,6 +419,7 @@ export function EntityTable({ rows, completeRows, hrefOf, heading }: EntityTable
                         type="checkbox"
                         aria-label={`Select ${row.label}`}
                         checked={ticked}
+                        disabled={saving}
                         onChange={() => {
                           toggle(row.id);
                         }}
