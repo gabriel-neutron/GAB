@@ -63,7 +63,7 @@ const sideOf = (row: Readonly<Record<string, string>>): ImageSide => {
   };
 };
 
-// THE RULE OF A PAIR (panel verdict of issue 738). It was written before the check, and it is the
+// The rule of a pair. It was decided before the check, and it is the
 // same for each strike. It never reads the visible change.
 
 /** The most days between an image and the claimed day (or days). */
@@ -105,9 +105,11 @@ const daysBetween = (from: string, to: string): number =>
 
 const reasonOf = (one: PairStrike, uses: ReadonlyMap<string, number>): HeldReason | null => {
   const [day, both, before, after, side, far, shared] = HELD_REASONS;
-  const first = one.days.at(0);
-  const last = one.days.at(-1);
-  if (!isDay(first) || !isDay(last) || first > last) return day;
+  // The stored days can be in any order: the span runs from the earliest to the latest.
+  const sorted = [...one.days].sort();
+  const first = sorted.at(0);
+  const last = sorted.at(-1);
+  if (!isDay(first) || !isDay(last)) return day;
   if (one.before === undefined && one.after === undefined) return both;
   if (one.before === undefined) return before;
   if (one.after === undefined) return after;

@@ -23,7 +23,7 @@ const API = 'https://sh.dataspace.copernicus.eu/api/v1';
 const COLLECTION = 'sentinel-2-l2a';
 const CRS = 'http://www.opengis.net/def/crs/EPSG/0/4326';
 
-// Origin of the numbers: decided, not calibrated. The panel verdict of issue 738 sets a window of
+// Origin of the numbers: decided, not calibrated. A panel verdict sets a window of
 // 7 days and refuses an image with an empty zone above 1 percent. A share of cloud under one fifth
 // keeps a site readable. A box of 5 km holds a refinery or a terminal.
 const WINDOW_DAYS = 7;
