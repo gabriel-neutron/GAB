@@ -13,7 +13,8 @@
 # Report an error: https://example.org/report-an-error. Corrections: https://example.org/corrections.
 #
 # Sentinel-2 images of the claimed strikes.
-# One row for each side of a strike: the nearest scene before and after the claimed day, within 15 days, with cloud under 20 percent over the box of the site.
-# image_path is the copy of the image in this release. A row with no image gives in tried the scenes that were tried.
-# An image shows the site on one day. It does not show if a strike caused a change, and this registry states no damage from it.
+# One row for each side of a strike: the nearest scene before and after the claimed day, with cloud under 20 percent and at most 1 percent of empty zone over the box of the site. Each image is one acquisition.
+# A strike shows images only when it has an image before and an image after, each image is at most 7 days from the claimed day (the image before strictly earlier, the image after strictly later), and no image is also a side of another strike on the same site. The selection never uses the visible change.
+# image_path is the copy of the image in this release. A strike that fails the rule has no image, and tried gives its status "No valid pair: <reason>".
+# An image shows the site on one day. 10 m images usually cannot show the damage of a drone strike. GAB did not confirm the strike, and this registry states no damage from an image.
 event_id,side,image_path,scene_day,scene_id,cloud,attribution,tried
