@@ -48,19 +48,22 @@ export function StrikePopUp({ siteId, read, onClose }: StrikePopUpProps) {
       className={cn(FRAME, 'flex max-h-[calc(100%-3rem)] flex-col gap-2 overflow-y-auto')}
     >
       <div className="flex items-start justify-between gap-2">
-        <div role="group" aria-label="Claimed strike" className="flex flex-wrap gap-1">
-          {(strikes.length > 1 ? strikes : []).map((one) => (
-            <button
-              key={one.id}
-              type="button"
-              aria-pressed={one.id === shown.id}
-              onClick={() => setChosen(one.id)}
-              className={cn(CONTROL, one.id === shown.id && 'bg-surface-secondary text-foreground')}
-            >
-              {one.days.length === 0 ? 'No day stored' : one.days.join(' to ')}
-            </button>
-          ))}
-        </div>
+        {strikes.length > 1 ? (
+          <select
+            aria-label="Claimed strike"
+            value={shown.id}
+            onChange={(change) => setChosen(change.target.value)}
+            className={cn(CONTROL, 'min-w-0 bg-surface')}
+          >
+            {strikes.map((one) => (
+              <option key={one.id} value={one.id}>
+                {one.days.length === 0 ? 'No day stored' : one.days.join(' to ')}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span />
+        )}
         <button type="button" onClick={onClose} className={CONTROL} aria-label="Close the images">
           <X size={14} aria-hidden="true" />
         </button>

@@ -85,17 +85,20 @@ const byDay = (one: SiteEvent, two: SiteEvent): number => {
   return one.id < two.id ? -1 : one.id > two.id ? 1 : 0;
 };
 
-/** The events that the release links to a site, in the order of their first day. */
-export const eventsAt = (release: SiteRelease, siteId: string): readonly SiteEvent[] =>
-  (release.claimsAbout.get(siteId) ?? [])
-    .flatMap((claim) =>
+/** The events that the release links to a site, each once, in the order of their first day. The
+ * record can hold two occurred_at relations from one event to its site. */
+export const eventsAt = (release: SiteRelease, siteId: string): readonly SiteEvent[] => {
+  const ids = new Set(
+    (release.claimsAbout.get(siteId) ?? []).flatMap((claim) =>
       claim.kind === 'relation' &&
       claim.relation.type === 'occurred_at' &&
       claim.relation.toId === siteId
-        ? [eventOf(release, claim.relation.fromId)]
+        ? [claim.relation.fromId]
         : [],
-    )
-    .sort(byDay);
+    ),
+  );
+  return [...ids].map((id) => eventOf(release, id)).sort(byDay);
+};
 
 /** The number of claimed strikes in a list of events. It is a lower bound of the strikes. */
 export const strikeCount = (events: readonly SiteEvent[]): number =>
