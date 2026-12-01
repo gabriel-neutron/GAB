@@ -11,7 +11,11 @@ import { readSiteRelease, RELATION_COLUMNS, relationOfRow } from '@gab/release/s
 import { expect, test } from 'vitest';
 
 import type { Corpus } from '@/shared/read/model';
-import { corpusFromRelease, entityCorpusOf } from '@/shared/read/release-corpus';
+import {
+  corpusFromRelease,
+  entityCorpusOf,
+  selectionEntitiesOf,
+} from '@/shared/read/release-corpus';
 
 import { readDossier, readRelation } from './dossier';
 
@@ -72,4 +76,19 @@ test('the dossier of each relation from the shard of its start is the dossier of
     expect(readRelation(corpusOf(relation.fromId), relation.id)).toStrictEqual(
       readRelation(whole, relation.id),
     );
+});
+
+test('a selection read from its shards gives the attributes and documents of the whole release', () => {
+  const ids = new Set(release.entities.filter((_, at) => at % 2 === 0).map((one) => one.id));
+  const paths = new Set([...ids].map((id) => claimShardOf(id)));
+  const rows = [...paths].flatMap((path) =>
+    readReleaseRows('claims.csv', shards.get(path) ?? '', CLAIM_COLUMNS),
+  );
+  const picked = selectionEntitiesOf(ids, release.entities, relationRows, rows, relationTypes);
+  const pick = (one: Corpus['entities'][number]) => ({
+    id: one.id,
+    attrs: one.attrs,
+    sources: one.sources,
+  });
+  expect(picked.map(pick)).toStrictEqual(whole.entities.filter((one) => ids.has(one.id)).map(pick));
 });
