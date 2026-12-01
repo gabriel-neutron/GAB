@@ -58,17 +58,22 @@ test('the run counts the strikes with a pair, one image and none, and lists the 
             ],
           }),
         );
-      if (path.endsWith('/statistics'))
+      if (path.endsWith('/statistics')) {
+        // One request for each scene: its day is in the time range of the pass.
+        const mean = asked.body.includes('2026-05-18') ? 0.9 : 0;
         return bytes(
           JSON.stringify({
-            data: ['2026-05-13', '2026-05-18'].map((date) => ({
-              interval: { from: `${date}T00:00:00Z` },
-              outputs: {
-                cloud: { bands: { B0: { stats: { mean: date === '2026-05-18' ? 0.9 : 0 } } } },
+            data: [
+              {
+                interval: { from: '2026-05-13T08:49:00Z' },
+                outputs: {
+                  cloud: { bands: { B0: { stats: { mean, sampleCount: 9, noDataCount: 0 } } } },
+                },
               },
-            })),
+            ],
           }),
         );
+      }
       return bytes(Buffer.from([0xff, 0xd8, 0xff, 0xe0]));
     },
   );
@@ -80,7 +85,7 @@ test('the run counts the strikes with a pair, one image and none, and lists the 
   );
   expect(report).toMatchObject({ pair: 0, one: 1, none: 0, error: 0 });
   const miss =
-    'no clear image after (window 2026-05-16 to 2026-05-30): tried 2026-05-18 (90 percent cloud)';
+    'no clear image after (window 2026-05-16 to 2026-05-22): tried 2026-05-18 (90 percent cloud)';
   expect(report.lines).toEqual([`one: ${miss}`]);
   expect(links).toEqual([
     [

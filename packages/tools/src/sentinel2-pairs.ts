@@ -1,10 +1,12 @@
 // The Sentinel-2 images before and after a dated strike, each one stored as a document. For each
 // strike the tool searches the catalogue of the Copernicus Data Space for the nearest scene before
 // and the nearest scene after the strike, in a window of days. A scene counts only when the cloud
-// share over the box of the site is under a threshold. The share is read from the scene
-// classification layer over the box, and not from the total of the scene. The tool cuts the box in
-// true colour and stores the image with the scene, the date, the share and the box. The image is
-// shown and the record states no damage from it.
+// share over the box of the site is under a threshold and the empty share (no data) is at most one
+// percent. The shares are read from the scene classification layer over the box, and not from the
+// total of the scene. Each image and each share comes from one product (one tile of one pass), so
+// an image has no seam between two scenes. The tool cuts the box in true colour and stores the
+// image with the scene, the date, the share and the box. The image is shown and the record states
+// no damage from it.
 
 import { z } from 'zod';
 
@@ -21,10 +23,12 @@ const API = 'https://sh.dataspace.copernicus.eu/api/v1';
 const COLLECTION = 'sentinel-2-l2a';
 const CRS = 'http://www.opengis.net/def/crs/EPSG/0/4326';
 
-// Origin of the numbers: decided, not calibrated. The issue asks for a window of 15 days. A share
-// of cloud under one fifth keeps a site readable. A box of 5 km holds a refinery or a terminal.
-const WINDOW_DAYS = 15;
+// Origin of the numbers: decided, not calibrated. The panel verdict of issue 738 sets a window of
+// 7 days and refuses an image with an empty zone above 1 percent. A share of cloud under one fifth
+// keeps a site readable. A box of 5 km holds a refinery or a terminal.
+const WINDOW_DAYS = 7;
 const MAX_CLOUD = 0.2;
+const MAX_EMPTY = 0.01;
 const HALF_WIDTH_METRES = 2500;
 const MIN_HALF_WIDTH = 500;
 const MAX_HALF_WIDTH = 10_000;
@@ -49,23 +53,44 @@ const CLOUD_CLASSES = [3, 8, 9, 10];
 export const SENTINEL2_ATTRIBUTION = (year: number): string =>
   `Contains modified Copernicus Sentinel data ${String(year)}`;
 
-const CLOUD_SCRIPT = `//VERSION=3
+// The name of a product with no ".SAFE": the catalogue and the tiles of an evalscript can differ
+// on the suffix.
+const stemOf = (scene: string): string => scene.replace(/\.SAFE$/u, '');
+
+// The evalscript keeps the tiles of one product only. Two tiles of one pass have each their own
+// atmospheric correction, so a mosaic of both shows a seam. A pixel outside the product is empty.
+const oneProduct = (scene: string): string => `function preProcessScenes(collections) {
+  const stem = ${JSON.stringify(stemOf(scene))};
+  collections.scenes.tiles = collections.scenes.tiles.filter((tile) =>
+    [tile.productId, tile.tileOriginalId, tile.dataPath].some(
+      (name) => typeof name === "string" && name.includes(stem)));
+  return collections;
+}`;
+
+const cloudScript = (scene: string): string => `//VERSION=3
 function setup() {
   return {
     input: [{ bands: ["SCL", "dataMask"] }],
     output: [{ id: "cloud", bands: 1, sampleType: "UINT8" }, { id: "dataMask", bands: 1 }],
+    mosaicking: "TILE",
   };
 }
-function evaluatePixel(sample) {
+${oneProduct(scene)}
+function evaluatePixel(samples) {
+  const sample = samples[0];
+  if (sample === undefined) return { cloud: [0], dataMask: [0] };
   const cloud = [${CLOUD_CLASSES.join(', ')}].includes(sample.SCL) ? 1 : 0;
   return { cloud: [cloud], dataMask: [sample.dataMask] };
 }`;
 
-const COLOUR_SCRIPT = `//VERSION=3
+const colourScript = (scene: string): string => `//VERSION=3
 function setup() {
-  return { input: ["B04", "B03", "B02"], output: { bands: 3 } };
+  return { input: ["B04", "B03", "B02"], output: { bands: 3 }, mosaicking: "TILE" };
 }
-function evaluatePixel(sample) {
+${oneProduct(scene)}
+function evaluatePixel(samples) {
+  const sample = samples[0];
+  if (sample === undefined) return [0, 0, 0];
   return [2.5 * sample.B04, 2.5 * sample.B03, 2.5 * sample.B02];
 }`;
 
@@ -122,7 +147,15 @@ const statisticsShape = z.object({
       interval: z.object({ from: z.string() }),
       outputs: z.object({
         cloud: z.object({
-          bands: z.object({ B0: z.object({ stats: z.object({ mean: z.number().nullable() }) }) }),
+          bands: z.object({
+            B0: z.object({
+              stats: z.object({
+                mean: z.number().nullable(),
+                sampleCount: z.number(),
+                noDataCount: z.number(),
+              }),
+            }),
+          }),
         }),
       }),
     }),
@@ -130,6 +163,12 @@ const statisticsShape = z.object({
 });
 
 const box4 = (box: Box): number[] => [box.west, box.south, box.east, box.north];
+
+/** The time range of the pass of a scene: one minute on each side of its sensing time. */
+const passOf = (scene: Scene) => {
+  const at = Date.parse(scene.datetime);
+  return { from: new Date(at - PASS_MS).toISOString(), to: new Date(at + PASS_MS).toISOString() };
+};
 
 const bounds = (box: Box) => ({ bbox: box4(box), properties: { crs: CRS } });
 
@@ -147,8 +186,10 @@ export interface PairImage {
 export interface Tried {
   readonly date: string;
   readonly scene: string;
-  /** The share of cloud over the box, or null when the service gave no share for the day. */
+  /** The share of cloud over the box, or null when the product holds no pixel of the box. */
   readonly cloud: number | null;
+  /** The share of the box with no data in the product, from 0 to 1. */
+  readonly empty: number;
 }
 
 export interface Side {
@@ -187,7 +228,12 @@ const sideShape = z.strictObject({
     .nullable(),
   window: z.strictObject({ from: z.string(), to: z.string() }),
   tried: z.array(
-    z.strictObject({ date: z.string(), scene: z.string(), cloud: z.number().nullable() }),
+    z.strictObject({
+      date: z.string(),
+      scene: z.string(),
+      cloud: z.number().nullable(),
+      empty: z.number(),
+    }),
   ),
 });
 
@@ -203,14 +249,17 @@ const strikeResult = z.strictObject({
 
 type StrikeResult = z.infer<typeof strikeResult>;
 
-const percent = (share: number | null): string =>
-  share === null ? 'no share' : `${String(Math.round(share * 100))} percent cloud`;
+const percent = (one: Tried): string =>
+  one.cloud === null
+    ? 'no share'
+    : `${String(Math.round(one.cloud * 100))} percent cloud` +
+      (one.empty > MAX_EMPTY ? `, ${String(Math.round(one.empty * 100))} percent empty` : '');
 
 const noteOf = (name: 'before' | 'after', side: Side): string =>
   `no clear image ${name} (window ${side.window.from} to ${side.window.to}): ` +
   (side.tried.length === 0
     ? 'the catalogue holds no scene'
-    : `tried ${side.tried.map((one) => `${one.date} (${percent(one.cloud)})`).join(', ')}`);
+    : `tried ${side.tried.map((one) => `${one.date} (${percent(one)})`).join(', ')}`);
 
 /** The tool on a web that the surface gives. */
 export const sentinel2Pairs = defineTool({
@@ -220,7 +269,8 @@ export const sentinel2Pairs = defineTool({
     'strike (a day, and a point of the site) it searches the Copernicus Data Space catalogue ' +
     `for the nearest scene before and the nearest scene after the strike, in a window of ` +
     `${String(WINDOW_DAYS)} days, and keeps a scene only when the share of cloud over the box ` +
-    '(read from the scene classification layer) is under the threshold. It cuts the box in ' +
+    '(read from the scene classification layer) is under the threshold and at most 1 percent ' +
+    'of the box has no data. Each image comes from one product, with no seam. It cuts the box in ' +
     'true colour and stores each image with its scene ID, its date, its cloud share, its box ' +
     'and the credit "Contains modified Copernicus Sentinel data". It reports the strikes with a ' +
     'pair, with one image and with none, and for a side with no clear image the dates that were ' +
@@ -366,7 +416,6 @@ export const sentinel2Pairs = defineTool({
       };
       const range = { from: windows.before.from, to: windows.after.to };
       const scenes = await scenesOf(box, range);
-      const shares = await sharesOf(box, range);
 
       const sideOf = async (name: 'before' | 'after'): Promise<Side> => {
         const window = windows[name];
@@ -377,9 +426,9 @@ export const sentinel2Pairs = defineTool({
         );
         const tried: Tried[] = [];
         for (const scene of inside) {
-          const cloud = shares.get(scene.day) ?? null;
-          tried.push({ date: scene.day, scene: scene.id, cloud });
-          if (cloud !== null && cloud < input.maxCloud)
+          const { cloud, empty } = await sharesOf(scene, box);
+          tried.push({ date: scene.day, scene: scene.id, cloud, empty });
+          if (cloud !== null && cloud < input.maxCloud && empty <= MAX_EMPTY)
             return { image: await imageOf(scene, cloud, box), window, tried };
         }
         return { image: null, window, tried };
@@ -428,16 +477,24 @@ export const sentinel2Pairs = defineTool({
       }));
     }
 
-    // The share of cloud over the box for each day of the range, from the classification layer.
-    async function sharesOf(box: Box, range: { from: string; to: string }) {
+    // The shares of cloud and of empty pixels over the box in one product, from the
+    // classification layer and the data mask.
+    async function sharesOf(
+      scene: Scene,
+      box: Box,
+    ): Promise<{ cloud: number | null; empty: number }> {
       const bytes = await call(
         '/statistics',
         {
-          input: { bounds: bounds(box), data: [{ type: COLLECTION, dataFilter: {} }] },
+          input: {
+            bounds: bounds(box),
+            data: [{ type: COLLECTION, dataFilter: { timeRange: passOf(scene) } }],
+          },
           aggregation: {
-            timeRange: { from: `${range.from}T00:00:00Z`, to: `${nextDay(range.to)}T00:00:00Z` },
-            aggregationInterval: { of: 'P1D' },
-            evalscript: CLOUD_SCRIPT,
+            timeRange: passOf(scene),
+            // The range is two minutes: a shorter last interval is kept, and not skipped.
+            aggregationInterval: { of: 'P1D', lastIntervalBehavior: 'SHORTEN' },
+            evalscript: cloudScript(scene.id),
             resx: STATISTICS_STEP_DEGREES,
             resy: STATISTICS_STEP_DEGREES,
           },
@@ -450,17 +507,14 @@ export const sentinel2Pairs = defineTool({
           'Copernicus Data Space gave statistics that this tool does not read',
           false,
         );
-      const shares = new Map<string, number>();
-      for (const one of found.data.data) {
-        const mean = one.outputs.cloud.bands.B0.stats.mean;
-        if (mean !== null && Number.isFinite(mean))
-          shares.set(one.interval.from.slice(0, 10), mean);
-      }
-      return shares;
+      const stats = found.data.data[0]?.outputs.cloud.bands.B0.stats;
+      if (stats === undefined || !(stats.sampleCount > 0)) return { cloud: null, empty: 1 };
+      const empty = stats.noDataCount / stats.sampleCount;
+      const mean = stats.mean !== null && Number.isFinite(stats.mean) ? stats.mean : null;
+      return { cloud: mean, empty };
     }
 
     async function imageOf(scene: Scene, cloud: number, box: Box): Promise<PairImage> {
-      const at = Date.parse(scene.datetime);
       const size = imageSize(box);
       const bytes = await call(
         '/process',
@@ -470,13 +524,7 @@ export const sentinel2Pairs = defineTool({
             data: [
               {
                 type: COLLECTION,
-                dataFilter: {
-                  timeRange: {
-                    from: new Date(at - PASS_MS).toISOString(),
-                    to: new Date(at + PASS_MS).toISOString(),
-                  },
-                  mosaickingOrder: 'leastCC',
-                },
+                dataFilter: { timeRange: passOf(scene) },
               },
             ],
           },
@@ -485,7 +533,7 @@ export const sentinel2Pairs = defineTool({
             height: size.height,
             responses: [{ identifier: 'default', format: { type: 'image/jpeg' } }],
           },
-          evalscript: COLOUR_SCRIPT,
+          evalscript: colourScript(scene.id),
         },
         'image/jpeg',
       );

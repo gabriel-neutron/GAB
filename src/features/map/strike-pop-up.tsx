@@ -1,11 +1,12 @@
 import { use, useState } from 'react';
 import { X } from 'lucide-react';
+import { pairCounts } from '@gab/release/event-images';
 import { eventsAt } from '@gab/release/event-lane';
 import type { SiteRelease } from '@gab/release/site-release';
 
 import { cn } from '@/shared/lib/utils';
 
-import { hasImage, StrikeImages } from './strike-images';
+import { hasImageRow, StrikeImages } from './strike-images';
 
 export interface StrikePopUpProps {
   /** The selected entity of the map. */
@@ -36,7 +37,8 @@ export function StrikePopUp({ siteId, read, onClose }: StrikePopUpProps) {
         {`The satellite images cannot be read: ${release.message}`}
       </p>
     );
-  const strikes = release === null ? [] : eventsAt(release, siteId).filter(hasImage);
+  const strikes = release === null ? [] : eventsAt(release, siteId).filter(hasImageRow);
+  const counts = release === null ? undefined : pairCounts(release.imagesOfEvent.values());
   const shown = strikes.find((one) => one.id === chosen) ?? strikes.at(-1);
   if (shown === undefined) return null;
   return (
@@ -65,7 +67,7 @@ export function StrikePopUp({ siteId, read, onClose }: StrikePopUpProps) {
           <X size={14} aria-hidden="true" />
         </button>
       </div>
-      <StrikeImages key={shown.id} event={shown} />
+      <StrikeImages key={shown.id} event={shown} {...(counts === undefined ? {} : { counts })} />
     </section>
   );
 }

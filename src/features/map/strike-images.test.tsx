@@ -8,6 +8,7 @@ import {
   UNSEEN_STRIKE,
   withEvents,
 } from '@gab/release/event-fixture';
+import { pairCounts } from '@gab/release/event-images';
 import { readSiteRelease } from '@gab/release/site-release';
 import { expect, test } from 'vitest';
 
@@ -24,43 +25,52 @@ const EVENTS = readSiteRelease(
     new Map(Object.entries(FILES).map(([path, text]) => [path.split('/').pop() ?? path, text])),
   ),
 );
+const COUNTS = pairCounts(EVENTS.imagesOfEvent.values());
 
 const htmlOf = (id: string): string => {
   const event = eventsAt(EVENTS, SITE).find((one) => one.id === id);
   if (event === undefined) throw new Error(`The fixture has no event ${id}.`);
-  return renderToStaticMarkup(<StrikeImages event={event} />);
+  return renderToStaticMarkup(<StrikeImages event={event} counts={COUNTS} />);
 };
 
 const NOTICE =
   'These images show the site on two days. They do not show if a strike caused a change.';
 
-test('a pair shows one view with a line to move, two dates, and the sources behind a control', () => {
+test('a pair shows one view with a line to move, two dates, the gap, and the sources behind a control', () => {
   const html = htmlOf(STRIKE);
   expect(html.match(/<img /gu)).toHaveLength(2);
   expect(html).toContain('type="range"');
   expect(html).toContain('>2026-05-10</span>');
   expect(html).toContain('>2026-05-18</span>');
+  expect(html).toContain(', 8 days apart.');
   expect(html).toContain('Contains modified Copernicus Sentinel data 2026');
   expect(html).toContain('<summary');
   expect(html).toContain('at least 4 days and at most 5 days before the claimed days');
   expect(html).toContain('S2B_MSIL2A_20260510');
   expect(html).toContain('Cloud over the box: 3.1 percent. 10 m for each pixel.');
   expect(html).toContain(NOTICE);
-  expect(html).toContain('This registry states no damage.');
-  expect(html).toContain('within 15 days of the claimed day, with cloud under 20 percent');
-  expect(html).not.toContain('No clear scene');
+  expect(html).toContain('10 m images usually cannot show the damage of a drone strike.');
+  expect(html).toContain('GAB did not confirm the strike.');
+  expect(html).toContain('each image is at most 7 days from the claimed day');
+  expect(html).toContain('The selection never uses the visible change.');
+  expect(html).not.toContain('No valid pair: no clear image before</p>');
 });
 
-test('one side shows its image alone, with no line, and says the other side has no clear scene', () => {
+test('one side only shows no image and the status "No valid pair" with its reason', () => {
   const html = htmlOf(ACCEPTED_STRIKE);
-  expect(html.match(/<img /gu)).toHaveLength(1);
+  expect(html).not.toContain('<img ');
   expect(html).not.toContain('type="range"');
-  expect(html).toContain('5 days before the claimed day');
-  expect(html).toContain('No clear scene within 15 days on the other side.');
+  expect(html).toContain('role="status"');
+  expect(html).toContain('>No valid pair: no clear image after</p>');
 });
 
-test('a strike with no image and an event with no images give nothing', () => {
-  expect(htmlOf(UNSEEN_STRIKE)).toBe('');
+test('the details count the strikes with a pair and the strikes held for each reason', () => {
+  const html = htmlOf(STRIKE);
+  expect(html).toMatch(/<span[^>]*>1<\/span> strikes show a pair/u);
+  expect(html).toMatch(/No valid pair: no clear image after: <span[^>]*>1<\/span>/u);
+});
+
+test('an event with no image row gives nothing', () => {
   expect(htmlOf(FIRE)).toBe('');
 });
 

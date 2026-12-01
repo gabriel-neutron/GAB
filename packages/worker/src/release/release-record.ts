@@ -4,6 +4,7 @@ import { PROPOSED_LABEL } from '@gab/release/accepted';
 import { isSigned } from '@gab/tools/fetch-guard';
 
 import type { Queryable } from '../queryable.ts';
+import { applyPairRule } from './event-images.ts';
 import { readNatoPairs, type NatoPair } from './nato-pair.ts';
 
 // PU1: an origin that the label does not know reads as not checked, never as a person.
@@ -231,16 +232,20 @@ export const readReleaseRecord = async (
   const observations = observed.filter((one) => publicIds.has(one.document_id));
   // The release reads only this link, and never matches an image to a strike by box or day.
   const events = new Set(entities.filter((one) => one.type === 'event').map((one) => one.id));
-  const eventImages = (
-    await rowsOf(
-      db,
-      eventImageRow,
-      `SELECT i.event_id, i.side, i.document_id, d.s3_key, d.sha256, i.scene_id,
+  // The rule of a pair: a strike that fails it keeps its status and no image.
+  const eventImages = applyPairRule(
+    (
+      await rowsOf(
+        db,
+        eventImageRow,
+        `SELECT i.event_id, i.side, i.document_id, d.s3_key, d.sha256, i.scene_id,
               i.scene_day::text AS scene_day, round(i.cloud::numeric, 3)::float8 AS cloud, i.attribution, i.tried
          FROM public.event_image i LEFT JOIN public.documents d ON d.id = i.document_id
         ORDER BY i.event_id, i.side DESC`,
-    )
-  ).filter((one) => events.has(one.event_id) && (one.document_id !== null || one.tried !== null));
+      )
+    ).filter((one) => events.has(one.event_id) && (one.document_id !== null || one.tried !== null)),
+    claims,
+  );
   const [said] = await rowsOf(
     db,
     disclaimerRow,
