@@ -70,6 +70,11 @@ GRANT EXECUTE ON FUNCTION put_document_vectors(text,text,jsonb) TO gabriel_agent
 GRANT SELECT ON document_words TO gabriel_app, gabriel_agent, gabriel_research;
 REVOKE ALL ON FUNCTION put_document_words(text,text,int) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION put_document_words(text,text,int) TO gabriel_agent;
+-- The images of a strike: one door writes them, and the worker holds it. The release reads them
+-- as gabriel_app, and the worker reads them back in its tests.
+GRANT SELECT ON event_image TO gabriel_app, gabriel_agent;
+REVOKE ALL ON FUNCTION put_event_image(uuid,text,text,text,date,real,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_event_image(uuid,text,text,text,date,real,text,text) TO gabriel_agent;
 -- The dry join of a mapping reads the text set that the mapping job read.
 GRANT EXECUTE ON FUNCTION mapping_text_set(uuid) TO gabriel_agent;
 -- The load finds an entity by the name rule of the record, and the index on name_key serves it.

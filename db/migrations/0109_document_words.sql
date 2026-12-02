@@ -1,5 +1,5 @@
 -- =============================================================================================
--- 0107 — the passages of a document have their words                                     ORDERED
+-- 0109 — the passages of a document have their words                                     ORDERED
 --
 -- THE SEARCH BY MEANING MISSES A NAME. A rare name, an identifier and an exact number are words,
 -- and a vector blurs them. Each row is the full-text form of one window that document_vector

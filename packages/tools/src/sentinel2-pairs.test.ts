@@ -20,25 +20,58 @@ const JPEG = (seed: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, seed]);
 interface Scenes {
   /** The scenes of the catalogue as [id, datetime]. */
   readonly scenes: readonly (readonly [string, string])[];
-  /** The cloud share of each day. A day with no entry has no statistics. */
+  /** The cloud share of the scene of each day. A day with no entry has no statistics. */
   readonly clouds: Readonly<Record<string, number>>;
+  /** The empty share of the scene of each day, 0 when absent. */
+  readonly empties?: Readonly<Record<string, number>>;
 }
 
-// The strike is on 2026-05-15, so the window before is 05-01 to 05-14 and after is 05-16 to 05-30.
+// One statistics answer for the scene that the request names by its pass.
+const statisticsOf = (scenes: Scenes, body: string) => {
+  const day = (
+    JSON.parse(body) as { aggregation: { timeRange: { from: string } } }
+  ).aggregation.timeRange.from.slice(0, 10);
+  const mean = scenes.clouds[day];
+  return {
+    data:
+      mean === undefined
+        ? []
+        : [
+            {
+              interval: { from: `${day}T08:49:00Z` },
+              outputs: {
+                cloud: {
+                  bands: {
+                    B0: {
+                      stats: {
+                        mean,
+                        sampleCount: 1000,
+                        noDataCount: Math.round((scenes.empties?.[day] ?? 0) * 1000),
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+  };
+};
+
+// The strike is on 2026-05-15, so the window before is 05-08 to 05-14 and after is 05-16 to 05-22.
 const FULL: Scenes = {
   scenes: [
-    ['S2B_before_far', '2026-05-03T08:50:00Z'],
+    ['S2B_before_far', '2026-05-09T08:50:00Z'],
     ['S2B_before_near', '2026-05-13T08:50:00Z'],
     ['S2A_strike_day', '2026-05-15T08:50:00Z'],
     ['S2A_after_near', '2026-05-18T08:50:00Z'],
-    ['S2B_after_far', '2026-05-23T08:50:00Z'],
+    ['S2B_after_far', '2026-05-21T08:50:00Z'],
   ],
   clouds: {
-    '2026-05-03': 0.02,
+    '2026-05-09': 0.02,
     '2026-05-13': 0.01,
     '2026-05-15': 0,
     '2026-05-18': 0.05,
-    '2026-05-23': 0.04,
+    '2026-05-21': 0.04,
   },
 };
 
@@ -59,14 +92,7 @@ const setup = (scenes: Scenes = FULL, options: { token?: number; tokenLife?: num
             }),
           );
     if (path.endsWith('/statistics'))
-      return bytes(
-        JSON.stringify({
-          data: Object.entries(scenes.clouds).map(([date, mean]) => ({
-            interval: { from: `${date}T00:00:00Z` },
-            outputs: { cloud: { bands: { B0: { stats: { mean } } } } },
-          })),
-        }),
-      );
+      return bytes(JSON.stringify(statisticsOf(scenes, asked.body)));
     image += 1;
     return bytes(JPEG(image));
   };
@@ -113,14 +139,45 @@ test('the nearest clear scene before and after gives a pair, stored with its sce
   const box = result?.before?.image?.['box'] as Record<string, number>;
   expect(box['north']).toBeGreaterThan(44.86);
   expect(box['south']).toBeLessThan(44.86);
-  // One catalogue call, one statistics call, two image calls and one token for the strike.
+  // One token, one catalogue call, and one statistics call and one image call for each side.
   expect(web.posted.map((asked) => asked.url.pathname.split('/').at(-1))).toEqual([
     'token',
     'search',
     'statistics',
     'process',
+    'statistics',
     'process',
   ]);
+});
+
+test('an empty zone above 1 percent of the box is not clear, and the note gives the share', async () => {
+  const { session, reach } = setup({
+    scenes: [
+      ['S2B_edge', '2026-05-13T08:50:00Z'],
+      ['S2B_full', '2026-05-12T08:50:00Z'],
+    ],
+    clouds: { '2026-05-13': 0, '2026-05-12': 0 },
+    empties: { '2026-05-13': 0.02, '2026-05-12': 0.01 },
+  });
+  const output = outputOf(await callTool(tool, session, { strikes: [STRIKE] }, reach));
+  // 1 percent is still clear.
+  expect(output.results[0]?.before?.image).toMatchObject({ scene: 'S2B_full' });
+  expect(output.results[0]?.before?.tried[0]).toMatchObject({ scene: 'S2B_edge', empty: 0.02 });
+});
+
+test('the statistics and the image read the pass of the scene and one product only', async () => {
+  const { session, reach, web } = setup();
+  await callTool(tool, session, { strikes: [STRIKE] }, reach);
+  const [statistics] = web.posted.filter((asked) => asked.url.pathname.endsWith('/statistics'));
+  const [image] = web.posted.filter((asked) => asked.url.pathname.endsWith('/process'));
+  for (const asked of [statistics, image]) {
+    expect(asked?.body).toContain(
+      '"from":"2026-05-13T08:49:00.000Z","to":"2026-05-13T08:51:00.000Z"',
+    );
+    expect(asked?.body).toContain('mosaicking: \\"TILE\\"');
+    expect(asked?.body).toContain('S2B_before_near');
+  }
+  expect(statistics?.body).toContain('"lastIntervalBehavior":"SHORTEN"');
 });
 
 test('the stored document holds the scene, the date, the share, the box and the credit in its text and no key in its address', async () => {
@@ -165,13 +222,13 @@ test('a share at the threshold is not clear', async () => {
 test('one clear side gives one image, and the other side says no clear image with the dates tried', async () => {
   const { session, reach } = setup({
     scenes: FULL.scenes,
-    clouds: { '2026-05-03': 0.9, '2026-05-13': 0.5, '2026-05-18': 0.0, '2026-05-23': 0.0 },
+    clouds: { '2026-05-09': 0.9, '2026-05-13': 0.5, '2026-05-18': 0.0, '2026-05-21': 0.0 },
   });
   const output = outputOf(await callTool(tool, session, { strikes: [STRIKE] }, reach));
   expect(output).toMatchObject({ pair: 0, one: 1, none: 0 });
   expect(output.results[0]?.notes).toEqual([
-    'no clear image before (window 2026-04-30 to 2026-05-14): tried 2026-05-13 (50 percent cloud), ' +
-      '2026-05-03 (90 percent cloud)',
+    'no clear image before (window 2026-05-08 to 2026-05-14): tried 2026-05-13 (50 percent cloud), ' +
+      '2026-05-09 (90 percent cloud)',
   ]);
 });
 
@@ -180,8 +237,8 @@ test('no scene in the window gives none, and the note names the window', async (
   const output = outputOf(await callTool(tool, session, { strikes: [STRIKE] }, reach));
   expect(output).toMatchObject({ pair: 0, one: 0, none: 1 });
   expect(output.results[0]?.notes).toEqual([
-    'no clear image before (window 2026-04-30 to 2026-05-14): the catalogue holds no scene',
-    'no clear image after (window 2026-05-16 to 2026-05-30): the catalogue holds no scene',
+    'no clear image before (window 2026-05-08 to 2026-05-14): the catalogue holds no scene',
+    'no clear image after (window 2026-05-16 to 2026-05-22): the catalogue holds no scene',
   ]);
 });
 
@@ -249,7 +306,7 @@ test('the client leaves in the body of the token request and never in an address
   }
   expect(
     web.posted.filter((asked) => asked.headers['authorization'] === `Bearer ${TOKEN}`),
-  ).toHaveLength(4);
+  ).toHaveLength(5);
 });
 
 test('the catalogue search asks for GeoJSON', async () => {
@@ -367,7 +424,9 @@ test('an answer that is no JPEG stores nothing', async () => {
             data: [
               {
                 interval: { from: '2026-05-13T00:00:00Z' },
-                outputs: { cloud: { bands: { B0: { stats: { mean: 0 } } } } },
+                outputs: {
+                  cloud: { bands: { B0: { stats: { mean: 0, sampleCount: 9, noDataCount: 0 } } } },
+                },
               },
             ],
           }),
@@ -410,11 +469,11 @@ test('a strike whose last day comes before its first day is an error of that str
   expect(output).toMatchObject({ error: 1, pair: 1 });
 });
 
-test('the statistics range ends at the start of the day after the window, so the last day has a share', async () => {
+test('the catalogue range ends at the start of the day after the window, so the last day counts', async () => {
   const { session, reach, web } = setup();
   await callTool(tool, session, { strikes: [STRIKE] }, reach);
-  const statistics = web.posted.find((asked) => asked.url.pathname.endsWith('/statistics'));
-  expect(statistics?.body).toContain('"to":"2026-05-31T00:00:00Z"');
+  const search = web.posted.find((asked) => asked.url.pathname.endsWith('/search'));
+  expect(search?.body).toContain('2026-05-08T00:00:00Z/2026-05-23T00:00:00Z');
 });
 
 test('a full page of the catalogue is an error, and not a silent cut', async () => {

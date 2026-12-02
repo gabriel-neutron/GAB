@@ -46,7 +46,7 @@ The known-link check missed the bar for names. The check counted a fact whose do
 vector, so it was corrected first. A test with no index then showed that a full-text rank of the
 passages, fused with the vector rank, finds most of the cited documents that the meaning misses.
 
-**Each passage has a second form, its words.** Migration 0107 adds one row for each window of
+**Each passage has a second form, its words.** Migration 0109 adds one row for each window of
 document_vector, with the same page and start. A door writes the rows from the text, and the index
 command gives them to each document that has vectors and no words. The configuration is `russian`:
 it stems a Latin word with the English rules.

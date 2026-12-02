@@ -7346,7 +7346,7 @@ BEGIN
   RETURN v_count;
 END $$;
 
--- THE WORDS OF THE PASSAGES OF A DOCUMENT (migration 0107). The door replaces all the rows of one
+-- THE WORDS OF THE PASSAGES OF A DOCUMENT (migration 0109). The door replaces all the rows of one
 -- document with the full-text form of each window that document_vector holds, so the two tables
 -- hold the same passages. A window is p_window characters of the page from its start. The lock is
 -- the one of the vectors, so the two doors of one document follow each other.
@@ -7368,6 +7368,33 @@ BEGIN
    WHERE v.document_id = p_document::doc_id AND v.extractor = p_extractor;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
+END $$;
+
+-- THE IMAGE OF ONE SIDE OF A STRIKE (migration 0107). The door writes the row of an image, or
+-- the row of a miss when p_document is null, and replaces the row of a run before. An image needs
+-- its stored document, and the event must be an event.
+CREATE OR REPLACE FUNCTION put_event_image(
+  p_event uuid, p_side text, p_document text, p_scene text, p_day date, p_cloud real,
+  p_attribution text, p_tried text)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.entities WHERE id = p_event AND type = 'event') THEN
+    RAISE EXCEPTION 'put_event_image: % is not an event of the record', p_event
+      USING ERRCODE = '22023';
+  END IF;
+  IF (p_document IS NULL) = (p_tried IS NULL) THEN
+    RAISE EXCEPTION 'put_event_image: give a document or a tried text, and not both'
+      USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO public.event_image AS i
+         (event_id, side, document_id, scene_id, scene_day, cloud, attribution, tried)
+  VALUES (p_event, p_side, p_document, p_scene, p_day, p_cloud, p_attribution, p_tried)
+  ON CONFLICT (event_id, side) DO UPDATE
+     SET document_id = excluded.document_id, scene_id = excluded.scene_id,
+         scene_day = excluded.scene_day, cloud = excluded.cloud,
+         attribution = excluded.attribution, tried = excluded.tried, updated_at = now();
 END $$;
 
 -- PU1, THE ADDRESS OF A KNOWN UPLOAD. The same bytes are stored once, so a second upload of a file

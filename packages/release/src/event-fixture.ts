@@ -9,12 +9,14 @@ export const QUIET_SITE = '0a1f0000-0000-4000-8000-000000000021';
 export const STRIKE = '0a1f0000-0000-4000-8000-000000000030';
 export const FIRE = '0a1f0000-0000-4000-8000-000000000031';
 export const ACCEPTED_STRIKE = '0a1f0000-0000-4000-8000-000000000032';
+export const UNSEEN_STRIKE = '0a1f0000-0000-4000-8000-000000000033';
 const ACTOR = '0a1f0000-0000-4000-8000-000000000040';
 
 const SITE_NAME = 'Test oil terminal';
 const STRIKE_NAME = `claimed attack — ${SITE_NAME} — 2026-05-15`;
 const FIRE_NAME = `fire — ${SITE_NAME} — 2026-06`;
 const ACCEPTED_STRIKE_NAME = `claimed attack — ${SITE_NAME} — 2026-03-02`;
+const UNSEEN_STRIKE_NAME = `claimed attack — ${SITE_NAME} — 2026-01-10`;
 const ACTOR_NAME = 'Unmanned Systems Forces';
 const LABEL = 'Proposed — not checked';
 // The CSV rows of the fixture quote no cell, so the label holds no comma.
@@ -50,6 +52,7 @@ const ENTITIES = [
   entity(STRIKE, 'event', STRIKE_NAME),
   entity(FIRE, 'event', FIRE_NAME),
   entity(ACCEPTED_STRIKE, 'event', ACCEPTED_STRIKE_NAME, RULE),
+  entity(UNSEEN_STRIKE, 'event', UNSEEN_STRIKE_NAME),
   entity(ACTOR, 'military_unit', ACTOR_NAME),
 ];
 
@@ -78,6 +81,12 @@ const RELATIONS = [
     [ACCEPTED_STRIKE, ACCEPTED_STRIKE_NAME],
     [SITE, SITE_NAME],
     RULE,
+  ),
+  relation(
+    '0a1f0000-0000-4000-8000-000000000054',
+    'occurred_at',
+    [UNSEEN_STRIKE, UNSEEN_STRIKE_NAME],
+    [SITE, SITE_NAME],
   ),
 ];
 
@@ -160,6 +169,45 @@ const CLAIMS = [
     'asserts',
     RULE,
   ),
+  relationClaim(
+    '0a1f0000-0000-4000-8000-000000000054',
+    'occurred_at',
+    [UNSEEN_STRIKE, UNSEEN_STRIKE_NAME],
+    [SITE, SITE_NAME],
+  ),
+  claim(
+    [UNSEEN_STRIKE, UNSEEN_STRIKE_NAME],
+    'event_kind',
+    'claimed attack',
+    'news',
+    'a drone attack on the terminal',
+    'asserts',
+  ),
+  claim(
+    [UNSEEN_STRIKE, UNSEEN_STRIKE_NAME],
+    'occurred_on',
+    '["2026-01-10"]',
+    'news',
+    'on 10 January',
+    'asserts',
+  ),
+];
+
+const CREDIT = 'Contains modified Copernicus Sentinel data 2026';
+const image = (event: string, side: string, document: string, day: string, cloud: string) =>
+  `${event},${side},images/${document}.jpg,${day},S2B_MSIL2A_${day.replaceAll('-', '')},${cloud},${CREDIT},`;
+const miss = (event: string, side: string, window: string) =>
+  `${event},${side},,,,,,"no clear image ${side} (window ${window}): tried a scene (90 percent cloud)"`;
+
+// The strike of a night has a pair, the accepted strike has one side, and the third strike has
+// none. The images are not in the fixture: a test reads the rows, and no test loads an image.
+const IMAGES = [
+  image(STRIKE, 'before', 'doc_s2_before', '2026-05-10', '0.031'),
+  image(STRIKE, 'after', 'doc_s2_after', '2026-05-18', '0.12'),
+  image(ACCEPTED_STRIKE, 'before', 'doc_s2_march', '2026-02-25', '0.004'),
+  miss(ACCEPTED_STRIKE, 'after', '2026-03-03 to 2026-03-17'),
+  miss(UNSEEN_STRIKE, 'before', '2025-12-26 to 2026-01-09'),
+  miss(UNSEEN_STRIKE, 'after', '2026-01-11 to 2026-01-25'),
 ];
 
 const appended = (text: string, rows: readonly string[]): string =>
@@ -169,6 +217,7 @@ const ROWS: ReadonlyMap<string, readonly string[]> = new Map([
   ['entities.csv', ENTITIES],
   ['relations.csv', RELATIONS],
   ['claims.csv', CLAIMS],
+  ['event-images.csv', IMAGES],
 ]);
 
 const measure = (

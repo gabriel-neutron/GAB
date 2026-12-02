@@ -1,16 +1,23 @@
 // The corpus, read once and held. A caller awaits `loadCorpus`; a caller that has changed the
 // record calls `refreshCorpus`, which is the one way a later state reaches a surface.
 
+import { claimShardOf } from '@gab/release/claim-shards';
+
 import { forgetDecidedActs } from './decided-acts';
 import { readRows } from './http';
 import { forgetProviders } from './providers';
 import { toDomain } from './map';
 import { readOnce } from './once';
 import { row as rowOf } from './rows';
-import type { Corpus } from './model';
+import type { Corpus, Entity } from './model';
 import { forgetReadMode, readFrom, readMode } from './read-mode';
 import { setReadAt } from './read-time';
-import { corpusFromRelease, entityCorpusOf, graphCorpusOf } from './release-corpus';
+import {
+  corpusFromRelease,
+  entityCorpusOf,
+  graphCorpusOf,
+  selectionEntitiesOf,
+} from './release-corpus';
 import {
   forgetRelease,
   loadClaimShard,
@@ -130,6 +137,49 @@ export async function loadEntityCorpus(entityId: string): Promise<Corpus> {
     loadRelationTypes(),
   ]);
   return entityCorpusOf(entityId, entities, relations, shard, relationTypes);
+}
+
+// The origin of the numbers: a shard of the release of 2026-11-30 has a median of 51 kB, so 256 shards are near the size of the
+// whole claims file, and a browser opens six connections to one host.
+const MOST_SHARDS = 256;
+const AT_ONCE = 6;
+
+/** The entities in `ids` with their attributes. With the release, it reads only the claim shards
+ * that hold them, and calls `onProgress` after each shard. A selection that touches more shards
+ * reads the whole corpus, and `onProgress` gets no call. */
+export async function loadSelectedEntities(
+  ids: ReadonlySet<string>,
+  onProgress: (done: number, total: number) => void,
+): Promise<readonly Entity[]> {
+  const byShard = new Map<string, string>();
+  for (const id of ids) byShard.set(claimShardOf(id), id);
+  if (readMode() !== 'release' || byShard.size > MOST_SHARDS)
+    return (await loadCorpus()).entities.filter((one) => ids.has(one.id));
+  const [entities, relations, relationTypes] = await Promise.all([
+    loadReleaseEntities(),
+    loadReleaseRelations(),
+    loadRelationTypes(),
+  ]);
+  const queue = [...byShard.values()];
+  const rows: Readonly<Record<string, string>>[] = [];
+  let done = 0;
+  // A failed shard stops the other readers, so no progress follows the fault.
+  let failed = false;
+  onProgress(done, queue.length);
+  const next = async (): Promise<void> => {
+    for (let id = queue.pop(); id !== undefined && !failed; id = queue.pop()) {
+      try {
+        for (const row of await loadClaimShard(id)) rows.push(row);
+      } catch (cause) {
+        failed = true;
+        throw cause;
+      }
+      done += 1;
+      onProgress(done, byShard.size);
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, next));
+  return selectionEntitiesOf(ids, entities, relations, rows, relationTypes);
 }
 
 /** Forget each held answer, the decided acts too. A write that shows no corpus calls it alone,

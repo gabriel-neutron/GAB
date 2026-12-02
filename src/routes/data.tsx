@@ -15,7 +15,7 @@ import { PageSection } from '@/shared/page/page-section';
 
 import { ReadingPage } from '@/shared/page/reading-page';
 
-import { loadCorpus, refreshCorpus } from '@/shared/read/corpus';
+import { loadSelectedEntities, refreshCorpus } from '@/shared/read/corpus';
 
 import { loadProviders } from '@/shared/read/providers';
 
@@ -95,8 +95,10 @@ function DataRoute() {
         <EntityTable
           rows={rows}
           // A row from the read service holds its attributes, and a row from a release holds none.
-          completeRows={async () =>
-            readMode() === 'release' ? rowsOf((await loadCorpus()).entities) : rows
+          completeRows={async (ids, onProgress) =>
+            readMode() === 'release'
+              ? rowsOf(await loadSelectedEntities(ids, onProgress))
+              : rows.filter((row) => ids.has(row.id))
           }
           hrefOf={pageOf}
           heading={heading}
