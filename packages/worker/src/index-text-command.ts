@@ -25,7 +25,7 @@ export const indexTextCommand: SubCommand = async (args) => {
     });
     // The words of the documents that have vectors only. A pause keeps a gentle run gentle.
     const words = await indexWords(client, {
-      pauseMs: gentle ? 1_000 : 0,
+      pauseMs: gentle ? 200 : 0,
       progress: (done, of) => {
         if (done % 500 === 0 || done === of) console.log(`words: ${done} of ${of} documents`);
       },
