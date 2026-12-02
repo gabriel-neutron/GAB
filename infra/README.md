@@ -60,6 +60,7 @@ The search by meaning uses a free model that Ollama runs on this PC. No text lea
 | Build or complete the index | `pnpm worker index-text` |
 | Build it over a night, at a low load | `powershell -ExecutionPolicy Bypass -File tools/index-night.ps1` |
 | Check the search against known facts | `pnpm passages:sample` |
+| Test a full-text search of the passages, with no index | `pnpm passages:gate` |
 
 Ollama must run for a build and for a search. The worker also completes the index while it runs.
 Set `OLLAMA_URL` only when Ollama listens on another address. A change of the model needs an

@@ -11,6 +11,9 @@ import { connectionString } from './db-runtime.ts';
 import { fact, SAMPLE, SIZE } from './passage-facts.ts';
 import { chosenDatabase } from './test-database.ts';
 
+const found = z.object({ document: z.string() });
+const hit = z.object({ i: z.number().int(), doc: z.string(), r: z.number() });
+
 const client = new Client({
   connectionString: connectionString('superuser', chosenDatabase(process.env)),
 });
@@ -34,7 +37,7 @@ try {
     const rows = (await client.query(NEAREST, [vectorText(v ?? []), [], 100, WINDOW])).rows;
     vec.set(
       name,
-      rows.map((r: { document: string }) => r.document),
+      rows.map((row) => found.parse(row).document),
     );
   }
   const vecHit = facts.filter((f) =>
@@ -44,23 +47,31 @@ try {
   const missedNames = [...new Set(missed.map((f) => f.name))];
   console.log(`names ${names.length}, facts ${facts.length}, vector hits ${vecHit.length}`);
 
+  if (missed.length === 0) {
+    console.log('the search by meaning misses no fact: nothing to gate');
+    process.exit(0);
+  }
+
+  // One pass over the text, with no copy of it: the name is searched first, and only a page that
+  // holds it costs the extractor check and the rank. A page counts by its first 100000 characters.
   const t0 = Date.now();
   const res = await client.query(
-    `WITH m AS MATERIALIZED (
-       SELECT n.i, t.document_id, t.extractor, left(t.text, 100000) AS text, n.name
-         FROM public.document_text t
-         CROSS JOIN unnest($1::text[]) WITH ORDINALITY n(name, i)
-        WHERE strpos(lower(t.text), lower(n.name)) > 0)
-     SELECT m.i::int AS i, m.document_id::text AS doc,
-            max(ts_rank_cd(to_tsvector('russian', m.text), phraseto_tsquery('russian', m.name)))::float8 AS r
-       FROM m
-      WHERE m.extractor = public.newest_text_extractor(m.document_id::text)
-      GROUP BY m.i, m.document_id`,
+    `SELECT n.i::int AS i, t.document_id::text AS doc,
+            max(ts_rank_cd(to_tsvector('russian', left(t.text, 100000)),
+                           phraseto_tsquery('russian', n.name)))::float8 AS r
+       FROM public.document_text t
+       CROSS JOIN unnest($1::text[]) WITH ORDINALITY n(name, i)
+      WHERE CASE WHEN strpos(lower(left(t.text, 100000)), lower(n.name)) > 0
+                 THEN t.extractor = public.newest_text_extractor(t.document_id::text)
+                      AND EXISTS (SELECT 1 FROM public.document_vector v
+                                   WHERE v.document_id = t.document_id AND v.extractor = t.extractor)
+                 ELSE false END
+      GROUP BY n.i, t.document_id`,
     [missedNames],
   );
   console.log(`text scan ${Math.round((Date.now() - t0) / 1000)} s, ${res.rows.length} rows`);
   const text = new Map<string, { doc: string; r: number }[]>();
-  for (const row of res.rows as { i: number; doc: string; r: number }[]) {
+  for (const row of res.rows.map((one) => hit.parse(one))) {
     const name = missedNames[row.i - 1] ?? '';
     text.set(name, [...(text.get(name) ?? []), { doc: row.doc, r: row.r }]);
   }
