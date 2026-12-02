@@ -68,8 +68,8 @@ REVOKE ALL ON FUNCTION put_document_vectors(text,text,jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION put_document_vectors(text,text,jsonb) TO gabriel_agent;
 -- The words of the passages are derived from the same private text, so the same rules apply.
 GRANT SELECT ON document_words TO gabriel_app, gabriel_agent, gabriel_research;
-REVOKE ALL ON FUNCTION put_document_words(text,text,int) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION put_document_words(text,text,int) TO gabriel_agent;
+REVOKE ALL ON FUNCTION put_document_words(text,text,int,int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_document_words(text,text,int,int) TO gabriel_agent;
 -- The images of a strike: one door writes them, and the worker holds it. The release reads them
 -- as gabriel_app, and the worker reads them back in its tests.
 GRANT SELECT ON event_image TO gabriel_app, gabriel_agent;

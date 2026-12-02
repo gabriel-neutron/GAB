@@ -95,18 +95,22 @@ const PAGE = `SELECT page::int AS page, text FROM public.document_text
    ORDER BY page LIMIT 1`;
 
 const PUT = 'SELECT public.put_document_vectors($1, $2, $3::jsonb) AS n';
-const PUT_WORDS = 'SELECT public.put_document_words($1, $2, $3::int) AS n';
+const PUT_WORDS = 'SELECT public.put_document_words($1, $2, $3::int, $4::int) AS n';
+// Windows for each statement, so a very large document stays under the time limit of the role.
+const WORDS_CHUNK = 1000;
 
-// A document with vectors and no words. The words of a document come from its vector rows.
+// A document with a vector window that has no words: new, or stopped between two chunks.
 const WORDLESS = `SELECT DISTINCT v.document_id::text AS id, v.extractor
     FROM public.document_vector v
    WHERE NOT EXISTS (SELECT 1 FROM public.document_words w
-                      WHERE w.document_id = v.document_id AND w.extractor = v.extractor)
+                      WHERE w.document_id = v.document_id AND w.extractor = v.extractor
+                        AND w.page = v.page AND w.start = v.start)
    ORDER BY id`;
 
 const largeRow = z.object({ id: z.string(), mime: z.string().nullable() });
 const pending = largeRow.extend({ extractor: z.string() });
 const wordless = z.object({ id: z.string(), extractor: z.string() });
+const countRow = z.object({ n: z.number().int() });
 
 // A table of lines, as CSV or TSV. A JSON answer of an API is indexed in full.
 const isTable = (mime: string | null): boolean => {
@@ -115,6 +119,14 @@ const isTable = (mime: string | null): boolean => {
 };
 const pageRow = z.object({ page: z.number().int(), text: z.string() });
 const idRow = z.object({ id: z.string() });
+
+// The words of a document, a chunk of windows at a time, until the door has no window left.
+const giveWords = async (db: Session, id: string, extractor: string): Promise<void> => {
+  for (;;) {
+    const [done] = await rowsOf(db, countRow, PUT_WORDS, [id, extractor, WINDOW, WORDS_CHUNK]);
+    if (done === undefined || done.n === 0) return;
+  }
+};
 
 const indexDocument = async (
   db: Session,
@@ -144,13 +156,13 @@ const indexDocument = async (
   }
   await db.query(PUT, [held.id, held.extractor, JSON.stringify(chunks)]);
   // Two doors, two transactions: a stop between them leaves a document that indexWords completes.
-  await db.query(PUT_WORDS, [held.id, held.extractor, WINDOW]);
+  await giveWords(db, held.id, held.extractor);
   return chunks.length;
 };
 
-/** Gives the words to each document that has vectors and no words, with a pause after each one so
- * a long run keeps the load low. It uses no model. A run that stops loses only the document in
- * hand. */
+/** Gives the words to each document that has a window with none, with a pause after each one so a
+ * long run keeps the load low. It uses no model. The fault of one document does not stop the
+ * others, and a run that stops loses at most one chunk. */
 export const indexWords = async (
   db: Session,
   options: {
@@ -158,17 +170,22 @@ export const indexWords = async (
     pauseMs?: number;
     progress?: (done: number, of: number) => void;
   } = {},
-): Promise<number> => {
+): Promise<{ done: number; failed: { id: string; reason: string }[] }> => {
   const found = await rowsOf(db, wordless, WORDLESS, []);
+  const failed: { id: string; reason: string }[] = [];
   let done = 0;
   for (const held of found) {
     if (options.signal?.aborted === true) break;
-    await db.query(PUT_WORDS, [held.id, held.extractor, WINDOW]);
-    done += 1;
-    options.progress?.(done, found.length);
+    try {
+      await giveWords(db, held.id, held.extractor);
+      done += 1;
+    } catch (cause) {
+      failed.push({ id: held.id, reason: cause instanceof Error ? cause.message : String(cause) });
+    }
+    options.progress?.(done + failed.length, found.length);
     if (options.pauseMs !== undefined && options.pauseMs > 0) await sleep(options.pauseMs);
   }
-  return done;
+  return { done, failed };
 };
 
 export interface IndexRun {
