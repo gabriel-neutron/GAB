@@ -30,7 +30,9 @@ export const indexTextCommand: SubCommand = async (args) => {
         if (done % 500 === 0 || done === of) console.log(`words: ${done} of ${of} documents`);
       },
     });
-    console.log(`words given to ${words} documents`);
+    console.log(`words given to ${words.done} documents`);
+    console.log(`words failed: ${words.failed.length} documents`);
+    for (const one of words.failed) console.log(`  ${one.id}: ${one.reason}`);
     const gaps = await indexGaps(client);
     console.log(`indexed: ${run.indexed} documents, ${run.passages} passages`);
     console.log(`no readable text: ${gaps.unreadable.length} documents`);
@@ -40,7 +42,7 @@ export const indexTextCommand: SubCommand = async (args) => {
     console.log(`failed: ${run.failed.length} documents`);
     for (const one of run.failed) console.log(`  ${one.id}: ${one.reason}`);
     if (run.left > 0) console.log(`not tried, the model service is down: ${run.left} documents`);
-    return run.failed.length === 0 ? 0 : 1;
+    return run.failed.length === 0 && words.failed.length === 0 ? 0 : 1;
   } finally {
     await client.end();
   }

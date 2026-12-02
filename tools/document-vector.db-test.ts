@@ -167,8 +167,8 @@ test('a document with vectors and no words gets them, and a second run does noth
     await stored(ask);
     await indexPending(sessionOf(ask), embed);
     await ask('DELETE FROM public.document_words');
-    expect(await indexWords(sessionOf(ask))).toBeGreaterThanOrEqual(1);
-    expect(await indexWords(sessionOf(ask))).toBe(0);
+    expect((await indexWords(sessionOf(ask))).done).toBeGreaterThanOrEqual(1);
+    expect((await indexWords(sessionOf(ask))).done).toBe(0);
     expect(
       await ask(
         `SELECT count(*)::int AS n FROM public.document_words
@@ -184,4 +184,37 @@ test('the research role holds no door to the words', () =>
     await expect(
       ask("SELECT public.put_document_words('doc_7ec701', 'x', 2000, 10)"),
     ).rejects.toThrow(/permission denied/u);
+  }));
+
+test('the door works in chunks, and a document with half its words gets the rest', () =>
+  rolledBack(async (ask) => {
+    const long = 'x'.repeat(5000);
+    await ask(
+      `INSERT INTO public.documents (id, kind, title, s3_key, sha256, mime, retrieved_at)
+       VALUES ('doc_7ec703', 'file', 'a long report', 'raw/doc_7ec703', $1, 'text/plain', current_date)`,
+      ['e'.repeat(64)],
+    );
+    await ask('SELECT public.put_document_text($1, $2::jsonb, $3)', [
+      'doc_7ec703',
+      JSON.stringify([long]),
+      'text-1',
+    ]);
+    await indexPending(sessionOf(ask), embed);
+    await ask('DELETE FROM public.document_words WHERE document_id = $1', ['doc_7ec703']);
+    const give = async (): Promise<number> =>
+      z
+        .array(z.object({ n: z.number().int() }))
+        .parse(
+          await ask("SELECT public.put_document_words('doc_7ec703', 'text-1', 2000, 2) AS n"),
+        )[0]?.n ?? -1;
+    // The text holds 3 windows: one chunk of 2, one of 1, then none.
+    expect(await give()).toBe(2);
+    // A stop here leaves half of the words. The run completes them.
+    expect((await indexWords(sessionOf(ask))).done).toBeGreaterThanOrEqual(1);
+    expect(await give()).toBe(0);
+    expect(
+      await ask('SELECT count(*)::int AS n FROM public.document_words WHERE document_id = $1', [
+        'doc_7ec703',
+      ]),
+    ).toStrictEqual([{ n: 3 }]);
   }));
