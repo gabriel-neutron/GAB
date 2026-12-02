@@ -2,7 +2,7 @@
 // search find a document that the fact cites? It reads the database and changes nothing.
 
 import { ollamaEmbed, vectorText, WINDOW } from '@gab/tools/passage-index';
-import { NEAREST } from '@gab/tools/search-passages';
+import { PASSAGES, wordsOf } from '@gab/tools/search-passages';
 import { Client } from 'pg';
 import { z } from 'zod';
 
@@ -33,27 +33,33 @@ try {
       `recall of a cited document in the first ${TOP}`,
   );
   for (const kind of ['sentence', 'name'] as const) {
-    let outside = 0;
-    let inside = 0;
-    for (const held of facts) {
-      const [vector] = await ollamaEmbed([held[kind]]);
-      const rows = (
-        await client.query(NEAREST, [vectorText(vector ?? []), [], DEEP, WINDOW])
-      ).rows.map((row) => found.parse(row));
-      const rank = rows.findIndex((row) => held.documents.includes(row.document));
-      const hit = rank !== -1 && rank < TOP;
-      if (hit && held.table) inside += 1;
-      else if (hit) outside += 1;
-      else if (!held.table)
-        console.log(
-          `missed ${kind}: ${held[kind]} -> ${held.documents.join(' ')} ` +
-            `(rank ${rank === -1 ? `over ${DEEP}` : rank + 1})`,
-        );
-    }
-    console.log(`${kind} queries: ${outside}/${others} outside tables, ${inside}/${tables} tables`);
-    if (others > 0 && outside / others < BAR) {
-      console.log(`  below the bar of ${BAR * 100}%`);
-      process.exitCode = 1;
+    // "meaning" is the search by meaning alone, "fused" is the tool as an agent calls it.
+    for (const mode of ['meaning', 'fused'] as const) {
+      let outside = 0;
+      let inside = 0;
+      for (const held of facts) {
+        const [vector] = await ollamaEmbed([held[kind]]);
+        const words = mode === 'fused' ? wordsOf(held[kind], undefined) : '';
+        const rows = (
+          await client.query(PASSAGES, [vectorText(vector ?? []), [], DEEP, WINDOW, words])
+        ).rows.map((row) => found.parse(row));
+        const rank = rows.findIndex((row) => held.documents.includes(row.document));
+        const hit = rank !== -1 && rank < TOP;
+        if (hit && held.table) inside += 1;
+        else if (hit) outside += 1;
+        else if (!held.table && mode === 'fused')
+          console.log(
+            `missed ${kind}: ${held[kind]} -> ${held.documents.join(' ')} ` +
+              `(rank ${rank === -1 ? `over ${DEEP}` : rank + 1})`,
+          );
+      }
+      console.log(
+        `${kind} queries, ${mode}: ${outside}/${others} outside tables, ${inside}/${tables} tables`,
+      );
+      if (mode === 'fused' && others > 0 && outside / others < BAR) {
+        console.log(`  below the bar of ${BAR * 100}%`);
+        process.exitCode = 1;
+      }
     }
   }
 } finally {

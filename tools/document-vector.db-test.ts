@@ -1,7 +1,7 @@
 // The vectors of the passages: one door replaces the rows of one document, the index finds each
 // pending document, and the search reads the newest text set only. Each test rolls back.
 
-import { indexGaps, indexPending } from '@gab/tools/passage-index';
+import { indexGaps, indexPending, indexWords } from '@gab/tools/passage-index';
 import { searchPassages } from '@gab/tools/search-passages';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
@@ -123,4 +123,55 @@ test('the research role holds no door to the vectors', () =>
     await expect(
       ask("SELECT public.put_document_vectors('doc_7ec701', 'x', '[]')"),
     ).rejects.toThrow(/permission denied/u);
+  }));
+
+// A vector that points elsewhere, so only the words can bring a passage up.
+const elsewhere = Array.from({ length: 1024 }, (_, at) => (at === 1 ? 1 : 0));
+const embedElsewhere = (texts: readonly string[]) => Promise.resolve(texts.map(() => elsewhere));
+
+test('the words bring a passage that the meaning ranks last, and the research role reads it', () =>
+  rolledBack(async (ask) => {
+    await stored(ask);
+    await indexPending(sessionOf(ask), embed);
+    expect(
+      await ask('SELECT count(*)::int AS n FROM public.document_words WHERE document_id = $1', [
+        READABLE,
+      ]),
+    ).toStrictEqual([{ n: 1 }]);
+    await ask('SET LOCAL SESSION AUTHORIZATION gabriel_research');
+    const found = async (query: string): Promise<string[]> =>
+      (
+        await searchPassages.run(
+          sessionOf(ask),
+          { query, uncitedOnly: false, limit: 30 },
+          { embed: embedElsewhere, now: () => new Date() },
+        )
+      ).passages.map((one) => one.document);
+    expect(await found('tanker loads')).toContain(READABLE);
+    // Words that no passage holds leave only the list by meaning, which holds the passage too.
+    expect(await found('zzqx')).toContain(READABLE);
+  }));
+
+test('a document with vectors and no words gets them, and a second run does nothing', () =>
+  rolledBack(async (ask) => {
+    await stored(ask);
+    await indexPending(sessionOf(ask), embed);
+    await ask('DELETE FROM public.document_words');
+    expect(await indexWords(sessionOf(ask))).toBeGreaterThanOrEqual(1);
+    expect(await indexWords(sessionOf(ask))).toBe(0);
+    expect(
+      await ask(
+        `SELECT count(*)::int AS n FROM public.document_words
+          WHERE document_id = $1 AND words @@ phraseto_tsquery('russian', 'tanker loads')`,
+        [READABLE],
+      ),
+    ).toStrictEqual([{ n: 1 }]);
+  }));
+
+test('the research role holds no door to the words', () =>
+  rolledBack(async (ask) => {
+    await ask('SET LOCAL SESSION AUTHORIZATION gabriel_research');
+    await expect(ask("SELECT public.put_document_words('doc_7ec701', 'x', 2000)")).rejects.toThrow(
+      /permission denied/u,
+    );
   }));

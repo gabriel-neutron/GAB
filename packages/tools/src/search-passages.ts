@@ -6,6 +6,16 @@ import { defineTool, ToolRefusal } from './tool.ts';
 
 const MAX_PASSAGES = 30;
 
+// A name or a short phrase is a query by words, and a phrase keeps "VTB Bank" in its order. A long
+// sentence would need a rare word to match, so it goes to the search by meaning alone.
+const MAX_WORDS = 6;
+
+/** The text for the search by words: the query when it is short, else the label of the entity. */
+export const wordsOf = (query: string | undefined, label: string | undefined): string => {
+  const short = query !== undefined && query.split(/\s+/).length <= MAX_WORDS;
+  return short ? query : (label ?? '');
+};
+
 // The documents that hold up an entity: its own, those of its values, and those of its relations.
 const NODE = `SELECT e.label,
          concat_ws(' ', e.label, e.attrs->'aliases'->>'v', e.attrs->'former_names'->>'v') AS words,
@@ -20,27 +30,57 @@ const NODE = `SELECT e.label,
                          OR (r.dst_kind = 'entity' AND r.dst_id = e.id)) AS cited
     FROM api.entity e WHERE e.id = $1::uuid`;
 
-// The best passage of each document, then the best documents. A set of text that a newer one
-// replaced gives no passage.
-export const NEAREST = `WITH best AS (
+// The best passage of each document in each of two lists, one by meaning and one by words, then the
+// two lists fused by rank (reciprocal rank, k = 60). The words come as $5: an empty text leaves
+// the list by words out. A set of text that a newer one replaced gives no passage.
+export const PASSAGES = `WITH q AS (
+    SELECT $1::halfvec(1024) AS v,
+           CASE WHEN $5::text = '' THEN NULL ELSE phraseto_tsquery('russian', $5::text) END AS tq),
+  by_meaning AS (
     SELECT DISTINCT ON (v.document_id) v.document_id, v.extractor, v.page, v.start,
-           v.embedding <=> $1::halfvec(1024) AS distance
-      FROM public.document_vector v
+           v.embedding <=> q.v AS distance
+      FROM public.document_vector v, q
      WHERE NOT (v.document_id::text = ANY($2::text[]))
      ORDER BY v.document_id, distance),
-  top AS (
-    SELECT * FROM best b
+  meaning AS (
+    SELECT b.*, row_number() OVER (ORDER BY b.distance, b.document_id) AS rank
+      FROM by_meaning b
      WHERE b.extractor = public.newest_text_extractor(b.document_id::text)
      ORDER BY b.distance, b.document_id
+     LIMIT 100),
+  by_words AS (
+    SELECT DISTINCT ON (w.document_id) w.document_id, w.extractor, w.page, w.start,
+           ts_rank_cd(w.words, q.tq) AS score
+      FROM public.document_words w, q
+     WHERE q.tq IS NOT NULL AND w.words @@ q.tq
+       AND NOT (w.document_id::text = ANY($2::text[]))
+     ORDER BY w.document_id, score DESC, w.page, w.start),
+  words AS (
+    SELECT b.*, row_number() OVER (ORDER BY b.score DESC, b.document_id) AS rank
+      FROM by_words b
+     WHERE b.extractor = public.newest_text_extractor(b.document_id::text)
+     ORDER BY b.score DESC, b.document_id
+     LIMIT 100),
+  fused AS (
+    SELECT coalesce(m.document_id, w.document_id) AS document_id,
+           coalesce(m.extractor, w.extractor) AS extractor,
+           coalesce(m.page, w.page) AS page, coalesce(m.start, w.start) AS start,
+           coalesce(1.0 / (60 + m.rank), 0) + coalesce(1.0 / (60 + w.rank), 0) AS score
+      FROM meaning m FULL JOIN words w ON w.document_id = m.document_id
+     ORDER BY score DESC, document_id
      LIMIT $3::int)
-  SELECT top.document_id::text AS document, d.title, d.uri AS url, top.page::int AS page,
-         top.start::int AS "fromCharacter", substr(t.text, top.start + 1, $4::int) AS text,
-         round((1 - top.distance)::numeric, 3)::float8 AS similarity
-    FROM top
+  SELECT f.document_id::text AS document, d.title, d.uri AS url, f.page::int AS page,
+         f.start::int AS "fromCharacter", substr(t.text, f.start + 1, $4::int) AS text,
+         round((1 - (v.embedding <=> q.v))::numeric, 3)::float8 AS similarity
+    FROM fused f
+    CROSS JOIN q
+    JOIN public.document_vector v
+      ON v.document_id = f.document_id AND v.extractor = f.extractor
+     AND v.page = f.page AND v.start = f.start
     JOIN public.document_text t
-      ON t.document_id = top.document_id AND t.extractor = top.extractor AND t.page = top.page
-    JOIN api.document d ON d.id = top.document_id
-   ORDER BY top.distance, top.document_id`;
+      ON t.document_id = f.document_id AND t.extractor = f.extractor AND t.page = f.page
+    JOIN api.document d ON d.id = f.document_id
+   ORDER BY f.score DESC, f.document_id`;
 
 // A document whose newest text set the index does not hold. The length in bytes reads no text. A
 // page of blanks alone counts too, which is rare.
@@ -68,11 +108,12 @@ const passage = z.strictObject({
 export const searchPassages = defineTool({
   name: 'search_passages',
   description:
-    'Finds the passages of the stored documents that are nearest in meaning to a sentence, or ' +
-    'to the names of one entity, in Russian, Ukrainian or English, also in documents that no ' +
-    'entity cites. Give "query", "entity", or both; "uncitedOnly" with an entity leaves out the ' +
+    'Finds the passages of the stored documents that are nearest in meaning to a sentence or to ' +
+    'the names of one entity, in Russian, Ukrainian or English, also in documents that no entity ' +
+    'cites. A short name or identifier also matches by its exact words, and the two lists are ' +
+    'fused. Give "query", "entity", or both; "uncitedOnly" with an entity leaves out the ' +
     'documents that the entity and its relations cite. One passage comes for each document, the ' +
-    'nearest first. A result is a lead only and no proof: a similar text or an equal name does ' +
+    'best first. A result is a lead only and no proof: a similar text or an equal name does ' +
     'not prove an identity or a link. Read the page with document_text, from "page" and ' +
     '"fromCharacter", and cite it through propose. The index holds only the head of a large CSV ' +
     'or TSV table: find_line finds an exact name or identifier in one document. "notIndexed" counts ' +
@@ -93,10 +134,12 @@ export const searchPassages = defineTool({
   output: z.strictObject({ passages: z.array(passage), notIndexed: z.number().int() }),
   async run(session, input, reach) {
     let query = input.query;
+    let label: string | undefined;
     let excluded: string[] = [];
     if (input.entity !== undefined) {
       const [held] = await rowsOf(session, node, NODE, [input.entity]);
       if (held === undefined) throw new ToolRefusal(`the record holds no entity ${input.entity}`);
+      label = held.label;
       query ??= held.words;
       if (input.uncitedOnly) excluded = held.cited;
     }
@@ -109,11 +152,12 @@ export const searchPassages = defineTool({
         `the local embedding model (Ollama on this PC) does not answer: ${said}`,
       );
     }
-    const passages = await rowsOf(session, passage, NEAREST, [
+    const passages = await rowsOf(session, passage, PASSAGES, [
       vectorText(vector ?? []),
       excluded,
       input.limit,
       WINDOW,
+      wordsOf(input.query, label),
     ]);
     const [absent] = await rowsOf(session, z.strictObject({ n: z.number().int() }), ABSENT, []);
     return { passages, notIndexed: absent?.n ?? 0 };

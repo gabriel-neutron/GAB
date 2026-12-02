@@ -3,7 +3,7 @@
 // database, builds no index and changes nothing.
 
 import { ollamaEmbed, vectorText, WINDOW } from '@gab/tools/passage-index';
-import { NEAREST } from '@gab/tools/search-passages';
+import { PASSAGES } from '@gab/tools/search-passages';
 import { Client } from 'pg';
 import { z } from 'zod';
 
@@ -34,7 +34,7 @@ try {
   const vec = new Map<string, string[]>();
   for (const name of names) {
     const [v] = await ollamaEmbed([name]);
-    const rows = (await client.query(NEAREST, [vectorText(v ?? []), [], 100, WINDOW])).rows;
+    const rows = (await client.query(PASSAGES, [vectorText(v ?? []), [], 100, WINDOW, ''])).rows;
     vec.set(
       name,
       rows.map((row) => found.parse(row).document),

@@ -66,6 +66,10 @@ GRANT EXECUTE ON FUNCTION newest_text_extractor(text) TO gabriel_app, gabriel_ag
 GRANT SELECT ON document_vector TO gabriel_app, gabriel_agent, gabriel_research;
 REVOKE ALL ON FUNCTION put_document_vectors(text,text,jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION put_document_vectors(text,text,jsonb) TO gabriel_agent;
+-- The words of the passages are derived from the same private text, so the same rules apply.
+GRANT SELECT ON document_words TO gabriel_app, gabriel_agent, gabriel_research;
+REVOKE ALL ON FUNCTION put_document_words(text,text,int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_document_words(text,text,int) TO gabriel_agent;
 -- The dry join of a mapping reads the text set that the mapping job read.
 GRANT EXECUTE ON FUNCTION mapping_text_set(uuid) TO gabriel_agent;
 -- The load finds an entity by the name rule of the record, and the index on name_key serves it.
