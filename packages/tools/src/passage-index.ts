@@ -95,7 +95,9 @@ const PAGE = `SELECT page::int AS page, text FROM public.document_text
    ORDER BY page LIMIT 1`;
 
 const PUT = 'SELECT public.put_document_vectors($1, $2, $3::jsonb) AS n';
-const PUT_WORDS = 'SELECT public.put_document_words($1, $2, $3::int) AS n';
+const PUT_WORDS = 'SELECT public.put_document_words($1, $2, $3::int, $4::int) AS n';
+// Windows for each statement, so a very large document stays under the time limit of the role.
+const WORDS_CHUNK = 1000;
 
 // A document with vectors and no words. The words of a document come from its vector rows.
 const WORDLESS = `SELECT DISTINCT v.document_id::text AS id, v.extractor
@@ -107,6 +109,7 @@ const WORDLESS = `SELECT DISTINCT v.document_id::text AS id, v.extractor
 const largeRow = z.object({ id: z.string(), mime: z.string().nullable() });
 const pending = largeRow.extend({ extractor: z.string() });
 const wordless = z.object({ id: z.string(), extractor: z.string() });
+const countRow = z.object({ n: z.number().int() });
 
 // A table of lines, as CSV or TSV. A JSON answer of an API is indexed in full.
 const isTable = (mime: string | null): boolean => {
@@ -115,6 +118,14 @@ const isTable = (mime: string | null): boolean => {
 };
 const pageRow = z.object({ page: z.number().int(), text: z.string() });
 const idRow = z.object({ id: z.string() });
+
+// The words of a document, a chunk of windows at a time, until the door has no window left.
+const giveWords = async (db: Session, id: string, extractor: string): Promise<void> => {
+  for (;;) {
+    const [done] = await rowsOf(db, countRow, PUT_WORDS, [id, extractor, WINDOW, WORDS_CHUNK]);
+    if (done === undefined || done.n === 0) return;
+  }
+};
 
 const indexDocument = async (
   db: Session,
@@ -144,7 +155,7 @@ const indexDocument = async (
   }
   await db.query(PUT, [held.id, held.extractor, JSON.stringify(chunks)]);
   // Two doors, two transactions: a stop between them leaves a document that indexWords completes.
-  await db.query(PUT_WORDS, [held.id, held.extractor, WINDOW]);
+  await giveWords(db, held.id, held.extractor);
   return chunks.length;
 };
 
@@ -163,7 +174,7 @@ export const indexWords = async (
   let done = 0;
   for (const held of found) {
     if (options.signal?.aborted === true) break;
-    await db.query(PUT_WORDS, [held.id, held.extractor, WINDOW]);
+    await giveWords(db, held.id, held.extractor);
     done += 1;
     options.progress?.(done, found.length);
     if (options.pauseMs !== undefined && options.pauseMs > 0) await sleep(options.pauseMs);

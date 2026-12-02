@@ -21,6 +21,7 @@ const record = (table: boolean, pages: readonly string[]) => {
         put.push(...(JSON.parse(String(values[2])) as typeof put));
         return Promise.resolve({ rows: [] });
       }
+      if (text.includes('put_document_words')) return Promise.resolve({ rows: [{ n: 0 }] });
       if (text.includes('page > $3')) {
         const next = Number(values[2]) + 1;
         const held = pages[next - 1];

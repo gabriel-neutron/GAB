@@ -181,7 +181,7 @@ test('a document with vectors and no words gets them, and a second run does noth
 test('the research role holds no door to the words', () =>
   rolledBack(async (ask) => {
     await ask('SET LOCAL SESSION AUTHORIZATION gabriel_research');
-    await expect(ask("SELECT public.put_document_words('doc_7ec701', 'x', 2000)")).rejects.toThrow(
-      /permission denied/u,
-    );
+    await expect(
+      ask("SELECT public.put_document_words('doc_7ec701', 'x', 2000, 10)"),
+    ).rejects.toThrow(/permission denied/u);
   }));
