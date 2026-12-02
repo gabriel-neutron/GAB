@@ -7336,11 +7336,36 @@ DECLARE
   v_count int;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  DELETE FROM public.document_words WHERE document_id = p_document::doc_id;
   DELETE FROM public.document_vector WHERE document_id = p_document::doc_id;
   INSERT INTO public.document_vector (document_id, extractor, page, start, embedding)
   SELECT p_document::doc_id, p_extractor, (e.c->>'page')::int, (e.c->>'start')::int,
          (e.c->>'embedding')::halfvec
     FROM jsonb_array_elements(p_chunks) AS e(c);
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END $$;
+
+-- THE WORDS OF THE PASSAGES OF A DOCUMENT (migration 0109). The door replaces all the rows of one
+-- document with the full-text form of each window that document_vector holds, so the two tables
+-- hold the same passages. A window is p_window characters of the page from its start. The lock is
+-- the one of the vectors, so the two doors of one document follow each other.
+CREATE OR REPLACE FUNCTION put_document_words(p_document text, p_extractor text, p_window int)
+RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_count int;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  DELETE FROM public.document_words WHERE document_id = p_document::doc_id;
+  INSERT INTO public.document_words (document_id, extractor, page, start, words)
+  SELECT v.document_id, v.extractor, v.page, v.start,
+         to_tsvector('russian', substr(t.text, v.start + 1, p_window))
+    FROM public.document_vector v
+    JOIN public.document_text t
+      ON t.document_id = v.document_id AND t.extractor = v.extractor AND t.page = v.page
+   WHERE v.document_id = p_document::doc_id AND v.extractor = p_extractor;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
 END $$;

@@ -1,4 +1,4 @@
-import { indexGaps, indexPending, ollamaEmbed } from '@gab/tools/passage-index';
+import { indexGaps, indexPending, indexWords, ollamaEmbed } from '@gab/tools/passage-index';
 import { Client } from 'pg';
 
 import { agentAddress } from './address.ts';
@@ -23,6 +23,14 @@ export const indexTextCommand: SubCommand = async (args) => {
         if (done % 100 === 0 || done === of) console.log(`${done} of ${of} documents`);
       },
     });
+    // The words of the documents that have vectors only. A pause keeps a gentle run gentle.
+    const words = await indexWords(client, {
+      pauseMs: gentle ? 200 : 0,
+      progress: (done, of) => {
+        if (done % 500 === 0 || done === of) console.log(`words: ${done} of ${of} documents`);
+      },
+    });
+    console.log(`words given to ${words} documents`);
     const gaps = await indexGaps(client);
     console.log(`indexed: ${run.indexed} documents, ${run.passages} passages`);
     console.log(`no readable text: ${gaps.unreadable.length} documents`);

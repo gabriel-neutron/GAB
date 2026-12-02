@@ -39,3 +39,22 @@ filter, and the number of passages is small enough for it.
   stays necessary.
 - A row far in a large table is not found by meaning.
 - The search reads every vector, so its time grows with the record.
+
+## Follow-up: a search by words of the same passages
+
+The known-link check missed the bar for names. The check counted a fact whose document holds no
+vector, so it was corrected first. A test with no index then showed that a full-text rank of the
+passages, fused with the vector rank, finds most of the cited documents that the meaning misses.
+
+**Each passage has a second form, its words.** Migration 0109 adds one row for each window of
+document_vector, with the same page and start. A door writes the rows from the text, and the index
+command gives them to each document that has vectors and no words. The configuration is `russian`:
+it stems a Latin word with the English rules.
+
+**One search ranks both lists.** A name or a short phrase of up to six words also matches by its
+exact words, as a phrase. The two lists fuse by reciprocal rank. A long sentence uses the meaning
+only, because it holds no rare word to match.
+
+**Two limits remain.** A name in another script finds no match by words, and a name that is a
+common word finds too many. The cited text holds neither in a part of the misses, so an alias or a
+transliteration is a later measure and the check shows when it is needed.

@@ -1,6 +1,8 @@
 // The index of the passages of each stored document, by their meaning. A local model gives one
 // vector for each window of the text. The rows are derived: a run builds only what is absent.
 
+import { setTimeout as sleep } from 'node:timers/promises';
+
 import { z } from 'zod';
 
 import { rowsOf } from './fields.ts';
@@ -93,9 +95,18 @@ const PAGE = `SELECT page::int AS page, text FROM public.document_text
    ORDER BY page LIMIT 1`;
 
 const PUT = 'SELECT public.put_document_vectors($1, $2, $3::jsonb) AS n';
+const PUT_WORDS = 'SELECT public.put_document_words($1, $2, $3::int) AS n';
+
+// A document with vectors and no words. The words of a document come from its vector rows.
+const WORDLESS = `SELECT DISTINCT v.document_id::text AS id, v.extractor
+    FROM public.document_vector v
+   WHERE NOT EXISTS (SELECT 1 FROM public.document_words w
+                      WHERE w.document_id = v.document_id AND w.extractor = v.extractor)
+   ORDER BY id`;
 
 const largeRow = z.object({ id: z.string(), mime: z.string().nullable() });
 const pending = largeRow.extend({ extractor: z.string() });
+const wordless = z.object({ id: z.string(), extractor: z.string() });
 
 // A table of lines, as CSV or TSV. A JSON answer of an API is indexed in full.
 const isTable = (mime: string | null): boolean => {
@@ -132,7 +143,32 @@ const indexDocument = async (
     }
   }
   await db.query(PUT, [held.id, held.extractor, JSON.stringify(chunks)]);
+  // Two doors, two transactions: a stop between them leaves a document that indexWords completes.
+  await db.query(PUT_WORDS, [held.id, held.extractor, WINDOW]);
   return chunks.length;
+};
+
+/** Gives the words to each document that has vectors and no words, with a pause after each one so
+ * a long run keeps the load low. It uses no model. A run that stops loses only the document in
+ * hand. */
+export const indexWords = async (
+  db: Session,
+  options: {
+    signal?: AbortSignal;
+    pauseMs?: number;
+    progress?: (done: number, of: number) => void;
+  } = {},
+): Promise<number> => {
+  const found = await rowsOf(db, wordless, WORDLESS, []);
+  let done = 0;
+  for (const held of found) {
+    if (options.signal?.aborted === true) break;
+    await db.query(PUT_WORDS, [held.id, held.extractor, WINDOW]);
+    done += 1;
+    options.progress?.(done, found.length);
+    if (options.pauseMs !== undefined && options.pauseMs > 0) await sleep(options.pauseMs);
+  }
+  return done;
 };
 
 export interface IndexRun {
