@@ -87,7 +87,9 @@ operator to accept" a proposal.
   INN, an OGRN, an IMO number or a LEI; it flags, and you send each group to a reviewer).
   `read_event_pairs` (the events with one kind, one day and one site in two scripts; it flags, and
   you send each group to a reviewer).
-- Read the documents: `find_document`, `document_text`, `find_line` (the lines of a large
+- Read the documents: `find_document`, `document_text`, `search_passages` (the passages of all
+  stored documents that are nearest in meaning to a sentence or an entity; a lead only),
+  `find_line` (the lines of a large
   stored file that hold a key, to cite one line), `file_schema_sample` (the header and the first
   rows of a stored CSV table), `job_status`.
 - Find leads on the web: `web_search`, `news_search`. A closer also reads a live page with
@@ -187,7 +189,9 @@ operator to accept" a proposal.
   `read_group`, `read_decided`, `read_leads`.
 - Write: `archive_snapshot`, `fetch_document`, `eu_act`, `ofac_sdn`, `uk_sanctions_list`,
   `firms_detections`, `gfw_port_visits`, `gfw_presence_grid`, `comtrade_data`, `egrul_extract`, `sentinel2_pairs`, `site_image`, `store_saved_file`, `telegram_channel`,
-  `enqueue_extract`, `enqueue_mapping`, `start_lead`, `propose`. Each write runs with no question.
+  `enqueue_extract`, `enqueue_mapping`, `start_lead`, `propose`, `record_nothing_found`. Each write
+  runs with no question, except `record_nothing_found`, which asks the operator in a session of a
+  person.
   `enqueue_extract`, `enqueue_mapping` and `start_lead` spend model credit: call them only when
   the operator asks for it. A worker reads "A run with no person".
 - Decide as an AI reviewer: `promote_unit`, `reject_unit`, `reject_relation`, `join_unit`,
@@ -245,6 +249,11 @@ operator to accept" a proposal.
   unit never decides it. It starts a new reviewer subagent, which follows the skill
   `review-unit` and gets only the ids, not the history. Each decision records "decided by an AI
   reviewer" and the reason of the reviewer.
+- **Record a search that finds nothing.** When you read the main source of a civil node and the
+  related documents, and no one states the operator or owner of a map point, the parent of its
+  company, or the downstream installation of a field or a pipeline segment, call
+  `record_nothing_found` with the documents that you read. Name for a parent the company whose
+  parent you searched. No call removes a record, so call it only after the search (ADR 0040).
 - **You can propose linked facts in one batch.** For example: a company, its vessels and the
   relations between them. A relation names an entity of an earlier item by its `ref`.
 

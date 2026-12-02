@@ -3,12 +3,15 @@ import { dirname, join, resolve } from 'node:path';
 
 import { SiteReleaseFault } from '@gab/release/site-release-fault';
 import { SiteFolderExists, writeSite } from '@gab/site/write-site';
+import { openReadStore, type RawStore } from '@gab/store/bucket';
+import { readObject } from '@gab/store/reading';
 import { Client } from 'pg';
 
 import { appAddress } from '../address.ts';
 import type { SubCommand } from '../command.ts';
 import { CreditFault } from './credits.ts';
 import { CriticalNodesSheetFault } from './critical-nodes-sheet.ts';
+import { EventImageFault } from './event-images.ts';
 import { PreviousReleaseFault } from './previous-release.ts';
 import { ReleaseFolderExists, writeRelease } from './release.ts';
 import { readReleaseManifest, ReleaseManifestFault } from './release-manifest.ts';
@@ -49,7 +52,9 @@ const flagsOf = (
  *
  * Each of these gives 2 with a message, and writes no release folder: a usage fault, a refused
  * manifest, a refused sheet of the candidate nodes, a volume table that cannot be read, a refused
- * previous release, a claim that cites a provider with no credit line, a release of the same date, and a site that cannot be built or written. A row
+ * previous release, a claim that cites a provider with no credit line, an image of a strike that does
+ * not match its hash or images above the cap, a release of the same date, and a site that cannot be
+ * built or written. A row
  * of the volume table that the release rejects is left out, and the command gives its line and the
  * reason. The command also gives the line of a row whose asset label names more than one entity:
  * that row joins no link. The paths of the sheet and of the volume table are relative to the
@@ -73,6 +78,8 @@ export const releaseCommand: SubCommand = async (args) => {
   }
 
   const client = new Client({ connectionString: appAddress() });
+  // The store opens only when a strike has an image, so a release with none needs no key of it.
+  let store: RawStore | undefined;
   await client.connect();
   try {
     await client.query(`SET statement_timeout = '${statementTimeout(RELEASE_TIMEOUT)}'`);
@@ -81,8 +88,13 @@ export const releaseCommand: SubCommand = async (args) => {
     await client.query(`SET client_connection_check_interval = '5s'`);
     const site = join(flags.out, `gab-site-${manifest.date}`);
     const written = await inOneSnapshot(client, () =>
-      writeRelease(client, manifest, flags.out, flags.previous, (folder) =>
-        writeSite(folder, site),
+      writeRelease(
+        client,
+        manifest,
+        flags.out,
+        flags.previous,
+        (folder) => writeSite(folder, site),
+        (key) => readObject((store ??= openReadStore()), key),
       ),
     );
     console.log(
@@ -104,6 +116,7 @@ export const releaseCommand: SubCommand = async (args) => {
       fault instanceof ReleaseFolderExists ||
       fault instanceof CreditFault ||
       fault instanceof CriticalNodesSheetFault ||
+      fault instanceof EventImageFault ||
       fault instanceof VolumeTableFault ||
       fault instanceof PreviousReleaseFault ||
       fault instanceof SiteFolderExists ||
@@ -114,5 +127,6 @@ export const releaseCommand: SubCommand = async (args) => {
     return 2;
   } finally {
     await client.end();
+    store?.client.destroy();
   }
 };

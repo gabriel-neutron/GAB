@@ -4,6 +4,7 @@ import { openStore, putObject, type RawStore } from '@gab/store';
 import { endOcr } from '@gab/text';
 import { endMetadata } from '@gab/tools/fetch-document';
 import { hostGuards } from '@gab/tools/host-lease';
+import { indexPending } from '@gab/tools/passage-index';
 import { webOf } from '@gab/tools/web';
 import { Pool } from 'pg';
 
@@ -15,6 +16,25 @@ import { makeLoader } from './loader/loader.ts';
 import { mapperAgentOf } from './mapper/mapper.ts';
 import { raterAgentOf } from './rater/rater.ts';
 import { openRunner } from './runner.ts';
+
+// Origin of the number: decided, not calibrated. A new document can be searched after this wait.
+const INDEX_WAIT_MS = 10 * 60_000;
+
+// Puts each new text into the index of search_passages. A model service that is down costs one
+// line, and the next turn tries again.
+const keepIndex = async (pool: Pool, signal: AbortSignal): Promise<void> => {
+  while (!signal.aborted) {
+    try {
+      const run = await indexPending(pool, undefined, { signal });
+      const [first] = run.failed;
+      if (first !== undefined)
+        console.error(`the text index failed on ${first.id}: ${first.reason}`);
+    } catch (cause) {
+      console.error('the text index failed', cause instanceof Error ? cause.message : cause);
+    }
+    await sleepFor(INDEX_WAIT_MS, undefined, { signal }).catch(() => undefined);
+  }
+};
 
 /** Takes the queued jobs, at most RUNNER_CONCURRENCY at the same time, until a stop signal. This is the one sub-command that
  * claims a job. */
@@ -93,7 +113,11 @@ export const runCommand: SubCommand = async () => {
       sleep: (ms) => sleepFor(ms, undefined, { signal: stop.signal }).catch(() => undefined),
       now: () => performance.now(),
     });
-    await runner.run(stop.signal);
+    // A runner that ends also ends the index loop, so the process can end.
+    await Promise.all([
+      runner.run(stop.signal).finally(() => stop.abort()),
+      keepIndex(pool, stop.signal),
+    ]);
   } finally {
     // The fetch tool keeps an exiftool process and an OCR thread, and each one holds the event
     // loop open until it ends.

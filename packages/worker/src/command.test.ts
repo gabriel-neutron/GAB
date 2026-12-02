@@ -30,6 +30,17 @@ test('undo-merge refuses a word that is not an id, before it connects', async ()
   expect(await undoMergeCommand(['x'])).toBe(2);
 });
 
+test('set-point refuses a bad id, a place off the globe or an unknown method, before it connects', async () => {
+  const { setPointCommand } = await import('./set-point-command.ts');
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  const id = '3762cc1e-ccdf-49e5-b342-7dc3ad5cd952';
+  expect(await setPointCommand([])).toBe(2);
+  expect(await setPointCommand(['x', '1', '2', 'osm_object'])).toBe(2);
+  expect(await setPointCommand([id, '200', '2', 'osm_object'])).toBe(2);
+  expect(await setPointCommand([id, '1', 'north', 'osm_object'])).toBe(2);
+  expect(await setPointCommand([id, '1', '2', 'guess'])).toBe(2);
+});
+
 test('no word gives the usage, and the usage names each sub-command', () => {
   const command = readCommand([]);
   expect(command.kind).toBe('usage');
@@ -52,7 +63,7 @@ test('no word gives the usage, and the usage names each sub-command', () => {
 test('an unknown word gives the usage, and the usage names the word', () => {
   expect(readCommand(['runner'])).toStrictEqual({
     kind: 'usage',
-    text: '"runner" is not a sub-command. Usage: pnpm worker <activity-report|asset-coverage|asset-sanctions|audit-coverage|author-names|cross-link|delete-relation|document-file|document-labels|dry-join|firms-sweep|gem-duplicates|geolocation-method|ingest|layout|merge-act|merge-entities|name-candidates|nato-coverage|reconcile|reference-dataset|reference-set|relation-modality|release|requeue-ratings|reread-html|run|sentinel2-pairs|tanker-port-calls|text-set|undo-merge> [arguments]',
+    text: '"runner" is not a sub-command. Usage: pnpm worker <activity-report|asset-coverage|asset-sanctions|audit-coverage|author-names|cross-link|delete-relation|document-file|document-labels|dry-join|firms-sweep|gem-duplicates|geolocation-method|index-text|ingest|layout|merge-act|merge-entities|name-candidates|nato-coverage|reconcile|reference-dataset|reference-set|relation-modality|release|requeue-ratings|reread-html|run|sentinel2-pairs|set-point|tanker-port-calls|text-set|undo-merge> [arguments]',
   });
 });
 

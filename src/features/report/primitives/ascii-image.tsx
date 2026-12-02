@@ -89,7 +89,7 @@ export function AsciiImage({ src }: { readonly src: string }) {
       {art === null ? null : (
         <pre
           style={{ fontSize: art.fontSize }}
-          className="absolute inset-0 m-0 overflow-hidden font-mono leading-none whitespace-pre text-foreground/40 select-none"
+          className="absolute inset-0 m-0 overflow-hidden font-mono leading-none whitespace-pre text-foreground/70 select-none dark:text-foreground/40"
         >
           {art.text}
         </pre>

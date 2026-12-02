@@ -50,6 +50,27 @@ The VPS runs the same service on the Tailscale address. See `vps/README.md`.
 Every model call goes to OpenRouter. No local service runs it. Put `OPENROUTER_API_KEY` in `.env`.
 The key is a paid key. Set a credit limit on it in the OpenRouter dashboard.
 
+## The embedding model
+
+The search by meaning uses a free model that Ollama runs on this PC. No text leaves the PC.
+
+| You want | Run, in the main checkout |
+|---|---|
+| Get the model, once | `ollama pull bge-m3` |
+| Build or complete the index | `pnpm worker index-text` |
+| Build it over a night, at a low load | `powershell -ExecutionPolicy Bypass -File tools/index-night.ps1` |
+| Check the search against known facts | `pnpm passages:sample` |
+| Test a full-text search of the passages, with no index | `pnpm passages:gate` |
+
+Ollama must run for a build and for a search. The worker also completes the index while it runs.
+Set `OLLAMA_URL` only when Ollama listens on another address. A change of the model needs an
+empty index and a new build.
+
+The night run writes `gab-index.log` in the temporary folder. It stops each Ollama that runs and
+starts its own, and it keeps the PC awake. Keep the lid open and the power plugged in, run
+no worker at the same time. It needs `nvidia-smi`: with no reading of the GPU temperature it sends
+no text. A start after a stop goes on where the first one ended.
+
 ## Every day
 
 | You want | Run |
@@ -97,6 +118,15 @@ are absolute: the folder of the checkpoint, and the environment file of the rese
 |---|---|
 | Add or change the task | `powershell -File tools/ais-collector-task.ps1 -Folder <folder> -EnvFile <file>` |
 | Read the checkpoint of the last 48 hours | `node tools/ais-collector.ts report <folder> 48` |
+
+## The completeness of the map points
+
+A read-only report gives, for each civil map point, what it needs to be complete, the information
+fields around it and the isolated civil groups (ADR 0040).
+
+| You want | Run, in the main checkout |
+|---|---|
+| The report, with its files in `map-completeness-out/` | `pnpm map:completeness` |
 
 ## The setup check
 
