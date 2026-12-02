@@ -321,6 +321,9 @@ const deleteRowsOf = async (documents: readonly string[]): Promise<void> => {
     );
     await db.query('DELETE FROM public.proposals WHERE src::text[] && $1::text[]', [documents]);
     await db.query(`DELETE FROM public.model_call WHERE job_id IN (${jobIds})`, [documents]);
+    await db.query('DELETE FROM public.document_words WHERE document_id = ANY($1::text[])', [
+      documents,
+    ]);
     await db.query('DELETE FROM public.document_vector WHERE document_id = ANY($1::text[])', [
       documents,
     ]);

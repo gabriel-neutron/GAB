@@ -32,13 +32,17 @@ try {
     `${all.length} cited facts, ${all.length - facts.length} with no vector (left out), ` +
       `recall of a cited document in the first ${TOP}`,
   );
+  const asked = new Map<string, number[]>();
   for (const kind of ['sentence', 'name'] as const) {
     // "meaning" is the search by meaning alone, "fused" is the tool as an agent calls it.
     for (const mode of ['meaning', 'fused'] as const) {
       let outside = 0;
       let inside = 0;
       for (const held of facts) {
-        const [vector] = await ollamaEmbed([held[kind]]);
+        // One model call for each question, whatever the mode.
+        const known = asked.get(held[kind]);
+        const vector = known ?? (await ollamaEmbed([held[kind]]))[0];
+        if (known === undefined && vector !== undefined) asked.set(held[kind], vector);
         const words = mode === 'fused' ? wordsOf(held[kind], undefined) : '';
         const rows = (
           await client.query(PASSAGES, [vectorText(vector ?? []), [], DEEP, WINDOW, words])

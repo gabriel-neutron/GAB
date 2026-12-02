@@ -7336,6 +7336,7 @@ DECLARE
   v_count int;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  DELETE FROM public.document_words WHERE document_id = p_document::doc_id;
   DELETE FROM public.document_vector WHERE document_id = p_document::doc_id;
   INSERT INTO public.document_vector (document_id, extractor, page, start, embedding)
   SELECT p_document::doc_id, p_extractor, (e.c->>'page')::int, (e.c->>'start')::int,

@@ -9,11 +9,14 @@ const MAX_PASSAGES = 30;
 // A name or a short phrase is a query by words, and a phrase keeps "VTB Bank" in its order. A long
 // sentence would need a rare word to match, so it goes to the search by meaning alone.
 const MAX_WORDS = 6;
+const MAX_NAME_LENGTH = 200;
 
 /** The text for the search by words: the query when it is short, else the label of the entity. */
 export const wordsOf = (query: string | undefined, label: string | undefined): string => {
-  const short = query !== undefined && query.split(/\s+/).length <= MAX_WORDS;
-  return short ? query : (label ?? '');
+  const held = query?.trim();
+  const short =
+    held !== undefined && held.length <= MAX_NAME_LENGTH && held.split(/\s+/).length <= MAX_WORDS;
+  return short ? held : (label ?? '');
 };
 
 // The documents that hold up an entity: its own, those of its values, and those of its relations.
@@ -64,7 +67,7 @@ export const PASSAGES = `WITH q AS (
   fused AS (
     SELECT coalesce(m.document_id, w.document_id) AS document_id,
            coalesce(m.extractor, w.extractor) AS extractor,
-           coalesce(m.page, w.page) AS page, coalesce(m.start, w.start) AS start,
+           coalesce(w.page, m.page) AS page, coalesce(w.start, m.start) AS start,
            coalesce(1.0 / (60 + m.rank), 0) + coalesce(1.0 / (60 + w.rank), 0) AS score
       FROM meaning m FULL JOIN words w ON w.document_id = m.document_id
      ORDER BY score DESC, document_id

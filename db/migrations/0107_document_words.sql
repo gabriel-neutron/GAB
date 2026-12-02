@@ -29,6 +29,6 @@ CREATE TABLE document_words (
 );
 
 -- The table is empty here, so the index costs nothing now: the door fills it row by row.
-CREATE INDEX document_words_words_idx ON document_words USING gin (words);
+CREATE INDEX document_words_words_idx ON document_words USING gin (words) WITH (fastupdate = off);
 
 RESET ROLE;

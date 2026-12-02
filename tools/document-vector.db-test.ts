@@ -125,31 +125,40 @@ test('the research role holds no door to the vectors', () =>
     ).rejects.toThrow(/permission denied/u);
   }));
 
-// A vector that points elsewhere, so only the words can bring a passage up.
+// The passage of READABLE has a vector that points away from the question, so the meaning ranks it
+// after every other document. Only its words can bring it first.
 const elsewhere = Array.from({ length: 1024 }, (_, at) => (at === 1 ? 1 : 0));
-const embedElsewhere = (texts: readonly string[]) => Promise.resolve(texts.map(() => elsewhere));
+const embedByText = (texts: readonly string[]) =>
+  Promise.resolve(texts.map((text) => (text.includes('tanker') ? elsewhere : vector)));
 
-test('the words bring a passage that the meaning ranks last, and the research role reads it', () =>
+test('the words bring a passage first that the meaning ranks last', () =>
+  rolledBack(async (ask) => {
+    await stored(ask);
+    await indexPending(sessionOf(ask), embedByText);
+    await ask('SET LOCAL SESSION AUTHORIZATION gabriel_research');
+    const first = async (query: string): Promise<string | undefined> =>
+      (
+        await searchPassages.run(
+          sessionOf(ask),
+          { query, uncitedOnly: false, limit: 1 },
+          { embed, now: () => new Date() },
+        )
+      ).passages[0]?.document;
+    expect(await first('tanker loads')).toBe(READABLE);
+    // No passage holds this word, so only the meaning ranks, and it ranks READABLE last.
+    expect(await first('zzqx')).not.toBe(READABLE);
+  }));
+
+test('new vectors of a document leave no stale words', () =>
   rolledBack(async (ask) => {
     await stored(ask);
     await indexPending(sessionOf(ask), embed);
+    await ask("SELECT public.put_document_vectors($1, 'text-1', '[]')", [READABLE]);
     expect(
       await ask('SELECT count(*)::int AS n FROM public.document_words WHERE document_id = $1', [
         READABLE,
       ]),
-    ).toStrictEqual([{ n: 1 }]);
-    await ask('SET LOCAL SESSION AUTHORIZATION gabriel_research');
-    const found = async (query: string): Promise<string[]> =>
-      (
-        await searchPassages.run(
-          sessionOf(ask),
-          { query, uncitedOnly: false, limit: 30 },
-          { embed: embedElsewhere, now: () => new Date() },
-        )
-      ).passages.map((one) => one.document);
-    expect(await found('tanker loads')).toContain(READABLE);
-    // Words that no passage holds leave only the list by meaning, which holds the passage too.
-    expect(await found('zzqx')).toContain(READABLE);
+    ).toStrictEqual([{ n: 0 }]);
   }));
 
 test('a document with vectors and no words gets them, and a second run does nothing', () =>
