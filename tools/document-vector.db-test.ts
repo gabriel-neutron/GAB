@@ -146,6 +146,7 @@ test('the words bring a passage first that the meaning ranks last', () =>
       ).passages[0]?.document;
     expect(await first('tanker loads')).toBe(READABLE);
     // No passage holds this word, so only the meaning ranks, and it ranks READABLE last.
+    expect(await first('zzqx')).toBeDefined();
     expect(await first('zzqx')).not.toBe(READABLE);
   }));
 
