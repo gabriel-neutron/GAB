@@ -63,6 +63,7 @@ test('the fault of one document does not stop the next one, and a dead service d
   const session: Session = {
     query: (text, values) => {
       if (text.includes('put_document_vectors')) return Promise.resolve({ rows: [] });
+      if (text.includes('put_document_words')) return Promise.resolve({ rows: [{ n: 0 }] });
       if (text.includes('page > $3'))
         return Promise.resolve({
           rows: values[2] === 0 ? [{ page: 1, text: String(values[0]) }] : [],
