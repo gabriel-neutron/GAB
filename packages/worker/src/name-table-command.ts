@@ -35,9 +35,14 @@ export const storeNameTable = async (
 }> => {
   // The document must hold a name table already, so a wrong identifier changes no other document.
   const held = await readTablePage(db, document, null);
-  nameTableOf(tableOf(held.text, held.format));
+  const before = nameTableOf(tableOf(held.text, held.format));
   const table = tableOf(text, held.format);
-  const ends = [...nameTableOf(table).values()];
+  const named = nameTableOf(table);
+  // A cut file would make the load create each name that it lost as a new company.
+  const lost = [...before.keys()].filter((key) => !named.has(key));
+  if (lost.length > 0)
+    throw new Error(`the new edition lacks names of the held edition: ${lost.join(', ')}`);
+  const ends = [...named.values()];
   const candidates = ends.flatMap((end) => (end.kind === 'candidate' ? [end.entity] : []));
   const { rows: absent } = await db.query(ABSENT, [[...new Set(candidates)]]);
   if (absent.length > 0)
