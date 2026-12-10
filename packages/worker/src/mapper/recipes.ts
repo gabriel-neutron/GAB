@@ -181,7 +181,7 @@ const year = (column: string) => ({ column, cast: { type: 'number', scale: 1 } }
 // The rows are the rows of the first accepted mapping of the tracker. The relations are new: the
 // tracker names the operator and the owners of each field, and the name table finds each company.
 const GEM_FIELDS: MappingDraft = {
-  table: 'gem_extraction_fields_with_parties',
+  table: 'gem_extraction_fields_with_parties_and_groups',
   modality: 'asserts',
   publisher: 'Global Energy Monitor',
   rows: {
@@ -213,18 +213,31 @@ const GEM_FIELDS: MappingDraft = {
       blocks: { column: 'Block(s)', cast: { type: 'list', separator: ';' } },
     },
   },
-  relations: (
-    [
-      ['operates', 'Operator'],
-      ['owns', 'Owner(s)'],
-    ] as const
-  ).map(([type, column]) => ({
-    type,
-    row_is: 'dst',
-    other: { key: 'label', column },
-    other_type: 'company',
-    names: { separator: ';', table: GEM_NAMES },
-  })),
+  relations: [
+    ...(
+      [
+        ['operates', 'Operator'],
+        ['owns', 'Owner(s)'],
+      ] as const
+    ).map(([type, column]) => ({
+      type,
+      row_is: 'dst' as const,
+      other: { key: 'label' as const, column },
+      other_type: 'company',
+      names: { separator: ';', table: GEM_NAMES },
+    })),
+    // The tracker gives the last parent of the owner and its share of the field through each
+    // company between them. Only a share of 100 percent states a fact about the owner itself: the
+    // owner is in the group of that parent. A smaller share names no direct holder.
+    {
+      type: 'subordinate_to',
+      row_is: 'src',
+      row_from: { column: 'Owner(s)' },
+      other: { key: 'label', column: 'Parent(s)' },
+      other_type: 'company',
+      names: { separator: ';', table: GEM_NAMES, whole: true },
+    },
+  ],
 };
 
 const same = (a: readonly string[], b: readonly string[]): boolean =>
