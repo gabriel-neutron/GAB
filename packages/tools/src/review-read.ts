@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { rowsOf } from './fields.ts';
 import type { Session } from './tool.ts';
 
-// Departure: three exports, one job. The doubts, the units that wait and one unit are three reads
+// Departure: four exports, one job. The doubts, the units that wait and one unit are three reads
 // of one page of the review queue, with the same answer.
 
 const READ = `SELECT public.review_units($1::text[], $2::int, $3::uuid, $4::text, $5::text,
@@ -49,6 +49,27 @@ export const listInput = z.strictObject({
     .optional()
     .describe('a part of the name of a unit'),
 });
+
+// Origin: decided, not calibrated. A row of a large table can have no line break near it, so the
+// words around one passage can hold hundreds of thousands of characters, and a page of such units
+// breaks the connection of the MCP client. document_text gives the rest of the page.
+const MOST_CONTEXT = 2000;
+
+/** The passage with the nearest words around it, and the words of the passage whole. */
+const clipped = (passage: unknown): unknown => {
+  const read = z.looseObject({ before: z.string(), after: z.string() }).safeParse(passage);
+  if (!read.success) return passage;
+  const { before, after } = read.data;
+  return {
+    ...read.data,
+    before: before.slice(-MOST_CONTEXT),
+    after: after.slice(0, MOST_CONTEXT),
+  };
+};
+
+/** The unit with the words around each passage cut to their nearest characters. */
+export const clipContext = (held: Record<string, unknown>): Record<string, unknown> =>
+  Array.isArray(held['passages']) ? { ...held, passages: held['passages'].map(clipped) } : held;
 
 /** One unit of the queue as the review page reads it: its acts, the cited passages, its faults,
  * and the reasons of each dispute and of each rejection before. */
@@ -106,5 +127,5 @@ export const readQueuePage = async (
     asked.lane,
   ]);
   if (row === undefined) throw new Error('the read of the queue returned no page');
-  return row.page;
+  return { ...row.page, units: row.page.units.map(clipContext) };
 };
