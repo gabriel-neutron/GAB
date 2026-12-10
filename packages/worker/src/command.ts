@@ -30,6 +30,7 @@ const COMMANDS = {
   'merge-entities': async () => (await import('./merge-entities-command.ts')).mergeEntitiesCommand,
   'name-candidates': async () =>
     (await import('./name-candidates-command.ts')).nameCandidatesCommand,
+  'name-table': async () => (await import('./name-table-command.ts')).nameTableCommand,
   'nato-coverage': async () =>
     (await import('./release/nato-coverage-command.ts')).natoCoverageCommand,
   reconcile: async () => (await import('./reconcile-command.ts')).reconcileCommand,

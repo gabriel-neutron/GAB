@@ -20,6 +20,8 @@ const relation = (src: string, type: string, dst: string, validTo: string | null
   validTo,
 });
 const field = (id: string) => entity(id, 'facility', { geometry: 'Point', assetKind: 'field' });
+const segment = (id: string) =>
+  entity(id, 'facility', { geometry: 'Point', assetKind: 'pipeline_segment' });
 const on = (item: SearchRecord['item'], entityId: string): SearchRecord => ({
   item,
   entityId,
@@ -39,6 +41,7 @@ const entities = [
   field('linked'),
   field('alone'),
   field('ended'),
+  segment('pipe'),
 ];
 const relations = [
   relation('state', 'owns', 'holding'),
@@ -50,6 +53,7 @@ const relations = [
   relation('lone', 'designated_by', 'act'),
   relation('holding', 'designated_by', 'act'),
   relation('daughter', 'operates', 'ended', '2020-01-01'),
+  relation('daughter', 'operates', 'pipe'),
 ];
 const run = (records: readonly SearchRecord[] = [], aliases = new Map<string, string>()) =>
   completeness({ entities, relations, records, aliases, today: '2026-11-30' });
@@ -63,6 +67,7 @@ test('the three items of a point', () => {
     'linked',
     'alone',
     'ended',
+    'pipe',
   ]);
   expect(point(report, 'linked')).toMatchObject({
     operator: 'held',
@@ -77,8 +82,10 @@ test('the three items of a point', () => {
     inMain: true,
     operator: 'held',
     parent: 'open',
-    downstream: 'open',
+    downstream: 'na',
   });
+  // Only a pipeline segment needs its downstream link.
+  expect(point(report, 'pipe')).toMatchObject({ downstream: 'open', complete: false });
   expect(point(report, 'ended')).toMatchObject({ operator: 'open', parent: 'waits' });
 });
 
@@ -103,6 +110,7 @@ test('a "nothing found" record closes the work, also under a merged id', () => {
       on('downstream', 'alone'),
       on('operator', 'ended'),
       on('downstream', 'ended'),
+      on('downstream', 'pipe'),
     ],
     new Map([['absorbed', 'lone']]),
   );

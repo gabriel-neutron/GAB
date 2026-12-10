@@ -59,6 +59,10 @@ const MILITARY = 'military_unit';
 const PARTIES: ReadonlySet<string> = new Set(['company', 'bank', 'person', 'state_body']);
 const FLOWS: ReadonlySet<string> = new Set(['crude_flows_to', 'gas_flows_to', 'products_flow_to']);
 const FLOWING: ReadonlySet<string> = new Set(['field', 'pipeline_segment']);
+// Operator decision, 10 December 2026: no stored table states the installation that a field
+// feeds, so only a pipeline segment needs its downstream link to be complete. A field still
+// shows a link that the record holds.
+const NEEDS_DOWNSTREAM: ReadonlySet<string> = new Set(['pipeline_segment']);
 const ENDS: ReadonlySet<string> = new Set(['facility', 'port']);
 // A shared asset or a shared sanction is no chain of parent companies, so the network of item 2
 // holds neither.
@@ -207,7 +211,7 @@ export const completeness = (input: {
       if (entity.assetKind !== null && FLOWING.has(entity.assetKind)) {
         if (flowing.has(id)) downstream = 'held';
         else if (searched('downstream', id)) downstream = 'nothing_found';
-        else {
+        else if (NEEDS_DOWNSTREAM.has(entity.assetKind)) {
           downstream = 'open';
           todo('downstream', id, id);
         }
