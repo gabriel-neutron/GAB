@@ -130,7 +130,14 @@ test('the recipe of the GEM fields table links each field to its operator and it
   expect(mapping?.relations.map((one) => [one.type, one.other.column, one.names?.table])).toEqual([
     ['operates', 'Operator', 'doc_acdc23fa547f'],
     ['owns', 'Owner(s)', 'doc_acdc23fa547f'],
+    ['subordinate_to', 'Parent(s)', 'doc_acdc23fa547f'],
   ]);
+  // The owner is the row end of the group link, and only a parent with the whole share links.
+  expect(mapping?.relations[2]).toMatchObject({
+    row_is: 'src',
+    row_from: { column: 'Owner(s)' },
+    names: { whole: true },
+  });
   // Another table of the host, or another header, goes to the model.
   expect(recipeOf(address, header.slice(1))).toBeUndefined();
   expect(recipeOf(address.replace('extraction', 'pipeline'), header)).toBeUndefined();
