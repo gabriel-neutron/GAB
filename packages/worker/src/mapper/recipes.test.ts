@@ -118,3 +118,20 @@ test('a recipe host is known also for a table that no recipe knows', () => {
   expect(isRecipeHost('not an address')).toBe(false);
   expect(isRecipeHost(null)).toBe(false);
 });
+
+test('the recipe of the GEM fields table links each field to its operator and its owners by the name table', () => {
+  const address = 'https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/';
+  const header =
+    'Unit ID,Unit Name,Unit name local script,Fuel type,Country/Area,Subnational unit,Production Type,Status,Status detail,Status year,Discovery year,FID Year,Production start year,Operator,Owner(s),Parent(s),Government unit ID,Wiki URL (project),Wiki URL (field),Name Other,Latitude,Longitude,Location accuracy,Onshore/Offshore,Field outline (WKT),Basin,Block(s)'.split(
+      ',',
+    );
+  const mapping = recipeOf(address, header);
+  expect(mappingDraft.safeParse(mapping).success).toBe(true);
+  expect(mapping?.relations.map((one) => [one.type, one.other.column, one.names?.table])).toEqual([
+    ['operates', 'Operator', 'doc_acdc23fa547f'],
+    ['owns', 'Owner(s)', 'doc_acdc23fa547f'],
+  ]);
+  // Another table of the host, or another header, goes to the model.
+  expect(recipeOf(address, header.slice(1))).toBeUndefined();
+  expect(recipeOf(address.replace('extraction', 'pipeline'), header)).toBeUndefined();
+});

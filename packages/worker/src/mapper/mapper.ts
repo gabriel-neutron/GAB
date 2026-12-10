@@ -47,6 +47,11 @@ const MIME = 'SELECT mime, uri FROM public.documents WHERE id = $1::text';
 const RECIPE_CALL = `SELECT public.record_model_call($1::text, $2::text, 'none', 'none',
   encode(sha256(convert_to($3::text, 'UTF8')), 'hex'), 0, 'ok', $4::uuid, NULL, 0, 0)::text AS id`;
 
+// True when an accepted mapping of the document is the mapping of this recipe.
+const RECIPE_HELD = `SELECT 1 FROM public.proposals p
+  WHERE p.op = 'map_document' AND p.status = 'accepted'
+    AND p.src[1]::text = $1::text AND p.payload->>'table' = $2::text`;
+
 const REUSE = 'SELECT public.enqueue_mapped_load($1::text, $2::text, $3::boolean)::text AS id';
 
 /** The mapper. It reads the header and the first rows of one table, and the model proposes how
@@ -92,9 +97,14 @@ export const makeMapper = (config: MapperConfig, options: MapperOptions = {}): R
     // own mapping, so that a recipe mapping of another address never loads it.
     const recipe = recipeOf(held.uri, header);
     const ownOnly = recipe !== undefined || isRecipeHost(held.uri);
-    const [reused] = loadRow.parse(
-      (await context.db.query(REUSE, [document, headerSig, ownOnly])).rows,
-    );
+    // A recipe that is newer than the accepted mapping of its document replaces it: the older
+    // mapping is not applied again, and the recipe is proposed below.
+    const stale =
+      recipe !== undefined &&
+      (await context.db.query(RECIPE_HELD, [document, recipe.table])).rows.length === 0;
+    const [reused] = stale
+      ? []
+      : loadRow.parse((await context.db.query(REUSE, [document, headerSig, ownOnly])).rows);
     if (reused !== undefined && reused.id !== null) return { refusals: [] };
 
     // A table that a recipe knows is mapped by code and costs no credit. A refusal of the recipe
