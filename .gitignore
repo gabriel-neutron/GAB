@@ -86,3 +86,4 @@ node-audit-out/
 
 # The files of a run of pnpm map:completeness
 map-completeness-out/
+chain-stops-out/

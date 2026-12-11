@@ -820,10 +820,15 @@ COMMENT ON VIEW api.observation IS
 -- ADR 0040: a search of the held documents that found nothing. A private read: the public read
 -- role holds no grant on it.
 CREATE VIEW api.search_record AS
-  SELECT id, entity_id, item, documents, note, author, created_at FROM public.search_record;
+  SELECT id, entity_id, item, documents, note, author, created_at,
+         register_case, register, searched_on, query
+    FROM public.search_record;
 COMMENT ON VIEW api.search_record IS
   'One search of the held documents that found nothing for one item (operator, parent or '
   'downstream) of one entity: the documents that were read, the role that searched and the day. '
+  'A search of a register also gives its case (not_published: the register does not publish the '
+  'owner; no_record: the register holds no record of the company), the register, the day of the '
+  'search and the query. '
   'It is no fact of the graph. entity_id can name an entity that a merge absorbed since.';
 
 RESET ROLE;

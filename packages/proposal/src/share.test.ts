@@ -14,3 +14,9 @@ test('a share reads in percent, and a share that GEM estimated says so', () => {
   expect(shareWords({ share_pct: { v: '95.679' } })).toBe('share 95.679%');
   expect(shareWords({ share_pct: { v: 'half' } })).toBeNull();
 });
+
+test('a date of a document is a year, a year and a month, or a day', async () => {
+  const { isDocumentDate } = await import('./share.ts');
+  expect(['2024', '2024-12', '2024-12-31'].every(isDocumentDate)).toBe(true);
+  expect(['24', '2024-13', '2024-12-32', 'end of 2024', 2024].some(isDocumentDate)).toBe(false);
+});

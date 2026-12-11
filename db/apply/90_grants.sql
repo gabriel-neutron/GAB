@@ -176,7 +176,7 @@ REVOKE ALL ON FUNCTION complete_job(uuid,int,int,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION refused_parts_said(int,text)   FROM PUBLIC;
 REVOKE ALL ON FUNCTION start_lead(text)            FROM PUBLIC;
 REVOKE ALL ON FUNCTION record_lead_document(uuid,text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION record_nothing_found(uuid,text,text[],text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION record_nothing_found(uuid,text,text[],text,text,text,date,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION lead_jobs()                 FROM PUBLIC;
 REVOKE ALL ON FUNCTION runner_settings()           FROM PUBLIC;
 REVOKE ALL ON FUNCTION set_entity_layout(jsonb)    FROM PUBLIC;
@@ -398,7 +398,7 @@ GRANT EXECUTE ON FUNCTION record_lead_document(uuid,text) TO gabriel_agent;
 GRANT EXECUTE ON FUNCTION lead_jobs()              TO gabriel_app, gabriel_research;
 
 -- A SEARCH THAT FOUND NOTHING IS RECORDED BY THE RESEARCH AI OR THE OPERATOR (ADR 0040).
-GRANT EXECUTE ON FUNCTION record_nothing_found(uuid,text,text[],text)
+GRANT EXECUTE ON FUNCTION record_nothing_found(uuid,text,text[],text,text,text,date,text)
   TO gabriel_app, gabriel_research;
 
 -- THE QUEUE OF THE REVIEW IS gabriel_app AND gabriel_research. It holds the cited passages, the

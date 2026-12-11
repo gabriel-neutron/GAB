@@ -69,6 +69,10 @@ const RECORD_WORDS = new Set([
   'pays_for',
   'settles_through',
   'associated_with',
+  'not_published',
+  'no_record',
+  'share_pct',
+  'share_document_date',
 ]);
 
 const namedTools = (text: string): string[] =>

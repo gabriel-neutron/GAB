@@ -21,6 +21,36 @@ The measure uses these rules:
   company.
 - A record never counts as a link. A relation that comes later has priority over it.
 
+## A search of a register ends an ownership chain
+
+Added on 11 December 2026.
+
+The record also takes a search of a register for the owner of a company. Such a record states one
+of two cases: the register does not publish the owner, or the register holds no record of the
+company. It names the register, the day of the search and the query, and its documents hold the
+stored answer of the register. The database refuses a case that has no register.
+
+A second measure reads these records for the entities under watch of the report. It follows the
+ownership relations up from each entity and gives the stop of each chain: the state, a designated
+party, a party that is not designated, one of the two cases of a register, or "not searched". The
+rules of this measure:
+
+- A search of the held documents only is not a search of a register. Its chain stays at "not
+  searched", and that count is never added to a count of a register.
+- The list of the registers is closed, with one entry for a register that the list does not hold.
+  A count by register is then exact, and a new register needs no change of the data.
+- The two cases stay apart, because "no record" can be a fault of the search. The query lets a
+  later reader do the search again.
+- The count by entity is the main figure, and each entity under watch is in exactly one of its
+  lines. A count by chain grows with the number of owners.
+- The state comes before a designation: a designated company of which the state owns the
+  majority ends its chain at the state.
+- The date that a document gives for a share is an attribute of the ownership relation, because
+  two shares of one document can have different dates. It goes through a reviewed proposal as each
+  other fact.
+- The set of the entities comes from the data release of the report, and the chains come from the
+  database at the time of the read, because only the database holds the searches.
+
 ## Reason
 
 A research agent must not do the same search again, and the later decision on external research
@@ -33,3 +63,9 @@ passage states an absence. A file in the repository is public and is not tied to
   with the owner of the database. A new document does not open the work again. The day and the
   documents of the record let a later rule do this.
 - The item of the parent chain does not use the same network as the groups of the report.
+- No reviewer checks a search of a register. The stored answer of the register and the query are
+  the only guard against a wrong "no record".
+- The measure of the chains is not a count of a frozen release: a later run on a changed database
+  gives a different result, so each published count states its day.
+- A company never ends its chain as "a party that is not designated", because no fact of the
+  record shows that a company has no controlling holder.
