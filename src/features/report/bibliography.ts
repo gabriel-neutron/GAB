@@ -1390,7 +1390,7 @@ const piecesOf = (text: string): { lead: string; key: string; locator: string }[
 
 /** The items of the reference in the text, each with the key of its first entry: the entries of
  * one author go in one item, and only a page stays as a pinpoint. A calculation of the authors
- * cites its sources in the same way (Annex A.4 says that the counts are calculations of the
+ * cites its sources in the same way (Annex A.5 says that the counts are calculations of the
  * authors). No item when the reference is longer than one line: only the source line of a figure
  * is that long. */
 export function citeParts(text: string): readonly { label: string; key: string }[] {
