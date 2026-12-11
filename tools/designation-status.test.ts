@@ -98,6 +98,19 @@ test.each<[string, Partial<Designation>, string[]]>([
   expect(kinds(over)).toEqual(expected);
 });
 
+test('a party that the authority listed again with the same identifier is not a change', () => {
+  const old = designation({ relation: 'old', status: 'removed', validTo: '2026-06-30' });
+  const check = checkStatuses([old, designation({ relation: 'new' })], lists, ON);
+  expect(check.findings).toEqual([]);
+  expect(check.failed).toBe(false);
+  expect(checkStatuses([old], lists, ON).failed).toBe(true);
+});
+
+test('a run that read no list file fails, and an entry with no identifier does not', () => {
+  expect(checkStatuses([designation({})], {}, ON).failed).toBe(true);
+  expect(checkStatuses([designation({ entryId: null })], lists, ON).failed).toBe(false);
+});
+
 test('a list file that the run did not read never counts as checked', () => {
   expect(kinds({}, { uk_sanctions_list: ukList(UK) })).toEqual(['list_not_read']);
 });

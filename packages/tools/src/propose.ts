@@ -122,7 +122,7 @@ export const designationStatusRefusal = (act: WriteRequest): string | null => {
   const status = attrs?.[DESIGNATION_STATUS_KEY];
   const entry = attrs?.[LIST_ENTRY_KEY];
   if (status === undefined && entry === undefined) return null;
-  // shortcut: an update_attrs does not read the type of its target, add it when one is wrong.
+  // The run reads the type of the target of an update_attrs (statusTargetRefusal).
   if (
     (act.op === 'create_relation' && act.type !== 'designated_by') ||
     act.op === 'create_entity' ||
@@ -1210,6 +1210,30 @@ export const proposeOf = (modelCallId: string | null) =>
         if (kindFault !== null) refuse(given.ref, kindFault);
         const statusFault = designationStatusRefusal(resolved);
         if (statusFault !== null) refuse(given.ref, statusFault);
+        if (
+          resolved.op === 'update_attrs' &&
+          resolved.targetKind === 'relation' &&
+          (DESIGNATION_STATUS_KEY in resolved.attrs || LIST_ENTRY_KEY in resolved.attrs)
+        ) {
+          // No passage states the status word, so a status on another relation has no check.
+          const target = resolved.targetId;
+          const inBatch = resolvedItems.find((one) => minted.get(one.ref)?.id === target)?.act;
+          const [held] = await rowsOf(
+            session,
+            z.strictObject({ type: z.string() }),
+            `SELECT type FROM api.relation WHERE id = $1
+             UNION ALL
+             SELECT payload->>'type' FROM api.proposal
+              WHERE id = $1 AND status = 'pending' AND op = 'create_relation'`,
+            [target],
+          );
+          const type = inBatch?.op === 'create_relation' ? inBatch.type : held?.type;
+          if (type !== undefined && type !== 'designated_by')
+            refuse(
+              given.ref,
+              `only a designated_by relation has ${DESIGNATION_STATUS_KEY} or ${LIST_ENTRY_KEY}`,
+            );
+        }
         await checkEventEnds(session, given, created);
         // A back-end agent reads the stored text only, so it never gives words read from an image.
         if (modelCallId !== null && given.evidence.some((one) => one.fromImage === true))

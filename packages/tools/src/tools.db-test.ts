@@ -1137,6 +1137,33 @@ test('propose updates attributes and keeps the documents the value already held'
   expect(found.batch.proposals[0]?.disputed).toBe(true);
 });
 
+test('propose refuses the status of a designation on a relation of another type', async () => {
+  const outcome = await rolledBack('superuser', async (ask) => {
+    const [other] = z
+      .array(z.object({ id: z.uuid() }))
+      .parse(
+        await ask(`SELECT id::text AS id FROM api.relation WHERE type <> 'designated_by' LIMIT 1`),
+      );
+    if (other === undefined) throw new Error('the fixture holds no relation');
+    return proposeOnPage(ask, [
+      item(
+        'status',
+        {
+          op: 'update_attrs',
+          targetKind: 'relation',
+          targetId: other.id,
+          attrs: { designation_status: { v: 'in_force' } },
+        },
+        'the tanker NAYARA',
+      ),
+    ]);
+  });
+  expect(outcome).toMatchObject({
+    ok: false,
+    refusal: expect.stringMatching(/^item status: only a designated_by relation/u) as string,
+  });
+});
+
 // An operator signed the value with the document and no page, so the record cites the document
 // already. A citation with a page is the only new thing in a second act.
 test('propose adds a citation to a value whose document an accepted act cites already, once', async () => {

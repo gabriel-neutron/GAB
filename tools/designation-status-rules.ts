@@ -70,7 +70,8 @@ export interface Ownership {
 
 /** The parties whose designations the ownership test uses: each entity under watch, and each
  * holder that a chain of current ownership relations reaches. The climb does not go above a
- * designated holder, as the method of the report states. */
+ * designated holder, as the method of the report states. It starts above each entity under watch,
+ * designated or not, so the scope is never smaller than the set that the test reads. */
 export const scopeOf = (input: {
   readonly watched: readonly string[];
   readonly owns: readonly Ownership[];
@@ -100,7 +101,13 @@ const ended = (status: DesignationStatus): boolean => status !== 'in_force';
 
 /** The findings of one designation on one day. A designation with no finding agrees with the list
  * file of its entry. */
-export const findingsOf = (one: Designation, lists: Lists, on: string): Finding[] => {
+export const findingsOf = (
+  one: Designation,
+  lists: Lists,
+  on: string,
+  /** The authority listed the party again with the same identifier: a new relation holds it. */
+  listedAgain = false,
+): Finding[] => {
   const entryId = typeof one.entryId === 'string' ? one.entryId : null;
   const list = entryId === null ? null : listOfEntry(entryId);
   const finding = (kind: FindingKind, detail: string): Finding => ({
@@ -135,14 +142,18 @@ export const findingsOf = (one: Designation, lists: Lists, on: string): Finding[
     found.push(finding('list_not_read', 'the run did not read the list file of the entry'));
   else if (!ended(one.status) && !file.entries.has(entryId))
     found.push(finding('changed', 'the entry is not in the list file'));
-  else if (ended(one.status) && file.entries.has(entryId))
+  else if (ended(one.status) && file.entries.has(entryId) && !listedAgain)
     found.push(finding('changed', 'the entry is in the list file'));
   return found;
 };
 
 /** The check of each designation of the scope on one day. */
 export const checkStatuses = (designations: readonly Designation[], lists: Lists, on: string) => {
-  const findings = designations.flatMap((one) => findingsOf(one, lists, on));
+  const entryOf = (one: Designation) => `${one.party} ${String(one.entryId)}`;
+  const inForce = new Set(designations.filter((one) => one.status === 'in_force').map(entryOf));
+  const findings = designations.flatMap((one) =>
+    findingsOf(one, lists, on, inForce.has(entryOf(one))),
+  );
   const count = (kind: FindingKind) => findings.filter((one) => one.kind === kind).length;
   const withStatus = (status: DesignationStatus) =>
     designations.filter((one) => one.status === status).length;
@@ -150,6 +161,8 @@ export const checkStatuses = (designations: readonly Designation[], lists: Lists
   const reads = designations.flatMap((one) => (one.readOn === null ? [] : [one.readOn])).sort();
   return {
     findings,
+    // An entry with no identifier is a known limit of the lists, and it does not fail the run.
+    failed: findings.some((one) => one.kind !== 'no_entry'),
     counts: {
       designations: designations.length,
       inForce: withStatus('in_force'),

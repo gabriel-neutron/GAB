@@ -148,7 +148,9 @@ of the United States, the United Kingdom and the EU again, and it lists each des
 status changed after its last read. It also lists each designation that it cannot check: one with
 no status, one with no entry identifier, and one whose list file the run did not read. A list file
 shows that an entry is absent, and it does not show why: a person reads the act of the authority or
-the decision of the court, and proposes the new status. The exit code is 1 when a status changed.
+the decision of the court, and proposes the new status. The exit code is 1 when a status changed, when
+the record holds a fault, or when the run did not read a list file. A designation with no entry
+identifier does not change the exit code.
 Run it on the date of publication of the report.
 
 | You want | Run, in the main checkout |

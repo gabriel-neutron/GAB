@@ -1,4 +1,4 @@
-/** The status of a designation (#1571): two attributes of a `designated_by` relation. The interval
+/** The status of a designation: two attributes of a `designated_by` relation. The interval
  * of the relation gives the days, and the status gives the reason: a removed designation and an
  * annulled one both have an end, and only the status keeps them apart. */
 

@@ -20,7 +20,8 @@
 //
 // The summary goes to the console: counts only, and no name. The folder gets findings.csv: each
 // designation that changed after its last read, and each one that the run could not check, with
-// identifiers of the record and no name. The exit code is 1 when a status changed.
+// identifiers of the record and no name. The exit code is 1 when a status changed,
+// when the record holds a fault, or when the run did not read a list file.
 // The rules are in tools/designation-status-rules.ts.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -345,7 +346,7 @@ const main = async (): Promise<void> => {
   writeFileSync(join(values.out, 'findings.csv'), findingsFile(check));
   const from = values.release === undefined ? 'the database' : 'the release folder';
   console.log(JSON.stringify(summaryOf(check, read, from, on, now), null, 2));
-  if (check.counts.changed > 0) exit(1);
+  if (check.failed) exit(1);
 };
 
 if (argv[1] === fileURLToPath(import.meta.url)) await main();
