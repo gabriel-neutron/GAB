@@ -1358,7 +1358,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Section 5 asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote this section before they collected the ownership data. They add no source, no stop and no class after they know the results.',
+        text: 'Section 5 asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote this section before they started the collection for this test. They add no source, no stop and no class after they know the results.',
       },
       {
         kind: 'p',
@@ -1378,7 +1378,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**The UK register of persons with significant control:** It publishes a band of shares, not a number, and only for a holder above 25%. A holder that it does not show can exist.',
+        text: '**The UK register of persons with significant control:** It covers only the companies of the United Kingdom. It publishes a band of shares, not a number, and only for a holder above 25%. A holder at or below that limit does not appear in it.',
       },
       {
         kind: 'li',
@@ -1394,11 +1394,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The climb follows each holder that a source names, whatever its share. A company can have more than one holder, so a chain can have more than one branch. Each branch ends at the first of six stops:',
+        text: 'The climb follows each holder that a source names, with no lower limit of share. A company can have more than one holder, so a chain can have more than one branch. Each branch ends at the first of six stops:',
       },
       {
         kind: 'li',
-        text: '**Stop 1, the state:** A Russian state body, or a company in which Russian state bodies hold more than 50%, directly or through such companies, as a source of the list above shows.',
+        text: '**Stop 1, the state:** A Russian state body, or a company in which Russian state bodies hold 50% or more of the shares, directly or through such companies. Each holding has a source of the order above.',
       },
       {
         kind: 'li',
@@ -1406,7 +1406,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Stop 3, a party that is not designated:** A natural person, or a listed company whose own disclosure shows no holder of 5% or more. A body of another state is also at this stop, with the mark "other state".',
+        text: '**Stop 3, a party that is not designated:** A natural person who is not designated. Or a company whose shares trade on a stock exchange and whose latest annual report shows no holder of 5% or more. Or a body or a company of another state, with the mark "other state".',
       },
       {
         kind: 'li',
@@ -1422,7 +1422,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'A Russian state company that is also designated ends its branch at stop 2, with the mark "state". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch that fits no stop from 1 to 5 is at stop 6: there is no class "other". The table of section 5 gives each entity one stop: the first that one of its branches reaches, in the order 2, 1, 3, 4, 5, 6. It also gives the count of branches at each stop. For stop 6, the text gives the count for each country.',
+        text: 'A Russian state company that is also designated ends its branch at stop 2, with the mark "state". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch with no search is at stop 6. There is no class "other". A search with no result is a record of the search: it is not the source of a fact. The table of section 5 gives each entity one stop: the stop of highest priority among the stops of its branches. The priority is stop 2, then stops 1, 3, 4, 5 and 6. The table also gives the count of branches at each stop. For stop 6, the text gives the count for each country.',
       },
       {
         kind: 'p',
@@ -1438,7 +1438,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: 'A fact from one party to the conflict says so in its sentence.',
+        text: 'A fact from one party to the conflict says so in its sentence. The Russian company register is a source of a state body of one party to the conflict.',
       },
       {
         kind: 'li',
@@ -1446,7 +1446,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: 'A band of shares stays a band. A band that has values on the two sides of the threshold of a rule gives the result "not decided" for that rule.',
+        text: 'A band of shares stays a band, and it is a documented share. To add the holdings of two holders, the test adds the lowest values of their bands, then the highest values. If the threshold of a rule is between the lowest and the highest value, the result is "not decided" for that rule.',
       },
       {
         kind: 'li',
@@ -1454,7 +1454,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The test runs on each entity under watch whose documented shares reach a designated holder. It applies the three rules as section 5 states them, from the official texts in force on the date of the data release. The text gives the version and the date of each official text:',
+        text: 'The test runs on each entity under watch whose documented shares reach a designated holder, through one or more steps that each have a documented share. The selection of A.3 does not use this test: it uses one rule for all regimes. It applies the three rules as section 5 states them, from the official texts in force on the date of the data release. The text gives the version and the date of each official text:',
       },
       {
         kind: 'li',
@@ -1470,19 +1470,19 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Shares are never multiplied down a chain. A company that a rule reaches counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.',
+        text: 'The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that the rule reaches counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.',
       },
       {
         kind: 'p',
-        text: 'The test runs two times. The first run applies each rule with the list of its own regime: it gives the legal result. The second run applies each rule with the three lists together: it shows the effect of the rule alone. In the second run, the rules of the United States and of the EU give the same result, so only the rule of the United Kingdom can give a different one.',
+        text: 'The test runs two times. The first run applies each rule with the sanctions list of its own regime: it gives the result of the share test for each regime. The second run applies each rule with the three sanctions lists together: it shows the effect of the rule alone. In the second run, the rules of the United States and of the EU, as this annex states them, give the same result, so only the rule of the United Kingdom can give a different one.',
       },
       {
         kind: 'p',
-        text: 'The count of entities where the regimes give different results enters the text only if at least 30 entities under watch have documented shares that reach a designated holder, and at least 10 of them get a different result from two regimes in the first run. The text then also gives how many of them get a different result in the second run. If the threshold is not reached, the limit is the result: open sources publish shares too rarely to apply the test from outside.',
+        text: 'The count of entities where the regimes give different results enters the text only if at least 30 entities under watch have documented shares that reach a designated holder, and at least 10 of them get a different result from two regimes in the first run. A result "not decided" is not a different result. The text then also gives how many of them get a different result in the second run. If the threshold is not reached, the limit is the result: open sources publish shares too rarely to apply the test from outside.',
       },
       {
         kind: 'p',
-        text: 'The sample of vessels has 50 vessels, or all the vessels of the entities under watch if they are fewer. The authors put these vessels in the order of their IMO numbers and draw the sample at random, with a recorded seed, before the first read. No vessel replaces a vessel that cannot be read: that vessel is at stop 6. The ship database gives no share, so the sample is not a test of the ownership rules: it shows only how often an owner can be named. The text states the size of the sample and does not apply its result to all vessels.',
+        text: 'The sample of vessels has 50 vessels, or all the vessels that are members of an entity under watch if they are fewer than 50. The authors put these vessels in the order of their IMO numbers and draw the sample at random, with a recorded seed, before the first read. No vessel replaces a vessel of the sample. A vessel that the ship database does not hold is at stop 5. The registered owner of a vessel is a step with a source and no share. The ship database gives no share, so the sample is not a test of the ownership rules: it shows only how often an owner can be named. The text states the size of the sample and does not apply its result to all vessels.',
       },
       {
         kind: 'p',

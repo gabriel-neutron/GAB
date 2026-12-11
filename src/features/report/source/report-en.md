@@ -593,7 +593,7 @@ The period runs from 1 January 2024 to 31 December 2026. The count of entities u
 
 ### A.4 The ownership test
 
-Section 5 asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote this section before they collected the ownership data. They add no source, no stop and no class after they know the results.
+Section 5 asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote this section before they started the collection for this test. They add no source, no stop and no class after they know the results.
 
 The test follows the ownership chain of each entity under watch. One step goes from a company to one holder of its shares. Each step has a source, and each share has its document, the date of the document and the date of the read. The authors search the sources in this order:
 
@@ -603,7 +603,7 @@ The test follows the ownership chain of each entity under watch. One step goes f
 
 - –**The Russian company register:** It publishes the members of a limited company and their shares, and the sole shareholder of a joint-stock company. It does not publish the other shareholders of a joint-stock company, and it withholds the data of some companies.
 
-- –**The UK register of persons with significant control:** It publishes a band of shares, not a number, and only for a holder above 25%. A holder that it does not show can exist.
+- –**The UK register of persons with significant control:** It covers only the companies of the United Kingdom. It publishes a band of shares, not a number, and only for a holder above 25%. A holder at or below that limit does not appear in it.
 
 - –**The Hong Kong companies register:** It publishes the shareholder, who is often a nominee. It does not publish the controller.
 
@@ -611,13 +611,13 @@ The test follows the ownership chain of each entity under watch. One step goes f
 
 - –**The register of another country:** The authors search it only when at least 10 entities under watch are in that country. If not, they record what the register publishes and what it does not, and the entities of that country stay at stop 6. This floor limits the cost of the search. It does not make the result more exact.
 
-The climb follows each holder that a source names, whatever its share. A company can have more than one holder, so a chain can have more than one branch. Each branch ends at the first of six stops:
+The climb follows each holder that a source names, with no lower limit of share. A company can have more than one holder, so a chain can have more than one branch. Each branch ends at the first of six stops:
 
-- –**Stop 1, the state:** A Russian state body, or a company in which Russian state bodies hold more than 50%, directly or through such companies, as a source of the list above shows.
+- –**Stop 1, the state:** A Russian state body, or a company in which Russian state bodies hold 50% or more of the shares, directly or through such companies. Each holding has a source of the order above.
 
 - –**Stop 2, a designated party:** A party that the EU, OFAC or the United Kingdom has designated.
 
-- –**Stop 3, a party that is not designated:** A natural person, or a listed company whose own disclosure shows no holder of 5% or more. A body of another state is also at this stop, with the mark "other state".
+- –**Stop 3, a party that is not designated:** A natural person who is not designated. Or a company whose shares trade on a stock exchange and whose latest annual report shows no holder of 5% or more. Or a body or a company of another state, with the mark "other state".
 
 - –**Stop 4, the register does not publish the owner:** A register was searched, and it does not publish the owner. The record gives the register, the key of the search, the date of the search and the saved page.
 
@@ -625,7 +625,7 @@ The climb follows each holder that a source names, whatever its share. A company
 
 - –**Stop 6, not searched:** No search was made. This stop is counted and reported. It is never added to stop 4 or to stop 5.
 
-A Russian state company that is also designated ends its branch at stop 2, with the mark "state". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch that fits no stop from 1 to 5 is at stop 6: there is no class "other". The table of section 5 gives each entity one stop: the first that one of its branches reaches, in the order 2, 1, 3, 4, 5, 6. It also gives the count of branches at each stop. For stop 6, the text gives the count for each country.
+A Russian state company that is also designated ends its branch at stop 2, with the mark "state". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch with no search is at stop 6. There is no class "other". A search with no result is a record of the search: it is not the source of a fact. The table of section 5 gives each entity one stop: the stop of highest priority among the stops of its branches. The priority is stop 2, then stops 1, 3, 4, 5 and 6. The table also gives the count of branches at each stop. For stop 6, the text gives the count for each country.
 
 These rules apply to each source:
 
@@ -633,15 +633,15 @@ These rules apply to each source:
 
 - –A parent in the register of legal entity identifiers is an accounting parent. It is not a share.
 
-- –A fact from one party to the conflict says so in its sentence.
+- –A fact from one party to the conflict says so in its sentence. The Russian company register is a source of a state body of one party to the conflict.
 
 - –A statement that a party is "owned or controlled by" a second party, with no share, is a step with a source. It is not a documented share.
 
-- –A band of shares stays a band. A band that has values on the two sides of the threshold of a rule gives the result "not decided" for that rule.
+- –A band of shares stays a band, and it is a documented share. To add the holdings of two holders, the test adds the lowest values of their bands, then the highest values. If the threshold of a rule is between the lowest and the highest value, the result is "not decided" for that rule.
 
 - –Each designation has a status: in force, removed, or annulled by a court. The lists are read on the date of the data release, and each status is checked again on the date of publication.
 
-The test runs on each entity under watch whose documented shares reach a designated holder. It applies the three rules as section 5 states them, from the official texts in force on the date of the data release. The text gives the version and the date of each official text:
+The test runs on each entity under watch whose documented shares reach a designated holder, through one or more steps that each have a documented share. The selection of A.3 does not use this test: it uses one rule for all regimes. It applies the three rules as section 5 states them, from the official texts in force on the date of the data release. The text gives the version and the date of each official text:
 
 - –**United States:** 50% or more. The holdings of the holders that OFAC has designated are added.
 
@@ -649,13 +649,13 @@ The test runs on each entity under watch whose documented shares reach a designa
 
 - –**United Kingdom:** More than 50%, held by one designated holder. The holdings of two or more designated holders are added only when a source shows a joint arrangement between them. If no source shows one, they are not added, and the result has the mark "joint arrangement not shown".
 
-Shares are never multiplied down a chain. A company that a rule reaches counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.
+The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that the rule reaches counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.
 
-The test runs two times. The first run applies each rule with the list of its own regime: it gives the legal result. The second run applies each rule with the three lists together: it shows the effect of the rule alone. In the second run, the rules of the United States and of the EU give the same result, so only the rule of the United Kingdom can give a different one.
+The test runs two times. The first run applies each rule with the sanctions list of its own regime: it gives the result of the share test for each regime. The second run applies each rule with the three sanctions lists together: it shows the effect of the rule alone. In the second run, the rules of the United States and of the EU, as this annex states them, give the same result, so only the rule of the United Kingdom can give a different one.
 
-The count of entities where the regimes give different results enters the text only if at least 30 entities under watch have documented shares that reach a designated holder, and at least 10 of them get a different result from two regimes in the first run. The text then also gives how many of them get a different result in the second run. If the threshold is not reached, the limit is the result: open sources publish shares too rarely to apply the test from outside.
+The count of entities where the regimes give different results enters the text only if at least 30 entities under watch have documented shares that reach a designated holder, and at least 10 of them get a different result from two regimes in the first run. A result "not decided" is not a different result. The text then also gives how many of them get a different result in the second run. If the threshold is not reached, the limit is the result: open sources publish shares too rarely to apply the test from outside.
 
-The sample of vessels has 50 vessels, or all the vessels of the entities under watch if they are fewer. The authors put these vessels in the order of their IMO numbers and draw the sample at random, with a recorded seed, before the first read. No vessel replaces a vessel that cannot be read: that vessel is at stop 6. The ship database gives no share, so the sample is not a test of the ownership rules: it shows only how often an owner can be named. The text states the size of the sample and does not apply its result to all vessels.
+The sample of vessels has 50 vessels, or all the vessels that are members of an entity under watch if they are fewer than 50. The authors put these vessels in the order of their IMO numbers and draw the sample at random, with a recorded seed, before the first read. No vessel replaces a vessel of the sample. A vessel that the ship database does not hold is at stop 5. The registered owner of a vessel is a step with a source and no share. The ship database gives no share, so the sample is not a test of the ownership rules: it shows only how often an owner can be named. The text states the size of the sample and does not apply its result to all vessels.
 
 The authors name a state body and a state company. They name a designated party only in the exact words of the act, with the authority, the date and the entry number, and only when the designation is in force on the date of publication. Each other party is a count or a class. The text says "no owner documented in the sources that we searched". It never says that an owner hides.
 
