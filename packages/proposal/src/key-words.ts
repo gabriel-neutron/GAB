@@ -28,6 +28,14 @@ const KNOWN: Readonly<Record<string, KeyWords>> = {
   },
   coal_stock_t: { label: 'Coal stock (tonnes)', help: null },
   share_pct: { label: 'Share (%)', help: null },
+  designation_status: {
+    label: 'Status of the designation',
+    help: 'The legal effect of the designation on the day of the read of its source.',
+  },
+  list_entry_id: {
+    label: 'Entry in the official list',
+    help: 'The identifier of the entry, as the official list file writes it.',
+  },
 };
 
 const VALUE_HELP: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -35,6 +43,11 @@ const VALUE_HELP: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     exact: 'The position is on the real place.',
     approximate: 'The position is near the real place, and not on it.',
     inherited: 'The position is the position of a parent entity.',
+  },
+  designation_status: {
+    in_force: 'The designation has its legal effect.',
+    removed: 'The authority ended the designation, or did not renew it.',
+    annulled: 'A final decision of a court voided the designation.',
   },
 };
 

@@ -13,6 +13,7 @@
     "./chain-steps": "./src/chain-steps.ts",
     "./countries.json": "./src/countries.json",
     "./day": "./src/day.ts",
+    "./designation-status": "./src/designation-status.ts",
     "./event-keys": "./src/event-keys.ts",
     "./geolocation-method": "./src/geolocation-method.ts",
     "./geometry-positions": "./src/geometry-positions.ts",

@@ -155,6 +155,16 @@ operator to accept" a proposal.
   with the excerpt of the SDN line or of the UK file line (from `ofac_sdn` or
   `uk_sanctions_list`). The excerpt must name the vessel by its IMO number or the act. The relation
   keeps its dates and its type, and gets the document.
+- Record the status of a designation: propose `update_attrs` on the `designated_by` relation with
+  `designation_status` (`in_force`, `removed` or `annulled`) and `list_entry_id`, the identifier of
+  the entry as the list file writes it (the ent_num, the Unique ID, or the EU reference number).
+  For `in_force`, cite the line of the entry in the official list file that you read on that day
+  (`ofac_sdn`, `uk_sanctions_list`, or the stored EU consolidated financial sanctions file). For
+  `removed`, cite the act or the notice of the authority. For `annulled`, cite the final decision
+  of the court: an annulment under appeal, or with its effects maintained, is still `in_force`.
+  Find the entry by an identifier, never by a name alone. The absence of an entry from a list file
+  is a lead, and it proves no status. A party that an authority lists again has a new relation.
+  `pnpm designations:check` reads the list files again and lists each status that changed.
 - Read the sanctions lists and the movement of a vessel: `sanctions_match`, `vessel_events`.
   Each one stores its answer as a document.
 - Freeze the tankers seen at named anchorages: `gfw_port_visits` takes anchorage ids, an optional
