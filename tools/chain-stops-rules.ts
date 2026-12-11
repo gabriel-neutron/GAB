@@ -17,8 +17,15 @@
 //   nearly each entity under watch a designated one.
 // - A company never ends at stop 3: no fact of the record shows that a company has no controlling
 //   holder.
+// - A chain ends at the first party that is a state body or a designated party. So a state body
+//   ends a chain at stop 1 with each share, also a small one, and the share class of the chain
+//   shows it. A designated company is "of the state" only with a state share of 50% or more: with
+//   less, the chain ends at that company, at stop 2, and does not climb.
 // - A relation with no end date is current.
-// - A ring ends at the party where it closes, as a party with no owner, and the chain says so.
+// - A ring ends at the party where it closes, as a party with no owner, and the chain says so. A
+//   party of a ring that also has an owner outside the ring goes on through that owner, with no
+//   mark.
+// - An owner that the data does not hold is no step. The result gives the count of such relations.
 
 export type Stop = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -97,6 +104,9 @@ export interface EntityResult {
 }
 
 const MAJORITY = 50;
+// The walk stops with a fault at this count of paths for one entity, so a dense lattice of owners
+// never makes a silent long run.
+const PATH_LIMIT = 100_000;
 const STATE = 'state_body';
 const PERSON = 'person';
 // The weakest class first.
@@ -129,11 +139,16 @@ export const chainStops = (input: {
   const typeOf = new Map(input.parties.map((one) => [one.id, one.type]));
 
   const ownersOf = new Map<string, Step[]>();
+  let absentOwners = 0;
   for (const step of input.steps) {
     const current =
       (step.validFrom === null || step.validFrom <= input.today) &&
       (step.validTo === null || step.validTo >= input.today);
-    if (!current || step.owner === step.owned || !typeOf.has(step.owner)) continue;
+    if (!current || step.owner === step.owned) continue;
+    if (!typeOf.has(step.owner)) {
+      absentOwners += 1;
+      continue;
+    }
     ownersOf.set(step.owned, [...(ownersOf.get(step.owned) ?? []), step]);
   }
 
@@ -180,7 +195,13 @@ export const chainStops = (input: {
     };
     // shortcut: each path is walked, so a dense lattice of owners costs time; walk each party one
     // time when a real record shows it.
+    let paths = 0;
     const walk = (at: string, steps: readonly Step[], seen: ReadonlySet<string>): void => {
+      paths += 1;
+      if (paths > PATH_LIMIT)
+        throw new Error(
+          `The entity ${entity} has more than ${String(PATH_LIMIT)} ownership paths.`,
+        );
       const type = typeOf.get(at);
       const listed = input.designated.has(at);
       if (type === STATE) {
@@ -228,7 +249,7 @@ export const chainStops = (input: {
     };
   });
 
-  return { entities, chains };
+  return { entities, chains, absentOwners };
 };
 
 export type Result = ReturnType<typeof chainStops>;
@@ -243,7 +264,7 @@ const STOP_KEYS = ['stop1', 'stop2', 'stop3', 'stop4', 'stop5', 'stop6'] as cons
 
 /** The counts of the measure. `readDays` gives the day of the read of each document, or null. */
 export const countsOf = (
-  { entities, chains }: Result,
+  { entities, chains, absentOwners }: Result,
   readDays: ReadonlyMap<string, string | null>,
 ) => {
   const stopKey = (one: EntityResult): string =>
@@ -305,6 +326,9 @@ export const countsOf = (
       withNoSource: steps.filter((one) => one.sources.length === 0).length,
       withNoShare: steps.length - shares.length,
     },
+    /** Current ownership relations of the data whose owner the data does not hold: no chain uses
+     * them. */
+    relationsWithAnOwnerThatTheDataDoesNotHold: absentOwners,
     shares: {
       total: shares.length,
       withNoDocument: shares.filter((one) => one.shareSources.length === 0).length,

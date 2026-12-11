@@ -43,8 +43,11 @@ rules of this measure:
   later reader do the search again.
 - The count by entity is the main figure, and each entity under watch is in exactly one of its
   lines. A count by chain grows with the number of owners.
-- The state comes before a designation: a designated company of which the state owns the
-  majority ends its chain at the state.
+- A chain ends at the first party that is a state body or a designated party. The state comes
+  before a designation: a designated company of which the state owns the majority ends its chain
+  at the state. With a smaller state share, or with no stated share, the chain ends at that
+  company as a designated party. A state body ends a chain with each share, and the measure gives
+  the weakest share of each chain, so a small state share stays visible.
 - The date that a document gives for a share is an attribute of the ownership relation, because
   two shares of one document can have different dates. It goes through a reviewed proposal as each
   other fact.

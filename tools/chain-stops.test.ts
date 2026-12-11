@@ -301,3 +301,13 @@ test('the measure runs on the files of a release, with no database', async () =>
     withNoDateOfTheRead: 0,
   });
 });
+
+test('an owner that the data does not hold is no step, and it is counted', () => {
+  const result = chainStops({
+    ...base,
+    steps: [...steps, owns('not-held', 'never-searched')],
+    watched: watch('never-searched'),
+  });
+  expect(result.chains).toMatchObject([{ end: 'never-searched', stop: 6, steps: [] }]);
+  expect(countsOf(result, new Map()).relationsWithAnOwnerThatTheDataDoesNotHold).toBe(1);
+});

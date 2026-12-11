@@ -173,7 +173,8 @@ export const releaseMeasure = (
     if (claim['subject_kind'] !== 'relation') continue;
     const key = `${claim['subject_id'] ?? ''} ${claim['attribute'] ?? ''}`;
     const held = values.get(key) ?? { value: claim['value'] ?? '', documents: [] };
-    if (document !== '') held.documents.push(document);
+    // A claim has one row for each cited passage: a document counts one time.
+    if (document !== '' && !held.documents.includes(document)) held.documents.push(document);
     values.set(key, held);
   }
   // A later act can give an end day that the relation row does not hold.
@@ -238,6 +239,7 @@ export const summaryOf = (
       : 'The set and the chains come from the release. A release holds no search of a register, so it gives no stop 4 and no stop 5.',
     'Each entity under watch is in exactly one line of byEntity. An entity with chains that end at different stops is in severalStops.',
     'Stop 6 (not searched) is a count of its own. A search of the held documents only is no search of a register.',
+    'A state body ends a chain at stop 1 with each share, and the share class of the chain shows a small one. A designated company is of the state only with a state share of 50% or more.',
     'A company never ends at stop 3: no fact of the record shows that a company has no controlling holder.',
     'A relation with no end date is current. A chain does not account for the part of a company that no recorded owner holds.',
     'The date of the document of a share is the attribute share_document_date of the relation. The record held no field for this date before this measure, so the first count of withNoDateOfTheDocument is the full count of the shares.',
