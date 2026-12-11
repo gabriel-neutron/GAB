@@ -5,6 +5,13 @@ import { attributeEdit } from '@gab/proposal/attribute-value';
 import { GEOLOCATION_WORDS, geolocationMethod } from '@gab/proposal/geolocation-method';
 import { identifierContainment } from '@gab/proposal/identifiers';
 import { machineAct } from '@gab/proposal/machine';
+import {
+  DESIGNATION_STATUS_KEY,
+  DESIGNATION_STATUSES,
+  isDesignationStatus,
+  LIST_ENTRY_KEY,
+  listOfEntry,
+} from '@gab/proposal/designation-status';
 import { ASSET_KINDS } from '@gab/proposal/mapping';
 import type { ProposalAct } from '@gab/proposal/payload';
 import { writeRequest, type WriteRequest } from '@gab/proposal/request';
@@ -105,6 +112,32 @@ export const assetKindRefusal = (act: WriteRequest): string | null => {
   return ASSET_KINDS.some((one) => one === kind)
     ? null
     : `asset_kind is one of: ${ASSET_KINDS.join(', ')}`;
+};
+
+/** Why the status of a designation, or the identifier of its list entry, is not a value that the
+ * check of the statuses reads, or null. No passage writes the status word, so the list is its only
+ * check. */
+export const designationStatusRefusal = (act: WriteRequest): string | null => {
+  const attrs = 'attrs' in act ? act.attrs : undefined;
+  const status = attrs?.[DESIGNATION_STATUS_KEY];
+  const entry = attrs?.[LIST_ENTRY_KEY];
+  if (status === undefined && entry === undefined) return null;
+  // shortcut: an update_attrs does not read the type of its target, add it when one is wrong.
+  if (
+    (act.op === 'create_relation' && act.type !== 'designated_by') ||
+    act.op === 'create_entity' ||
+    (act.op === 'update_attrs' && act.targetKind !== 'relation')
+  )
+    return `only a designated_by relation has ${DESIGNATION_STATUS_KEY} or ${LIST_ENTRY_KEY}`;
+  if (status !== undefined && !isDesignationStatus(status.v))
+    return `${DESIGNATION_STATUS_KEY} is one of: ${DESIGNATION_STATUSES.join(', ')}`;
+  if (entry !== undefined && (typeof entry.v !== 'string' || listOfEntry(entry.v) === null))
+    return (
+      `${LIST_ENTRY_KEY} is the identifier of the entry as the list file writes it, as a text: ` +
+      'the ent_num of the OFAC SDN list, the Unique ID of the UK Sanctions List, or the EU ' +
+      'reference number of the consolidated financial sanctions file'
+    );
+  return null;
 };
 
 const publishedOn = day.describe(PUBLISHED_ON);
@@ -1130,6 +1163,11 @@ export const proposeOf = (modelCallId: string | null) =>
       'port or a vessel) and carried_out_by (to a military unit or a state body). A denial is ' +
       'the modality denies on the same name. The attribute asset_kind of a facility or a port is ' +
       `one of ${ASSET_KINDS.join(', ')}; no passage needs to write the word. ` +
+      `The attribute ${DESIGNATION_STATUS_KEY} of a designated_by relation is one of ` +
+      `${DESIGNATION_STATUSES.join(', ')}, and no passage needs to write the word: cite the ` +
+      'line of the entry in the official list file for in_force, the act or the notice of the ' +
+      `authority for removed, and the final decision of the court for annulled. Give with it ` +
+      `${LIST_ENTRY_KEY}, the identifier of the entry as the list file writes it. ` +
       'First call search_graph with each identifier, and ' +
       'list_proposals for the document, so you propose no fact that the record or the queue ' +
       'already holds. Give published_on for an excerpt that writes a date with no year. A port ' +
@@ -1170,6 +1208,8 @@ export const proposeOf = (modelCallId: string | null) =>
         if (eventFault !== null) refuse(given.ref, eventFault);
         const kindFault = assetKindRefusal(resolved);
         if (kindFault !== null) refuse(given.ref, kindFault);
+        const statusFault = designationStatusRefusal(resolved);
+        if (statusFault !== null) refuse(given.ref, statusFault);
         await checkEventEnds(session, given, created);
         // A back-end agent reads the stored text only, so it never gives words read from an image.
         if (modelCallId !== null && given.evidence.some((one) => one.fromImage === true))

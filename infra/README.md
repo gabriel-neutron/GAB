@@ -140,6 +140,24 @@ record, and they stay on the machine.
 | The measure, with its files in `chain-stops-out/` | `pnpm chains:stops` |
 | The same measure on the data release of the report, with no database | `node tools/chain-stops.ts --release` |
 
+## The status of the designations
+
+The record holds the status of each designation that the ownership test of the report uses, with
+the identifier of its entry in the official list. A read-only check reads the official list files
+of the United States, the United Kingdom and the EU again, and it lists each designation whose
+status changed after its last read. It also lists each designation that it cannot check: one with
+no status, one with no entry identifier, and one whose list file the run did not read. A list file
+shows that an entry is absent, and it does not show why: a person reads the act of the authority or
+the decision of the court, and proposes the new status. The exit code is 1 when a status changed.
+Run it on the date of publication of the report.
+
+| You want | Run, in the main checkout |
+|---|---|
+| The check of today, with its files in `designation-status-out/` | `pnpm designations:check` |
+| The check on a release folder, with no database | `pnpm designations:check --release <folder>` |
+| The check with saved list files (`sdn.csv`, `uk.csv`, `eu.csv`) | `pnpm designations:check --lists <folder>` |
+| The check of the intervals on another day | `pnpm designations:check --on <day>` |
+
 ## The setup check
 
 The operator connects once and then does nothing, so a silent missing item would look like a dead

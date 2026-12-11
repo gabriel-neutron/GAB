@@ -14,7 +14,7 @@ import {
   withCodedJurisdiction,
   withoutCallDay,
 } from './stated-value.ts';
-import { assetKindRefusal } from './propose.ts';
+import { assetKindRefusal, designationStatusRefusal } from './propose.ts';
 
 const relationFrom = (validFrom: string) =>
   writeRequest.parse({
@@ -957,6 +957,34 @@ test('propose refuses an asset kind that is not a word of the closed list', () =
     attrs: { asset_kind: { v: 'export_terminal' } },
   });
   expect(assetKindRefusal(company)).toBe('only a facility or a port has an asset_kind');
+});
+
+test('the status of a designation is a word of a closed list, and a list line never states it', () => {
+  const status = (attrs: Record<string, { v: unknown }>, targetKind = 'relation') =>
+    writeRequest.parse({
+      op: 'update_attrs',
+      targetKind,
+      targetId: '0a1f0000-0000-4000-8000-000000000001',
+      attrs,
+    });
+  const line = '51280,"LNG BETA SHIPPING PTE LTD",-0- ,"RUSSIA-EO14024",-0- ';
+  const inForce = status({ designation_status: { v: 'in_force' }, list_entry_id: { v: '51280' } });
+  expect(unstatedValues(inForce, [line])).toStrictEqual([]);
+  expect(designationStatusRefusal(inForce)).toBeNull();
+  // The identifier of the entry stays a value that the line must state.
+  const other = status({ designation_status: { v: 'in_force' }, list_entry_id: { v: '51281' } });
+  expect(unstatedValues(other, [line])).toHaveLength(1);
+  expect(designationStatusRefusal(status({ designation_status: { v: 'delisted' } }))).toBe(
+    'designation_status is one of: in_force, removed, annulled',
+  );
+  expect(designationStatusRefusal(status({ list_entry_id: { v: 51280 } }))).toMatch(/as a text/u);
+  expect(designationStatusRefusal(status({ list_entry_id: { v: 'Rosneft' } }))).toMatch(
+    /^list_entry_id is the identifier/u,
+  );
+  expect(designationStatusRefusal(status({ designation_status: { v: 'removed' } }, 'entity'))).toBe(
+    'only a designated_by relation has designation_status or list_entry_id',
+  );
+  expect(designationStatusRefusal(status({ share_pct: { v: 50 } }))).toBeNull();
 });
 
 test.each([
