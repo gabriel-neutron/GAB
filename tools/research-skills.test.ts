@@ -73,6 +73,10 @@ const RECORD_WORDS = new Set([
   'no_record',
   'share_pct',
   'share_document_date',
+  'update_attrs',
+  'designation_status',
+  'list_entry_id',
+  'in_force',
 ]);
 
 const namedTools = (text: string): string[] =>
