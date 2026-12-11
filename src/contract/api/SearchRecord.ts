@@ -14,6 +14,14 @@ export default interface SearchRecord {
   author: string | null;
 
   created_at: string | null;
+
+  register_case: string | null;
+
+  register: string | null;
+
+  searched_on: string | null;
+
+  query: string | null;
 }
 
 export const searchRecord = z.object({
@@ -24,4 +32,8 @@ export const searchRecord = z.object({
   note: z.string().nullable(),
   author: z.string().nullable(),
   created_at: z.string().nullable(),
+  register_case: z.string().nullable(),
+  register: z.string().nullable(),
+  searched_on: z.string().nullable(),
+  query: z.string().nullable(),
 });

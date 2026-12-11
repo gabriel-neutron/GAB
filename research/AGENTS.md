@@ -254,6 +254,18 @@ operator to accept" a proposal.
   company, or the downstream installation of a field or a pipeline segment, call
   `record_nothing_found` with the documents that you read. Name for a parent the company whose
   parent you searched. No call removes a record, so call it only after the search (ADR 0040).
+- **Record how an ownership chain ends at a register.** When you searched a register for the owner
+  of a company, first store the answer of the register as a document. Then call
+  `record_nothing_found` with the item `parent`, that document and `registerSearch`: the case, the
+  register, the day of the search and the query that you typed. The case is `not_published` when
+  the register holds the company and does not publish its owner, and `no_record` when the register
+  holds no record of the company. Do the search with the registration number when you have it, and
+  with each spelling of the name, before you record `no_record`. A record with no `registerSearch`
+  leaves the chain as "not searched".
+- **Give the date of the document with each share.** When you propose the share of an ownership
+  relation (`share_pct`), also propose the attribute `share_document_date`: the date that the
+  document gives for the share, as a year, a year and a month, or a day. It is not the day of your
+  read.
 - **You can propose linked facts in one batch.** For example: a company, its vessels and the
   relations between them. A relation names an entity of an earlier item by its `ref`.
 

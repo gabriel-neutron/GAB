@@ -128,6 +128,18 @@ fields around it and the isolated civil groups (ADR 0040).
 |---|---|
 | The report, with its files in `map-completeness-out/` | `pnpm map:completeness` |
 
+## The ownership chains of the entities under watch
+
+A read-only measure gives, for each entity under watch of the report, the stop of each ownership
+chain, the count of each stop with the denominator, the steps with no source and what each share
+lacks (ADR 0040). The summary on the console holds counts only. The files hold identifiers of the
+record, and they stay on the machine.
+
+| You want | Run, in the main checkout |
+|---|---|
+| The measure, with its files in `chain-stops-out/` | `pnpm chains:stops` |
+| The same measure on the data release of the report, with no database | `node tools/chain-stops.ts --release` |
+
 ## The setup check
 
 The operator connects once and then does nothing, so a silent missing item would look like a dead

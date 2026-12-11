@@ -28,3 +28,12 @@ export const shareWords = (attrs: HeldAttrs): string | null => {
   if (amount === null) return estimated ? `share ${ESTIMATED_BY_GEM}` : null;
   return estimated ? `share ${amount}, ${ESTIMATED_BY_GEM}` : `share ${amount}`;
 };
+
+/** The key of the date of the document that states the share, on a relation (#1570). It is the day
+ * that the document gives for the share, for example the reporting date of an annual report or
+ * the date of a register extract. It is not the day of the read, which the document row holds. */
+export const SHARE_DOCUMENT_DATE_KEY = 'share_document_date';
+
+/** A date of a document: a year, a year and a month, or a day. Many reports give only a year. */
+export const isDocumentDate = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/.test(value);

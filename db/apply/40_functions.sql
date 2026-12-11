@@ -4956,8 +4956,17 @@ END $$;
 -- for a located asset, a parent for a party, and a downstream link for a field or a pipeline
 -- segment. Each document must hold a text, because a search reads the text. The author is the
 -- role of the connection.
+--
+-- A SEARCH OF A REGISTER (#1570) states its four values together: the case, the register, the day
+-- of the search and the query. It is a search for the parent of a party, and its documents hold
+-- the stored answer of the register. THE LIST OF THE REGISTERS IS HERE: a new register is one more
+-- key of the list below and of the tool, and no migration. `other` is a register that the list
+-- does not hold, and its note names it, so a count by register stays exact.
+DROP FUNCTION IF EXISTS record_nothing_found(uuid,text,text[],text);
 CREATE OR REPLACE FUNCTION record_nothing_found(
-  p_entity uuid, p_item text, p_documents text[], p_note text)
+  p_entity uuid, p_item text, p_documents text[], p_note text,
+  p_case text DEFAULT NULL, p_register text DEFAULT NULL, p_searched_on date DEFAULT NULL,
+  p_query text DEFAULT NULL)
 RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
@@ -4989,6 +4998,38 @@ BEGIN
     RAISE EXCEPTION 'a record names the documents that were read'
       USING ERRCODE = 'invalid_parameter_value';
   END IF;
+  IF num_nonnulls(p_case, p_register, p_searched_on, p_query) > 0 THEN
+    IF p_register IS NULL THEN
+      RAISE EXCEPTION 'a search of a register names the register'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_case IS NULL OR p_searched_on IS NULL
+       OR coalesce(btrim(p_query, E' \t\n\r\f\v'), '') = '' THEN
+      RAISE EXCEPTION 'a search of a register states its case, the day of the search and the query'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_case NOT IN ('not_published', 'no_record') THEN
+      RAISE EXCEPTION 'the case % is not one of not_published, no_record', p_case
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_register NOT IN ('ru_egrul', 'uk_psc', 'hk_companies_registry', 'other') THEN
+      RAISE EXCEPTION 'the register % is not in the list: ru_egrul, uk_psc, hk_companies_registry, other',
+        p_register USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_register = 'other' AND coalesce(btrim(p_note, E' \t\n\r\f\v'), '') = '' THEN
+      RAISE EXCEPTION 'the note names a register that the list does not hold'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_item IS DISTINCT FROM 'parent' THEN
+      RAISE EXCEPTION 'a search of a register is a search for the parent of a party'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    -- One day of margin: the caller can be one day ahead of the UTC day of the database.
+    IF p_searched_on > (now() AT TIME ZONE 'UTC')::date + 1 THEN
+      RAISE EXCEPTION 'the day of the search % is in the future', p_searched_on
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+  END IF;
   SELECT coalesce(d, 'nothing') INTO v_unread
     FROM unnest(p_documents) AS d
    WHERE NOT EXISTS (SELECT 1 FROM public.document_text t WHERE t.document_id = d)
@@ -4997,8 +5038,10 @@ BEGIN
     RAISE EXCEPTION 'document % holds no stored text, so no search read it', v_unread
       USING ERRCODE = 'invalid_parameter_value';
   END IF;
-  INSERT INTO public.search_record (entity_id, item, documents, note, author)
-  VALUES (p_entity, p_item, p_documents, nullif(btrim(p_note, E' \t\n\r\f\v'), ''), session_user)
+  INSERT INTO public.search_record (entity_id, item, documents, note, author,
+                                    register_case, register, searched_on, query)
+  VALUES (p_entity, p_item, p_documents, nullif(btrim(p_note, E' \t\n\r\f\v'), ''), session_user,
+          p_case, p_register, p_searched_on, btrim(p_query, E' \t\n\r\f\v'))
   RETURNING id INTO v_id;
   RETURN v_id;
 END $$;
