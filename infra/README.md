@@ -138,6 +138,7 @@ record, and they stay on the machine.
 | You want | Run, in the main checkout |
 |---|---|
 | The measure, with its files in `chain-stops-out/` | `pnpm chains:stops` |
+| The same measure on the data release of the report, with no database | `node tools/chain-stops.ts --release` |
 
 ## The setup check
 

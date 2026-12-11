@@ -49,7 +49,9 @@ rules of this measure:
   two shares of one document can have different dates. It goes through a reviewed proposal as each
   other fact.
 - The set of the entities comes from the data release of the report, and the chains come from the
-  database at the time of the read, because only the database holds the searches.
+  database at the time of the read, because only the database holds the searches. The measure can
+  also read the chains from the release, so each person can do the count again with no database.
+  That count holds no search of a register.
 
 ## Reason
 
