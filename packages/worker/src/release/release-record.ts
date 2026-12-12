@@ -130,6 +130,25 @@ const eventImageRow = z.object({
   tried: z.string().nullable(),
 });
 
+const registerSearchRow = z.object({
+  entity_id: z.uuid(),
+  register_case: z.enum(['not_published', 'no_record']),
+  register: z.string(),
+  searched_on: z.string(),
+  query: z.string(),
+  recorded_at: z.string(),
+  documents: z.array(z.string()),
+});
+
+const ownsRow = z.object({
+  id: z.uuid(),
+  owned_id: z.uuid(),
+  person: z.boolean(),
+  designated: z.boolean(),
+  valid_from: z.string().nullable(),
+  valid_to: z.string().nullable(),
+});
+
 const disclaimerRow = z.object({ disclaimer: z.string() });
 
 const candidateCounts = z.object({
@@ -145,6 +164,13 @@ export type ReleaseDocument = z.output<typeof documentRow>;
 export type ReleaseMerge = z.output<typeof mergeRow>;
 export type ReleaseObservation = z.output<typeof observationRow>;
 export type ReleaseEventImage = z.output<typeof eventImageRow>;
+export type ReleaseRegisterSearch = z.output<typeof registerSearchRow>;
+/** A current ownership relation of the record that the release does not hold: the owned party, and
+ * the class of the owner. It holds nothing more of the owner. */
+export interface HiddenOwner {
+  readonly owned_id: string;
+  readonly owner_class: 'natural_person_with_no_designation' | 'other_party_not_public';
+}
 export type NameCandidateCounts = z.output<typeof candidateCounts>;
 
 /** What a release publishes: the public part of the record, as the release functions of the
@@ -163,6 +189,13 @@ export interface ReleaseRecord {
   /** Each side of a public event that has an image or a miss, in the order of the event and the
    * side. A side whose image is no longer stored is left out. A test record may leave it out. */
   readonly eventImages?: readonly ReleaseEventImage[];
+  /** Each search of a register for the owner of a party of the release that is no natural person
+   * (#1575). A test record may leave it out. */
+  readonly registerSearches?: readonly ReleaseRegisterSearch[];
+  /** Each ownership relation of the record, current on the day of the release, that points to a
+   * party of the release and that the release does not hold (#1575). A test record may leave it
+   * out. */
+  readonly hiddenOwners?: readonly HiddenOwner[];
   /** The number of merge candidates across a Latin and a Cyrillic spelling in each state. */
   readonly nameCandidates: NameCandidateCounts;
   /** The disclaimer of the dataset, in Markdown, with its two contact links still to fill. */
@@ -172,19 +205,26 @@ export interface ReleaseRecord {
   readonly natoPairs: ReadonlyMap<string, NatoPair> | null;
 }
 
-const rowsOf = async <T extends z.ZodType>(db: Queryable, shape: T, text: string) =>
-  z.array(shape).parse((await db.query(text)).rows);
+const rowsOf = async <T extends z.ZodType>(
+  db: Queryable,
+  shape: T,
+  text: string,
+  values?: unknown[],
+) => z.array(shape).parse((await db.query(text, values)).rows);
 
 /** Reads the public part of the record. The release functions apply the public rules, so this
  * read cannot show what the public read hides. The NATO pair of each claim is read only when
  * `natoPair` is true. `cited` names the documents that a file of the release cites outside the
- * record, such as the volume table. The caller gives one snapshot for the reads. */
+ * record, such as the volume table. `on` is the day of the release: with it, the read also gives
+ * the searches of a register and the hidden owners that the ownership test of the report counts.
+ * The caller gives one snapshot for the reads. */
 export const readReleaseRecord = async (
   db: Queryable,
   {
     natoPair,
     cited: alsoCited = new Set(),
-  }: { readonly natoPair: boolean; readonly cited?: ReadonlySet<string> },
+    on,
+  }: { readonly natoPair: boolean; readonly cited?: ReadonlySet<string>; readonly on?: string },
 ): Promise<ReleaseRecord> => {
   const entities = await rowsOf(
     db,
@@ -258,9 +298,71 @@ export const readReleaseRecord = async (
     'SELECT proposed, confirmed, refused FROM public.name_candidate_counts()',
   );
   if (nameCandidates === undefined) throw new Error('the database gave no candidate counts');
+  // The ownership test (#1575, the method is Annex A.4 of the report). A merge moves a search to
+  // the survivor. A natural person is never the subject of a row.
+  const typeOf = new Map(entities.map((one) => [one.id, one.type]));
+  const registerSearches =
+    on === undefined
+      ? []
+      : (
+          await rowsOf(
+            db,
+            registerSearchRow,
+            `SELECT coalesce(a.survivor_id, s.entity_id) AS entity_id, s.register_case, s.register,
+                    s.searched_on::text AS searched_on, s.query,
+                    to_char(s.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS recorded_at,
+                    s.documents::text[] AS documents
+               FROM api.search_record s
+               LEFT JOIN api.entity_alias a ON a.absorbed_id = s.entity_id
+              WHERE s.item = 'parent' AND s.register_case IS NOT NULL
+              ORDER BY s.created_at, s.id`,
+          )
+        ).filter((one) => (typeOf.get(one.entity_id) ?? 'person') !== 'person');
+  // The release holds a relation only when it holds its two ends and one public document of it.
+  // The class of the owner is all that leaves: no identifier, no share and no document.
+  const held = new Set(relations.map((one) => one.id));
+  const hiddenOwners =
+    on === undefined
+      ? []
+      : (
+          await rowsOf(
+            db,
+            ownsRow,
+            `SELECT r.id, r.dst_id AS owned_id, e.type = 'person' AS person,
+                    EXISTS (SELECT 1 FROM api.relation d
+                             WHERE d.type = 'designated_by' AND d.src_kind = 'entity'
+                               AND d.src_id = r.src_id
+                               AND (d.valid_from IS NULL OR d.valid_from <= $1::date)
+                               AND (d.valid_to IS NULL OR d.valid_to >= $1::date)) AS designated,
+                    r.valid_from::text AS valid_from, r.valid_to::text AS valid_to
+               FROM api.relation r JOIN api.entity e ON e.id = r.src_id
+              WHERE r.type = 'owns' AND r.src_kind = 'entity' AND r.dst_kind = 'entity'
+              ORDER BY r.dst_id, r.id`,
+            [on],
+          )
+        )
+          .filter(
+            (one) =>
+              !held.has(one.id) &&
+              typeOf.has(one.owned_id) &&
+              (one.valid_from === null || one.valid_from <= on) &&
+              (one.valid_to === null || one.valid_to >= on),
+          )
+          .map((one): HiddenOwner => ({
+            owned_id: one.owned_id,
+            owner_class:
+              one.person && !one.designated
+                ? 'natural_person_with_no_designation'
+                : 'other_party_not_public',
+          }))
+          // The order of the rows gives no order of the relations of the record.
+          .sort((a, b) =>
+            `${a.owned_id} ${a.owner_class}`.localeCompare(`${b.owned_id} ${b.owner_class}`),
+          );
   // PU1: a release names a document only when a row of the release cites it, so a document that
   // only a hidden row cites does not show what that row was about.
   const cited = new Set([
+    ...registerSearches.flatMap((one) => one.documents),
     ...[...entities, ...relations, ...claims].flatMap((one) => one.sources),
     ...entities.flatMap((one) => one.geom_sources ?? []),
     ...claims.flatMap((one) => one.passages.map((passage) => passage.document)),
@@ -274,6 +376,8 @@ export const readReleaseRecord = async (
     merges,
     observations,
     eventImages,
+    registerSearches,
+    hiddenOwners,
     nameCandidates,
     documents: new Map(documents.filter((one) => cited.has(one.id)).map((one) => [one.id, one])),
     disclaimer: said.disclaimer,

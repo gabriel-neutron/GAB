@@ -1,0 +1,18 @@
+﻿# GAB dataset, version 1.0 of 08/11/2026.
+#
+# **About this data.** A machine reads public documents and proposes each claim. Each claim cites the documents that state it, and each claim carries a label that tells who decided it.
+#
+# - **Proposed — not checked:** a candidate. No rule and no person checked it. It is not evidence.
+# - **Accepted by rule … — no person read it:** the claim passed a named rule on its cited sources. No person read it. Nobody has measured the accuracy of the rules yet.
+# - **Accepted by an AI reviewer — no person read it:** an AI checked the claim. No person read it.
+# - **Validated manually by the operator:** the operator read the sources and accepted the claim.
+# - **Reference dataset … — GAB did not check it:** the claim comes from a published dataset, as GEM, that the operator approved as a whole. No person read the claim, and GAB did not check it. This is not a check by the operator.
+#
+# A claim tells what its sources say. A source can be wrong. GAB gives no personal data about a person beyond what a cited source already publishes. Each row carries its label: when you copy a row, copy its label with it.
+#
+# Report an error: https://example.org/report-an-error. Corrections: https://example.org/corrections.
+#
+# Hidden owners table.
+# One row for each ownership relation of the record, current on the day of the release, that points to a party of the release and that the release does not hold. This file is an exception to the rule that a relation is in a release only when its two ends are: it gives the owned party and the class of the owner, and nothing more of the owner.
+# natural_person_with_no_designation: the owner is a natural person with no designation in force in the record. other_party_not_public: each other case. The owner is not in the release, or no public document supports the relation.
+owned_id,owner_class

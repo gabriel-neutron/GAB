@@ -158,12 +158,18 @@ type Measure = Awaited<ReturnType<typeof readMeasure>>;
 const filled = (cell: string | undefined): string | null =>
   cell === undefined || cell === '' ? null : cell;
 
-/** The measure on the files of one release, with no database. `today` is the day of the release. */
-export const releaseMeasure = (
-  { entities, relations, claims }: ReleaseFiles,
-  watched: readonly Watched[],
-  today: string,
-): Measure => {
+/** The start and the end of each relation of a release: the day of the row, or failing that the
+ * day that a later act gives as a claim of the relation. */
+export const releaseBounds = (claims: ReleaseFiles['claims']) => {
+  const days = claimedDays(claims);
+  return (row: Readonly<Record<string, string>>) => ({
+    validFrom: filled(row['valid_from']) ?? days.get(`${row['id'] ?? ''}/valid_from`)?.day ?? null,
+    validTo: filled(row['valid_to']) ?? days.get(`${row['id'] ?? ''}/valid_to`)?.day ?? null,
+  });
+};
+
+/** The ownership relations of a release as steps, and the day of the read of each document. */
+export const releaseSteps = ({ relations, claims }: ReleaseFiles) => {
   // The claims of each relation: the share, its documents and the day of each read.
   const readDays = new Map<string, string | null>();
   const values = new Map<string, { value: string; documents: string[] }>();
@@ -177,12 +183,7 @@ export const releaseMeasure = (
     if (document !== '' && !held.documents.includes(document)) held.documents.push(document);
     values.set(key, held);
   }
-  // A later act can give an end day that the relation row does not hold.
-  const days = claimedDays(claims);
-  const bounds = (row: Readonly<Record<string, string>>) => ({
-    validFrom: filled(row['valid_from']) ?? days.get(`${row['id'] ?? ''}/valid_from`)?.day ?? null,
-    validTo: filled(row['valid_to']) ?? days.get(`${row['id'] ?? ''}/valid_to`)?.day ?? null,
-  });
+  const bounds = releaseBounds(claims);
   const steps = relations
     .filter((row) => row['type'] === 'owns')
     .map((row): Step => {
@@ -200,10 +201,49 @@ export const releaseMeasure = (
         shareDocumentDate: isDocumentDate(date) ? date : null,
       };
     });
+  return { steps, readDays };
+};
+
+/** What a release gives for the ownership test beside its three main files (#1575): the searches
+ * of a register, and the owned parties with an owner that is a natural person with no designation
+ * and that the release does not hold. Each such owner is a party of its own, with no identifier of
+ * the record, and its step has no source and no share. */
+export interface ReleaseExtras {
+  readonly searches?: readonly RegisterSearch[];
+  readonly hiddenPersonOwners?: readonly string[];
+}
+
+/** The measure on the files of one release, with no database. `today` is the day of the release. */
+export const releaseMeasure = (
+  files: ReleaseFiles,
+  watched: readonly Watched[],
+  today: string,
+  { searches = [], hiddenPersonOwners = [] }: ReleaseExtras = {},
+): Measure => {
+  const { entities, relations, claims } = files;
+  const { steps, readDays } = releaseSteps(files);
+  const bounds = releaseBounds(claims);
+  const hidden = hiddenPersonOwners.map((owned, at) => ({
+    party: { id: `hidden-person-${String(at)}`, type: 'person' },
+    step: {
+      id: `hidden-step-${String(at)}`,
+      owner: `hidden-person-${String(at)}`,
+      owned,
+      validFrom: null,
+      validTo: null,
+      sources: [],
+      sharePct: null,
+      shareSources: [],
+      shareDocumentDate: null,
+    } satisfies Step,
+  }));
   const result = chainStops({
     watched,
-    parties: entities.map((row) => ({ id: row['id'] ?? '', type: row['type'] ?? '' })),
-    steps,
+    parties: [
+      ...entities.map((row) => ({ id: row['id'] ?? '', type: row['type'] ?? '' })),
+      ...hidden.map((one) => one.party),
+    ],
+    steps: [...steps, ...hidden.map((one) => one.step)],
     designated: new Set(
       relations
         .filter((row) => row['type'] === 'designated_by')
@@ -215,11 +255,11 @@ export const releaseMeasure = (
         })
         .map((row) => row['from_id'] ?? ''),
     ),
-    searches: [],
+    searches,
     aliases: new Map(),
     today,
   });
-  return { result, readDays, registerSearches: 0 };
+  return { result, readDays, registerSearches: searches.length };
 };
 
 export const summaryOf = (
@@ -246,9 +286,9 @@ export const summaryOf = (
   ],
 });
 
-type Cell = string | number | boolean | null | undefined;
+export type Cell = string | number | boolean | null | undefined;
 
-const csv = (header: readonly string[], lines: readonly (readonly Cell[])[]): string =>
+export const csv = (header: readonly string[], lines: readonly (readonly Cell[])[]): string =>
   [header, ...lines]
     .map((line) => line.map((cell) => `"${String(cell ?? '').replaceAll('"', '""')}"`).join(';'))
     .join('\n') + '\n';

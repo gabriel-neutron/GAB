@@ -56,6 +56,36 @@ rules of this measure:
   also read the chains from the release, so each person can do the count again with no database.
   That count holds no search of a register.
 
+## A release holds what the ownership test of the report reads
+
+Added on 12 December 2026.
+
+Each count of the report must come again from its data release, with no database (ADR 0036). So a
+release holds three more files:
+
+- The searches of a register that end a chain. A search is a record of work and not a fact, and its
+  file says so. A search about a natural person never leaves.
+- The reason of each chain that stays open: if a register was searched, and why the chain is still
+  open. This file comes from the research and not from the record, because the record takes a
+  search only when it ends a chain. It gives its source and its date. This is a shortcut: the
+  reasons move to the record when the record takes a search that leaves a chain open.
+- The class of each owner that the release does not hold. A release holds a person only with a
+  designation, and a relation only when it holds its two ends (ADR 0039). So an owner that is a
+  natural person with no designation is absent, and a count from the release reads its chain as
+  "not searched". The file gives the owned party and the class of the owner, and nothing more: no
+  identifier, no name, no share and no document of the owner. It is an exception to the rule of
+  the two ends, and the file says so. An expert panel agreed on this file on 12 December 2026.
+
+A command computes each result of the ownership test from these files and the release. The report
+applies its method annex. That annex reads two ends in another way than the measure above: a
+designated company of the state ends at the designated party, with the mark of the state, and a
+body of another state is a party that is not designated. The command applies the annex on the
+chains of the measure, and the measure itself does not change.
+
+**Cost.** The file of the hidden owners tells that the record holds an owner for a named company,
+and that this owner is a natural person. For a company with one owner in a public register, a
+reader can find the person there. The record of a search and the reasons become public.
+
 ## Reason
 
 A research agent must not do the same search again, and the later decision on external research

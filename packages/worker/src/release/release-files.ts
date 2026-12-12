@@ -17,6 +17,7 @@ import { geolocationCoverageOf } from './geolocation-coverage.ts';
 import { jsonldExport } from './jsonld-export.ts';
 import { natoCoverageOf } from './nato-coverage.ts';
 import { observationExport } from './observation-export.ts';
+import { ownershipTestExport } from './ownership-test-export.ts';
 import { assertNoOsmGeometry } from './osm-geometry.ts';
 import type { PreviousRelease } from './previous-release.ts';
 import { releaseHeading } from './release-heading.ts';
@@ -64,6 +65,7 @@ export const releaseFiles = (
     volumeTable.file,
     observationExport(record, preamble),
     eventImagesExport(record, preamble),
+    ...ownershipTestExport(record, preamble),
     releaseCredits(heading, claimProviders(record)),
     releaseNotes(
       heading,

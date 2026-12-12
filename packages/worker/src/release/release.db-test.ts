@@ -403,6 +403,7 @@ test('a release writes the public entities, relations and claims, each row with 
   expect((await readdir(folder)).sort()).toStrictEqual([
     'alignment-matrix.csv',
     'asset-links.csv',
+    'chain-coverage.csv',
     'changelog.csv',
     'claims.csv',
     'credits.md',
@@ -411,9 +412,11 @@ test('a release writes the public entities, relations and claims, each row with 
     'entities.csv',
     'entities.geojson',
     'event-images.csv',
+    'hidden-owners.csv',
     'manifest.json',
     'merges.csv',
     'observations.csv',
+    'register-searches.csv',
     'relations.csv',
     'release-notes.md',
     'volumes.csv',
@@ -480,6 +483,9 @@ test('a release writes the public entities, relations and claims, each row with 
     'volumes.csv',
     'observations.csv',
     'event-images.csv',
+    'register-searches.csv',
+    'chain-coverage.csv',
+    'hidden-owners.csv',
     'credits.md',
     'release-notes.md',
     'entities.geojson',
@@ -765,6 +771,50 @@ test('a release writes the public entities, relations and claims, each row with 
   for (const hidden of [HIDDEN_OWNER, OTHER_PERSON, LISTED_BY_BOUGHT, LISTED_BY_PERSON])
     expect(jsonldText).not.toContain(hidden);
   expect(jsonldText).not.toContain(made.ids.hiddenOwns.id);
+});
+
+test('the release reads the searches of a register and the class of each hidden owner, with no person', async () => {
+  const read = await inTransaction(async (held) => {
+    await record(held);
+    // A natural person with no designation, and a company that the release does not hold, each
+    // own the public owner. A designated person owns it too, with a public document.
+    await relation(held, 'owns', OTHER_PERSON, OWNER, [PAGE]);
+    await relation(held, 'owns', HIDDEN_OWNER, OWNER, [SHIPS]);
+    await relation(held, 'owns', PERSON, OWNER, [SHIPS]);
+    // An ownership that ended before the day of the release is not current.
+    const ended = await relation(held, 'owns', LISTED_BY_BOUGHT, OWNER, [PAGE]);
+    await held.ask(`UPDATE public.relations SET valid_to = '2026-01-01' WHERE id = $1`, [ended.id]);
+    for (const [party, document] of [
+      [OWNER, SHIPS],
+      [OWNER, BOUGHT],
+      // A natural person is never the subject of a row, also a designated one.
+      [PERSON, SHIPS],
+      // A party that the release does not hold has no row.
+      [HIDDEN_OWNER, SHIPS],
+    ])
+      await held.ask(
+        `INSERT INTO public.search_record
+           (entity_id, item, documents, author, register_case, register, searched_on, query)
+         VALUES ($1, 'parent', ARRAY[$2]::text[], 'test', 'not_published', 'ru_egrul',
+                 '2026-11-01', 'TEST OWNER LTD')`,
+        [party, document],
+      );
+    return readReleaseRecord(held.as('gabriel_app'), { natoPair: false, on: '2026-11-08' });
+  });
+  // The two rows have one time of record, so their order is not fixed.
+  expect(
+    read.registerSearches?.map((one) => [one.entity_id, one.register, ...one.documents]).sort(),
+  ).toStrictEqual([
+    [OWNER, 'ru_egrul', BOUGHT],
+    [OWNER, 'ru_egrul', SHIPS],
+  ]);
+  expect(read.hiddenOwners).toStrictEqual([
+    { owned_id: OWNER, owner_class: 'natural_person_with_no_designation' },
+    { owned_id: OWNER, owner_class: 'other_party_not_public' },
+  ]);
+  expect(JSON.stringify([read.registerSearches, read.hiddenOwners])).not.toContain(OTHER_PERSON);
+  // The bought answer of a register is no document of the release.
+  expect(read.documents.has(BOUGHT)).toBe(false);
 });
 
 const mergeDoor = async (db: Queryable, text: string, values: readonly unknown[]) => {
