@@ -93,7 +93,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: '**The result.** Sanctions make the war more costly for Russia, but they do not cut its money or its goods: trade moves to partners that do not apply the sanctions, and to a parallel market of tankers, payment relays and companies with no documented owner.',
+        text: '**The result.** Sanctions make the war more costly for Russia, but they do not cut its money or its goods: trade moves to partners that do not apply the sanctions, and to a parallel market of tankers and payment relays.',
       },
       {
         kind: 'p',
@@ -129,7 +129,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** According to the sanctions lists and, for part of them, to Ukrainian military intelligence (GUR), a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels with no ultimate owner (the person or state at the top of the chain) named in the data of this report.',
+        text: '**Owners:** The sources that we searched document an owner for 77 of the 637 entities under watch. For 467, no search was made. In this collection, documented shares reach a designated holder for 6 of 637 entities: a person outside the companies can apply the share rules of the United States, the EU and the United Kingdom to these 6 only.',
       },
     ],
     notes: [
@@ -175,7 +175,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis.',
+        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it tests whether a person outside the companies can apply the ownership rules of the three regimes from open sources (section 5).',
       },
     ],
     notes: [
@@ -980,50 +980,31 @@ export const parts: ReportPart[] = [
     source: 'report-en.md, 5 Who owns what',
     slug: 'ownership',
     title: 'Who owns what',
-    nodeIds: [
-      'N-P026',
-      'N-M001',
-      'N-P034',
-      'N-P025',
-      'N-P052',
-      'N-P053',
-      'N-O003',
-      'N-O005',
-      'N-O010',
-      'N-O015',
-      'N-O016',
-      'N-O017',
-      'N-O019',
-      'N-O023',
-      'N-O024',
-      'N-O032',
-      'N-O029',
-      'N-O027',
-      'N-O030',
-      'N-O031',
-      'N-O033',
-      'N-O034',
-      'N-O037',
-      'N-O038',
-      'N-O039',
-      'N-O021',
-      'N-O049',
-      'N-O044',
-      'N-O041',
-      'N-O042',
-    ],
+    nodeIds: ['N-P026', 'N-O004'],
     blocks: [
       {
         kind: 'p',
-        text: 'A sanction does not hit only the companies it names. In the United States, a company owned 50% or more, in aggregate (all designated owners added together), by designated persons is blocked as well: its assets are frozen and US persons may not deal with it[^95]. The EU applies a test of 50% or more, in aggregate. The United Kingdom applies a test of more than 50% that adds control, and it does not simply add up the holdings of several designated persons[^96]. The report therefore traces each chain of shares up to the state, a person, or a company with no documented ultimate owner (figure 12).',
-      },
-      {
-        kind: 'h3',
-        text: 'The state and its holdings',
+        text: 'A sanction also reaches the companies that a designated party owns. This part asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the 637 entities under watch, from open sources? The authors fixed the method before the collection (Annex A.4).',
       },
       {
         kind: 'p',
-        text: 'According to company disclosures of 2018 to 2024, the state holds the large companies through a few holding companies. A public holding that it owns outright is the first shareholder of [[N-P026|Rosneft]]. Together with the Federal Agency for State Property Management ([[N-O003|Rosimushchestvo]]), it gives the state close to half of [[N-O005|Gazprom]][^97]. Gazprom in turn owns almost all of [[N-O010|Gazprom Neft]][^98] and is a main shareholder of [[N-M001|Gazprombank]][^99]. The state also holds all the voting rights of [[N-P034|Transneft]], which owns the holding of the port of Novorossiysk[^100]. A designation of any of them therefore reaches its subsidiaries owned 50% or more.',
+        text: 'In the United States, an entity that blocked persons own 50% or more, directly or indirectly and in aggregate, is itself blocked; the rule counts ownership, and for control by other means OFAC only advises caution[^95]. The EU guidance sets the same threshold, adds up the holdings of the listed persons, and counts control as well[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control; its sanctions office says that it would not simply add up the holdings of several designated persons[^97]. In 2023, two English judgments read control in two ways: the Court of Appeal said, in a passage that its decision did not need, that control through a political office can count; the High Court then asked for an influence that exists[^98]. The test of this part uses shares only.',
+      },
+      {
+        kind: 'h3',
+        text: 'The holdings of the state',
+      },
+      {
+        kind: 'p',
+        text: 'The ownership chains of the 637 entities hold 10 holdings of a state body. Four have a documented share, and one of the four shares comes from a company disclosure: according to the shareholder page of [[N-P026|Rosneft]], a Russian state company, the state held 100% of [[N-O004|Rosneftegaz]] on 1 July 2021[^99].',
+      },
+      {
+        kind: 'h3',
+        text: 'Where the chains end',
+      },
+      {
+        kind: 'p',
+        text: 'The test climbs from each entity under watch to its owners and ends at one of six stops (figure 12); an entity with several owners takes the stop of highest priority (Annex A.4)[^102]. For 77 of the 637 entities, the sources that we searched document an owner: 7 entities end at the state (stop 1), 63 at a designated party (stop 2) and 7 at a party that is not designated (stop 3). For 29 entities, a register was searched and it does not publish the owner (stop 4). All 29 are in the corporate register of the Marshall Islands, so this stop measures what one register publishes.',
       },
       {
         kind: 'figure',
@@ -1036,56 +1017,36 @@ export const parts: ReportPart[] = [
         },
       },
       {
-        kind: 'h3',
-        text: 'The fleet',
-      },
-      {
         kind: 'p',
-        text: '[[N-P025|Sovcomflot]], the state shipowner, had its tankers managed by [[N-O015|SUN Ship Management]], which OFAC designated in 2023[^102]. Later, according to the US Treasury, Sovcomflot transferred the management of its tankers to [[N-O017|Stream Ship Management]] (section 2.5)[^104] and to [[N-O019|Citrine Marine]], which, according to its EU listing, manages tankers previously managed by the Sovcomflot group[^105]. No source that we found names the ultimate owner of these two companies: the chain starts at the state and stops at an unknown owner.',
+        text: 'For the 531 other entities, no search ended the chain (stop 6). For 64 of them, a register was searched and the chain stays open: for 63, the register gives the shareholders only for a fee or after a sign-in. For the 467 others, no search was made. The four main reasons cover 348 of the 467: the register or the country is not known (106); the register blocked the automated search (94); a network fault of the collection stopped the search (91); the country has fewer than 10 entities under watch, the minimum of the method (57). The sample of vessels of the method was not read: 36 of the 37 vessels of the set are at stop 6.',
       },
       {
         kind: 'h3',
-        text: "The president's associates",
+        text: 'Changes near the dates of designation',
       },
       {
         kind: 'p',
-        text: 'After 2000, keeping a large company meant staying out of politics. According to NPR, in 2000 [[N-O024|Vladimir Putin]] received 21 of the richest men in Russia at the Kremlin and offered them a deal: they could keep their assets if they bent to his authority[^106]. Mikhail Khodorkovsky was arrested in October 2003. In December 2004 the main production subsidiary of his oil group, Yukos, was sold at auction to a little-known company that [[N-P026|Rosneft]] bought four days later[^107].',
-      },
-      {
-        kind: 'p',
-        text: "Loyalty, by contrast, opens public contracts. According to the BBC, Concord, the company of Yevgeny Prigozhin, won the Kremlin's catering contracts[^109]. According to the US Treasury, which designated the Internet Research Agency in 2018, he funded the operations of that agency; according to Reuters, in 2022 he admitted that he had founded the Wagner group in 2014[^110].",
-      },
-      {
-        kind: 'p',
-        text: 'Outside the state, the large private shareholders form a circle that the designation texts link to the president. [[N-O023|Gennady Timchenko]], a long-time acquaintance of [[N-O024|Vladimir Putin]], holds, with [[N-O032|Leonid Mikhelson]], the majority stakes in a large petrochemical group and is a shareholder of [[N-O029|Bank Rossiya]][^113]. [[N-O030|Yuri Kovalchuk]], another long-time acquaintance of the president, held more than a third of Bank Rossiya in 2013 and controls the insurer [[N-O031|SOGAZ]][^115].',
-      },
-      {
-        kind: 'p',
-        text: 'State companies are run by associates who do not own them. The EU states in its reasons for listing that [[N-O037|Igor Sechin]] ([[N-P026|Rosneft]]) is a personal friend of the president and that [[N-O038|Nikolay Tokarev]] ([[N-P034|Transneft]]) served with him in the KGB[^117]; according to the US Treasury, [[N-O039|Sergei Chemezov]] ([[N-O021|Rostec]]) has known him since the 1980s in East Germany[^118]. According to Tatiana Stanovaya of the Carnegie Endowment, most of these friends and former colleagues were handed large state assets to manage, which made them "state oligarchs"[^119].',
-      },
-      {
-        kind: 'p',
-        text: "State banks follow the same rule. As the EU listing and a Kremlin decree state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust the state's 100% stake in the United Shipbuilding Corporation, as Interfax reported[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.",
+        text: 'The EU guidance reads a transfer of shares close to a designation as a possible sign of retained control[^104]. The count therefore looks for a change of owner or of manager within 365 days before or after the first designation, for each entity under watch and each vessel of one[^105]. Of the 837 with a dated designation, 548 have an owner or a manager in the record, and 27 have one with a date. The count finds no change, and 27 cases are too few to show a change or to exclude one. Of 1,015 relations of owner or manager, 29 have a date, and 23 of these dates come only from Ukrainian military intelligence (GUR), a party to the conflict. These are counts, with no cause.',
       },
       {
         kind: 'h3',
-        text: 'Unknown owners',
+        text: 'The limit',
       },
       {
         kind: 'p',
-        text: 'Among the intermediaries, in the private fleet and in some large private companies, the chain stops at an unknown owner:',
+        text: 'A share rule needs a documented share at each step up to a designated holder, and a designation text can state that a party is "owned or controlled by" a second party with no share. So 63 entities end at a designated party, but documented shares reach a designated holder for 6 of the 637: in this collection, a person outside the companies can apply the three share rules to these 6 only. The method set a minimum of 30 (Annex A.4), so the report does not compare the three regimes. The limit is the result. It has two sides:',
       },
       {
         kind: 'li',
-        text: '**Oil trading:** In December 2023, the US Treasury stated that little-known traders with opaque ownership had carried, since the price cap, up to half of Russian oil exports[^122]. The Council of the EU thus names the company [[N-O049|Nord Axis]] as an associated entity in the network of the oil-trading group 2Rivers; the sources that we read do not name the ultimate owner of Nord Axis[^123].',
+        text: '**The registers:** One register does not publish the owner (29 entities); others give the shareholders only for a fee or after a sign-in (63).',
       },
       {
         kind: 'li',
-        text: '**Vessels:** According to the sanctions lists and, for part of them, to GUR, a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels, with no ultimate owner named in the data of this report[^124].',
+        text: '**The collection:** For 467 entities, no search was made. The result describes this collection, not all that open sources hold: a new search can move an entity out of stop 6.',
       },
       {
         kind: 'p',
-        text: 'The report hypothesises that this opacity protects these companies: the 50% rules cover a company owned through a chain of shares, but nobody can apply them without knowing that chain[^126].',
+        text: 'The report also cannot test whether the regimes designate less often an entity with no owner documented: that group has 29 entities, below the minimum of 30 set before the count.',
       },
     ],
     notes: [
@@ -1095,23 +1056,19 @@ export const parts: ReportPart[] = [
       },
       {
         id: '96',
-        text: '@eu-council-best-practices, points 63–64; @hmt-ofsi-guidance, section 4',
+        text: '@eu-council-best-practices, points 63–65 | The EU Best Practices are guidance of the Council, in the version of 3 July 2024: they are not a legal act.',
       },
       {
         id: '97',
-        text: '@rosneft-shareholders, p. 1; @gazprom-equity, p. 1',
+        text: '@uk-si-2019-855, regulation 7; @hmt-ofsi-guidance, section 4 | The guidance adds the holdings when a joint arrangement links the designated persons or when one controls the rights of the other.',
       },
       {
         id: '98',
-        text: '@tass-gazpromneft, p. 1',
+        text: '@ewca-civ-2023-1132, paras 225–233; @ewhc-2023-2866, paras 70–71',
       },
       {
         id: '99',
-        text: '@gazprombank-shareholders, p. 1',
-      },
-      {
-        id: '100',
-        text: '@transneft-company, p. 1; @vedomosti-nmtp, p. 1',
+        text: '@rosneft-shareholders, p. 1 | Count on the chains read on 12 December 2026. The record states no country for a state body: the authors read the 10 holdings, and 9 are holdings of a Russian state body.',
       },
       {
         id: '101',
@@ -1119,71 +1076,15 @@ export const parts: ReportPart[] = [
       },
       {
         id: '102',
-        text: '@ust-jy2008, p. 1',
+        text: "authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons | Count of the command pnpm part5:counts on the chains read on 12 December 2026. The chains have 662 branches: 12 at stop 1, 67 at stop 2, 8 at stop 3, 29 at stop 4, 0 at stop 5 and 546 at stop 6. Entities at stop 6 by country of the record: Hong Kong 90; no country in the record 70; Seychelles 65; United Arab Emirates 50; China 46; Russia 39; India 36; vessels 32, with no country because a vessel is not in a company register (4 other vessels have another reason); Turkey 23; Liberia 14; Mauritius 9; Vietnam 7; Antigua and Barbuda 6; Thailand 6; no row in the file of reasons 5; Singapore 4; Azerbaijan, Panama, Samoa and Serbia 3 each; British Virgin Islands, Kyrgyzstan, Marshall Islands and Moldova 2 each; 8 other countries 1 each; 1 entity with two countries.",
       },
       {
         id: '104',
-        text: '@ust-jy2777, Annex 2',
+        text: '@eu-council-best-practices, point 67(c)',
       },
       {
         id: '105',
-        text: '@eu-269-2014-cons, Annex I, entry 685 "Citrine Marine SPC"',
-      },
-      {
-        id: '106',
-        text: '@bbc-yukos-timeline; @npr-oligarchy',
-      },
-      {
-        id: '107',
-        text: '@bbc-yukos-grab; @bbc-yukos-timeline',
-      },
-      {
-        id: '109',
-        text: '@bbc-prigozhin',
-      },
-      {
-        id: '110',
-        text: '@ust-sm0312; @reuters-wagner-link',
-      },
-      {
-        id: '113',
-        text: '@eu-269-2014-cons, Annex I, entries 694 "Gennady Nikolayevich TIMCHENKO" and 731 "Dmitry Vladimirovich KONOV"',
-      },
-      {
-        id: '115',
-        text: '@eu-269-2014-cons, Annex I, entries 94 "Yuriy Valentinovich KOVALCHUK" and 1381 "Stepan Kirillovich KOVALCHUK"',
-      },
-      {
-        id: '117',
-        text: '@eu-269-2014-cons, Annex I, entries 671 "Igor Ivanovich SECHIN" and 672 "Nikolay Petrovich TOKAREV"',
-      },
-      {
-        id: '118',
-        text: '@ust-jl2369, p. 1',
-      },
-      {
-        id: '119',
-        text: '@carnegie-elites',
-      },
-      {
-        id: '120',
-        text: '@eu-269-2014-cons, Annex I, part Entities, entries 55 "VEB.RF" and 63 "JSC United Shipbuilding Corporation"; @kremlin-veb-2018; @interfax-usc-vtb',
-      },
-      {
-        id: '122',
-        text: '@ust-jy2008, p. 1, section "Under-the-radar traders of Russian oil"',
-      },
-      {
-        id: '123',
-        text: '@eu-2025-1476, Annex, entries 625 "2Rivers DMCC" and 626 "2Rivers PTE Ltd", p. 25; @uk-list, entry RUS2541',
-      },
-      {
-        id: '124',
-        text: "authors' calculations based on @ofac-sdn; @uk-list; @eu-833-2014; @gur-fleet | The companies that own or operate at least six designated vessels, and whose owner the release does not name. Count on the data release data-2026-11-30.1: 21 companies have an owns or operates relation to at least six vessels with a designation; 5 of them have an owner or a parent company in the release, which leaves 16.",
-      },
-      {
-        id: '126',
-        text: '@ofac-guidance-2014; @ofac-faq-401',
+        text: "authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons; @gur-fleet | The count takes 1,128 entities under watch and vessels that are members of one; 837 have a dated designation. The designation day is the earliest start day of the designations of the entity or of the vessel, each regime and each status. A start day with no earlier owner or manager is a first dated holder and no change: 20 of the 837 have one within 365 days. A second window of 180 days and a baseline of the 730 days before the main window also show no change. The day of a relation can be the day of a document and not the day of a transfer.",
       },
     ],
   },
@@ -1199,7 +1100,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report does not measure the effect of sanctions: where no source establishes a causal link, that link remains a hypothesis. Four more limits apply:',
+        text: 'The report does not measure the effect of sanctions: where no source establishes a causal link, that link remains a hypothesis. Five more limits apply:',
       },
       {
         kind: 'li',
@@ -1212,6 +1113,10 @@ export const parts: ReportPart[] = [
       {
         kind: 'li',
         text: '**Mirror data:** Because Russia no longer publishes its trade by product, the report reads the declarations of its partners, which therefore cover only part of the trade. The United Arab Emirates reports no product-level data to UN Comtrade, the UN trade database; the last monthly data date from December 2023 for Vietnam, February 2024 for Kazakhstan and February 2025 for Thailand[^127].',
+      },
+      {
+        kind: 'li',
+        text: '**Ownership:** The ownership test is not complete. No search was made for 467 of the 637 entities under watch, and the chains were read in the database on 12 December 2026, after the data release that the report names (section 5).',
       },
       {
         kind: 'li',
@@ -1237,6 +1142,10 @@ export const parts: ReportPart[] = [
         kind: 'li',
         text: "**Document payments and components:** Link the companies of the database to payments and components, with amounts, to learn what volume passes through Kyrgyz banks and [[N-M037|A7]]'s sub-agents.",
       },
+      {
+        kind: 'li',
+        text: '**Complete the ownership chains:** Search the registers that the collection did not reach, and read the registered owner of each vessel, to apply the ownership rules to more than 6 entities.',
+      },
     ],
     notes: [
       {
@@ -1261,11 +1170,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Russia adapts in two ways. It relies on a parallel market on the margins of Western sanctions: tankers outside the coalition, managers based in third countries, payment agents and short-lived shell companies. And, legally, it turns to partners that do not apply the sanctions: China and India buy its oil, and China sells it most of the priority goods for weapons. These partners pay less for its oil and charge more for their goods, because Russia has few other choices. According to the report's hypothesis, part of the cost of sanctions for Russia thus becomes a gain for its new partners.",
+        text: "Russia adapts in two ways. It relies on a parallel market on the margins of Western sanctions: tankers outside the coalition, managers based in third countries and payment agents. And, legally, it turns to partners that do not apply the sanctions: China and India buy its oil, and China sells it most of the priority goods for weapons. These partners pay less for its oil and charge more for their goods, because Russia has few other choices. According to the report's hypothesis, part of the cost of sanctions for Russia thus becomes a gain for its new partners.",
       },
       {
         kind: 'p',
-        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target.",
+        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The ownership rules extend a designation to the companies of a designated owner, but in this collection documented shares reach a designated holder for 6 of the 637 entities under watch, and no search was made for 467 (section 5).",
       },
       {
         kind: 'p',
@@ -1418,11 +1327,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Stop 6, not searched:** No search was made. This stop is counted and reported. It is never added to stop 4 or to stop 5.',
+        text: '**Stop 6, no search ended the chain:** No search was made, or a register was searched and the chain stays open. The table gives these two groups apart. This stop is counted and reported. It is never added to stop 4 or to stop 5.',
       },
       {
         kind: 'p',
-        text: 'A Russian state company that is also designated ends its branch at stop 2, with the mark "state". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch with no search is at stop 6. There is no class "other". A search with no result is a record of the search: it is not the source of a fact. The table of section 5 gives each entity one stop: the stop of highest priority among the stops of its branches. The priority is stop 2, then stops 1, 3, 4, 5 and 6. The table also gives the count of branches at each stop. For stop 6, the text gives the count for each country.',
+        text: 'A Russian state company that is also designated ends its branch at stop 2, with the mark "state". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch with no search is at stop 6, and so is a branch that a search leaves open: the register gives the shareholders only for a fee or after a sign-in, or it names a holder that the record does not hold. The first text of this section named stop 6 "not searched"; the authors named its two groups after the collection, on 12 December 2026, and this moved no entity to another stop. There is no class "other". A search with no result is a record of the search: it is not the source of a fact. The table of section 5 gives each entity one stop: the stop of highest priority among the stops of its branches. The priority is stop 2, then stops 1, 3, 4, 5 and 6. A note of section 5 gives the count of branches at each stop and, for stop 6, the count for each country.',
       },
       {
         kind: 'p',
@@ -1458,15 +1367,19 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**United States:** 50% or more. The holdings of the holders that OFAC has designated are added.',
+        text: '**United States:** 50% or more, held directly or indirectly. The holdings of the blocked persons are added (OFAC guidance of 13 August 2014).',
       },
       {
         kind: 'li',
-        text: '**EU:** 50% or more. The holdings of the holders that the EU has designated are added.',
+        text: '**EU:** 50% or more. The holdings of the listed persons are added (EU Best Practices of 3 July 2024, point 63).',
       },
       {
         kind: 'li',
-        text: '**United Kingdom:** More than 50%, held by one designated holder. The holdings of two or more designated holders are added only when a source shows a joint arrangement between them. If no source shows one, they are not added, and the result has the mark "joint arrangement not shown".',
+        text: '**United Kingdom:** More than 50%, held directly or indirectly by one designated holder (regulation 7 of the Russia (Sanctions) (EU Exit) Regulations 2019). The holdings of two or more designated holders are added only when a source shows a joint arrangement between them, or that one controls the rights of the other (guidance of the sanctions office, as read on 27 October 2026). If no source shows one, they are not added, and the result has the mark "joint arrangement not shown".',
+      },
+      {
+        kind: 'p',
+        text: 'The authors checked the three rules against these official texts on 12 December 2026, after the collection. The check made the words of the rules more exact, and it changed no threshold and no count.',
       },
       {
         kind: 'p',
@@ -1479,6 +1392,10 @@ export const parts: ReportPart[] = [
       {
         kind: 'p',
         text: 'The count of entities where the regimes give different results enters the text only if at least 30 entities under watch have documented shares that reach a designated holder, and at least 10 of them get a different result from two regimes in the first run. A result "not decided" is not a different result. The text then also gives how many of them get a different result in the second run. If the threshold is not reached, the limit is the result: open sources publish shares too rarely to apply the test from outside.',
+      },
+      {
+        kind: 'p',
+        text: 'Before the count, the authors fixed two more rules. The count of changes takes each entity under watch and each vessel that is a member of one, and it looks for the end of an owner or of a manager, or for a new one after an earlier one, within 365 days before or after the first designation. The test of the hypothesis that a chain with no documented owner protects a company compares, among the entities with a search, the entities at stop 4 or 5 with the entities at stop 1, 2 or 3: it counts how many of the three regimes designate each entity, and it gives no result when a group has fewer than 30 entities. The chains of section 5 were read in the database on 12 December 2026, after the data release that the report names: the count runs again when a data release holds them.',
       },
       {
         kind: 'p',
@@ -2342,7 +2259,7 @@ export const openingUi = {
       { words: '', note: '4' },
       { words: '', note: '5' },
       { words: '', note: '2' },
-      { words: 'sixteen', note: '' },
+      { words: '6 of 637', note: '' },
     ],
   },
   introduction: {
