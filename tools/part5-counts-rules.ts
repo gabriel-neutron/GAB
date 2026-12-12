@@ -28,7 +28,7 @@ import {
   listOfEntry,
 } from '@gab/proposal/designation-status';
 
-import type { Chain, Layer, Step, Stop } from './chain-stops-rules.ts';
+import type { Chain, Layer, Step, Stop, Watched } from './chain-stops-rules.ts';
 import { releaseBounds, releaseMeasure, releaseSteps } from './chain-stops.ts';
 import {
   ACT_DATES,
@@ -96,6 +96,64 @@ export const HYPOTHESIS = {
   },
 } as const;
 
+/** The classes of the reasons of stop 6, in two groups that are never added: a register was
+ * searched and the chain stays open, and no search was made. The classes are a rule on the words of
+ * chain-coverage.csv, on the type of the entity and on its steps. They are no stop of Annex A.4. */
+export const STOP6_CLASSES = {
+  searched: [
+    'searched_shareholders_need_a_fee_or_a_sign_in',
+    'searched_owner_is_a_person_that_the_record_does_not_hold',
+    'searched_other_reason',
+  ],
+  notSearched: [
+    'register_refused_the_tool',
+    'register_did_not_answer',
+    'register_or_country_unknown',
+    'country_below_the_floor',
+    'register_needs_a_fee_or_a_sign_in',
+    'vessel',
+    'no_identifier',
+    'open_list_only',
+    'register_not_tried',
+    'owner_named_and_not_searched',
+    'natural_person',
+    'other_reason',
+    'no_reason_recorded',
+  ],
+} as const;
+export type Stop6Class = (typeof STOP6_CLASSES)[keyof typeof STOP6_CLASSES][number];
+
+/** The class of one entity at stop 6. `hasStep`: a source names an owner of the entity, and the
+ * chain stays open above this owner. The first rule that applies gives the class. */
+export const stop6Class = (one: {
+  readonly part: string;
+  readonly reason: string;
+  readonly type: string;
+  readonly hasStep: boolean;
+}): Stop6Class => {
+  const has = (words: RegExp): boolean => words.test(one.reason);
+  if (one.part === 'searchedTheChainStaysOpen') {
+    if (has(/payment_or_sign_in/)) return 'searched_shareholders_need_a_fee_or_a_sign_in';
+    if (has(/natural_person/)) return 'searched_owner_is_a_person_that_the_record_does_not_hold';
+    return 'searched_other_reason';
+  }
+  if (one.part === 'notInTheCoverageFile') {
+    if (one.hasStep) return 'owner_named_and_not_searched';
+    return one.type === 'vessel' ? 'vessel' : 'no_reason_recorded';
+  }
+  if (has(/^not_a_company: vessel/)) return 'vessel';
+  if (has(/^not_a_company: natural person/)) return 'natural_person';
+  if (has(/captcha|bot filter/i)) return 'register_refused_the_tool';
+  if (has(/^tool_fault/)) return 'register_did_not_answer';
+  if (has(/^payment_or_sign_in/)) return 'register_needs_a_fee_or_a_sign_in';
+  if (has(/^country_below_floor/)) return 'country_below_the_floor';
+  if (has(/unknown/)) return 'register_or_country_unknown';
+  if (has(/^no_identifier|no number in the record/)) return 'no_identifier';
+  if (has(/open-data list/)) return 'open_list_only';
+  if (has(/not probed|registered outside/)) return 'register_not_tried';
+  return 'other_reason';
+};
+
 const DAY_MS = 86_400_000;
 /** The days from one day to another: negative when `to` is before `from`. */
 const daysBetween = (from: string, to: string): number =>
@@ -116,8 +174,21 @@ const share = (part: number, whole: number): number | null =>
 
 type RuleResult = 'applies' | 'does_not_apply' | 'joint_arrangement_not_shown';
 
-/** The results of part 5 on the files of one release. `day` is the day of the release. */
-export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string) => {
+/** The entities under watch of a release: the rule of tools/critical-nodes-replay.ts. */
+export const watchedOf = (files: ReleaseFiles): Watched[] =>
+  replay(files)
+    .filter((one) => one.a && one.b && one.c)
+    .map(({ id, layer }) => ({ id, layer }));
+
+/** The results of part 5 on the files of one release. `day` is the day of the release. `set` is
+ * the entities under watch when they come from another release: the report names one release for
+ * its set, and the record grows after it. With no `set`, the set comes from `files`. */
+export const part5Counts = (
+  files: ReleaseFiles,
+  extra: Part5Files,
+  day: string,
+  set?: readonly Watched[],
+) => {
   const { entities, relations, claims } = files;
   const bounds = releaseBounds(claims);
   const typeOf = new Map(entities.map((one) => [one['id'] ?? '', one['type'] ?? '']));
@@ -183,9 +254,7 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
   const regimesOf = (id: string): number => REGIMES.filter((one) => listed[one].has(id)).length;
 
   // The set and the chains.
-  const watched = replay(files)
-    .filter((one) => one.a && one.b && one.c)
-    .map(({ id, layer }) => ({ id, layer }));
+  const watched = set ?? watchedOf(files);
   const hidden = extra.hiddenOwners ?? [];
   const measure = releaseMeasure(files, watched, day, {
     searches: (extra.searches ?? []).flatMap((row) => {
@@ -238,10 +307,19 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
     const stop = PRIORITY.find((one) => own.some((branch) => branch.stop === one)) ?? 6;
     const coverage = coverageOf.get(entity.id);
     const ownSteps = own.flatMap((one) => one.chain.steps);
+    const type = typeOf.get(entity.id) ?? '';
+    const part =
+      coverage === undefined
+        ? ('notInTheCoverageFile' as const)
+        : coverage['searched'] === 'yes'
+          ? ('searchedTheChainStaysOpen' as const)
+          : ('noSearchWasMade' as const);
+    const reason =
+      [coverage?.['reason'], coverage?.['result']].find((one) => (one ?? '') !== '') ?? '';
     return {
       id: entity.id,
       layer: entity.layer,
-      type: typeOf.get(entity.id) ?? '',
+      type,
       stop,
       marks: [...new Set(own.filter((one) => one.stop === stop).map((one) => one.mark))]
         .filter((one) => one !== '')
@@ -253,16 +331,10 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
         stop !== 6
           ? null
           : {
-              part:
-                coverage === undefined
-                  ? ('notInTheCoverageFile' as const)
-                  : coverage['searched'] === 'yes'
-                    ? ('searchedTheChainStaysOpen' as const)
-                    : ('noSearchWasMade' as const),
-              reason:
-                [coverage?.['reason'], coverage?.['result']].find((one) => (one ?? '') !== '') ??
-                '',
+              part,
+              reason,
               country: coverage?.['country'] ?? '',
+              class: stop6Class({ part, reason, type, hasStep: ownSteps.length > 0 }),
             },
       /** Each ownership step of its chains cites legal acts only. False with no step. */
       legalActsOnly:
@@ -277,6 +349,10 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
   const stopTable = (list: typeof rows) => {
     const open = list.filter((one) => one.stop === 6);
     const part = (name: string) => open.filter((one) => one.stop6?.part === name).length;
+    const classes = (names: readonly Stop6Class[]) =>
+      Object.fromEntries(
+        names.map((name) => [name, open.filter((one) => one.stop6?.class === name).length]),
+      ) as Record<Stop6Class, number>;
     return {
       entities: list.length,
       stop1: list.filter((one) => one.stop === 1).length,
@@ -289,6 +365,9 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
         searchedTheChainStaysOpen: part('searchedTheChainStaysOpen'),
         noSearchWasMade: part('noSearchWasMade'),
         notInTheCoverageFile: part('notInTheCoverageFile'),
+        /** The same entities by class of reason. The two groups sum to the entities at stop 6. */
+        searchedByClass: classes(STOP6_CLASSES.searched),
+        notSearchedByClass: classes(STOP6_CLASSES.notSearched),
       },
     };
   };
@@ -314,6 +393,8 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
   const whereChainsEnd = {
     /** The denominator: the entities under watch. Each one has exactly one stop. */
     entitiesUnderWatch: rows.length,
+    /** Entities of the set that the release of the chains does not hold: they show at stop 6. */
+    entitiesOfTheSetThatTheReleaseDoesNotHold: rows.filter((one) => !typeOf.has(one.id)).length,
     all: stopTable(rows),
     byLayer: Object.fromEntries(
       LAYERS.map((layer) => [layer, stopTable(rows.filter((one) => one.layer === layer))]),

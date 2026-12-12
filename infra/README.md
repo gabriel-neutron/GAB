@@ -141,6 +141,8 @@ record, and they stay on the machine.
 | The same measure on the data release of the report, with no database | `node tools/chain-stops.ts --release` |
 | Each result of part 5 of the report from a release folder, with its files in `part5-counts-out/` | `pnpm part5:counts <folder>` |
 | The same results on the data release that the report names | `pnpm part5:counts` |
+| The same results with the entities under watch of the release that the report names, and the chains of a newer release folder | `pnpm part5:counts <folder> --set report` |
+| The data file of the figure of part 5, written again | add `--report-data src/features/report/data/chain-ends.csv` |
 
 ## The status of the designations
 

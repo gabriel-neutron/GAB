@@ -7,7 +7,7 @@ import { layout } from '../../primitives/layout';
 import { Reveal } from '../../primitives/reveal';
 import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
-import { OwnershipFigure } from './ownership-figure';
+import { ChainEndsFigure } from './chain-ends-figure';
 
 // One body size for all the text of the part. A node reference keeps a thin dotted underline.
 const PROSE = 'max-w-[64ch] text-report-body/[1.65] text-pretty  [&_button]:decoration-dotted';
@@ -15,7 +15,7 @@ const PROSE = 'max-w-[64ch] text-report-body/[1.65] text-pretty  [&_button]:deco
 // the note opens in a sheet, so the text keeps the full column.
 const ROW = 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,64ch)] xl:gap-x-16';
 
-/** The ownership part: a chapter break over the chess set, the layered graph of figure 12 across the page, then the text with a margin for its notes. */
+/** The ownership part: a chapter break over the chess set, figure 12 (where the chains end) across the page at its place in the text, and the text with a margin for its notes. */
 export function OwnershipPart({ part }: { readonly part: ReportPart }) {
   const { figureTexts, parts, ownershipUi } = useContent();
   const number = String(parts.indexOf(part) + 1).padStart(2, '0');
@@ -56,7 +56,7 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
               note={figureTexts.figures['12'].note}
               partSlug={part.slug}
             >
-              <OwnershipFigure />
+              <ChainEndsFigure />
             </FigureFrame>
           </div>
         </div>,

@@ -1,12 +1,13 @@
 import { expect, test } from 'vitest';
 
 import type { ReleaseFiles } from './critical-nodes-replay.ts';
-import { part5Counts } from './part5-counts-rules.ts';
-import { filesOf, summaryOf } from './part5-counts.ts';
+import { part5Counts, stop6Class, STOP6_CLASSES, watchedOf } from './part5-counts-rules.ts';
+import { filesOf, reportDataOf, summaryOf } from './part5-counts.ts';
 
 type Row = Record<string, string>;
 
 const DAY = '2026-12-11';
+const RELEASES = { releaseOfTheSet: 'the set', releaseOfTheChains: 'the chains' };
 const WATCHED = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10'];
 
 const entities: Row[] = [];
@@ -142,7 +143,7 @@ test('each entity under watch has one stop, and stop 6 is a class of its own in 
     ['w9', 1, ''],
     ['w10', 2, 'state'],
   ]);
-  expect(counts.whereChainsEnd.all).toStrictEqual({
+  expect(counts.whereChainsEnd.all).toMatchObject({
     entities: 10,
     stop1: 1,
     stop2: 3,
@@ -259,9 +260,90 @@ test('each file of the report has its denominator, and the summary holds no row 
   expect(written['where-chains-end.csv']).toContain('"All";"stop6";"noSearchWasMade";"1";"10"');
   expect(written['decisions.csv']).toContain('"threshold: reached";"false"');
   expect(written['entities.csv']?.split('\n')).toHaveLength(12);
-  const summary = JSON.stringify(summaryOf(counts, 'a release'));
+  const summary = JSON.stringify(summaryOf(counts, RELEASES));
   expect(summary).not.toContain('"rows"');
   expect(summary).toContain('"entitiesUnderWatch":10');
+  expect(summary).toContain('"releaseOfTheSet":"the set","releaseOfTheChains":"the chains"');
+});
+
+test('the set of one release and the chains of another: the denominator is the set', () => {
+  // The set is older than the chains: it holds w1 to w3 only, and w3 in another layer.
+  const set = [
+    { id: 'w1', layer: 'Fight' as const },
+    { id: 'w2', layer: 'Fight' as const },
+    { id: 'w3', layer: 'Pay' as const },
+    { id: 'gone', layer: 'Pay' as const },
+  ];
+  const older = part5Counts(
+    files,
+    { searches: null, coverage: null, hiddenOwners: null },
+    DAY,
+    set,
+  );
+  expect(older.whereChainsEnd.entitiesUnderWatch).toBe(4);
+  expect(older.whereChainsEnd.byLayer.Pay.entities).toBe(2);
+  expect(older.whereChainsEnd.all).toMatchObject({ entities: 4, stop2: 2 });
+  expect(older.whereChainsEnd.entitiesOfTheSetThatTheReleaseDoesNotHold).toBe(1);
+  expect(older.hypothesis.entitiesUnderWatch).toBe(4);
+  // With no set, the set is the entities under watch of the release of the chains.
+  expect(watchedOf(files).map((one) => one.id)).toStrictEqual(WATCHED);
+});
+
+test('each reason of stop 6 has one class, and a search is never a class of no search', () => {
+  const classOf = (part: string, reason: string, type = 'company', hasStep = false) =>
+    stop6Class({ part, reason, type, hasStep });
+  const searched: readonly string[] = STOP6_CLASSES.searched;
+  expect(classOf('searchedTheChainStaysOpen', 'payment_or_sign_in')).toBe(
+    'searched_shareholders_need_a_fee_or_a_sign_in',
+  );
+  expect(searched).toContain(classOf('searchedTheChainStaysOpen', 'a new reason'));
+  for (const [reason, name] of [
+    ['payment_or_sign_in', 'register_needs_a_fee_or_a_sign_in'],
+    ['captcha', 'register_refused_the_tool'],
+    ['other: bot filter of a register; the sign-in was not observed', 'register_refused_the_tool'],
+    ['tool_fault', 'register_did_not_answer'],
+    ['country_unknown', 'register_or_country_unknown'],
+    ['other: register of the emirate or the free zone unknown', 'register_or_country_unknown'],
+    ['country_below_floor', 'country_below_the_floor'],
+    ['no_identifier', 'no_identifier'],
+    ['other: no record by name, no number in the record', 'no_identifier'],
+    ['other: no company in the open-data list for the number', 'open_list_only'],
+    ['other: register of the free zone not probed (a zone)', 'register_not_tried'],
+    ['not_a_company: vessel', 'vessel'],
+    ['not_a_company: natural person', 'natural_person'],
+    ['a new reason', 'other_reason'],
+  ] as const) {
+    expect(classOf('noSearchWasMade', reason)).toBe(name);
+    expect(searched).not.toContain(name);
+  }
+  // No row in the coverage file: the steps and the type of the entity give the class.
+  expect(classOf('notInTheCoverageFile', '', 'company', true)).toBe('owner_named_and_not_searched');
+  expect(classOf('notInTheCoverageFile', '', 'vessel')).toBe('vessel');
+  expect(classOf('notInTheCoverageFile', '')).toBe('no_reason_recorded');
+});
+
+test('the data file of the figure holds counts only, and its classes sum to stop 6', () => {
+  const data = reportDataOf(counts, { releaseOfTheSet: 'set-1', releaseOfTheChains: 'chains' });
+  expect(data).not.toMatch(/w\d|second_holder|manager/);
+  const lines = data.trim().split('\n');
+  expect(lines[0]).toBe('layer,stop,group,class,entities,day,set');
+  expect(lines).toContain('All,2,,,3,2026-12-11,set-1');
+  expect(lines).toContain('Finance,1,,,1,2026-12-11,set-1');
+  expect(lines).toContain(
+    'All,6,searched,searched_shareholders_need_a_fee_or_a_sign_in,1,2026-12-11,set-1',
+  );
+  expect(lines).toContain('All,6,notSearched,register_refused_the_tool,1,2026-12-11,set-1');
+  expect(lines).toContain('All,6,notSearched,no_reason_recorded,1,2026-12-11,set-1');
+  // Each entity under watch is in one row of its layer and in one row of "All".
+  const total = (layer: string) =>
+    lines
+      .filter((line) => line.startsWith(`${layer},`))
+      .reduce((sum, line) => sum + Number(line.split(',')[4]), 0);
+  expect(total('All')).toBe(10);
+  expect(total('Pay') + total('Finance') + total('Fight')).toBe(10);
+  expect(filesOf(counts)['stop6-classes.csv']).toContain(
+    '"All";"notSearched";"register_refused_the_tool";"1";"3"',
+  );
 });
 
 test('two relations of one holding never add their shares', () => {

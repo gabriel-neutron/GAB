@@ -1,11 +1,20 @@
 // Computes each result of part 5 of the report from the files of one data release (#1575, spec
 // #1568). No database and no network: each person can do each count again.
 //
-// pnpm part5:counts [<folder of a release>] [--out <folder>]
+// pnpm part5:counts [<folder of a release>] [--set <folder of a release> | --set report]
+//   [--out <folder>] [--report-data <file>]
 //
 // With no folder, the command reads the release that the report names
 // (tools/critical-nodes-replay.ts), which it downloads once and checks. The rules, and what each
 // result is, are in tools/part5-counts-rules.ts.
+//
+// With --set, the entities under watch come from a second release, and the chains from the first
+// one: the report names one release for its set, and the record grows after it. `--set report` is
+// the release that the report names. The output states the release of the set and the release of
+// the chains.
+//
+// With --report-data, the command also writes the data file of the figure of the report (counts
+// and classes only) to that file.
 //
 // The summary goes to the console: counts only, and no name. The folder gets counts.json (each
 // result with its denominator) and one CSV file for each table of the report. The files hold
@@ -20,8 +29,13 @@ import { parseArgs } from 'node:util';
 import { isDay } from '@gab/proposal/day';
 
 import { csv } from './chain-stops.ts';
-import { readRelease, releaseRows, reportRelease } from './critical-nodes-replay.ts';
-import { part5Counts, type Part5, type Part5Files } from './part5-counts-rules.ts';
+import {
+  readRelease,
+  releaseRows,
+  REPORT_RELEASE,
+  reportRelease,
+} from './critical-nodes-replay.ts';
+import { part5Counts, watchedOf, type Part5, type Part5Files } from './part5-counts-rules.ts';
 
 /** The three files of the ownership test in a release folder. An absent file is null. */
 export const readPart5Files = (folder: string): Part5Files => {
@@ -60,6 +74,20 @@ export const filesOf = (counts: Part5): Readonly<Record<string, string>> => {
         ...STOP6_PARTS.map((part) => [layer, 'stop6', part, table.stop6[part], table.entities]),
       ]),
     ),
+    'stop6-classes.csv': csv(
+      ['layer', 'group', 'class', 'entities', 'denominator'],
+      tables.flatMap(([layer, table]) =>
+        (['searched', 'notSearched'] as const).flatMap((group) =>
+          Object.entries(table.stop6[`${group}ByClass`]).map(([name, entities]) => [
+            layer,
+            group,
+            name,
+            entities,
+            table.stop6.entities,
+          ]),
+        ),
+      ),
+    ),
     'stop6-reasons.csv': csv(
       ['layer', 'part', 'reason', 'country', 'entities', 'denominator'],
       whereChainsEnd.stop6.rows.map((one) => [
@@ -81,6 +109,7 @@ export const filesOf = (counts: Part5): Readonly<Record<string, string>> => {
         'branch_stops',
         'regimes_in_force',
         'stop6_part',
+        'stop6_class',
         'stop6_reason',
         'stop6_country',
       ],
@@ -93,6 +122,7 @@ export const filesOf = (counts: Part5): Readonly<Record<string, string>> => {
         one.branchStops.join(' '),
         one.regimes,
         one.stop6?.part,
+        one.stop6?.class,
         one.stop6?.reason,
         one.stop6?.country,
       ]),
@@ -204,36 +234,96 @@ export const filesOf = (counts: Part5): Readonly<Record<string, string>> => {
   };
 };
 
+/** The data file of the figure of the report, as CSV with commas: one row for each layer and stop,
+ * and for stop 6 one row for each class of reason. Each layer has its own row "All". Counts and
+ * classes only: no identifier and no name. `day` is the day of the chains, and `set` is the
+ * release of the entities under watch. */
+export const reportDataOf = (counts: Part5, releases: Releases): string => {
+  const tables = [
+    ['All', counts.whereChainsEnd.all],
+    ...Object.entries(counts.whereChainsEnd.byLayer),
+  ] as const;
+  const lines = tables.flatMap(([layer, table]) => [
+    ...STOPS.map((stop) => [layer, stop.slice(4), '', '', table[stop]]),
+    ...(['searched', 'notSearched'] as const).flatMap((group) =>
+      Object.entries(table.stop6[`${group}ByClass`]).map(([name, entities]) => [
+        layer,
+        '6',
+        group,
+        name,
+        entities,
+      ]),
+    ),
+  ]);
+  return [
+    'layer,stop,group,class,entities,day,set',
+    ...lines.map((line) => [...line, counts.day, releases.releaseOfTheSet].join(',')),
+    '',
+  ].join('\n');
+};
+
+/** The release that gives the entities under watch, and the release that gives the chains. */
+export interface Releases {
+  readonly releaseOfTheSet: string;
+  readonly releaseOfTheChains: string;
+}
+
 /** The summary: each count, and no row of one entity. */
-export const summaryOf = (counts: Part5, release: string): unknown =>
+export const summaryOf = (counts: Part5, releases: Releases): unknown =>
   JSON.parse(
-    JSON.stringify({ release, ...counts, entities: undefined }, (key, value: unknown) =>
+    JSON.stringify({ ...releases, ...counts, entities: undefined }, (key, value: unknown) =>
       key === 'rows' ? undefined : value,
     ),
   );
 
-const main = async (): Promise<void> => {
-  const { values, positionals } = parseArgs({
-    args: argv.slice(2),
-    options: { out: { type: 'string', default: 'part5-counts-out' } },
-    allowPositionals: true,
-  });
-  const folder = positionals[0] ?? (await reportRelease());
+/** The name of a release folder: its version and its day. */
+const nameOf = (folder: string): { name: string; day: string } => {
   const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8')) as {
     version?: unknown;
     date?: unknown;
   };
   if (!isDay(manifest.date)) throw new Error('The manifest of the release gives no day.');
-  const counts = part5Counts(readRelease(folder), readPart5Files(folder), manifest.date);
-  const release = `${String(manifest.version)} of ${manifest.date}`;
+  return { name: `${String(manifest.version)} of ${manifest.date}`, day: manifest.date };
+};
+
+const main = async (): Promise<void> => {
+  const { values, positionals } = parseArgs({
+    args: argv.slice(2),
+    options: {
+      out: { type: 'string', default: 'part5-counts-out' },
+      set: { type: 'string' },
+      'report-data': { type: 'string' },
+    },
+    allowPositionals: true,
+  });
+  const folder = positionals[0] ?? (await reportRelease());
+  const setFolder = values.set === 'report' ? await reportRelease() : values.set;
+  const chains = nameOf(folder);
+  const counts = part5Counts(
+    readRelease(folder),
+    readPart5Files(folder),
+    chains.day,
+    setFolder === undefined ? undefined : watchedOf(readRelease(setFolder)),
+  );
+  const releases: Releases = {
+    releaseOfTheSet:
+      values.set === 'report'
+        ? REPORT_RELEASE.tag
+        : setFolder === undefined
+          ? chains.name
+          : nameOf(setFolder).name,
+    releaseOfTheChains: chains.name,
+  };
   mkdirSync(values.out, { recursive: true });
   for (const [name, text] of Object.entries(filesOf(counts)))
     writeFileSync(join(values.out, name), text);
   writeFileSync(
     join(values.out, 'counts.json'),
-    `${JSON.stringify({ release, ...counts }, null, 2)}\n`,
+    `${JSON.stringify({ ...releases, ...counts }, null, 2)}\n`,
   );
-  console.log(JSON.stringify(summaryOf(counts, release), null, 2));
+  if (values['report-data'] !== undefined)
+    writeFileSync(values['report-data'], reportDataOf(counts, releases));
+  console.log(JSON.stringify(summaryOf(counts, releases), null, 2));
 };
 
 if (argv[1] === fileURLToPath(import.meta.url)) await main();

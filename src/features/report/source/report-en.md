@@ -447,15 +447,15 @@ According to company disclosures of 2018 to 2024, the state holds the large comp
 
 [^100]: @transneft-company, p. 1; @vedomosti-nmtp, p. 1
 
-FIGURE: Figure 12: Who owns oil, gas and the fleet
+FIGURE: Figure 12: Where the ownership chains of the entities under watch end
 
-*Source:* OFAC (2026); Regulation (EU) No 269/2014 (2026); FCDO (2026); Rosneft (2021); Gazprom (2024); Gazprombank (2022); TASS (2024)[^101]. Shares: the documents of Rosneft, Gazprom, Gazprombank and TASS above, not the data release.
+*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The chains were read in the database on 12 December 2026, for the 637 entities under watch of the data release data-2026-11-30.1 (Annex A.4). At stops 4, 5 and 6, no owner is documented in the sources that we searched. Stop 6 measures the search, not the entity.
 
 ### 5.2 The fleet
 
 Sovcomflot, the state shipowner, had its tankers managed by SUN Ship Management, which OFAC designated in 2023[^102]. Later, according to the US Treasury, Sovcomflot transferred the management of its tankers to Stream Ship Management (section 2.5)[^104] and to Citrine Marine, which, according to its EU listing, manages tankers previously managed by the Sovcomflot group[^105]. No source that we found names the ultimate owner of these two companies: the chain starts at the state and stops at an unknown owner.
 
-[^101]: @rosneft-shareholders; @gazprom-equity; @gazprombank-shareholders; @tass-gazpromneft
+[^101]: authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons
 
 [^102]: @ust-jy2008, p. 1
 
