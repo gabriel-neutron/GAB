@@ -449,7 +449,7 @@ According to company disclosures of 2018 to 2024, the state holds the large comp
 
 FIGURE: Figure 12: Where the ownership chains of the entities under watch end
 
-*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The chains were read in the database on 12 December 2026, for the 637 entities under watch of the data release data-2026-11-30.1 (Annex A.4). At stops 4, 5 and 6, no owner is documented in the sources that we searched. Stop 6 measures the search, not the entity.
+*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The data release data-2026-11-30.1 gives the 637 entities under watch. The chains were read in the database on 12 December 2026: they are not in that release (Annex A.4). At stops 4, 5 and 6, the sources that we searched document no owner at the end of the chain. Stop 6 measures the search, not the entity.
 
 ### 5.2 The fleet
 

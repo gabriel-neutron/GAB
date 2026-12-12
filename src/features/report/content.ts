@@ -1027,12 +1027,12 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'figure',
-        text: "Figure 12: Where the ownership chains of the entities under watch end. Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The chains were read in the database on 12 December 2026, for the 637 entities under watch of the data release data-2026-11-30.1 (Annex A.4). At stops 4, 5 and 6, no owner is documented in the sources that we searched. Stop 6 measures the search, not the entity.",
+        text: "Figure 12: Where the ownership chains of the entities under watch end. Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The data release data-2026-11-30.1 gives the 637 entities under watch. The chains were read in the database on 12 December 2026: they are not in that release (Annex A.4). At stops 4, 5 and 6, the sources that we searched document no owner at the end of the chain. Stop 6 measures the search, not the entity.",
         figure: {
           number: 12,
           title: 'Where the ownership chains of the entities under watch end',
           sources:
-            "Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The chains were read in the database on 12 December 2026, for the 637 entities under watch of the data release data-2026-11-30.1 (Annex A.4). At stops 4, 5 and 6, no owner is documented in the sources that we searched. Stop 6 measures the search, not the entity.",
+            "Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The data release data-2026-11-30.1 gives the 637 entities under watch. The chains were read in the database on 12 December 2026: they are not in that release (Annex A.4). At stops 4, 5 and 6, the sources that we searched document no owner at the end of the chain. Stop 6 measures the search, not the entity.",
         },
       },
       {
@@ -2615,8 +2615,8 @@ export const fightUi = {
     sources: 'RUSI, CAR, IISS; US and Ukrainian authorities; press[^91][^93].',
   },
 } as const;
-// The words of the ownership part and of its figure 12. The names of the stops are the words of
-// Annex A.4. A class of reason has the name that the data file of the figure gives it.
+// The words of the ownership part and of its figure 12. The names of stops 1 to 5 are the words of
+// the method annex. A class of reason has the name that the data file of the figure gives it.
 export const ownershipUi = {
   image: import.meta.env.BASE_URL + 'report-media/met-202506-chess-set.jpg',
   figure: {
@@ -2638,7 +2638,7 @@ export const ownershipUi = {
       'Stop 3, a party that is not designated',
       'Stop 4, the register does not publish the owner',
       'Stop 5, the register holds no record of the company',
-      'Stop 6, not searched',
+      'Stop 6, no search ended the chain',
     ],
     groups: {
       searched: 'A register was searched, and the chain stays open',
