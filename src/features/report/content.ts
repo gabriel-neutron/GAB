@@ -1027,12 +1027,12 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'figure',
-        text: 'Figure 12: Who owns oil, gas and the fleet. OFAC (2026); Regulation (EU) No 269/2014 (2026); FCDO (2026); Rosneft (2021); Gazprom (2024); Gazprombank (2022); TASS (2024)[^101]. Shares: the documents of Rosneft, Gazprom, Gazprombank and TASS above, not the data release.',
+        text: "Figure 12: Where the ownership chains of the entities under watch end. Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The chains were read in the database on 12 December 2026, for the 637 entities under watch of the data release data-2026-11-30.1 (Annex A.4). At stops 4, 5 and 6, no owner is documented in the sources that we searched. Stop 6 measures the search, not the entity.",
         figure: {
           number: 12,
-          title: 'Who owns oil, gas and the fleet',
+          title: 'Where the ownership chains of the entities under watch end',
           sources:
-            'OFAC (2026); Regulation (EU) No 269/2014 (2026); FCDO (2026); Rosneft (2021); Gazprom (2024); Gazprombank (2022); TASS (2024)[^101]. Shares: the documents of Rosneft, Gazprom, Gazprombank and TASS above, not the data release.',
+            "Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The chains were read in the database on 12 December 2026, for the 637 entities under watch of the data release data-2026-11-30.1 (Annex A.4). At stops 4, 5 and 6, no owner is documented in the sources that we searched. Stop 6 measures the search, not the entity.",
         },
       },
       {
@@ -1115,7 +1115,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '101',
-        text: '@rosneft-shareholders; @gazprom-equity; @gazprombank-shareholders; @tass-gazpromneft',
+        text: "authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons",
       },
       {
         id: '102',
@@ -2034,27 +2034,7 @@ export const figureTexts = {
     '12': {
       panels: [],
       note: '',
-      labels: {
-        'État, holdings et sociétés d’État': 'State, holdings and state companies',
-        'Président, cercle et actionnaires privés': 'President, circle and private shareholders',
-        'Sociétés et actionnaires étrangers': 'Companies and foreign shareholders',
-        'Intermédiaires et propriétaires inconnus': 'Intermediaries and unknown owners',
-        'État russe': 'Russian State',
-        'propriétaire non nommé': 'owner not named',
-        'possède ou exploite les navires de {n} armateurs ou gestionnaires :':
-          'owns or operates the vessels of {n} shipowners or managers, according to the sanctions lists and, for part of them, GUR, a party to the conflict:',
-        'État et sociétés d’État': 'State and state companies',
-        personnes: 'persons',
-        sociétés: 'companies',
-        'actionnaire étranger': 'foreign shareholder',
-        intermédiaire: 'intermediary',
-        'propriétaire inconnu': 'unknown owner',
-        'possède, contrôle ou gère': 'owns, controls or manages',
-        'lien personnel ou de direction': 'personal or management link',
-        'fait proposé, en attente de validation': 'proposed fact, awaiting validation',
-        gère: 'manages',
-        reprise: 'takeover',
-      },
+      labels: {},
     },
   },
   dataLabels: {
@@ -2635,25 +2615,63 @@ export const fightUi = {
     sources: 'RUSI, CAR, IISS; US and Ukrainian authorities; press[^91][^93].',
   },
 } as const;
-// The words of the ownership part and of its figure 12.
+// The words of the ownership part and of its figure 12. The names of the stops are the words of
+// Annex A.4. A class of reason has the name that the data file of the figure gives it.
 export const ownershipUi = {
   image: import.meta.env.BASE_URL + 'report-media/met-202506-chess-set.jpg',
   figure: {
+    layers: 'Layer',
+    layerNames: { All: 'All layers', Pay: 'Pay', Finance: 'Finance', Fight: 'Fight' },
+    tableLayers: { All: 'All', Pay: 'Pay', Finance: 'Finance', Fight: 'Fight' },
+    of: '{n} of {total}',
+    unit: 'One square is one entity under watch. Each entity has one stop.',
     legend: 'Legend',
-    links: 'links',
-    more: 'Show {n} more',
-    fewer: 'Show fewer',
-    fullScreen: 'Full screen',
-    exitFullScreen: 'Exit full screen',
-    table: 'All the links of figure 12, as a table',
-    rows: '{n} rows',
-    columns: {
-      owner: 'Owner',
-      relation: 'Relation',
-      share: 'Share',
-      owned: 'Owned',
-      state: 'State',
+    marks: {
+      documented: 'An owner is documented',
+      register: 'A register was searched, and it gives no owner',
+      open: 'A register was searched, and the chain stays open',
+      none: 'No search was made',
     },
+    stops: [
+      'Stop 1, the state',
+      'Stop 2, a designated party',
+      'Stop 3, a party that is not designated',
+      'Stop 4, the register does not publish the owner',
+      'Stop 5, the register holds no record of the company',
+      'Stop 6, not searched',
+    ],
+    groups: {
+      searched: 'A register was searched, and the chain stays open',
+      notSearched: 'No search was made',
+    },
+    classes: {
+      searched_shareholders_need_a_fee_or_a_sign_in:
+        'The register gives the shareholders only for a fee or after a sign-in',
+      searched_owner_is_a_person_that_the_record_does_not_hold:
+        'The register names a natural person, and the record does not hold this owner',
+      searched_other_reason: 'Other reason',
+      register_refused_the_tool: 'The register refused the tool (CAPTCHA or bot filter)',
+      register_did_not_answer: 'The register did not answer (network fault of the collection)',
+      register_or_country_unknown: 'The register or the country is not known',
+      country_below_the_floor: 'The country has fewer than 10 entities under watch',
+      register_needs_a_fee_or_a_sign_in: 'The register needs a fee or a sign-in',
+      vessel: 'The entity is a vessel, not a company',
+      no_identifier: 'The record holds no registration number',
+      open_list_only:
+        'Only the open list of the register was read, and it does not hold the company',
+      register_not_tried: 'The register of the country or of the free zone was not tried',
+      owner_named_and_not_searched: 'A source names one owner, and no search was made above it',
+      natural_person: 'The entity is a natural person',
+      other_reason: 'Other reason',
+      no_reason_recorded: 'No reason is recorded',
+    },
+    table: 'Where the chains end, by layer',
+    stop: 'Stop',
+    total: 'Entities under watch',
+    part: 'Of stop 6',
+    classTable: 'The entities at stop 6 by reason and by layer, as a table',
+    reason: 'Reason',
+    atStop6: 'Entities at stop 6',
   },
 } as const;
 
