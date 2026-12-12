@@ -64,7 +64,8 @@ Each count of the report must come again from its data release, with no database
 release holds three more files:
 
 - The searches of a register that end a chain. A search is a record of work and not a fact, and its
-  file says so. A search about a natural person never leaves.
+  file says so. A search about a natural person never leaves, and the text of the query never
+  leaves, because it is a free text.
 - The reason of each chain that stays open: if a register was searched, and why the chain is still
   open. This file comes from the research and not from the record, because the record takes a
   search only when it ends a chain. It gives its source and its date. This is a shortcut: the
@@ -84,7 +85,9 @@ chains of the measure, and the measure itself does not change.
 
 **Cost.** The file of the hidden owners tells that the record holds an owner for a named company,
 and that this owner is a natural person. For a company with one owner in a public register, a
-reader can find the person there. The record of a search and the reasons become public.
+reader can find the person there. The file also tells that the record holds an owner that is not
+public for a named company, with nothing about that owner. The record of a search and the reasons
+become public.
 
 ## Reason
 

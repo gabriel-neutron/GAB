@@ -16,7 +16,6 @@ const record = {
       register_case: 'not_published',
       register: 'other',
       searched_on: '2026-12-11',
-      query: 'A name',
       recorded_at: '2026-12-11T10:00:00.000000Z',
       // The second document is not a public document of the release.
       documents: ['doc_000000000001', 'doc_000000000002'],
@@ -38,7 +37,6 @@ test('the three files of the ownership test hold only rows of a party of the rel
         'not_published',
         'other',
         '2026-12-11',
-        'A name',
         '2026-12-11T10:00:00.000000Z',
         'doc_000000000001',
       ],

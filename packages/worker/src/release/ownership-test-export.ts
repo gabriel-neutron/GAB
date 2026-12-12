@@ -1,6 +1,5 @@
-// The three files of a release that the ownership test of the report reads (#1575, spec #1568; the
-// method is Annex A.4 of the report). With them, a person counts again where each ownership chain
-// ends from the files of the release only (`pnpm part5:counts`).
+// The three files of a release that the ownership test of the report reads. With them, a person
+// counts again where each ownership chain ends from the files of the release only.
 
 import { readFileSync } from 'node:fs';
 
@@ -15,22 +14,20 @@ import type { ReleaseRecord } from './release-record.ts';
 // collection writes its coverage file over chain-coverage.json (the keys below; each other key is
 // ignored). Move the reasons to the record when `record_nothing_found` takes a search that leaves
 // the chain open.
-const coverage = z
-  .object({
-    source: z.string(),
-    date: z.string(),
-    rows: z.array(
-      z.object({
-        id: z.uuid(),
-        country: z.string(),
-        searched: z.boolean(),
-        register: z.string().nullable(),
-        result: z.string(),
-        reason: z.string().nullable(),
-      }),
-    ),
-  })
-  .parse(JSON.parse(readFileSync(new URL('./chain-coverage.json', import.meta.url), 'utf8')));
+const coverageFile = z.object({
+  source: z.string(),
+  date: z.string(),
+  rows: z.array(
+    z.object({
+      id: z.uuid(),
+      country: z.string(),
+      searched: z.boolean(),
+      register: z.string().nullable(),
+      result: z.string(),
+      reason: z.string().nullable(),
+    }),
+  ),
+});
 
 const withNote = (preamble: string, note: readonly string[]): string =>
   preamble === '' ? note.join('\n') : `${preamble}\n\n${note.join('\n')}`;
@@ -39,6 +36,9 @@ const withNote = (preamble: string, note: readonly string[]): string =>
  * a party of the release. */
 export const ownershipTestExport = (record: ReleaseRecord, preamble: string): ReleaseFile[] => {
   const held = new Map(record.entities.map((one) => [one.id, one.type]));
+  const coverage = coverageFile.parse(
+    JSON.parse(readFileSync(new URL('./chain-coverage.json', import.meta.url), 'utf8')),
+  );
   return [
     {
       path: 'register-searches.csv',
@@ -48,13 +48,12 @@ export const ownershipTestExport = (record: ReleaseRecord, preamble: string): Re
           'One row for each search of a register for the owner of a party. case not_published: the register holds the party and does not publish its owner. case no_record: the register holds no record of the party.',
           'A row is a record of a search. It is no fact about the party. document_ids names the stored answer of the register when it is a public document.',
         ]),
-        ['entity_id', 'case', 'register', 'searched_on', 'query', 'recorded_at', 'document_ids'],
+        ['entity_id', 'case', 'register', 'searched_on', 'recorded_at', 'document_ids'],
         (record.registerSearches ?? []).map((one) => [
           one.entity_id,
           one.register_case,
           one.register,
           one.searched_on,
-          one.query,
           one.recorded_at,
           one.documents.filter((id) => record.documents.has(id)).join(' '),
         ]),

@@ -226,13 +226,13 @@
     },
     {
       "path": "register-searches.csv",
-      "bytes": 1738,
-      "sha256": "25f2e6dcb8a5bc710107a59e455c3fc3da9c68c2af4499848f714c4047cb3da7"
+      "bytes": 1732,
+      "sha256": "35177afd6f2bf3fd0689f7e844b880d580c19aab7f2019bbe2de7e064650040c"
     },
     {
       "path": "chain-coverage.csv",
-      "bytes": 1821,
-      "sha256": "c139de64e3d87114d2ebb9a86a55449618f0c3b9db904508f749347381e2cc77"
+      "bytes": 1815,
+      "sha256": "47810dec96da9a74f49f6e3ca51385258161d96e685abddd335dcb40f8c20d65"
     },
     {
       "path": "hidden-owners.csv",

@@ -135,7 +135,6 @@ const registerSearchRow = z.object({
   register_case: z.enum(['not_published', 'no_record']),
   register: z.string(),
   searched_on: z.string(),
-  query: z.string(),
   recorded_at: z.string(),
   documents: z.array(z.string()),
 });
@@ -143,6 +142,7 @@ const registerSearchRow = z.object({
 const ownsRow = z.object({
   id: z.uuid(),
   owned_id: z.uuid(),
+  owner_id: z.uuid(),
   person: z.boolean(),
   designated: z.boolean(),
   valid_from: z.string().nullable(),
@@ -190,10 +190,10 @@ export interface ReleaseRecord {
    * side. A side whose image is no longer stored is left out. A test record may leave it out. */
   readonly eventImages?: readonly ReleaseEventImage[];
   /** Each search of a register for the owner of a party of the release that is no natural person
-   * (#1575). A test record may leave it out. */
+   * and that ends an ownership chain. A test record may leave it out. */
   readonly registerSearches?: readonly ReleaseRegisterSearch[];
   /** Each ownership relation of the record, current on the day of the release, that points to a
-   * party of the release and that the release does not hold (#1575). A test record may leave it
+   * party of the release and that the release does not hold. A test record may leave it
    * out. */
   readonly hiddenOwners?: readonly HiddenOwner[];
   /** The number of merge candidates across a Latin and a Cyrillic spelling in each state. */
@@ -298,7 +298,7 @@ export const readReleaseRecord = async (
     'SELECT proposed, confirmed, refused FROM public.name_candidate_counts()',
   );
   if (nameCandidates === undefined) throw new Error('the database gave no candidate counts');
-  // The ownership test (#1575, the method is Annex A.4 of the report). A merge moves a search to
+  // What the ownership test of the report reads beside the relations. A merge moves a search to
   // the survivor. A natural person is never the subject of a row.
   const typeOf = new Map(entities.map((one) => [one.id, one.type]));
   const registerSearches =
@@ -309,13 +309,15 @@ export const readReleaseRecord = async (
             db,
             registerSearchRow,
             `SELECT coalesce(a.survivor_id, s.entity_id) AS entity_id, s.register_case, s.register,
-                    s.searched_on::text AS searched_on, s.query,
+                    s.searched_on::text AS searched_on,
                     to_char(s.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS recorded_at,
                     s.documents::text[] AS documents
                FROM api.search_record s
                LEFT JOIN api.entity_alias a ON a.absorbed_id = s.entity_id
               WHERE s.item = 'parent' AND s.register_case IS NOT NULL
+                AND s.searched_on <= $1::date
               ORDER BY s.created_at, s.id`,
+            [on],
           )
         ).filter((one) => (typeOf.get(one.entity_id) ?? 'person') !== 'person');
   // The release holds a relation only when it holds its two ends and one public document of it.
@@ -328,10 +330,12 @@ export const readReleaseRecord = async (
           await rowsOf(
             db,
             ownsRow,
-            `SELECT r.id, r.dst_id AS owned_id, e.type = 'person' AS person,
+            `SELECT r.id, r.dst_id AS owned_id, r.src_id AS owner_id, e.type = 'person' AS person,
                     EXISTS (SELECT 1 FROM api.relation d
                              WHERE d.type = 'designated_by' AND d.src_kind = 'entity'
                                AND d.src_id = r.src_id
+                               AND coalesce(d.attrs -> 'designation_status' ->> 'v', 'in_force')
+                                   = 'in_force'
                                AND (d.valid_from IS NULL OR d.valid_from <= $1::date)
                                AND (d.valid_to IS NULL OR d.valid_to >= $1::date)) AS designated,
                     r.valid_from::text AS valid_from, r.valid_to::text AS valid_to
@@ -351,7 +355,7 @@ export const readReleaseRecord = async (
           .map((one): HiddenOwner => ({
             owned_id: one.owned_id,
             owner_class:
-              one.person && !one.designated
+              one.person && !one.designated && !typeOf.has(one.owner_id)
                 ? 'natural_person_with_no_designation'
                 : 'other_party_not_public',
           }))

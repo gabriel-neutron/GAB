@@ -205,7 +205,19 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
       .filter((row) => row['owner_class'] === HIDDEN_PERSON)
       .map((row) => row['owned_id'] ?? ''),
   });
-  const { steps } = releaseSteps(files);
+  // One step for each owner and owned party: two relations of one holding never add their
+  // shares. The step with a share stays, then the one with the newest date of the document.
+  const allSteps = releaseSteps(files).steps;
+  const rank = (step: Step): string =>
+    `${step.sharePct === null ? '0' : '1'} ${step.shareDocumentDate ?? ''}`;
+  const pairs = new Map<string, Step>();
+  for (const step of allSteps.filter(isCurrent)) {
+    const key = `${step.owner} ${step.owned}`;
+    const held = pairs.get(key);
+    if (held === undefined || rank(step) > rank(held)) pairs.set(key, step);
+  }
+  const steps = [...pairs.values()];
+  const currentSteps = allSteps.filter(isCurrent).length;
 
   // (a) Where the chains end, as Annex A.4 reads each end.
   const viewOf = (chain: Chain): { stop: Stop; mark: '' | 'state' | 'other state' } => {
@@ -311,6 +323,14 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
     entitiesAtStop3WithTheMarkOtherState: rows.filter(
       (one) => one.stop === 3 && one.marks === 'other state',
     ).length,
+    /** The release does not say of which state the body is, so it can be a body of another state. */
+    entitiesAtStop1WithAStateBodyOfNoStatedCountry: rows.filter(
+      (one) =>
+        one.stop === 1 &&
+        (branchesOf.get(one.id) ?? []).some(
+          (branch) => branch.stop === 1 && countriesOf(branch.chain.end).length === 0,
+        ),
+    ).length,
     branches: {
       total: branches.length,
       byStop: Object.fromEntries(
@@ -360,9 +380,7 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
 
   // (b) The holdings of the state: each current holding of a state body in a party of a chain.
   const holdings = steps
-    .filter(
-      (step) => isCurrent(step) && typeOf.get(step.owner) === STATE && onAChain.has(step.owned),
-    )
+    .filter((step) => typeOf.get(step.owner) === STATE && onAChain.has(step.owned))
     .map((step) => {
       const codes = countriesOf(step.owner);
       const types = [...(shareTypes.get(step.id) ?? [])].sort();
@@ -525,9 +543,7 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
 
   // (d) The three ownership rules. A documented share is a share in percent with its document, on
   // a current relation.
-  const documented = steps.filter(
-    (step) => isCurrent(step) && step.sharePct !== null && step.shareSources.length > 0,
-  );
+  const documented = steps.filter((step) => step.sharePct !== null && step.shareSources.length > 0);
   const holdersUp = new Map<string, Step[]>();
   for (const step of documented) if (step.owner !== step.owned) push(holdersUp, step.owned, step);
   // The climb does not go above a designated holder, and a holder is not followed a second time.
@@ -539,6 +555,8 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
     );
   // One rule with one list. Shares are never multiplied: a company that the rule reaches counts as
   // a designated holder for that rule at the next step down.
+  // shortcut: each path is walked with no memory, so a dense lattice of holders costs time; keep the
+  // result of each company when a real release shows it.
   const ruleOf = (regime: Regime, list: ReadonlySet<string>) => {
     const apply = (id: string, seen: ReadonlySet<string>): RuleResult => {
       const counted = (holdersUp.get(id) ?? [])
@@ -599,8 +617,11 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
      * designated holder, through steps that each have a documented share. */
     entitiesTested: tested.length,
     entitiesUnderWatch: rows.length,
-    /** Each current ownership relation of the release with a share and its document. */
+    /** Each current holding of the release with a share and its document. */
     documentedSharesInTheRelease: documented.length,
+    /** Current ownership relations of the release that repeat the owner and the owned party of
+     * another one. Each holding counts one time. */
+    relationsThatRepeatAHolding: currentSteps - steps.length,
     firstRun: runCounts((one) => one.first),
     secondRun: runCounts((one) => one.second),
     withADifferentResultInTheFirstRun: tested.filter((one) => one.differsInTheFirstRun).length,
@@ -685,6 +706,7 @@ export const part5Counts = (files: ReleaseFiles, extra: Part5Files, day: string)
       'No source of the record shows a joint arrangement between two holders, so the rule of the United Kingdom never adds two holdings.',
       'The share test uses shares only. The EU and the United Kingdom also count control.',
       'The regime of a designation comes from the identifier of its list entry. A designation with no identifier counts in the second run only.',
+      'The two groups of the hypothesis are not matched on the layer or on the country.',
       'The reasons of stop 6 come from chain-coverage.csv: a file of the research with its own date, and not a part of the record.',
     ],
   };

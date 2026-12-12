@@ -263,3 +263,24 @@ test('each file of the report has its denominator, and the summary holds no row 
   expect(summary).not.toContain('"rows"');
   expect(summary).toContain('"entitiesUnderWatch":10');
 });
+
+test('two relations of one holding never add their shares', () => {
+  const twice: ReleaseFiles = {
+    entities,
+    relations: [
+      ...relations,
+      { ...relations.find((one) => one['id'] === 'holder>owns>w2'), id: 'again' },
+    ],
+    claims: [
+      ...claims,
+      ...claims
+        .filter((one) => one['subject_id'] === 'holder>owns>w2')
+        .map((one) => ({ ...one, subject_id: 'again', claim_id: 'again/share_pct' })),
+    ],
+  };
+  const again = part5Counts(twice, { searches: null, coverage: null, hiddenOwners: null }, DAY);
+  expect(again.ownershipRules.relationsThatRepeatAHolding).toBe(1);
+  // The holder still has 30%, so the rule of the United Kingdom still finds no holder above 50%.
+  expect(again.ownershipRules.rows[1]?.second.uk).toBe('joint_arrangement_not_shown');
+  expect(again.ownershipRules.rows[1]?.first.uk).toBe('does_not_apply');
+});

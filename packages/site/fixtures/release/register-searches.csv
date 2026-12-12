@@ -15,4 +15,4 @@
 # Register searches table.
 # One row for each search of a register for the owner of a party. case not_published: the register holds the party and does not publish its owner. case no_record: the register holds no record of the party.
 # A row is a record of a search. It is no fact about the party. document_ids names the stored answer of the register when it is a public document.
-entity_id,case,register,searched_on,query,recorded_at,document_ids
+entity_id,case,register,searched_on,recorded_at,document_ids

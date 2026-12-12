@@ -784,9 +784,11 @@ test('the release reads the searches of a register and the class of each hidden 
     // An ownership that ended before the day of the release is not current.
     const ended = await relation(held, 'owns', LISTED_BY_BOUGHT, OWNER, [PAGE]);
     await held.ask(`UPDATE public.relations SET valid_to = '2026-01-01' WHERE id = $1`, [ended.id]);
-    for (const [party, document] of [
+    for (const [party, document, day = '2026-11-01'] of [
       [OWNER, SHIPS],
       [OWNER, BOUGHT],
+      // A search after the day of the release is not in it.
+      [OWNER, GFW, '2026-11-09'],
       // A natural person is never the subject of a row, also a designated one.
       [PERSON, SHIPS],
       // A party that the release does not hold has no row.
@@ -796,8 +798,8 @@ test('the release reads the searches of a register and the class of each hidden 
         `INSERT INTO public.search_record
            (entity_id, item, documents, author, register_case, register, searched_on, query)
          VALUES ($1, 'parent', ARRAY[$2]::text[], 'test', 'not_published', 'ru_egrul',
-                 '2026-11-01', 'TEST OWNER LTD')`,
-        [party, document],
+                 $3, 'TEST OWNER LTD')`,
+        [party, document, day],
       );
     return readReleaseRecord(held.as('gabriel_app'), { natoPair: false, on: '2026-11-08' });
   });

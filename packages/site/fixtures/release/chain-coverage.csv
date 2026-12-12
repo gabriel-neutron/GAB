@@ -14,5 +14,5 @@
 #
 # Coverage of the open ownership chains.
 # One row for each party whose ownership chain was open before the register searches: if a register was searched for its owner, the register, the result and the reason when the chain stays open.
-# Source: The coverage file of the register searches of ticket 1573 (coverage-1573.json): one row for each entity under watch whose chain was open before that run. State of 2026-12-11. It is a file of the research and not a part of the record.
+# Source: The coverage file of the register searches of the research: one row for each entity under watch whose ownership chain was open before the searches. State of 2026-12-11. It is a file of the research and not a part of the record.
 entity_id,country,searched,register,result,reason
