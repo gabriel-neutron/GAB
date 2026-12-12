@@ -4952,6 +4952,100 @@ BEGIN
   RETURN v_id;
 END $$;
 
+-- THE ONLY WAY INTO search_record (ADR 0040). An item must fit the entity: an operator is searched
+-- for a located asset, a parent for a party, and a downstream link for a field or a pipeline
+-- segment. Each document must hold a text, because a search reads the text. The author is the
+-- role of the connection.
+--
+-- A SEARCH OF A REGISTER (#1570) states its four values together: the case, the register, the day
+-- of the search and the query. It is a search for the parent of a party, and its documents hold
+-- the stored answer of the register. THE LIST OF THE REGISTERS IS HERE: a new register is one more
+-- key of the list below and of the tool, and no migration. `other` is a register that the list
+-- does not hold, and its note names it, so a count by register stays exact.
+DROP FUNCTION IF EXISTS record_nothing_found(uuid,text,text[],text);
+CREATE OR REPLACE FUNCTION record_nothing_found(
+  p_entity uuid, p_item text, p_documents text[], p_note text,
+  p_case text DEFAULT NULL, p_register text DEFAULT NULL, p_searched_on date DEFAULT NULL,
+  p_query text DEFAULT NULL)
+RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_type    text;
+  v_kind    text;
+  v_located boolean;
+  v_unread  text;
+  v_id      uuid;
+BEGIN
+  SELECT e.type, e.attrs #>> '{asset_kind,v}', e.geom IS NOT NULL
+    INTO v_type, v_kind, v_located
+    FROM public.entities e WHERE e.id = p_entity;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'entity % does not exist', p_entity USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF NOT coalesce(
+       CASE p_item
+         WHEN 'operator' THEN
+           v_located AND v_type NOT IN ('military_unit', 'company', 'bank', 'person', 'state_body')
+         WHEN 'parent' THEN v_type IN ('company', 'bank', 'person', 'state_body')
+         WHEN 'downstream' THEN v_kind IN ('field', 'pipeline_segment')
+       END, false) THEN
+    RAISE EXCEPTION 'the item % does not fit entity %: operator is for a located asset, parent for a company, a bank, a person or a state body, downstream for a field or a pipeline segment',
+      coalesce(p_item, 'nothing'), p_entity
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF coalesce(cardinality(p_documents), 0) = 0 THEN
+    RAISE EXCEPTION 'a record names the documents that were read'
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF num_nonnulls(p_case, p_register, p_searched_on, p_query) > 0 THEN
+    IF p_register IS NULL THEN
+      RAISE EXCEPTION 'a search of a register names the register'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_case IS NULL OR p_searched_on IS NULL
+       OR coalesce(btrim(p_query, E' \t\n\r\f\v'), '') = '' THEN
+      RAISE EXCEPTION 'a search of a register states its case, the day of the search and the query'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_case NOT IN ('not_published', 'no_record') THEN
+      RAISE EXCEPTION 'the case % is not one of not_published, no_record', p_case
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_register NOT IN ('ru_egrul', 'uk_psc', 'hk_companies_registry', 'other') THEN
+      RAISE EXCEPTION 'the register % is not in the list: ru_egrul, uk_psc, hk_companies_registry, other',
+        p_register USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_register = 'other' AND coalesce(btrim(p_note, E' \t\n\r\f\v'), '') = '' THEN
+      RAISE EXCEPTION 'the note names a register that the list does not hold'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_item IS DISTINCT FROM 'parent' THEN
+      RAISE EXCEPTION 'a search of a register is a search for the parent of a party'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    -- One day of margin: the caller can be one day ahead of the UTC day of the database.
+    IF p_searched_on > (now() AT TIME ZONE 'UTC')::date + 1 THEN
+      RAISE EXCEPTION 'the day of the search % is in the future', p_searched_on
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+  END IF;
+  SELECT coalesce(d, 'nothing') INTO v_unread
+    FROM unnest(p_documents) AS d
+   WHERE NOT EXISTS (SELECT 1 FROM public.document_text t WHERE t.document_id = d)
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'document % holds no stored text, so no search read it', v_unread
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  INSERT INTO public.search_record (entity_id, item, documents, note, author,
+                                    register_case, register, searched_on, query)
+  VALUES (p_entity, p_item, p_documents, nullif(btrim(p_note, E' \t\n\r\f\v'), ''), session_user,
+          p_case, p_register, p_searched_on, btrim(p_query, E' \t\n\r\f\v'))
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+
 -- THE RECORD OF WHAT A LEAD STORED. Only the worker that runs the lead calls it, and only while
 -- the lead runs. A second record of one document is no fault, and it writes nothing.
 CREATE OR REPLACE FUNCTION record_lead_document(p_job uuid, p_document text)
@@ -7271,6 +7365,87 @@ BEGIN
     FROM jsonb_array_elements_text(p_pages) WITH ORDINALITY AS e(t, n);
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
+END $$;
+
+-- THE VECTORS OF THE PASSAGES OF A DOCUMENT (migration 0106). The door replaces all the rows of
+-- one document, so a newer text set leaves no vector of an older one. The lock makes two runs of
+-- the index command on one document follow each other. The foreign key refuses a page that the
+-- text set does not hold.
+CREATE OR REPLACE FUNCTION put_document_vectors(p_document text, p_extractor text, p_chunks jsonb)
+RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_count int;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  DELETE FROM public.document_words WHERE document_id = p_document::doc_id;
+  DELETE FROM public.document_vector WHERE document_id = p_document::doc_id;
+  INSERT INTO public.document_vector (document_id, extractor, page, start, embedding)
+  SELECT p_document::doc_id, p_extractor, (e.c->>'page')::int, (e.c->>'start')::int,
+         (e.c->>'embedding')::halfvec
+    FROM jsonb_array_elements(p_chunks) AS e(c);
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END $$;
+
+-- THE WORDS OF THE PASSAGES OF A DOCUMENT (migration 0109). The door gives the full-text form to
+-- up to p_limit windows of the document that document_vector holds and document_words does not, so
+-- the two tables hold the same passages. A caller repeats it until it answers 0. A statement of a
+-- very large document would otherwise pass the time limit of the role. A window is p_window
+-- characters of the page from its start. The lock is the one of the vectors, and a new set of
+-- vectors removes the words of the document, so no word row outlives its window.
+DROP FUNCTION IF EXISTS put_document_words(text, text, int);
+CREATE OR REPLACE FUNCTION put_document_words(
+  p_document text, p_extractor text, p_window int, p_limit int)
+RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_count int;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  INSERT INTO public.document_words (document_id, extractor, page, start, words)
+  SELECT v.document_id, v.extractor, v.page, v.start,
+         to_tsvector('russian', substr(t.text, v.start + 1, p_window))
+    FROM public.document_vector v
+    JOIN public.document_text t
+      ON t.document_id = v.document_id AND t.extractor = v.extractor AND t.page = v.page
+   WHERE v.document_id = p_document::doc_id AND v.extractor = p_extractor
+     AND NOT EXISTS (SELECT 1 FROM public.document_words w
+                      WHERE w.document_id = v.document_id AND w.extractor = v.extractor
+                        AND w.page = v.page AND w.start = v.start)
+   ORDER BY v.page, v.start
+   LIMIT p_limit;
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END $$;
+
+-- THE IMAGE OF ONE SIDE OF A STRIKE (migration 0107). The door writes the row of an image, or
+-- the row of a miss when p_document is null, and replaces the row of a run before. An image needs
+-- its stored document, and the event must be an event.
+CREATE OR REPLACE FUNCTION put_event_image(
+  p_event uuid, p_side text, p_document text, p_scene text, p_day date, p_cloud real,
+  p_attribution text, p_tried text)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.entities WHERE id = p_event AND type = 'event') THEN
+    RAISE EXCEPTION 'put_event_image: % is not an event of the record', p_event
+      USING ERRCODE = '22023';
+  END IF;
+  IF (p_document IS NULL) = (p_tried IS NULL) THEN
+    RAISE EXCEPTION 'put_event_image: give a document or a tried text, and not both'
+      USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO public.event_image AS i
+         (event_id, side, document_id, scene_id, scene_day, cloud, attribution, tried)
+  VALUES (p_event, p_side, p_document, p_scene, p_day, p_cloud, p_attribution, p_tried)
+  ON CONFLICT (event_id, side) DO UPDATE
+     SET document_id = excluded.document_id, scene_id = excluded.scene_id,
+         scene_day = excluded.scene_day, cloud = excluded.cloud,
+         attribution = excluded.attribution, tried = excluded.tried, updated_at = now();
 END $$;
 
 -- PU1, THE ADDRESS OF A KNOWN UPLOAD. The same bytes are stored once, so a second upload of a file

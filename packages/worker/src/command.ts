@@ -23,12 +23,14 @@ const COMMANDS = {
   'gem-duplicates': async () => (await import('./gem-duplicates-command.ts')).gemDuplicatesCommand,
   'geolocation-method': async () =>
     (await import('./geolocation-method-command.ts')).geolocationMethodCommand,
+  'index-text': async () => (await import('./index-text-command.ts')).indexTextCommand,
   ingest: async () => (await import('./ingest-command.ts')).ingestCommand,
   layout: async () => (await import('./layout-command.ts')).layoutCommand,
   'merge-act': async () => (await import('./merge-act-command.ts')).mergeActCommand,
   'merge-entities': async () => (await import('./merge-entities-command.ts')).mergeEntitiesCommand,
   'name-candidates': async () =>
     (await import('./name-candidates-command.ts')).nameCandidatesCommand,
+  'name-table': async () => (await import('./name-table-command.ts')).nameTableCommand,
   'nato-coverage': async () =>
     (await import('./release/nato-coverage-command.ts')).natoCoverageCommand,
   reconcile: async () => (await import('./reconcile-command.ts')).reconcileCommand,
@@ -44,6 +46,7 @@ const COMMANDS = {
   run: async () => (await import('./run-command.ts')).runCommand,
   'sentinel2-pairs': async () =>
     (await import('./sentinel2-pairs-command.ts')).sentinel2PairsCommand,
+  'set-point': async () => (await import('./set-point-command.ts')).setPointCommand,
   'tanker-port-calls': async () =>
     (await import('./release/tanker-port-calls-command.ts')).tankerPortCallsCommand,
   'text-set': async () => (await import('./text-set-command.ts')).textSetCommand,

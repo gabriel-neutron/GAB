@@ -95,6 +95,16 @@ decide the unit.
      act from its passage, which must name the provision.
      A new natural person with no `designated_by` relation is not a fact for the record: a
      `restricted_by` relation, a public filing or an article is not enough. Reject that unit.
+   - The status of a designation (`designation_status` and `list_entry_id` on a `designated_by`
+     relation): no passage writes the status word, so its dispute "no cited passage states
+     designation_status" is not a fault. `in_force` is supported when the passage is the line of
+     the entry in the official list file of the regime of the act, the line names the party of
+     the relation (its name, a former name, or an identifier that the record holds), and
+     `list_entry_id` is the identifier that the line writes. A name that differs in more than its
+     legal form or an abbreviation needs an identifier: read the party with `read_entity`. A line
+     of another regime or of another party does not support it. `removed` needs the act or the
+     notice of the authority that ends the listing. `annulled` needs the final decision of the
+     court. The absence of an entry from a list file supports no status.
    - A supply, agency or payment relation (`supplies_items_to`, `acts_for`, `transfers_funds_to`,
      `pays_for`, `settles_through`): the passage must state the act itself. These words give no
      such relation, and the fact stays `associated_with` or `designated_by`: "materially

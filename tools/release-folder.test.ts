@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -28,6 +28,15 @@ test('the build copies every file of the release, byte for byte', () => {
   expect(copies.has('release/manifest.json')).toBe(true);
   // The downloads page links the changelog by the path that the manifest names.
   expect(copies.has(`release/${listed.changelog.path}`)).toBe(true);
+});
+
+test('the build copies a listed image below the folder, and no file that the list leaves out', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gab-images-'));
+  mkdirSync(join(folder, 'images'));
+  writeFileSync(join(folder, 'images', 'doc_a.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
+  writeFileSync(join(folder, 'other.csv'), 'x');
+  const copies = releaseAssets(folder, 'release', ['images/doc_a.jpg', 'images/doc_b.jpg']);
+  expect(copies.map((one) => one.fileName)).toEqual(['release/images/doc_a.jpg']);
 });
 
 test('the build writes each shard of the claims from the release folder', () => {

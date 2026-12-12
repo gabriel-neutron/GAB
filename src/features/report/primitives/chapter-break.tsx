@@ -44,7 +44,7 @@ export function ChapterBreak({ number, title, image, credit, children }: Chapter
           {/* The scrim keeps the words clear of the art. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-t from-background via-background/70 to-background/10"
+            className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent dark:via-background/70 dark:to-background/10"
           />
         </>
       )}

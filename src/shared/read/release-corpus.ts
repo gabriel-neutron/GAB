@@ -240,3 +240,26 @@ export function entityCorpusOf(
     relationTypes,
   );
 }
+
+/** The entities in `ids`, each with its attributes and its documents, from the rows of the claim
+ * shards that hold them. A download of a selection reads these shards and not the whole claims
+ * file. */
+export function selectionEntitiesOf(
+  ids: ReadonlySet<string>,
+  entities: readonly ReleaseEntity[],
+  relations: readonly SiteRelation[],
+  rows: readonly Readonly<Record<string, string>>[],
+  relationTypes: RelationTypeVocabulary,
+): Corpus['entities'] {
+  const claims = claimsOf(rows, new Map(relations.map((one) => [one.id, one])), false);
+  return corpusFromRelease(
+    {
+      entities: entities.filter((one) => ids.has(one.id)),
+      relations: [],
+      claims,
+      claimById: new Map(claims.map((one) => [one.id, one])),
+      geojson: '{"features":[]}',
+    },
+    relationTypes,
+  ).entities;
+}

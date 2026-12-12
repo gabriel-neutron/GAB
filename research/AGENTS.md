@@ -87,7 +87,9 @@ operator to accept" a proposal.
   INN, an OGRN, an IMO number or a LEI; it flags, and you send each group to a reviewer).
   `read_event_pairs` (the events with one kind, one day and one site in two scripts; it flags, and
   you send each group to a reviewer).
-- Read the documents: `find_document`, `document_text`, `find_line` (the lines of a large
+- Read the documents: `find_document`, `document_text`, `search_passages` (the passages of all
+  stored documents that are nearest in meaning to a sentence or an entity; a lead only),
+  `find_line` (the lines of a large
   stored file that hold a key, to cite one line), `file_schema_sample` (the header and the first
   rows of a stored CSV table), `job_status`.
 - Find leads on the web: `web_search`, `news_search`. A closer also reads a live page with
@@ -153,6 +155,16 @@ operator to accept" a proposal.
   with the excerpt of the SDN line or of the UK file line (from `ofac_sdn` or
   `uk_sanctions_list`). The excerpt must name the vessel by its IMO number or the act. The relation
   keeps its dates and its type, and gets the document.
+- Record the status of a designation: propose `update_attrs` on the `designated_by` relation with
+  `designation_status` (`in_force`, `removed` or `annulled`) and `list_entry_id`, the identifier of
+  the entry as the list file writes it (the ent_num, the Unique ID, or the EU reference number).
+  For `in_force`, cite the line of the entry in the official list file that you read on that day
+  (`ofac_sdn`, `uk_sanctions_list`, or the stored EU consolidated financial sanctions file). For
+  `removed`, cite the act or the notice of the authority. For `annulled`, cite the final decision
+  of the court: an annulment under appeal, or with its effects maintained, is still `in_force`.
+  Find the entry by an identifier, never by a name alone. The absence of an entry from a list file
+  is a lead, and it proves no status. A party that an authority lists again has a new relation.
+  `pnpm designations:check` reads the list files again and lists each status that changed.
 - Read the sanctions lists and the movement of a vessel: `sanctions_match`, `vessel_events`.
   Each one stores its answer as a document.
 - Freeze the tankers seen at named anchorages: `gfw_port_visits` takes anchorage ids, an optional
@@ -187,7 +199,9 @@ operator to accept" a proposal.
   `read_group`, `read_decided`, `read_leads`.
 - Write: `archive_snapshot`, `fetch_document`, `eu_act`, `ofac_sdn`, `uk_sanctions_list`,
   `firms_detections`, `gfw_port_visits`, `gfw_presence_grid`, `comtrade_data`, `egrul_extract`, `sentinel2_pairs`, `site_image`, `store_saved_file`, `telegram_channel`,
-  `enqueue_extract`, `enqueue_mapping`, `start_lead`, `propose`. Each write runs with no question.
+  `enqueue_extract`, `enqueue_mapping`, `start_lead`, `propose`, `record_nothing_found`. Each write
+  runs with no question, except `record_nothing_found`, which asks the operator in a session of a
+  person.
   `enqueue_extract`, `enqueue_mapping` and `start_lead` spend model credit: call them only when
   the operator asks for it. A worker reads "A run with no person".
 - Decide as an AI reviewer: `promote_unit`, `reject_unit`, `reject_relation`, `join_unit`,
@@ -245,6 +259,23 @@ operator to accept" a proposal.
   unit never decides it. It starts a new reviewer subagent, which follows the skill
   `review-unit` and gets only the ids, not the history. Each decision records "decided by an AI
   reviewer" and the reason of the reviewer.
+- **Record a search that finds nothing.** When you read the main source of a civil node and the
+  related documents, and no one states the operator or owner of a map point, the parent of its
+  company, or the downstream installation of a field or a pipeline segment, call
+  `record_nothing_found` with the documents that you read. Name for a parent the company whose
+  parent you searched. No call removes a record, so call it only after the search (ADR 0040).
+- **Record how an ownership chain ends at a register.** When you searched a register for the owner
+  of a company, first store the answer of the register as a document. Then call
+  `record_nothing_found` with the item `parent`, that document and `registerSearch`: the case, the
+  register, the day of the search and the query that you typed. The case is `not_published` when
+  the register holds the company and does not publish its owner, and `no_record` when the register
+  holds no record of the company. Do the search with the registration number when you have it, and
+  with each spelling of the name, before you record `no_record`. A record with no `registerSearch`
+  leaves the chain as "not searched".
+- **Give the date of the document with each share.** When you propose the share of an ownership
+  relation (`share_pct`), also propose the attribute `share_document_date`: the date that the
+  document gives for the share, as a year, a year and a month, or a day. It is not the day of your
+  read.
 - **You can propose linked facts in one batch.** For example: a company, its vessels and the
   relations between them. A relation names an entity of an earlier item by its `ref`.
 

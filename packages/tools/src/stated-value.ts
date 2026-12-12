@@ -1,3 +1,4 @@
+import { DESIGNATION_STATUS_KEY } from '@gab/proposal/designation-status';
 import type { WriteRequest } from '@gab/proposal/request';
 
 import { endBeforeEntryIntoForce } from './entry-into-force.ts';
@@ -404,13 +405,16 @@ const WORDS_OF_A_LIST: readonly string[] = [EVENT_KIND, EVENT_PRECISION];
 // The kind of an asset is a word of the closed list ASSET_KINDS too ("refinery", "lng_plant"),
 // and propose refuses another word. A page writes "oil refinery" or "НПЗ", never the word.
 const ASSET_KIND = 'asset_kind';
+// The status of a designation is a word of a closed list too, and propose refuses another word. A
+// list line states the entry, never the word "in_force".
+const WORDS_OF_PROPOSE: readonly string[] = [ASSET_KIND, DESIGNATION_STATUS_KEY];
 
 const attributeValues = (
   attrs: Readonly<Record<string, { readonly v: unknown }>> | undefined,
   skipped: readonly string[] = [],
 ): ActValue[] =>
   Object.entries(attrs ?? {})
-    .filter(([key]) => key !== ASSET_KIND && !skipped.includes(key))
+    .filter(([key]) => !WORDS_OF_PROPOSE.includes(key) && !skipped.includes(key))
     .flatMap(([key, held]) =>
       (Array.isArray(held.v) ? held.v : [held.v])
         .filter(

@@ -62,6 +62,23 @@ and the read are costly to change after the first publication, because readers c
   different units are never compared.
 - A row that cites no public document is rejected, and the command gives its line and the reason.
 
+### The images of the strikes
+
+- The worker stores a Sentinel-2 image before and after each claimed strike, and a link in the
+  database gives each side of a strike its image, or the scenes that it tried. The link is not a
+  citation: an image states no damage, so it never supports the strike.
+- The release reads only this link. It never matches an image to a strike by the box or the day,
+  because that can attach the image of one site to a near site, or to another strike.
+- A file gives each side of each public strike: the path of the image in the folder, its day, its
+  scene, its cloud share and the Copernicus credit, or the scenes that were tried. The folder
+  holds a copy of each image, checked against the hash of its stored document. The manifest lists
+  the images apart from the files, with the size and the checksum of each, so a page that reads
+  the files does not load the images.
+- The release stops when the images are above a cap on their total size, so a change of the box
+  or of the format cannot grow the site and its archive in silence. The release code gives the
+  cap and its origin.
+- A release written before the images has no such file, and the site reads it with no images.
+
 ### The licence of a row
 
 The licence of a row comes from the providers of its public documents, and the row takes the most

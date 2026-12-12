@@ -342,18 +342,19 @@ function ScrollTrack({ index, onStep, onMissing }: ScrollTrackProps) {
         aria-label={methodUi.timeline.label}
         role="group"
       >
-        <motion.p
-          aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-8 font-mono text-report-display leading-none tracking-[-0.08em] text-foreground/10 tabular-nums"
-        >
-          {year}
-        </motion.p>
         {/* The cursor has a row of its own, so that the event labels never pass under it. */}
         <div className="relative w-full px-8">
           <Cursor index={index} onSelect={select} compact />
         </div>
         {/* A size container: the far bands of labels scale with its height. */}
         <div className="relative flex-1 [container-type:size]">
+          {/* Under the cursor row, so its opaque background does not hide the year. */}
+          <motion.p
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-8 font-mono text-report-display leading-none tracking-[-0.08em] text-foreground/10 tabular-nums"
+          >
+            {year}
+          </motion.p>
           <motion.div
             aria-hidden="true"
             style={{ transform: line }}

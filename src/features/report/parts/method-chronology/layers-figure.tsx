@@ -8,87 +8,67 @@ import { useReport } from '../../use-report';
 // The layer of the report graph for each layer of the figure, in the same order in all locales.
 const LAYER_KEYS = ['Pay', 'Finance', 'Fight'] as const;
 
-// The cell of each layer in the triangle.
-const CELLS: Readonly<Record<string, string>> = {
-  Pay: 'lg:col-start-2 lg:row-start-1',
-  Finance: 'lg:col-start-3 lg:row-start-2',
-  Fight: 'lg:col-start-1 lg:row-start-2',
+// From 1024px, the place of each layer and link in the triangle: Pay on top, Fight and Finance
+// under it. The grid has two equal columns, a 6rem column for the Finance-to-Fight arrow, and two
+// equal columns.
+const PLACES: Readonly<Record<string, string>> = {
+  Pay: 'lg:col-start-2 lg:col-span-3 lg:row-start-1',
+  Fight: 'lg:col-start-1 lg:col-span-2 lg:row-start-2',
+  Finance: 'lg:col-start-4 lg:col-span-2 lg:row-start-2',
+  'Pay>Fight': 'lg:col-start-1 lg:row-start-1 lg:items-end lg:justify-end lg:text-right',
+  'Pay>Finance': 'lg:col-start-5 lg:row-start-1 lg:items-start lg:justify-end lg:text-left',
+  'Finance>Fight': 'lg:col-start-3 lg:row-start-2 lg:items-center lg:justify-center lg:text-center',
 };
 
-// The arrows show the argument of the report; no edge of the data backs them. Each arrow takes the
-// free cell between its two layers, and turns to point from one to the other. A turned arrow is
-// taller than its box, so it takes a margin.
-const LINKS: Readonly<Record<string, { readonly cell: string; readonly turn: string }>> = {
-  'Pay>Finance': {
-    cell: 'lg:col-start-3 lg:row-start-1 lg:items-start lg:justify-end',
-    turn: 'lg:my-3 lg:rotate-45',
-  },
-  'Pay>Fight': {
-    cell: 'lg:col-start-1 lg:row-start-1 lg:items-end lg:justify-end lg:text-right',
-    turn: 'lg:my-3 lg:rotate-135',
-  },
-  'Finance>Fight': {
-    cell: 'lg:col-start-2 lg:row-start-2 lg:items-center lg:justify-center lg:text-center',
-    turn: 'lg:rotate-180',
-  },
+// Each arrow turns to point from one layer to the other.
+const TURNS: Readonly<Record<string, string>> = {
+  'Pay>Fight': 'lg:rotate-135',
+  'Pay>Finance': 'lg:rotate-45',
+  'Finance>Fight': 'lg:rotate-180',
 };
 
 const FOCUS =
   'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring';
 
-/** Figure 2: the three layers as a triangle, the three links between them, and the three conditions of an entity under watch as a list with hanging letters. The
- * figure gives no count: the squares of the page data were not the counts of the release. */
+/** Figure 2: the three layers as a triangle with the three links between them, and beside it the
+ * three conditions of an entity under watch as a list with hanging letters. The figure gives no
+ * count: the squares of the page data were not the counts of the release. */
 export function LayersFigure() {
   const { figureTexts, methodUi } = useContent();
   const { layers, arrows, conditions } = figureTexts.fig1;
+  const order = (key: string) => layers.findIndex((layer) => layer.k === key);
   return (
-    <div className="bg-[linear-gradient(var(--color-chart-grid)_1px,transparent_1px),linear-gradient(90deg,var(--color-chart-grid)_1px,transparent_1px)] bg-size-[2rem_2rem] py-6">
-      <p className="bg-background font-mono text-report-label/4 text-label">
-        {methodUi.layers.schematic}
-      </p>
-      {/* A column on a phone; from 1024px a triangle as in the PDF: Pay on top, Fight and
-          Finance under it, and each layer linked to the two others. */}
+    <div className="grid gap-12 py-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
       <ol
         aria-label={methodUi.layers.label}
-        className="mt-4 grid lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-6 lg:gap-y-16"
+        className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-y-10"
       >
         {layers.map((layer, index) => (
           <Fragment key={layer.k}>
+            {/* Each link comes just before the layer it points to, so a reader meets the source
+                of a link before the link. */}
             {arrows
               .filter((arrow) => arrow.to === layer.k)
+              .toSorted((a, b) => order(b.from) - order(a.from))
               .map((arrow) => {
-                const link = LINKS[`${arrow.from}>${arrow.to}`];
+                const key = `${arrow.from}>${arrow.to}`;
                 return (
                   <li
-                    key={arrow.from}
+                    key={key}
                     className={cn(
-                      'flex items-center gap-3 py-3 pl-6 lg:flex-col lg:gap-2 lg:p-2',
-                      link?.cell,
+                      'flex items-center gap-3 py-3 pr-6 pl-6 lg:flex-col lg:gap-3 lg:p-2',
+                      PLACES[key],
                     )}
                   >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 48 12"
-                      className={cn(
-                        'h-3 w-12 shrink-0 rotate-90 overflow-visible stroke-foreground',
-                        link?.turn,
-                      )}
-                    >
-                      <path d="M0 6 H46 M40 1 L46 6 L40 11" fill="none" strokeWidth="1.25" />
-                    </svg>
-                    <span className="font-mono text-report-label/4 text-label uppercase">
-                      <span className="lg:sr-only">
-                        {arrow.from} → {arrow.to}:{' '}
-                      </span>
-                      {arrow.lines.join(' ')}
-                    </span>
+                    <Arrow className={cn('rotate-90', TURNS[key])} />
+                    <ArrowLabel arrow={arrow} />
                   </li>
                 );
               })}
             <li
               className={cn(
-                'min-w-0 border border-border bg-background p-4 md:p-6',
-                CELLS[LAYER_KEYS[index] ?? layer.k],
+                'min-w-0 border border-border bg-background p-4',
+                PLACES[LAYER_KEYS[index] ?? layer.k],
               )}
             >
               <LayerColumn index={index} layer={layer} />
@@ -98,16 +78,13 @@ export function LayersFigure() {
       </ol>
       <section
         aria-label={methodUi.layers.conditions}
-        className="mt-12 border-t border-foreground bg-background pt-3"
+        className="border-t border-foreground pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
       >
-        <h4 className="font-mono text-report-label uppercase text-label">
-          {methodUi.layers.conditions}
-        </h4>
-        <ol className="mt-6 grid gap-8 lg:grid-cols-3">
+        <ol className="grid gap-8">
           {conditions.map((one) => (
             <li
               key={one.letter}
-              className="grid grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-[6rem_minmax(0,1fr)]"
+              className="grid grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-[6rem_minmax(0,1fr)] lg:grid-cols-[4rem_minmax(0,1fr)]"
             >
               <span
                 aria-hidden="true"
@@ -126,6 +103,31 @@ export function LayersFigure() {
         </ol>
       </section>
     </div>
+  );
+}
+
+type Link = ReportContent['figureTexts']['fig1']['arrows'][number];
+
+function Arrow({ className }: { readonly className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 12"
+      className={cn('h-3 w-12 shrink-0 overflow-visible stroke-foreground', className)}
+    >
+      <path d="M0 6 H46 M40 1 L46 6 L40 11" fill="none" strokeWidth="1.25" />
+    </svg>
+  );
+}
+
+function ArrowLabel({ arrow }: { readonly arrow: Link }) {
+  return (
+    <span className="font-mono text-report-label/4 text-foreground uppercase">
+      <span className="lg:sr-only">
+        {arrow.from} → {arrow.to}:{' '}
+      </span>
+      {arrow.lines.join(' ')}
+    </span>
   );
 }
 
@@ -167,11 +169,11 @@ function LayerColumn({ index, layer }: LayerColumnProps) {
           />
         </button>
       </div>
-      <h4 className="mt-2 text-report-heading leading-[0.95] tracking-[-0.045em]">{layer.k}</h4>
-      <p className="mt-3 text-report-small text-balance text-muted-foreground">{layer.d}</p>
-      <ul className="mt-5 border-t border-divider">
+      <h4 className="mt-1 text-report-lead font-medium tracking-[-0.02em]">{layer.k}</h4>
+      <p className="mt-1 text-report-small text-balance text-muted-foreground">{layer.d}</p>
+      <ul className="mt-3 border-t border-divider">
         {layer.items.map((item) => (
-          <li key={item} className="border-b border-divider py-2 text-report-small">
+          <li key={item} className="border-b border-divider py-1.5 text-report-small">
             {item}
           </li>
         ))}

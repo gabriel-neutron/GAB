@@ -19,7 +19,7 @@ const fillRoutes = (note: string) =>
     .replaceAll('{F.routes}', String(routeCounts.routes))
     .replaceAll('{F.all}', String(routeCounts.all));
 
-/** Fight: a chapter break over the flintlock pistols, figure 11 at the full width of the page,
+/** Fight: a chapter break over the watch with the portrait of Alexander II, figure 11 at the full width of the page,
  * then, after the text, the chain story from the brand to the weapon, the map of the defence
  * plants and the routes figure. The
  * final text has no figure of the routes, so that figure has no number. */

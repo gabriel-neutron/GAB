@@ -69,6 +69,14 @@ const RECORD_WORDS = new Set([
   'pays_for',
   'settles_through',
   'associated_with',
+  'not_published',
+  'no_record',
+  'share_pct',
+  'share_document_date',
+  'update_attrs',
+  'designation_status',
+  'list_entry_id',
+  'in_force',
 ]);
 
 const namedTools = (text: string): string[] =>
@@ -104,12 +112,18 @@ test('the rules of the workspace name each tool of the server', () => {
 
 // The research session writes with no question (P12): each proposal waits in the review queue.
 // An AI reviewer decides with no question, because each decision records its origin and its
-// reason. Only the tools that spend model credit ask the operator first. The schema is strict, so a second key (a permission mode, a hook, an extra directory)
+// reason. The tools that spend model credit ask the operator first, and so does the record of a
+// search that found nothing, which closes work and has no review (ADR 0040). The schema is strict, so a second key (a permission mode, a hook, an extra directory)
 // fails here. The settings also refuse each read and each write of the environment file of the
 // stack, because it holds the password of the checker role.
-const ASKS_FIRST = new Set(['enqueue_extract', 'enqueue_mapping', 'start_lead']);
+const ASKS_FIRST = new Set([
+  'enqueue_extract',
+  'enqueue_mapping',
+  'start_lead',
+  'record_nothing_found',
+]);
 
-test('the Claude Code settings allow each tool of the server, except the ones that spend credit', () => {
+test('the Claude Code settings allow each tool of the server, except the ones that ask first', () => {
   const settings = z
     .strictObject({
       permissions: z.strictObject({ allow: z.array(z.string()), deny: z.array(z.string()) }),

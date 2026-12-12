@@ -196,7 +196,7 @@ const letterA: Strong = (claim) => claim['nato_letter'] === 'A';
 const inPeriod = (day: string) => day !== '' && day >= FROM && day <= TO;
 
 /** The date of an act from its attributes: entry into force, adoption, or the OFAC action. */
-const ACT_DATES = ['entry_into_force', 'adopted_on', 'ofac_action_id'];
+export const ACT_DATES = ['entry_into_force', 'adopted_on', 'ofac_action_id'];
 
 /** The days of one date value: an ISO day, or the YYYYMMDD head of an OFAC action id. */
 export const daysOf = (value: string): string[] =>

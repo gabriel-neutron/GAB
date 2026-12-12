@@ -69,7 +69,7 @@ describe('the references of the notes', () => {
     const numbers = shortNoteNumbers(notes);
     expect([...numbers.values()]).toEqual([...numbers.values()].map((_, index) => index + 1));
     // The caveats and counting rules of the first draft stay as short notes.
-    for (const id of ['17', '49', '69', '77', '89', '94', '124'])
+    for (const id of ['17', '49', '69', '77', '89', '94', '102'])
       expect(numbers.has(id)).toBe(true);
   });
 
