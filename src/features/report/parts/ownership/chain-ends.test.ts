@@ -12,10 +12,8 @@ const file = (all: string, pay = '1,,,2') =>
 
 describe('where the chains end', () => {
   it('gives each layer the entities under watch of the report as its denominator', () => {
-    for (const [layer, count] of criticalLayers)
-      expect(
-        chainEnds.of(layer === 'Pay' ? 'Pay' : layer === 'Finance' ? 'Finance' : 'Fight').entities,
-      ).toBe(count);
+    for (const layer of chainEnds.layers.filter((one) => one !== 'All'))
+      expect(chainEnds.of(layer).entities).toBe(criticalLayers.get(layer));
     const sum = [...criticalLayers.values()].reduce((total, one) => total + one, 0);
     expect(chainEnds.of('All').entities).toBe(sum);
   });
@@ -26,6 +24,21 @@ describe('where the chains end', () => {
       expect(ends.stops.reduce((total, one) => total + one, 0)).toBe(ends.entities);
       expect(ends.groups.searched + ends.groups.notSearched).toBe(ends.stops[5]);
     }
+  });
+
+  it('has a caption that names the set and the day of the data file', () => {
+    const caption = en.parts
+      .flatMap((part) => part.blocks)
+      .find((block) => block.figure?.number === 12);
+    const day = new Date(`${chainEnds.day}T00:00:00Z`).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    expect(caption?.text).toContain(chainEnds.set);
+    expect(caption?.text).toContain(day);
+    expect(caption?.text).toContain(`${String(chainEnds.of('All').entities)} entities`);
   });
 
   it('has words on the page for each class of reason, and names no party', () => {
@@ -40,6 +53,12 @@ describe('where the chains end', () => {
     expect(() => readChainEnds(file('1,,,2').replace('Fight', 'Other'))).toThrow(/no layer/);
     expect(() => readChainEnds(file('6,,a_class,2', '6,,a_class,2'))).toThrow(/no group/);
     expect(() => readChainEnds(file('1,,,3'))).toThrow(/not the sum/);
+    expect(() => readChainEnds(`${file('1,,,2')}\n${row('Pay', '1,,,0')}`)).toThrow(/two times/);
+    expect(() =>
+      readChainEnds(
+        [file('1,,,2'), row('All', '6,searched,a,1'), row('Pay', '6,searched,b,1')].join('\n'),
+      ),
+    ).toThrow(/class a of "All"/);
     expect(() => readChainEnds(file('1,,,2').replace('2026-12-12', '2026-12-13'))).toThrow(
       /not one day/,
     );

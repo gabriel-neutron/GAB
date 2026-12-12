@@ -239,6 +239,9 @@ export const filesOf = (counts: Part5): Readonly<Record<string, string>> => {
  * classes only: no identifier and no name. `day` is the day of the chains, and `set` is the
  * release of the entities under watch. */
 export const reportDataOf = (counts: Part5, releases: Releases): string => {
+  // Such an entity has no chain to read: at stop 6 it would show as an entity with no search.
+  if (counts.whereChainsEnd.entitiesOfTheSetThatTheReleaseDoesNotHold > 0)
+    throw new Error('The release of the chains does not hold each entity of the set.');
   const tables = [
     ['All', counts.whereChainsEnd.all],
     ...Object.entries(counts.whereChainsEnd.byLayer),

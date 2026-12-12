@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { useContent } from '../../use-content';
 import { ValuesTable } from '../ports-fleet/values-table';
@@ -271,6 +271,7 @@ export function ChainEndsFigure() {
   const { ownershipUi } = useContent();
   const copy = ownershipUi.figure;
   const [layer, setLayer] = useState<LayerName>('All');
+  const chart = useId();
   const classNames: Readonly<Partial<Record<string, string>>> = copy.classes;
   const all = chainEnds.of('All');
   const classRow = (name: string): string[] =>
@@ -301,6 +302,7 @@ export function ChainEndsFigure() {
               key={one}
               type="button"
               aria-pressed={one === layer}
+              aria-controls={chart}
               onClick={() => {
                 setLayer(one);
               }}
@@ -321,10 +323,19 @@ export function ChainEndsFigure() {
         </div>
         <p className="font-mono text-report-label text-label">{copy.unit}</p>
       </div>
-      <div className="mt-6">
+      {/* A screen reader hears the layer that the chart now shows. */}
+      <p role="status" className="sr-only">
+        {copy.layerNames[layer]} {chainEnds.of(layer).entities}
+      </p>
+      <div id={chart} className="mt-6">
         <Chart layer={layer} size="page" />
       </div>
-      <div className="mt-10 overflow-x-auto" tabIndex={0} role="region" aria-label={copy.table}>
+      <div
+        className="mt-10 overflow-x-auto px-1"
+        tabIndex={0}
+        role="region"
+        aria-label={copy.table}
+      >
         <StopsTable size="page" />
       </div>
       {table}

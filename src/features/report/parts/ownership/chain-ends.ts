@@ -36,10 +36,14 @@ const oneOf = <T extends string>(
 const sum = (values: readonly number[]): number => values.reduce((total, one) => total + one, 0);
 
 /** Reads where the ownership chains end, by layer. A bad count, an unknown layer or group, a
- * layer with no row, two days or two sets, or a row of "All" that is not the sum of the three
- * layers stops the build. */
+ * layer with no row, a row that is there two times, two days or two sets, or a stop or a class of
+ * "All" that is not the sum of the three layers stops the build. */
 export function readChainEnds(text: string) {
+  const seen = new Set<string>();
   const rows = readCsv(text).map((row) => {
+    const key = [row['layer'], row['stop'], row['class']].join(' ');
+    if (seen.has(key)) throw new Error(`chain-ends: the row "${key}" is there two times`);
+    seen.add(key);
     const entities = Number(row['entities']);
     const stop = Number(row['stop']);
     if (row['entities'] === '' || !Number.isInteger(entities) || entities < 0)
@@ -101,6 +105,11 @@ export function readChainEnds(text: string) {
         `chain-ends: stop ${String(index + 1)} of "All" is not the sum of the layers`,
       );
   });
+  for (const one of all.classes) {
+    const inLayers = parts.flatMap((part) => part.classes.filter((row) => row.name === one.name));
+    if (one.entities !== sum(inLayers.map((row) => row.entities)))
+      throw new Error(`chain-ends: the class ${one.name} of "All" is not the sum of the layers`);
+  }
   return {
     /** The day when the chains were read in the record. */
     day: only(
