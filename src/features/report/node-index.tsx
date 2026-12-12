@@ -36,10 +36,12 @@ function PartyMarks({ id }: { readonly id: string }) {
   );
 }
 
-/** Every node of the report, grouped by layer and in the rank order of its layer. Each layer
+/** The nodes of the report, grouped by layer and in the rank order of its layer. Each layer
  * spans the full width as a list in columns: 2 from 768px, 3 from 1024px. */
 export function NodeIndex() {
-  const { ui } = useContent();
+  const { ui, parts } = useContent();
+  // The ownership layer lists only the nodes that a part names: section 5 names no private party.
+  const named = new Set(parts.flatMap((part) => part.nodeIds));
   return (
     <section
       id="entities"
@@ -51,7 +53,9 @@ export function NodeIndex() {
       </h2>
       <div className="mt-8 grid gap-12">
         {ui.index.layers.map(({ layer, label }) => {
-          const nodes = reportGraph.layer(layer);
+          const nodes = reportGraph
+            .layer(layer)
+            .filter((node) => layer !== 'Ownership' || named.has(node.node_id));
           return (
             <section key={layer} aria-labelledby={`entities-${layer}`}>
               <h3

@@ -20,6 +20,12 @@ describe('the node index', () => {
     expect(itemsOf(en)).toBeGreaterThan(0);
   });
 
+  it('lists in the ownership layer only the nodes that a part names', () => {
+    const html = htmlOf(en);
+    expect(html).toContain('Rosneftegaz');
+    expect(html).not.toContain('Timchenko');
+  });
+
   it('shows the layer names', () => {
     const html = htmlOf(en);
     for (const { label } of en.ui.index.layers) expect(html).toContain(label);
