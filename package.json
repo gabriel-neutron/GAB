@@ -49,6 +49,7 @@
     "worker": "node --env-file=infra/.env packages/worker/src/main.ts",
     "map:completeness": "node --env-file=infra/.env tools/map-completeness.ts",
     "chains:stops": "node --env-file=infra/.env tools/chain-stops.ts",
+    "part5:counts": "node tools/part5-counts.ts",
     "speed:budget": "node tools/speed-budget.ts",
     "critical:replay": "node tools/critical-nodes-replay.ts",
     "designations:check": "node --env-file-if-exists=infra/.env tools/designation-status.ts",

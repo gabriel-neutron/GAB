@@ -16,6 +16,12 @@ export const FILE_WORDS: Readonly<Record<string, string>> = {
     'The decided figures of the record, such as monthly prices, each with its period, its unit, its source and its licence. A figure with a restricted licence is not in the file.',
   'event-images.csv':
     'The Sentinel-2 image before and after each claimed strike, with its day, its scene, its cloud share and its credit, or the scenes that were tried. The images are under images/.',
+  'register-searches.csv':
+    'Each search of a register for the owner of a party that ended an ownership chain: the register does not publish the owner, or it holds no record of the party.',
+  'chain-coverage.csv':
+    'For each party whose ownership chain was open before the register searches: if a register was searched, the result and the reason when the chain stays open.',
+  'hidden-owners.csv':
+    'Each current ownership relation of the record that the release does not hold: the owned party and the class of the owner, with no identifier of the owner.',
   'release-notes.md':
     'The notes of the release, with the share of the places that have no stated method of geolocation, and the share of the public claims that have a full NATO pair when the release shows it.',
   'credits.md': 'The credit of each source, as its licence asks.',

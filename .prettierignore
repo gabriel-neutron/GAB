@@ -35,3 +35,6 @@ packages/tools/fixtures
 
 # The pages of the print design of the report: the markup of the design, kept as it is.
 tools/report-pdf/pages
+
+# One row a line: a new run of the collection replaces the rows.
+packages/worker/src/release/chain-coverage.json

@@ -89,3 +89,4 @@ map-completeness-out/
 chain-stops-out/
 # The files of a run of pnpm designations:check
 designation-status-out/
+part5-counts-out/

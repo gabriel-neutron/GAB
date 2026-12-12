@@ -100,6 +100,7 @@ export const writeRelease = async (
   const record = await readReleaseRecord(db, {
     natoPair: manifest.showNatoPair,
     cited: new Set(volumes?.rows.map((one) => one.document)),
+    on: manifest.date,
   });
   const images = await readImageBytes(record, readImage);
   const { files, volumeRejections, volumesUnjoined } = releaseFiles(
