@@ -19,7 +19,8 @@ describe.each([['en', en]] as const)(
           </ReportContext.Provider>
         </ContentContext.Provider>,
       );
-      const list = html.split('<ul>')[1]?.split('</ul>')[0] ?? '';
+      // The figure has lists of its own before the text: the list of the text is the last one.
+      const list = html.split('<ul>').at(-1)?.split('</ul>')[0] ?? '';
       expect(list.split('<li').length - 1).toBe(count);
     });
   },
