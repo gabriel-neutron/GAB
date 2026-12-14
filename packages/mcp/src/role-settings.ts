@@ -213,6 +213,7 @@ export const writeRoles = (
   const room = join(folder, 'room');
   mkdirSync(room, { recursive: true });
   const homes = { research: join(checkout, 'research'), room, checkout };
+  // Each call needs the sharp-search entry: with no entry, zod throws and no role starts.
   const web = {
     'sharp-search': z
       .object({ mcpServers: z.object({ 'sharp-search': z.looseObject({ command: z.string() }) }) })

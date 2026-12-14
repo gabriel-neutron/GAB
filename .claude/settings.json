@@ -63,7 +63,9 @@
       "Bash(git stash *)",
       "Bash(pnpm *)",
       "mcp__gab__job_status",
-      "Bash(git merge *)"
+      "Bash(git merge *)",
+      "mcp__sharp-search__search",
+      "mcp__sharp-search__fetch"
     ],
     "deny": [
       "Bash(git push * main)",

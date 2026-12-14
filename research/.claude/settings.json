@@ -99,6 +99,7 @@
   },
   "enabledMcpjsonServers": [
     "gab",
+    "playwright",
     "sharp-search"
   ]
 }
