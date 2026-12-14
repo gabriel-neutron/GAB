@@ -213,6 +213,17 @@ npx -y @playwright/mcp@0.0.83 install-browser chrome-for-testing
 
 **Check:** in a session, the `visual-qa` agent opens a page and returns a screenshot.
 
+The `sharp-search` MCP server of `.mcp.json` gives a session a web search and a page fetch that
+passes most bot checks. It runs in Docker with no capabilities and a read-only file system. Pull
+its image before the first session, because the first start must not wait for the download. Use
+the digest that `.mcp.json` pins:
+
+```bash
+docker pull ghcr.io/belluxx/sharp-search-mcp@sha256:<digest from .mcp.json>
+```
+
+**Check:** in a session, the `sharp-search` tool `search` returns results.
+
 ## 7. The PC uses the VPS service
 
 The real database, the writer and the worker stay on the PC. They reach SearXNG through
