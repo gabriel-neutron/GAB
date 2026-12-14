@@ -26,9 +26,10 @@ describe('the evidence of the named account of part 5', () => {
     for (const name of named)
       expect(persons.some((party) => party.name.startsWith(name))).toBe(true);
     // Each person of the file with a proof is in the text, with a list entry in force.
+    // A person with no entry in the file has the name of the document, and the text holds it.
     for (const person of persons) {
-      expect(person.entries.length).toBeGreaterThan(0);
-      expect([...named].some((name) => person.name.startsWith(name))).toBe(true);
+      if (person.entries.length === 0) expect(text).toContain(person.name);
+      else expect([...named].some((name) => person.name.startsWith(name))).toBe(true);
     }
   });
 

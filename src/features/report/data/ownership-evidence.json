@@ -783,7 +783,7 @@
       "date": "2025-12-31 (joint ownership); 60%: undated",
       "later_event": "A TotalEnergies filing of 2026 says that the transfer of its 10% interest to NordLine, a Novatek subsidiary, was completed (stored excerpt, not opened).",
       "verdict": "narrower wording",
-      "wording": "\"Novatek is a shareholder of Arctic LNG 2 (TotalEnergies, 31 December 2025)\". State 60% only with a company document: the stored excerpt of the Novatek press release holds no figure.",
+      "wording": "\"Novatek owned Arctic LNG 2 jointly with four other shareholders on 31 December 2025 (TotalEnergies)\"; then the later transfer of the 10% of TotalEnergies to NordLine, a Novatek subsidiary, as the record stores it. No share for Novatek.",
       "in_report": "section 5.6"
     },
     {
@@ -1296,7 +1296,7 @@
       "date": "EU and UK wording in force in December 2026; the 17% is a fact of about 2014",
       "later_event": "The lists of 2026 still call him a shareholder.",
       "verdict": "narrower wording",
-      "wording": "\"shareholder of Sibur (EU and UK listings)\"; the 17% only as \"according to the US Treasury (2018), he bought a further 17% of Sibur\" with its date. No current share is documented.",
+      "wording": "\"According to the EU act and the UK entry, shareholder of Sibur\"; \"according to the US Treasury (2018), a further 17% of the shares of Sibur was sold to him\". No current share is documented.",
       "in_report": "section 5.6"
     },
     {
@@ -2167,9 +2167,26 @@
             "list": "OFAC consolidated non-SDN list (XML of 4 November 2026): sector measure, no asset freeze",
             "entry": "17254",
             "name": "PUBLIC JOINT STOCK COMPANY TRANSNEFT"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 833/2014, consolidated text of 27 November 2026, Annex VI (Article 5(3)(b)): sector measure, no asset freeze",
+            "entry": "Annex VI"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 833/2014, consolidated text of 27 November 2026, Annex XIX (Article 5aa): sector measure, no asset freeze",
+            "entry": "Annex XIX"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS3423",
+            "name": "PJSC TRANSNEFT",
+            "listed": "designated 24/02/2026"
           }
         ],
-        "note": "US and EU: sector measure only. No UK entry found."
+        "note": "US and EU: sector measure only. UK: asset freeze since 24 February 2026."
       },
       "fact": "chief executive officer, president (a role)",
       "words": "EU entry 672: \"Nikolay Tokarev is CEO of Transneft, major Russian oil and gas company.\" UK entry RUS0271: \"He is currently President of Transneft – a state enterprise\".",
@@ -2790,7 +2807,7 @@
           }
         ]
       },
-      "fact": "largest shareholder and president; 75% minus one share, held through TKH-Invest (press, November 2020)",
+      "fact": "largest shareholder and president; acquired 75% minus one share through TKH-Invest (press, November 2020)",
       "words": "EU entry 1246: \"The largest shareholder and President of arms producer JSC Kalashnikov Concern.\" UK entry RUS1916: \"owning or controlling a Government of Russia affiliated entity, namely JSC Concern Kalashnikov\". RFE/RL: \"Alan Lushnikov, who served as deputy transport minister between 2017 and 2018, has acquired a 75 percent stake minus one share in Kalashnikov via a firm called TKH-Invest.\"",
       "documents": [
         {
@@ -2820,7 +2837,7 @@
       "date": "purchase: November 2020; EU and UK wording in force in December 2026",
       "later_event": "none found",
       "verdict": "proved",
-      "wording": "largest shareholder, EU act; \"75% minus one share through TKH-Invest\" as a press report of November 2020",
+      "wording": "largest shareholder, EU act; \"acquired 75% minus one share through TKH-Invest\" as a press report of November 2020, in the past tense",
       "in_report": "section 5.11"
     },
     {
@@ -3119,7 +3136,7 @@
       "date": "in force on 16 November 2026",
       "later_event": "none found (present tense in the text of 16 November 2026)",
       "verdict": "proved",
-      "wording": "shareholder, no figure",
+      "wording": "shareholder, no figure. Each sentence starts with the EU act and keeps its tense.",
       "in_report": "section 5.9"
     },
     {
@@ -3202,7 +3219,7 @@
       "date": "shares held since 2024",
       "later_event": "The consolidated text of 16 November 2026 uses the past tense (\"was a shareholder\").",
       "verdict": "narrower wording",
-      "wording": "\"was a shareholder and chief executive officer of 2Rivers Group (EU listing)\".",
+      "wording": "\"was a shareholder and chief executive officer of 2Rivers Group (EU listing)\". Each sentence starts with the EU act and keeps its tense.",
       "in_report": "section 5.9"
     },
     {
@@ -3285,7 +3302,7 @@
       "date": "shares held since 2024 (act of December 2025)",
       "later_event": "The consolidated text of 16 November 2026 uses the past tense; the EU financial sanctions file still gives the function \"Shareholder in and Director of 2Rivers Group\".",
       "verdict": "narrower wording",
-      "wording": "\"was a shareholder and director of 2Rivers Group (EU listing)\"",
+      "wording": "\"was a shareholder and director of 2Rivers Group (EU listing)\". Each sentence starts with the EU act and keeps its tense.",
       "in_report": "section 5.9"
     },
     {
@@ -3368,7 +3385,7 @@
       "date": "in force in December 2026",
       "later_event": "The EU entries of the group speak of a \"change in name and ownership\" and of \"the previous owner\".",
       "verdict": "narrower wording",
-      "wording": "\"founder of Coral Energy, now 2Rivers Group (EU listing)\". The UK wording joins three roles with \"or\": do not write \"owns\".",
+      "wording": "\"founder of Coral Energy, now 2Rivers Group (EU listing)\". The UK wording joins three roles with \"or\": do not write \"owns\". Each sentence starts with the EU act and keeps its tense.",
       "in_report": "section 5.9"
     },
     {
@@ -3877,7 +3894,7 @@
       "date": "2024-05-24 (report); EU wording in force on 16 November 2026",
       "later_event": "none found",
       "verdict": "proved",
-      "wording": "",
+      "wording": "held 49.13% in May 2024, according to ICRA",
       "in_report": "section 5.5"
     },
     {
@@ -4094,7 +4111,7 @@
       "date": "2024-05-24",
       "later_event": "The EU listed UCP Investment Group on 23 April 2026, after the report.",
       "verdict": "proved",
-      "wording": "49.8% in May 2024",
+      "wording": "49.8% in May 2024; no list read names UCP PE Investments; the EU listed a party named UCP Investment Group on 23 April 2026 (entry 729, entities)",
       "in_report": "section 5.5"
     },
     {
@@ -4467,8 +4484,8 @@
       "date": "2024",
       "later_event": "none found",
       "verdict": "narrower wording",
-      "wording": "\"Gazprom owns almost all of Gazprom Neft (TASS, 2024)\" until a person reads the figure 95.68% in the article or in a Gazprom statement.",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "wording": "\"According to TASS (28 June 2024), Gazprom owns almost all of Gazprom Neft.\" No figure: the authors did not open the article.",
+      "in_report": "section 5.5"
     },
     {
       "row": 75,
@@ -4498,7 +4515,7 @@
         ],
         "note": "EU: sector measure only (Regulation 833/2014, Annex III)."
       },
-      "fact": "",
+      "fact": "holder; no share stated",
       "words": "no excerpt stored;",
       "documents": [
         {
@@ -4514,7 +4531,7 @@
       "date": "2022",
       "later_event": "not searched",
       "verdict": "narrower wording",
-      "wording": "",
+      "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
       "in_report": "section 5.4, 5.5, 5.10 and 5.11"
     },
     {
@@ -4545,7 +4562,7 @@
         ],
         "note": "EU: sector measure only (Regulation 833/2014, Annex III)."
       },
-      "fact": "",
+      "fact": "holder; no share stated",
       "words": "no excerpt stored;",
       "documents": [
         {
@@ -4561,7 +4578,7 @@
       "date": "2022",
       "later_event": "not searched",
       "verdict": "narrower wording",
-      "wording": "",
+      "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
       "in_report": "section 5.4, 5.5, 5.10 and 5.11"
     },
     {
@@ -4613,7 +4630,7 @@
         ],
         "note": "EU: sector measure only (Regulation 833/2014, Annex III)."
       },
-      "fact": "",
+      "fact": "holder; no share stated",
       "words": "no excerpt stored;",
       "documents": [
         {
@@ -4629,7 +4646,7 @@
       "date": "2022",
       "later_event": "not searched",
       "verdict": "narrower wording",
-      "wording": "",
+      "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
       "in_report": "section 5.4, 5.5, 5.10 and 5.11"
     },
     {
@@ -4661,7 +4678,7 @@
         ],
         "note": "EU: sector measure only (Regulation 833/2014, Annex III)."
       },
-      "fact": "",
+      "fact": "holder; no share stated",
       "words": "no excerpt stored;",
       "documents": [
         {
@@ -4677,7 +4694,7 @@
       "date": "2022",
       "later_event": "not searched",
       "verdict": "narrower wording",
-      "wording": "",
+      "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
       "in_report": "section 5.4, 5.5, 5.10 and 5.11"
     },
     {
@@ -4697,9 +4714,26 @@
             "list": "OFAC consolidated non-SDN list (XML of 4 November 2026): sector measure, no asset freeze",
             "entry": "17254",
             "name": "PUBLIC JOINT STOCK COMPANY TRANSNEFT"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 833/2014, consolidated text of 27 November 2026, Annex VI (Article 5(3)(b)): sector measure, no asset freeze",
+            "entry": "Annex VI"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 833/2014, consolidated text of 27 November 2026, Annex XIX (Article 5aa): sector measure, no asset freeze",
+            "entry": "Annex XIX"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS3423",
+            "name": "PJSC TRANSNEFT",
+            "listed": "designated 24/02/2026"
           }
         ],
-        "note": "US and EU: sector measure only. No UK entry found."
+        "note": "US and EU: sector measure only. UK: asset freeze since 24 February 2026."
       },
       "fact": "100% of the voting shares; 78.55% of the capital (31 December 2025)",
       "words": "Transneft page 2022 (stored excerpt): \"Transneft is a subject of natural monopolies; 100% of its voting shares are in federal ownership.\" Transneft share capital page (stored excerpt): \"Российская Федерация в лице Росимущества 569 446 800 100 78,55 100\"; \"по состоянию на 31.12.2025\".",
@@ -5352,7 +5386,7 @@
           }
         ]
       },
-      "fact": "state-owned; VTB manages in trust the 100% stake of the state (Interfax, 2023)",
+      "fact": "state-owned (EU act); a decree gave VTB Bank 100% of the shares (title of an Interfax article, 2023)",
       "words": "EU entity entry 63: \"The United Shipbuilding Corporation is a Russian state-owned shipbuilding conglomerate\". EU entry 226: Kostin \"has been the chairman of the Board of Directors of the United Shipbuilding Corporation since 25 August 2023\". Interfax 9 October 2023, title: \"Putin signs decree granting VTB 100% of shares in United Shipbuilding Corporation\" (not opened).",
       "documents": [
         {
@@ -5375,7 +5409,7 @@
       "date": "2023",
       "later_event": "none found",
       "verdict": "narrower wording",
-      "wording": "\"state-owned (EU act)\"; the trust management by VTB only as a report of Interfax, after a person reads the article.",
+      "wording": "\"state-owned (EU act)\"; the decree only in the words of the title of the Interfax article, which the authors did not open",
       "in_report": "section 5.4, 5.5, 5.10 and 5.11"
     },
     {
@@ -11441,6 +11475,108 @@
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
       "in_report": "Annex A.7"
+    },
+    {
+      "row": 214,
+      "group": "Alfa: ABH Holdings",
+      "owner": {
+        "type": "natural person",
+        "name": "Andrey Kosogov",
+        "entries": [],
+        "note": "The lists were not searched for this party."
+      },
+      "owned": {
+        "type": "holding company",
+        "name": "ABH Holdings S.A. (Luxembourg)",
+        "entries": [],
+        "note": "No entry found in the list files."
+      },
+      "fact": "40.9614% (29 December 2023)",
+      "words": "Request for Arbitration, para. 10: \"ABHH is owned by natural persons holding Russian, Israeli, and Latvian citizenships, and Italian and American legal persons in the following proportions, as reflected in the formal Luxembourg Trade and Companies Register: Mr. Andrey Kosogov … (40.9614%); Mr. Mikhail Fridman … (32.8632%); Mr. Petr Aven … (12.4018%); UniCredit S.p.A … (9.9%); and The Mark Foundation for Cancer Research Ltd … (3.8736%)\".",
+      "documents": [
+        {
+          "title": "ABH Holdings S.A. v. Ukraine, Claimant's Request for Arbitration (ICSID)",
+          "publisher": "ABH Holdings S.A. (claimant); published by italaw",
+          "url": "https://www.italaw.com/sites/default/files/case-documents/180630.pdf",
+          "date": "2023-12-29",
+          "page": "p. 6, para. 10"
+        }
+      ],
+      "proof_class": "court document (a pleading of the company itself, which cites the Luxembourg register)",
+      "opened": "yes: PDF opened on 14 December 2026",
+      "date": "2023-12-29",
+      "later_event": "none found for ABH Holdings S.A.",
+      "verdict": "proved",
+      "wording": "40.9614% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
+      "in_report": "section 5.8"
+    },
+    {
+      "row": 215,
+      "group": "Alfa: ABH Holdings",
+      "owner": {
+        "type": "bank",
+        "name": "UniCredit S.p.A.",
+        "entries": [],
+        "note": "The lists were not searched for this party."
+      },
+      "owned": {
+        "type": "holding company",
+        "name": "ABH Holdings S.A. (Luxembourg)",
+        "entries": [],
+        "note": "No entry found in the list files."
+      },
+      "fact": "9.9% (29 December 2023)",
+      "words": "Request for Arbitration, para. 10: \"ABHH is owned by natural persons holding Russian, Israeli, and Latvian citizenships, and Italian and American legal persons in the following proportions, as reflected in the formal Luxembourg Trade and Companies Register: Mr. Andrey Kosogov … (40.9614%); Mr. Mikhail Fridman … (32.8632%); Mr. Petr Aven … (12.4018%); UniCredit S.p.A … (9.9%); and The Mark Foundation for Cancer Research Ltd … (3.8736%)\".",
+      "documents": [
+        {
+          "title": "ABH Holdings S.A. v. Ukraine, Claimant's Request for Arbitration (ICSID)",
+          "publisher": "ABH Holdings S.A. (claimant); published by italaw",
+          "url": "https://www.italaw.com/sites/default/files/case-documents/180630.pdf",
+          "date": "2023-12-29",
+          "page": "p. 6, para. 10"
+        }
+      ],
+      "proof_class": "court document (a pleading of the company itself, which cites the Luxembourg register)",
+      "opened": "yes: PDF opened on 14 December 2026",
+      "date": "2023-12-29",
+      "later_event": "none found for ABH Holdings S.A.",
+      "verdict": "proved",
+      "wording": "9.9% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
+      "in_report": "section 5.8"
+    },
+    {
+      "row": 216,
+      "group": "Alfa: ABH Holdings",
+      "owner": {
+        "type": "fund",
+        "name": "The Mark Foundation for Cancer Research Ltd",
+        "entries": [],
+        "note": "The lists were not searched for this party."
+      },
+      "owned": {
+        "type": "holding company",
+        "name": "ABH Holdings S.A. (Luxembourg)",
+        "entries": [],
+        "note": "No entry found in the list files."
+      },
+      "fact": "3.8736% (29 December 2023)",
+      "words": "Request for Arbitration, para. 10: \"ABHH is owned by natural persons holding Russian, Israeli, and Latvian citizenships, and Italian and American legal persons in the following proportions, as reflected in the formal Luxembourg Trade and Companies Register: Mr. Andrey Kosogov … (40.9614%); Mr. Mikhail Fridman … (32.8632%); Mr. Petr Aven … (12.4018%); UniCredit S.p.A … (9.9%); and The Mark Foundation for Cancer Research Ltd … (3.8736%)\".",
+      "documents": [
+        {
+          "title": "ABH Holdings S.A. v. Ukraine, Claimant's Request for Arbitration (ICSID)",
+          "publisher": "ABH Holdings S.A. (claimant); published by italaw",
+          "url": "https://www.italaw.com/sites/default/files/case-documents/180630.pdf",
+          "date": "2023-12-29",
+          "page": "p. 6, para. 10"
+        }
+      ],
+      "proof_class": "court document (a pleading of the company itself, which cites the Luxembourg register)",
+      "opened": "yes: PDF opened on 14 December 2026",
+      "date": "2023-12-29",
+      "later_event": "none found for ABH Holdings S.A.",
+      "verdict": "proved",
+      "wording": "3.8736% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
+      "in_report": "section 5.8"
     }
   ]
 }
