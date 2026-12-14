@@ -1,13 +1,17 @@
 // An MCP client talks to the server of each role in the same process. The pool is a fake that counts
 // each session, so a refused call proves that it did not reach the database.
 
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { CATALOGUE } from '@gab/tools/catalogue';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 
-import { roleArgs, toolsOfRole } from './role-settings.ts';
+import { roleArgs, toolsOfRole, WEB_TOOLS, writeRoles } from './role-settings.ts';
 import { ROLES, WORKER_ROLES, type Role } from './roles.ts';
 import { createServer, type SessionPool } from './server.ts';
 import { RESEARCH_TOOLS } from './surface.ts';
@@ -95,4 +99,29 @@ test('a worker of a role gets a strict file, a turn cap and only its own tools',
   }
   const shells = ROLES.filter((role) => toolsOfRole(role).includes('Bash'));
   expect(shells.sort()).toStrictEqual(['build_closer', 'coder']);
+});
+
+test('a worker reads the web only through sharp-search, and only the panel reads it', () => {
+  for (const role of ROLES) {
+    const tools = toolsOfRole(role);
+    expect(tools.filter((tool) => tool === 'WebSearch' || tool === 'WebFetch')).toStrictEqual([]);
+    expect(WEB_TOOLS.every((tool) => tools.includes(tool))).toBe(role === 'panel');
+  }
+  const servers = z.object({ mcpServers: z.record(z.string(), z.unknown()) });
+  const serversIn = (file: string): Record<string, unknown> =>
+    servers.parse(JSON.parse(readFileSync(file, 'utf8'))).mcpServers;
+  const root = resolve(import.meta.dirname, '../../..');
+  const state = mkdtempSync(join(tmpdir(), 'roles-'));
+  try {
+    writeRoles(state, 'http://gab.test', root, 'a-model');
+    const roleFile = (role: Role): string => join(state, 'roles', `${role}.mcp.json`);
+    expect(serversIn(roleFile('panel'))['sharp-search']).toMatchObject({ command: 'docker' });
+    expect(serversIn(roleFile('fact_closer'))['sharp-search']).toBeUndefined();
+  } finally {
+    rmSync(state, { recursive: true, force: true });
+  }
+  // A research session has its own .mcp.json, and it must start the same image.
+  expect(serversIn(join(root, 'research/.mcp.json'))['sharp-search']).toStrictEqual(
+    serversIn(join(root, '.mcp.json'))['sharp-search'],
+  );
 });

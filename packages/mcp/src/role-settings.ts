@@ -8,8 +8,10 @@
 // deny rules bound it, but no refusal of the server stops such a call. Only the closing check and the
 // reviewer see it. Upgrade with a separate Windows account for these two roles (operator queue).
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { z } from 'zod';
 
 import { ROLES, WORKER_ROLES, type Role } from './roles.ts';
 
@@ -23,6 +25,9 @@ interface RoleSettings {
    * needs the skills and the agents of its project, and --tools still hides each other built-in tool. */
   readonly restricted: boolean;
   readonly home: 'research' | 'room' | 'checkout';
+  /** A web role searches and reads the web only through the sharp-search server, never through the
+   * built-in WebSearch and WebFetch. */
+  readonly web: boolean;
   readonly words: string;
 }
 
@@ -85,6 +90,7 @@ const ROLE_SETTINGS: Readonly<Record<Role, RoleSettings>> = {
     bash: [],
     turns: 300,
     restricted: false,
+    web: false,
     home: 'research',
     words:
       'You are a proposer of the tenfold wave. Read AGENTS.md of this folder first. You propose, and you never decide. Tell the supervisor your result, because a new reviewer decides.',
@@ -94,6 +100,7 @@ const ROLE_SETTINGS: Readonly<Record<Role, RoleSettings>> = {
     bash: [],
     turns: 200,
     restricted: false,
+    web: false,
     home: 'research',
     words:
       'You are a reviewer of the tenfold wave. Read AGENTS.md of this folder and the skill review-unit first. You decide from the sources, and you never propose.',
@@ -103,6 +110,7 @@ const ROLE_SETTINGS: Readonly<Record<Role, RoleSettings>> = {
     bash: [],
     turns: 150,
     restricted: true,
+    web: false,
     home: 'room',
     words: FACT_CLOSER,
   },
@@ -111,14 +119,16 @@ const ROLE_SETTINGS: Readonly<Record<Role, RoleSettings>> = {
     bash: ['Bash(git:*)', 'Bash(pnpm:*)', 'Bash(node tools:*)', 'Bash(node packages:*)'],
     turns: 200,
     restricted: true,
+    web: false,
     home: 'room',
     words: BUILD_CLOSER,
   },
   panel: {
-    builtin: [...READS, 'Agent', 'Skill', 'WebSearch', 'WebFetch'],
+    builtin: [...READS, 'Agent', 'Skill'],
     bash: [],
     turns: 100,
     restricted: false,
+    web: true,
     home: 'checkout',
     words:
       'You are a panel worker of the tenfold wave. Run the skill expert-panel on the question of the ticket. Your result is "pass" only when the panel agrees, and it names the verdict in its reason. You store nothing and you decide no unit.',
@@ -134,16 +144,20 @@ const ROLE_SETTINGS: Readonly<Record<Role, RoleSettings>> = {
     ],
     turns: 300,
     restricted: false,
+    web: false,
     home: 'checkout',
     words:
       'You are a coder of the tenfold wave. Read CLAUDE.md first. You work in a new git worktree and its test stack, and you never touch the real record.',
   },
 };
 
+export const WEB_TOOLS = ['mcp__sharp-search__search', 'mcp__sharp-search__fetch'];
+
 /** The names of the tools that a worker of this role can see, as the CLI names them. */
 export const toolsOfRole = (role: Role): readonly string[] => [
   ...ROLE_SETTINGS[role].builtin,
   ...WORKER_ROLES[role].map((tool) => `mcp__gab__${tool}`),
+  ...(ROLE_SETTINGS[role].web ? WEB_TOOLS : []),
 ];
 
 /** The arguments of one worker. Each list closes what the others leave open: --tools hides a built-in
@@ -188,7 +202,7 @@ export interface RoleEntry {
 }
 
 /** Writes the strict MCP file of each role in the state folder, and gives the entry of each role for
- * the settings of the tick. A role with no gab tool gets a file with no server. */
+ * the settings of the tick. A role with no gab tool and no web gets a file with no server. */
 export const writeRoles = (
   state: string,
   gabUrl: string,
@@ -199,12 +213,22 @@ export const writeRoles = (
   const room = join(folder, 'room');
   mkdirSync(room, { recursive: true });
   const homes = { research: join(checkout, 'research'), room, checkout };
+  // Each call needs the sharp-search entry: with no entry, zod throws and no role starts.
+  const web = {
+    'sharp-search': z
+      .object({ mcpServers: z.object({ 'sharp-search': z.looseObject({ command: z.string() }) }) })
+      .parse(JSON.parse(readFileSync(join(checkout, '.mcp.json'), 'utf8'))).mcpServers[
+      'sharp-search'
+    ],
+  };
   const entries = ROLES.map((role) => {
     const file = join(folder, `${role}.mcp.json`);
-    const servers =
-      WORKER_ROLES[role].length === 0
+    const servers = {
+      ...(WORKER_ROLES[role].length === 0
         ? {}
-        : { gab: { type: 'http', url: `${gabUrl}/mcp/${role}` } };
+        : { gab: { type: 'http', url: `${gabUrl}/mcp/${role}` } }),
+      ...(ROLE_SETTINGS[role].web ? web : {}),
+    };
     writeFileSync(file, JSON.stringify({ mcpServers: servers }));
     const settings = ROLE_SETTINGS[role];
     const entry: RoleEntry = {
