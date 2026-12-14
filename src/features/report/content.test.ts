@@ -29,4 +29,15 @@ describe('report content', () => {
     });
     expect(missing).toEqual([]);
   });
+
+  it('holds no command and no file path of the project in the text and the notes', () => {
+    const found = parts.flatMap((part) =>
+      [...part.blocks, ...part.notes].flatMap((one) =>
+        (one.text.match(/pnpm|\btools\/|[\w-]+\.(?:ts|tsx|csv|json)\b/g) ?? []).map(
+          (match) => `${part.slug}: ${match}`,
+        ),
+      ),
+    );
+    expect(found).toEqual([]);
+  });
 });
