@@ -709,7 +709,7 @@ Section 5.1 gives a second test. In the first test, documented shares reach a de
 
 - –**Check against later events:** After the first count, the authors looked for a sale, a merger, a liquidation and a second name of each company of the result, and they read the lists again. A company whose holding ended goes out of the count. A company whose state changed stays, with a note. A company with no proof of the holding in 2026 stays with the state "not verified", and the text does not name it. This check was not in the method: the first count announced it, before a name went into the report. It can only make the result smaller.
 
-- –**Naming:** A company is named only in the words of its source, with the document and its date. No natural person is named. The report does not decide the legal status of a company: only the authority of a regime or a court decides it.
+- –**Naming:** A company is named only in the words of its source, with the document and its date. In this test, no natural person is named. The report does not decide the legal status of a company: only the authority of a regime or a court decides it.
 
 - –**Limits:** The second test does not run on the data release: it uses the pairs of the record and the lists that were read on 14 December 2026. Section 5.4 gives its other limits.
 

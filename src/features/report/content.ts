@@ -1559,7 +1559,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Naming:** A company is named only in the words of its source, with the document and its date. No natural person is named. The report does not decide the legal status of a company: only the authority of a regime or a court decides it.',
+        text: '**Naming:** A company is named only in the words of its source, with the document and its date. In this test, no natural person is named. The report does not decide the legal status of a company: only the authority of a regime or a court decides it.',
       },
       {
         kind: 'li',
