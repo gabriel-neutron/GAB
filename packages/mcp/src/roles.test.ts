@@ -1,13 +1,17 @@
 // An MCP client talks to the server of each role in the same process. The pool is a fake that counts
 // each session, so a refused call proves that it did not reach the database.
 
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { CATALOGUE } from '@gab/tools/catalogue';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 
-import { roleArgs, toolsOfRole } from './role-settings.ts';
+import { roleArgs, toolsOfRole, WEB_TOOLS, writeRoles } from './role-settings.ts';
 import { ROLES, WORKER_ROLES, type Role } from './roles.ts';
 import { createServer, type SessionPool } from './server.ts';
 import { RESEARCH_TOOLS } from './surface.ts';
@@ -95,4 +99,28 @@ test('a worker of a role gets a strict file, a turn cap and only its own tools',
   }
   const shells = ROLES.filter((role) => toolsOfRole(role).includes('Bash'));
   expect(shells.sort()).toStrictEqual(['build_closer', 'coder']);
+});
+
+test('a worker reads the web only through sharp-search, and only the panel reads it', () => {
+  for (const role of ROLES) {
+    const tools = toolsOfRole(role);
+    expect(tools.filter((tool) => tool === 'WebSearch' || tool === 'WebFetch')).toStrictEqual([]);
+    expect(WEB_TOOLS.every((tool) => tools.includes(tool))).toBe(role === 'panel');
+  }
+  const state = mkdtempSync(join(tmpdir(), 'roles-'));
+  const root = resolve(import.meta.dirname, '../../..');
+  writeRoles(state, 'http://gab.test', root, 'a-model');
+  const serversOf = (role: Role): Record<string, unknown> =>
+    (
+      JSON.parse(readFileSync(join(state, 'roles', `${role}.mcp.json`), 'utf8')) as {
+        mcpServers: Record<string, unknown>;
+      }
+    ).mcpServers;
+  expect(serversOf('panel')['sharp-search']).toMatchObject({ command: 'docker' });
+  expect(serversOf('fact_closer')['sharp-search']).toBeUndefined();
+  // A research session has its own .mcp.json, and it must start the same image.
+  const serverIn = (file: string): unknown =>
+    (JSON.parse(readFileSync(join(root, file), 'utf8')) as { mcpServers: Record<string, unknown> })
+      .mcpServers['sharp-search'];
+  expect(serverIn('research/.mcp.json')).toStrictEqual(serverIn('.mcp.json'));
 });

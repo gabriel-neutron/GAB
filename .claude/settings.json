@@ -76,10 +76,13 @@
       "Read(//**/research/.env)",
       "Edit(//**/research/.env)",
       "Bash(*research/.env)",
-      "Bash(*research/.env *)"
+      "Bash(*research/.env *)",
+      "WebSearch",
+      "WebFetch"
     ]
   },
   "enabledMcpjsonServers": [
-    "playwright"
+    "playwright",
+    "sharp-search"
   ]
 }

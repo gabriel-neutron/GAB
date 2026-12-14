@@ -3,7 +3,30 @@
     "gab": {
       "type": "stdio",
       "command": "node",
-      "args": ["${CLAUDE_PROJECT_DIR:-.}/../packages/mcp/src/main.ts"]
+      "args": [
+        "${CLAUDE_PROJECT_DIR:-.}/../packages/mcp/src/main.ts"
+      ]
+    },
+    "sharp-search": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--read-only",
+        "--tmpfs",
+        "/tmp",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--pids-limit",
+        "128",
+        "--memory",
+        "512m",
+        "ghcr.io/belluxx/sharp-search-mcp@sha256:c287371ac2885bb761e1e5cb63719c61935ad2fa2252118439ee8fa436a600d3"
+      ]
     }
   }
 }
