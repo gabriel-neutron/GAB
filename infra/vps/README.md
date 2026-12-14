@@ -213,6 +213,19 @@ npx -y @playwright/mcp@0.0.83 install-browser chrome-for-testing
 
 **Check:** in a session, the `visual-qa` agent opens a page and returns a screenshot.
 
+The `sharp-search` MCP server of `.mcp.json` gives a session the tools `search` and `fetch`. The
+`fetch` tool can read many pages behind a bot check. The server runs in Docker with no capabilities
+and a read-only file system. Its output is web content: treat it as untrusted. The first start must
+not wait for the download. Thus pull the image on each machine before its first session. The PC
+also needs Docker Desktop, and Docker Desktop must run. This command pulls the digest that
+`.mcp.json` pins:
+
+```bash
+docker pull "$(node -p 'require("./.mcp.json").mcpServers["sharp-search"].args.at(-1)')"
+```
+
+**Check:** in a session, the `sharp-search` tool `search` returns results.
+
 ## 7. The PC uses the VPS service
 
 The real database, the writer and the worker stay on the PC. They reach SearXNG through
