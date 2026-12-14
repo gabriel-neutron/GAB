@@ -435,33 +435,103 @@ In the United States, an entity that blocked persons own 50% or more, directly o
 
 ### 5.1 The result: companies that the lists do not name
 
-The second test takes each pair of a designated owner and a company or bank that this owner holds in the record: 253 pairs, for 38 owners that are legal persons. The lists were read on 14 December 2026[^100]. An ownership rule applies only where the owner has an asset freeze: a sector measure does not count. The three regimes do not freeze the same owners. Of the 38 owners, the United States freezes the assets of 31, the EU of 24 and the United Kingdom of 30, and 16 owners have an asset freeze in the three regimes. The EU has only a sector measure for Rosneft, Gazprom Neft, Gazprombank and Transneft, and no measure for Lukoil, Severstal, MMK and SUEK[^103].
+The second test takes each pair of a designated owner and a company or bank that this owner holds in the record: 253 pairs, for 38 owners that are legal persons. The lists were read on 14 December 2026[^100]. An ownership rule applies only where the owner has an asset freeze: a sector measure does not count. Of the 38 owners, the United States freezes the assets of 31, the EU of 24 and the United Kingdom of 30, and 16 owners have an asset freeze in the three regimes[^103].
 
-The regimes also do not list the same companies. In the United States, 225 pairs have a frozen owner, and the list names the company for 156 of them. In the EU, the list names the company for 16 of 132 pairs. In the United Kingdom, the list names the company for 17 of 235 pairs. So the United States names most subsidiaries, and the EU and the United Kingdom leave them to the ownership rule.
+The regimes also do not list the same companies (figure 12). The list names the company for 156 of the 225 pairs with a frozen owner in the United States, for 16 of 132 in the EU and for 17 of 235 in the United Kingdom. So the United States names most subsidiaries, and the EU and the United Kingdom leave them to the ownership rule.
 
-The test counts the companies that a regime does not list, whose owner that regime freezes, and whose documented share meets the ownership test of that regime. A check against later events removed 17 companies of a first count of 72. The result is 55 companies: 13 for the United States, 37 for the EU and 53 for the United Kingdom. No regime lists 12 of the 55. Their owners are Sberbank (16 companies), VTB Bank (12), Rosneft (10), Sovcombank (9), Lukoil (6), VEB.RF (1) and Mechel (1). A table of the report data, which is public with the source text of the report, names the 55 companies and the 38 owners, with the share, the document and the state in 2026 of each company.
+FIGURE: Figure 12: The regimes freeze different owners, and only the United States names their companies
 
-Three companies show the result, on the share that the financial statements of their owners state. Rosneft Singapore Pte. Ltd. (100%, statements for 2020) and LUKOIL Securities B.V. (100%, statements for 2021) meet the ownership test of the United States and of the United Kingdom, which do not list them[^106]. Sovcombank Insurance JSC (99.9% on 30 September 2021) meets the test of the EU and of the United Kingdom, which do not list it[^108]. Two companies show a changed state. The statements of Rosneft give Rosneft Deutschland GmbH at 100% in 2020; according to the Centre for Eastern Studies (OSW), the German state put the assets of Rosneft in Germany in trusteeship in 2022. "VTB Capital", Plc (95.40% in 2019) went into administration on 6 December 2022[^109]. The text does not say that one of these companies is under a regime now.
+*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists were read on 14 December 2026: the OFAC file of 10 December, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners; the bars count pairs before the check against later events, and a pair with no share documented measures the search, not the company.
 
-The share documents of 54 of the 55 companies have a date from 2020 to 2022; a source of 2023 or later supports the holding for 32 companies, the state changed for 8, and for 15 no source proves the holding in 2026. For 50 pairs in the United States, 63 in the EU and 143 in the United Kingdom, the regime freezes the owner, does not list the company, and the sources that we read document no share.
+The test counts the companies that a regime does not list, whose owner that regime freezes, and whose documented share meets the ownership test of that regime. A check against later events removed 17 companies of a first count of 72. The result is 55 companies: 13 for the United States, 37 for the EU and 53 for the United Kingdom. No regime lists 12 of the 55. Their owners are Sberbank (16 companies), VTB Bank (12), Rosneft (10), Sovcombank (9), Lukoil (6), VEB.RF (1) and Mechel (1). The report data name the 55 companies and the 38 owners.
 
-### 5.2 The named account, by network
+Three companies show the result. Rosneft Singapore Pte. Ltd. (100%, statements for 2020) and LUKOIL Securities B.V. (100%, statements for 2021) meet the ownership test of the United States and of the United Kingdom, which do not list them[^106]. Sovcombank Insurance JSC (99.9% on 30 September 2021) meets the test of the EU and of the United Kingdom, which do not list it[^108]. Two companies show a changed state. Rosneft Deutschland GmbH (100% in 2020) is in the trusteeship of the German state from 2022, and "VTB Capital", Plc (95.40% in 2019) went into administration on 6 December 2022[^109]. The text does not say that one of these companies is under a regime now.
 
-Figure 12 gives the named account as nine networks, with the share or the relation of each link. Each link says no more than its proof: a tie that only an act asserts is a statement of that act, not a finding of the report. For the heads of the state companies, the acts state roles and ties, and no document that we read gives a share. A table of the report data gives the proof of each link: the exact words, the document and its page. A link with no proof is not stated[^131].
+The share documents of 54 of the 55 companies have a date from 2020 to 2022; a source of 2023 or later supports the holding for 32 companies, the state changed for 8, and for 15 no source proves the holding in 2026.
 
-FIGURE: Figure 12: The named ownership networks
+### 5.2 The named account
 
-*Source:* Authors' drawing based on official lists, statements of the US Treasury, pages and filings of the companies, and press reports[^168]. A link goes from the owner to the owned party. A full line is a holding in a document of a company or of a court, with the year of that document. A link with no percentage has no share in the sources that we read, and the figure does not state that a holding is the same in 2026. The table of the proofs, in the report data, gives the proof of each link. A full mark shows a party that a list names: the OFAC lists (4 November and 10 December 2026), the EU regulations (texts of 16 and 27 November 2026) or the UK Sanctions List (14 December 2026).
+Table 1 names each natural person and each holding structure with a proved link, with the share or relation and the proof. Each row says no more than its proof: "words of an act" is a statement of that act, not a finding. The report data give the words and the document of each row, and the links between companies. A link with no proof is not stated.
+
+TABLE: Table 1: The persons of the named account and their holding structures
+| Who | Holds, leads or has a tie with | Share or relation (year) | Proof |
+|---|---|---|---|
+| Novatek, Sibur, Bank Rossiya, Sogaz and Stroygazmontazh |
+| Gennady Nikolayevich TIMCHENKO ● | OOO VOLGA GROUP ● | sole shareholder (2014) | official list or act |
+| Gennady Nikolayevich TIMCHENKO ● | Sequoia Treuhand Trust Reg ● | "linked to" (OFAC) | words of an act |
+| Gennady Nikolayevich TIMCHENKO ● | Gunvor | one of the founders (2014) | words of an act |
+| Gennady Nikolayevich TIMCHENKO ● | PAO NOVATEK ● | second largest shareholder; 23.49% (2022, press) | official list or act; press for the share |
+| Leonid Viktorovich MIKHELSON ● | PAO NOVATEK ● | major shareholder; 24.76% (2022, press) | official list or act; press for the share |
+| Gennady Nikolayevich TIMCHENKO ● | PJSC SIBUR Holding ● | "majority stakes"; no share | words of an act |
+| Leonid Viktorovich MIKHELSON ● | PJSC SIBUR Holding ● | major shareholder; no share | official list or act |
+| Dmitry Vladimirovich KONOV ● | PJSC SIBUR Holding ● | former chairman | official list or act |
+| Kirill Nikolayevich SHAMALOV ● | PJSC SIBUR Holding ● | shareholder; no share | words of an act |
+| Yuriy Valentinovich KOVALCHUK ● | Bank Rossiya ● | largest; about 38% (2013) | official list or act |
+| Gennady Nikolayevich TIMCHENKO ● | Bank Rossiya ● | shareholder; no share | official list or act |
+| Yuriy Valentinovich KOVALCHUK ● | AO ABR Management ● | "linked to" (OFAC) | words of an act |
+| Yuriy Valentinovich KOVALCHUK ● | Gas Industry Insurance Company SOGAZ ● | controls; no share (2021) | words of an act |
+| Arkady Romanovich ROTENBERG ● | Stroygazmontazh (SGM Group) ● | owner until 2019 | words of an act |
+| Arkady Romanovich ROTENBERG ● | Stroygazmontazh-Most OOO ● | owns (wording of 2018) | words of an act |
+| ABH Holdings: the shares are in a pleading of the company, and no list names ABH Holdings |
+| Andrey Kosogov | ABH Holdings S.A. | 40.9614% (2023) | court document |
+| Mikhail Maratovich FRIDMAN ● | ABH Holdings S.A. | 32.8632% (2023) | court document |
+| Petr Olegovich AVEN ● | ABH Holdings S.A. | 12.4018% (2023) | court document |
+| UniCredit S.p.A. | ABH Holdings S.A. | 9.9% (2023) | court document |
+| The Mark Foundation for Cancer Research Ltd | ABH Holdings S.A. | 3.8736% (2023) | court document |
+| ABH Holdings S.A. | Alfa-Bank JSC ● | "controlled" until 2024 | words of an act |
+| The 2Rivers network (2Rivers Group: formerly Coral Energy) |
+| Vetus Investments | 2Rivers DMCC ● | owns; no share | official list or act |
+| Vetus Investments | 2Rivers PTE Ltd ● | owns; no share | official list or act |
+| Ahmed KERIMOV ● | 2Rivers Group ● | shareholder; no share | official list or act |
+| Talat SAFAROV ● | 2Rivers Group ● | was a shareholder | words of an act |
+| Anar MADATLI ● | 2Rivers Group ● | was a shareholder | words of an act |
+| Tahir GARAYEV ● | 2Rivers Group ● | founder | words of an act |
+| Etibar EYYUB (a.k.a. Akin KOCAK) ● | 2Rivers Group ● | owner "or" director (UK) | words of an act |
+| Etibar EYYUB (a.k.a. Akin KOCAK) ● | Nord Axis Ltd ● | owner "or" director (UK) | words of an act |
+| Etibar EYYUB (a.k.a. Akin KOCAK) ● | Bellatrix Energy Limited ● | owner "or" director (UK) | words of an act |
+| Tahir GARAYEV ● | Trading companies | "associated with" (UK, 2026) | words of an act |
+| The heads of state companies, of Surgutneftegas and of Kalashnikov |
+| Igor Ivanovich SECHIN ● | Rosneft Oil Company ● | chief executive officer | official list or act |
+| Nikolay Petrovich TOKAREV ● | PJSC Transneft ● | chief executive officer | official list or act |
+| Sergey Viktorovich CHEMEZOV ● | State Corporation Rostec ● | chairman | official list or act |
+| Andrei Leonidovich KOSTIN ● | VTB Bank (PJSC) ● | president and chairman | official list or act |
+| Andrei Leonidovich KOSTIN ● | JSC United Shipbuilding Corporation ● | chairman since 2023 | official list or act |
+| Vladimir Leonidovich BOGDANOV ● | PJSC Surgutneftegas ● | director general | official list or act |
+| Alan Valerievich LUSHNIKOV ● | JSC Kalashnikov Concern ● | largest shareholder | official list or act |
+| Alan Valerievich LUSHNIKOV ● | LLC TKH-Invest ● | bought it (2020, press) | press |
+| LLC TKH-Invest ● | JSC Kalashnikov Concern ● | 75% minus one (2020, press) | press |
+| Ties to Vladimir Putin, in the words of the acts |
+| Igor Ivanovich SECHIN ● | Vladimir Vladimirovich PUTIN ● | "personal friend" | words of an act |
+| Nikolay Petrovich TOKAREV ● | Vladimir Vladimirovich PUTIN ● | "close associate" | words of an act |
+| Sergey Viktorovich CHEMEZOV ● | Vladimir Vladimirovich PUTIN ● | "known close associates" | words of an act |
+| Vladimir Leonidovich BOGDANOV ● | Vladimir Vladimirovich PUTIN ● | "maintains close ties" | words of an act |
+| Gennady Nikolayevich TIMCHENKO ● | Vladimir Vladimirovich PUTIN ● | "long-time acquaintance" | words of an act |
+| Yuriy Valentinovich KOVALCHUK ● | Vladimir Vladimirovich PUTIN ● | "long-time acquaintance" | words of an act |
+| Arkady Romanovich ROTENBERG ● | Vladimir Vladimirovich PUTIN ● | "close personal ties" | words of an act |
+| Katerina Vladimirovna TIKHONOVA ● | Vladimir Vladimirovich PUTIN ● | daughter | official list or act |
+| Kirill Nikolayevich SHAMALOV ● | Katerina Vladimirovna TIKHONOVA ● | married in 2013 (US, 2018) | words of an act |
+| Holding structures above companies (above Nayara Energy: from a report of a rating agency, not a register) |
+| JSC Rosneftegaz | Rosneft Oil Company ● | 40.40% (2021) | company document |
+| QH Oil Investments LLC | Rosneft Oil Company ● | 18.46% on 1 July 2021 | company document |
+| Gazfond | Gazprombank JSC ● | holder; no share (2022 copy) | company document |
+| PJSC Transneft ● | Novoport Holding Ltd | 100% (2018, press) | press |
+| UCP PE Investments Limited | Tendril Ventures PTE Limited | 49.8% (2024) | company document |
+| Hara Capital S.a.r.l | Tendril Ventures PTE Limited | 49.8%, bought in 2023 | company document |
+| Mareterra Group Holding S.r.l. | Hara Capital S.a.r.l | 100% (2024) | company document |
+
+*Note:* ● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026.
+
+In company documents, the state holds 100% of Rosneftegaz, 38.37% of Gazprom (2024), 78.55% of the capital of Transneft (2025) and 100% of Zarubezhneft. The US Treasury states that it is the majority owner of Sberbank and of VTB Bank[^168].
 
 ### 5.3 The first test, and the limits of the two tests
 
-The first test climbs from each of the 637 entities under watch to its owners and ends at one of six stops (figure 13; Annex A.4). For 77 entities, the sources that we searched document an owner: 7 entities end at the state, 63 at a designated party and 7 at a party that is not designated. For 29 entities, the corporate register of the Marshall Islands does not publish the owner. For the 531 other entities, no search ended the chain[^102]: for 64, a register was searched and the chain stays open, and for 467, no search was made. Documented shares reach a designated holder for 6 of the 637 entities, below the minimum of 30 of the method, so the first test does not compare the three regimes: this is the reason for the second test.
+The first test climbs from each of the 637 entities under watch to its owners and ends at one of six stops (figure 13; Annex A.4). The sources that we searched document an owner for 77 entities, and no search ended the chain for 531[^102]. Documented shares reach a designated holder for 6 of the 637 entities, below the minimum of 30 of the method, so the first test does not compare the three regimes.
 
 FIGURE: Figure 13: Where the ownership chains of the entities under watch end
 
-*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The data release data-2026-11-30.1 gives the 637 entities under watch. The chains were read in the database on 12 December 2026: they are not in that release (Annex A.4). At stops 4, 5 and 6, the sources that we searched document no owner at the end of the chain. Stop 6 measures the search, not the entity.
+*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The data release data-2026-11-30.1 gives the 637 entities under watch. The chains were read in the database on 12 December 2026: they are not in that release (Annex A.4). Stop 6 measures the search, not the entity.
 
-Sites of Russian issuers and the Russian company register did not answer from the network of the collection, so the class with no share documented measures the search, not the companies. For the United Kingdom, only the UK Sanctions List was read. The EU and the United Kingdom also count control, so more companies can meet their tests than the count shows. Section 5.2 is not a full list of owners: it holds only the links that the authors checked, and the note of figure 12 names the documents that the authors did not open again on 14 December 2026.
+Sites of Russian issuers and the Russian company register did not answer from the network of the collection. For the United Kingdom, only the UK Sanctions List was read. The EU and the United Kingdom also count control, so more companies can meet their tests than the count shows.
 
 [^95]: @ofac-guidance-2014; @ofac-faq-401
 
@@ -479,9 +549,9 @@ Sites of Russian issuers and the Russian company register did not answer from th
 
 [^109]: @rosneft-fs-2020; @osw-rosneft-2026; @vtb-ifrs-2019; @ch-vtb-capital
 
-[^131]: authors' calculations based on @eu-269-2014-cons-nov; @ofac-sdn-xml; @uk-list-xml
+[^169]: authors' calculations based on @ofac-sdn-xml; @uk-list-xml; @eu-269-2014-cons-nov; @eu-833-2014-cons-nov
 
-[^168]: @uk-list-xml, entry RUS0273; @rosneft-shareholders, p. 1; @gazprom-equity, p. 1; @transneft-company, p. 1; @transneft-capital, p. 2; @vedomosti-nmtp, p. 1; @zarubezhneft-about, p. 1; @ust-jy0608; @ust-jy0705; @ust-jy0602; @eu-269-2014-cons-nov, Annex I, entities, entry 23; @eu-269-2014-cons-nov, Annex I, persons, entries 118, 226, 669, 671, 672 and 927, and entities, entry 580; @uk-list-xml, entries RUS0088, RUS0267, RUS0271 and RUS0273; @gleif-qh-oil; @ust-jy2777; @icra-nayara-2024, pp. 2–4; @eu-269-2014-cons-nov, Annex I, entities, entries 639 and 729; @tass-gazpromneft; @gazprombank-shareholders, p. 1; @ust-jl2369; @ust-jl23331; @eu-269-2014-cons-nov, Annex I, persons, entry 694; @uk-list-xml, entries RUS0235 and RUS1420; @ofac-sdn-xml, entries 16666, 16806 and 41476; @uk-list-xml, entry RUS1126; @interfax-novatek-2022; @totalenergies-urd-2025, p. 68; @gleif-novatek-asia; @gleif-novatek-gmbh; @eu-269-2014-cons-nov, Annex I, persons, entries 731, 908 and 912; @uk-list-xml, entries RUS0245, RUS0784 and RUS1129; @ust-sm0338; @eu-269-2014-cons-nov, Annex I, persons, entries 94 and 694, and entities, entry 53; @uk-list-xml, entries RUS0007 and RUS0235; @ofac-sdn-xml, entries 16680 and 20283; @eu-269-2014-cons-nov, Annex I, persons, entries 92 and 1381, and entities, entries 45, 46 and 56; @uk-list-xml, entry RUS1552; @abh-arbitration-2023, p. 6; @eu-269-2014-cons-nov, Annex I, persons, entry 674; @uk-list-xml, entry RUS0664; @eu-269-2014-cons-nov, Annex I, persons, entries 1958, 1983, 1984, 1985 and 2055, and entities, entries 625, 626, 641 and 818; @uk-list-xml, entries RUS2529, RUS2531, RUS2532, RUS2539 and RUS2543; @ofsi-notice-2026-02-24, pp. 7–249; @interfax-vostok-oil-2022; @ust-jy2008; @eu-269-2014-cons-nov, Annex I, entities, entries 209, 471, 530, 531, 532, 685 and 1946; @ofac-sdn-xml, entries 51729 and 51755; @eu-269-2014-cons-nov, Annex I, persons, entry 1246, and entities, entries 69 and 815; @uk-list-xml, entries RUS1356 and RUS1916; @rferl-kalashnikov-2020; @eu-269-2014-cons-nov, Annex I, persons, entry 226, and entities, entries 21, 63 and 68; @uk-list-xml, entries RUS0178 and RUS0240; @interfax-usc-vtb | The table of the proofs says, for each link, if the authors opened its document on 14 December 2026. They did not open the article of TASS, or the article of Interfax on the United Shipbuilding Corporation: the figure uses only its title. The EU entry of a different person, not the entry of Sogaz, states that Yuriy Kovalchuk controls Sogaz. The UK entries of Etibar Eyyub and Tahir Garayev rest on "reasonable grounds to suspect". ABH Holdings is in no list, and its shares come from a pleading of the company. That pleading, and the report of the rating agency on Nayara Energy and Kesani Enterprises, are not extracts of a register.
+[^168]: @uk-list-xml, entry RUS0273; @rosneft-shareholders, p. 1; @gazprom-equity, p. 1; @transneft-company, p. 1; @transneft-capital, p. 2; @vedomosti-nmtp, p. 1; @zarubezhneft-about, p. 1; @ust-jy0608; @ust-jy0705; @ust-jy0602; @eu-269-2014-cons-nov, Annex I, entities, entry 23; @eu-269-2014-cons-nov, Annex I, persons, entries 118, 226, 669, 671, 672 and 927, and entities, entry 580; @uk-list-xml, entries RUS0088, RUS0267, RUS0271 and RUS0273; @gleif-qh-oil; @ust-jy2777; @icra-nayara-2024, pp. 2–4; @eu-269-2014-cons-nov, Annex I, entities, entries 639 and 729; @tass-gazpromneft; @gazprombank-shareholders, p. 1; @ust-jl2369; @ust-jl23331; @eu-269-2014-cons-nov, Annex I, persons, entry 694; @uk-list-xml, entries RUS0235 and RUS1420; @ofac-sdn-xml, entries 16666, 16806 and 41476; @uk-list-xml, entry RUS1126; @interfax-novatek-2022; @totalenergies-urd-2025, p. 68; @gleif-novatek-asia; @gleif-novatek-gmbh; @eu-269-2014-cons-nov, Annex I, persons, entries 731, 908 and 912; @uk-list-xml, entries RUS0245, RUS0784 and RUS1129; @ust-sm0338; @eu-269-2014-cons-nov, Annex I, persons, entries 94 and 694, and entities, entry 53; @uk-list-xml, entries RUS0007 and RUS0235; @ofac-sdn-xml, entries 16680 and 20283; @eu-269-2014-cons-nov, Annex I, persons, entries 92 and 1381, and entities, entries 45, 46 and 56; @uk-list-xml, entry RUS1552; @abh-arbitration-2023, p. 6; @eu-269-2014-cons-nov, Annex I, persons, entry 674; @uk-list-xml, entry RUS0664; @eu-269-2014-cons-nov, Annex I, persons, entries 1958, 1983, 1984, 1985 and 2055, and entities, entries 625, 626, 641 and 818; @uk-list-xml, entries RUS2529, RUS2531, RUS2532, RUS2539 and RUS2543; @ofsi-notice-2026-02-24, pp. 7–249; @interfax-vostok-oil-2022; @ust-jy2008; @eu-269-2014-cons-nov, Annex I, entities, entries 209, 471, 530, 531, 532, 685 and 1946; @ofac-sdn-xml, entries 51729 and 51755; @eu-269-2014-cons-nov, Annex I, persons, entry 1246, and entities, entries 69 and 815; @uk-list-xml, entries RUS1356 and RUS1916; @rferl-kalashnikov-2020; @eu-269-2014-cons-nov, Annex I, persons, entry 226, and entities, entries 21, 63 and 68; @uk-list-xml, entries RUS0178 and RUS0240; @interfax-usc-vtb | The EU entries of different persons, not the entries of the companies, state that Yuriy Kovalchuk controls Sogaz and that Gennady Timchenko owns "majority stakes" in Sibur. The UK entries of Etibar Eyyub and Tahir Garayev rest on "reasonable grounds to suspect".
 
 [^101]: authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons
 
