@@ -4822,36 +4822,6 @@
       ]
     },
     {
-      "id": "98",
-      "documents": []
-    },
-    {
-      "id": "99",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        }
-      ]
-    },
-    {
       "id": "100",
       "documents": []
     },
@@ -4864,19 +4834,11 @@
       "documents": []
     },
     {
-      "id": "107",
-      "documents": []
-    },
-    {
       "id": "108",
       "documents": []
     },
     {
       "id": "109",
-      "documents": []
-    },
-    {
-      "id": "110",
       "documents": []
     },
     {
@@ -4988,72 +4950,6 @@
       ]
     },
     {
-      "id": "104",
-      "documents": [
-        {
-          "id": "doc_a56521b481f0",
-          "type": "other",
-          "retrievedAt": "2026-11-28",
-          "url": "https://data.consilium.europa.eu/doc/document/ST-11623-2024-INIT/en/pdf",
-          "match": "exact"
-        }
-      ]
-    },
-    {
-      "id": "105",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_6dcfd29e5085",
-          "type": "other",
-          "retrievedAt": "2026-10-27",
-          "url": "https://tass.com/economy/1810035",
-          "match": "exact"
-        },
-        {
-          "id": "doc_3ee21e47ef56",
-          "type": "other",
-          "retrievedAt": "2026-10-26",
-          "url": "https://web.archive.org/web/20220218053856id_/https://www.gazprombank.ru/about/shareholders/",
-          "match": "manual"
-        },
-        {
-          "id": "doc_7e821d039948",
-          "type": "other",
-          "retrievedAt": "2026-10-26",
-          "url": "https://web.archive.org/web/20220613220804id_/https://www.gazprombank.ru/about/shareholders/",
-          "match": "manual"
-        },
-        {
-          "id": "doc_1483275a97ec",
-          "type": "other",
-          "retrievedAt": "2026-10-09",
-          "url": "https://web.archive.org/web/20250518165637id_/https://www.gazprom.com/investors/stock/structure/",
-          "match": "manual"
-        }
-      ]
-    },
-    {
       "id": "131",
       "documents": []
     },
@@ -5084,27 +4980,11 @@
       ]
     },
     {
-      "id": "133",
-      "documents": []
-    },
-    {
       "id": "134",
       "documents": []
     },
     {
-      "id": "135",
-      "documents": []
-    },
-    {
-      "id": "136",
-      "documents": []
-    },
-    {
       "id": "137",
-      "documents": []
-    },
-    {
-      "id": "138",
       "documents": []
     },
     {
@@ -5138,23 +5018,7 @@
       ]
     },
     {
-      "id": "141",
-      "documents": []
-    },
-    {
       "id": "142",
-      "documents": []
-    },
-    {
-      "id": "143",
-      "documents": []
-    },
-    {
-      "id": "144",
-      "documents": []
-    },
-    {
-      "id": "145",
       "documents": []
     },
     {
@@ -5162,23 +5026,11 @@
       "documents": []
     },
     {
-      "id": "147",
-      "documents": []
-    },
-    {
       "id": "148",
       "documents": []
     },
     {
-      "id": "149",
-      "documents": []
-    },
-    {
       "id": "150",
-      "documents": []
-    },
-    {
-      "id": "151",
       "documents": []
     },
     {
@@ -5187,14 +5039,6 @@
     },
     {
       "id": "153",
-      "documents": []
-    },
-    {
-      "id": "154",
-      "documents": []
-    },
-    {
-      "id": "155",
       "documents": []
     },
     {
@@ -5210,35 +5054,11 @@
       "documents": []
     },
     {
-      "id": "159",
-      "documents": []
-    },
-    {
-      "id": "160",
-      "documents": []
-    },
-    {
-      "id": "161",
-      "documents": []
-    },
-    {
       "id": "162",
       "documents": []
     },
     {
-      "id": "163",
-      "documents": []
-    },
-    {
-      "id": "164",
-      "documents": []
-    },
-    {
       "id": "165",
-      "documents": []
-    },
-    {
-      "id": "166",
       "documents": []
     },
     {
@@ -5425,10 +5245,6 @@
           "match": "exact"
         }
       ]
-    },
-    {
-      "id": "168",
-      "documents": []
     }
   ]
 }

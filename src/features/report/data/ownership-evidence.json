@@ -1,6 +1,69 @@
 {
   "built": "2026-12-14",
   "list_files": "OFAC SDN XML 10 December 2026; OFAC non-SDN XML 4 November 2026; EU financial sanctions file 10 December 2026; Regulation 269/2014 consolidated 16 November 2026; Regulation 833/2014 consolidated 27 November 2026; UK Sanctions List XML 14 December 2026",
+  "method": [
+    "This text is the full method of the two ownership tests of part 5 of the report. Annex A.4 of the report gives a short form of it. The end of this text gives the results and the context that the printed report does not give.",
+    "Section 5 has two tests. The first test asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote the method of the first test before they started the collection for this test. They add no source, no stop and no class after they know the results. The end of this section gives the method of the second test.",
+    "The test follows the ownership chain of each entity under watch. One step goes from a company to one holder of its shares. Each step has a source, and each share has its document, the date of the document and the date of the read. The authors search the sources in this order:",
+    "– Designation texts: The official texts of designation and their statements of reasons, cited with the entry number. They state that a party is \"owned or controlled by\" a second party, and sometimes they give a share.",
+    "– Company disclosures: The annual reports and the tables of shareholders that a company publishes.",
+    "– The Russian company register: It publishes the members of a limited company and their shares, and the sole shareholder of a joint-stock company. It does not publish the other shareholders of a joint-stock company, and it withholds the data of some companies.",
+    "– The UK register of persons with significant control: It covers only the companies of the United Kingdom. It publishes a band of shares, not a number, and only for a holder above 25%. A holder at or below that limit does not appear in it.",
+    "– The Hong Kong companies register: It publishes the shareholder, who is often a nominee. It does not publish the controller.",
+    "– The public ship database: It publishes the registered owner and the manager of a vessel, and no share. The authors read it by hand, for a sample of vessels only.",
+    "– The register of another country: The authors search it only when at least 10 entities under watch are in that country. If not, they record what the register publishes and what it does not, and the entities of that country stay at stop 6. This floor limits the cost of the search. It does not make the result more exact.",
+    "The climb follows each holder that a source names, with no lower limit of share. A company can have more than one holder, so a chain can have more than one branch. Each branch ends at the first of six stops:",
+    "– Stop 1, the state: A Russian state body, or a company in which Russian state bodies hold 50% or more of the shares, directly or through such companies. Each holding has a source of the order above.",
+    "– Stop 2, a designated party: A party that the EU, OFAC or the United Kingdom has designated.",
+    "– Stop 3, a party that is not designated: A natural person who is not designated. Or a company whose shares trade on a stock exchange and whose latest annual report shows no holder of 5% or more. Or a body or a company of another state, with the mark \"other state\".",
+    "– Stop 4, the register does not publish the owner: A register was searched, and it does not publish the owner. The record gives the register, the key of the search, the date of the search and the saved page.",
+    "– Stop 5, the register holds no record of the company: A register was searched with two keys, the registration number and the name in its original script, and it holds no record. This can be a fault of the search, so it is a different stop from stop 4.",
+    "– Stop 6, no search ended the chain: No search was made, or a register was searched and the chain stays open. The table gives these two groups apart. This stop is counted and reported. It is never added to stop 4 or to stop 5.",
+    "A Russian state company that is also designated ends its branch at stop 2, with the mark \"state\". The climb does not go above a designated holder, because the owners of that holder do not change the test. A holder is not followed a second time in one branch. A branch with no search is at stop 6, and so is a branch that a search leaves open: the register gives the shareholders only for a fee or after a sign-in, or it names a holder that the record does not hold. The first text of this section named stop 6 \"not searched\"; the authors named its two groups after the collection, on 12 December 2026, and this moved no entity to another stop. There is no class \"other\". A search with no result is a record of the search: it is not the source of a fact. The table of section 5 gives each entity one stop: the stop of highest priority among the stops of its branches. The priority is stop 2, then stops 1, 3, 4, 5 and 6. This text gives below the count of branches at each stop and, for stop 6, the count for each country.",
+    "These rules apply to each source:",
+    "– A repeater of sanctions data or of ownership data is a cross-check and a lead. It is never the source of a share.",
+    "– A parent in the register of legal entity identifiers is an accounting parent. It is not a share.",
+    "– A fact from one party to the conflict says so in its sentence. The Russian company register is a source of a state body of one party to the conflict.",
+    "– A statement that a party is \"owned or controlled by\" a second party, with no share, is a step with a source. It is not a documented share.",
+    "– A band of shares stays a band, and it is a documented share. To add the holdings of two holders, the test adds the lowest values of their bands, then the highest values. If the threshold of a rule is between the lowest and the highest value, the result is \"not decided\" for that rule.",
+    "– Each designation has a status: in force, removed, or annulled by a court. The lists are read on the date of the data release, and each status is checked again on the date of publication.",
+    "The test runs on each entity under watch whose documented shares reach a designated holder, through one or more steps that each have a documented share. The selection of A.3 does not use this test: it uses one rule for all regimes. It applies the three rules as section 5 states them, from the official texts in force on the date of the data release. The text gives the version and the date of each official text:",
+    "– United States: 50% or more, held directly or indirectly. The holdings of the blocked persons are added (OFAC guidance of 13 August 2014).",
+    "– EU: 50% or more. The holdings of the listed persons are added (EU Best Practices of 3 July 2024, point 63).",
+    "– United Kingdom: More than 50%, held directly or indirectly by one designated holder (regulation 7 of the Russia (Sanctions) (EU Exit) Regulations 2019). The holdings of two or more designated holders are added only when a source shows a joint arrangement between them, or that one controls the rights of the other (guidance of the sanctions office, as read on 27 October 2026). If no source shows one, they are not added, and the result has the mark \"joint arrangement not shown\".",
+    "The authors checked the three rules against these official texts on 12 December 2026, after the collection. The check made the words of the rules more exact, and it changed no threshold and no count.",
+    "The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that meets the test of the rule counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.",
+    "The test runs two times. The first run applies each rule with the sanctions list of its own regime: it gives the result of the share test for each regime. The second run applies each rule with the three sanctions lists together: it shows the effect of the rule alone. In the second run, the rules of the United States and of the EU, as this annex states them, give the same result, so only the rule of the United Kingdom can give a different one.",
+    "The count of entities where the regimes give different results enters the text only if at least 30 entities under watch have documented shares that reach a designated holder, and at least 10 of them get a different result from two regimes in the first run. A result \"not decided\" is not a different result. The text then also gives how many of them get a different result in the second run. If the threshold is not reached, the limit is the result: open sources publish shares too rarely to apply the test from outside.",
+    "After the collection and before the count, the authors fixed two more rules. The count of changes takes each entity under watch and each vessel that is a member of one, and it looks for the end of an owner or of a manager, or for a new one after an earlier one, within 365 days before or after the first designation. The test of the hypothesis that a chain with no documented owner protects a company compares, among the entities with a search, the entities at stop 4 or 5 with the entities at stop 1, 2 or 3: it counts how many of the three regimes designate each entity, and it gives no result when a group has fewer than 30 entities. The chains of section 5 were read in the database on 12 December 2026, after the data release that the report names: the count runs again when a data release holds them.",
+    "The sample of vessels has 50 vessels, or all the vessels that are members of an entity under watch if they are fewer than 50. The authors put these vessels in the order of their IMO numbers and draw the sample at random, with a recorded seed, before the first read. No vessel replaces a vessel of the sample. A vessel that the ship database does not hold is at stop 5. The registered owner of a vessel is a step with a source and no share. The ship database gives no share, so the sample is not a test of the ownership rules: it shows only how often an owner can be named. The text states the size of the sample and does not apply its result to all vessels.",
+    "Section 5.3 gives 467 entities with no search. The four main reasons cover 348 of the 467: the register or the country is not known (106); the register blocked the automated search (94); a network fault of the collection stopped the search (91); the country has fewer than 10 entities under watch, the minimum of the method (57). The sample of vessels was not read: 36 of the 37 vessels of the set are at stop 6.",
+    "The authors name a party when a document proves who the party is and the fact stated. The proof has one of five classes: an official list or act; a company statement; a company register; a court document; the press. A fact that only the press reports names its outlet in its sentence. A natural person has the name of the official list, with the regime and the entry number, and only when the designation is in force on the date of publication. A tie that only an act asserts is a statement of that act, and a family link is written only when an official act states it. A data aggregator and a repeater of sanctions data are leads only: a link with no other proof is not stated. Each sentence says no more than its proof, and a share keeps the date of its document. The text says \"no owner documented in the sources that we searched\". It never says that an owner hides.",
+    "Each claim of section 5 must pass six tests:",
+    "– Source: The source is an official text, a register, a company disclosure or a court document, or the press with its outlet named.",
+    "– Status: The designation is in force on the date of publication, and no court annulled it.",
+    "– Origin: The claim does not rest on one party to the conflict alone, or its sentence says so.",
+    "– Count: The count comes again from the frozen data release, and the text states the denominator.",
+    "– Wording: The wording describes the search, not the world.",
+    "– Use: A later part of the report uses the claim. If none does, the claim is deleted.",
+    "Section 5.1 gives a second test. In the first test, documented shares reach a designated holder for 6 entities, below the minimum of 30. The authors then recorded the method of a second test in a dated project record, before they started its collection. The second test asks: does each regime that freezes the assets of a designated owner also list the companies that this owner holds? These rules apply:",
+    "– Unit: Each company or bank of the record that has an owner in the record, where the owner is a legal person with a designation in force. A facility, such as a field, a plant or a port, is an asset and not a legal person: it is not in the unit. A natural person is not in the unit, as an owner or as a company.",
+    "– Owners: A regime counts for an owner only when the act of that regime freezes the assets of the owner. A sector measure does not count. Each owner is classed for each regime from the official list or act, before the count.",
+    "– Sources of a share: The annual report or the financial statements of the owner or of the company, an official act that states the share, or an extract of a company register. A news article, a data aggregator and a repeater of sanctions data are leads only. Each share has its document, the date of the document, the page, the exact words and the date of the read.",
+    "– Test: Ownership only: 50% or more for the United States and the EU, more than 50% for the United Kingdom. A holding through one or more companies counts when each step has a documented share. The shares of two owners are not added.",
+    "– Classes: Each company has one class for each regime that freezes its owner: listed by the regime; not listed, and a documented share meets the test; not listed, and a documented share is below the test; not listed, and no share is documented in the sources that we read. The last class is counted and reported.",
+    "– Decision rule: The count of the companies of the second class is the result, for each regime. If the count is below 20 companies in total, the text reports a small count and says that the lists cover the documented holdings. No class and no source is added after the count is known.",
+    "– Check against later events: After the first count, the authors looked for a sale, a merger, a liquidation and a second name of each company of the result, and they read the lists again. A company whose holding ended goes out of the count. A company whose state changed stays, with a note. A company with no proof of the holding in 2026 stays with the state \"not verified\", and this file names it with the words \"no source confirms the holding in 2026\". This check was not in the method: the first count announced it, before a name went into the report. It can only make the result smaller.",
+    "– Naming: A company is named only in the words of its source, with the document and its date. The unit of this test holds no natural person. The report does not decide the legal status of a company: only the authority of a regime or a court decides it.",
+    "– Limits: The second test does not run on the data release: it uses the pairs of the record and the lists that were read on 14 December 2026. Sections 5.1 and 5.4 give its other limits.",
+    "Results and context that the printed report does not give:",
+    "In 2023, two English judgments read control in two ways: the Court of Appeal said, in a passage that its decision did not need, that control through a political office can count; the High Court then asked for an influence that exists (Court of Appeal of England and Wales, Judgment [2023] EWCA Civ 1132, paragraphs 225 to 233; High Court of England and Wales, Judgment [2023] EWHC 2866 (Comm), paragraphs 70 and 71).",
+    "The first count gave 72 companies, above the minimum of 20 that the method fixed (Annex A.4). The authors then checked each company against later events. The check removed 17 companies: for 15, the holding ended (a merger, a liquidation, a sale or a share that fell below the test); for 1, the sources do not show if the company still exists; 1 was in the record under two names. The check also removed one row of the United States, because OFAC deleted the entry of the company on 2 April 2024.",
+    "The ownership chains of the 637 entities hold 10 holdings of a state body. Four have a documented share, and one of the four shares comes from a company disclosure: according to the shareholder page of Rosneft, a Russian state company, the state held 100% of Rosneftegaz on 1 July 2021. Count on the chains read on 12 December 2026. The record states no country for a state body: the authors read the 10 holdings, and 9 are holdings of a Russian state body.",
+    "One fixed calculation counts the branches of the chains read on 12 December 2026, by stop. The chains have 662 branches: 12 at stop 1, 67 at stop 2, 8 at stop 3, 29 at stop 4, 0 at stop 5 and 546 at stop 6. Entities at stop 6 by country of the record: Hong Kong 90; no country in the record 70; Seychelles 65; United Arab Emirates 50; China 46; Russia 39; India 36; vessels with no country 32 (4 other vessels at stop 6 are in other lines of this list); Turkey 23; Liberia 14; Mauritius 9; Vietnam 7; Antigua and Barbuda 6; Thailand 6; no row in the file of reasons 5; Singapore 4; Azerbaijan, Panama, Samoa and Serbia 3 each; British Virgin Islands, Kyrgyzstan, Marshall Islands and Moldova 2 each; 8 other countries 1 each; 1 entity with two countries.",
+    "The EU guidance reads a transfer of shares close to a designation as a possible sign of retained control. The count therefore looks for a change of owner or of manager within 365 days before or after the first designation, for each entity under watch and each vessel of one. Of the 837 with a dated designation, 548 have an owner or a manager in the record, and 27 have one with a date. The count finds no change, and 27 cases are too few to show a change or to exclude one. Of 1,015 relations of owner or manager, 29 have a date, and 23 of these dates come only from Ukrainian military intelligence (GUR), a party to the conflict. These are counts, with no cause. The EU guidance is the EU Best Practices, point 67(c). The count takes 1,128 entities under watch and vessels that are members of one; 837 have a dated designation. The designation day is the earliest start day of the designations of the entity or of the vessel, each regime and each status. A start day with no earlier owner or manager is a first dated holder and no change: 20 of the 837 have one within 365 days. A second window of 180 days and a baseline of the 730 days before the main window also show no change. The day of a relation can be the day of a document and not the day of a transfer.",
+    "The report also cannot test whether the regimes designate less often an entity with no owner documented: that group has 29 entities, below the minimum of 30 set before the count."
+  ],
   "rows": [
     {
       "row": 1,
@@ -89,7 +152,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 2,
@@ -143,7 +206,7 @@
       "later_event": "",
       "verdict": "narrower wording",
       "wording": "\"According to the US Treasury (March 2014), Timchenko is one of the founders of Gunvor.\" Do not state that he owns Gunvor.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 3,
@@ -211,7 +274,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"second largest shareholder of Novatek (EU listing); 23.49% in April 2022 according to Interfax\". The record gives 23.49% with the Interfax article: the article supports it.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 4,
@@ -273,7 +336,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"According to the EU listing of Dmitry Konov, Mikhelson and Timchenko own majority stakes in Sibur.\" No share is documented.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 5,
@@ -354,7 +417,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "shareholder, no figure",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 6,
@@ -428,7 +491,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act: \"long-time acquaintance\", \"broadly described as one of his confidants\"",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 7,
@@ -488,7 +551,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"OFAC lists the Liechtenstein trust company Sequoia Treuhand Trust Reg as linked to Timchenko.\" The entry states no ownership and no role: the OFAC press release of the designation was not opened.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 8,
@@ -543,7 +606,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"major shareholder of Novatek (UK listing); 24.76% in April 2022 according to Interfax\".",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 9,
@@ -599,7 +662,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "major shareholder, no figure",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 10,
@@ -660,7 +723,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "\"The EU act describes Mikhelson as a leading businessperson close to the President\" (entry of Konov). The EU does not designate Mikhelson: do not write \"close associate\" as a fact.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 11,
@@ -723,7 +786,7 @@
       "later_event": "the entry says \"former\"",
       "verdict": "proved",
       "wording": "former chairman of the management board",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 12,
@@ -784,7 +847,7 @@
       "later_event": "A TotalEnergies filing of 2026 says that the transfer of its 10% interest to NordLine, a Novatek subsidiary, was completed (stored excerpt, not opened).",
       "verdict": "narrower wording",
       "wording": "\"Novatek owned Arctic LNG 2 jointly with four other shareholders on 31 December 2025 (TotalEnergies)\"; then the later transfer of the 10% of TotalEnergies to NordLine, a Novatek subsidiary, as the record stores it. No share for Novatek.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 13,
@@ -981,7 +1044,7 @@
       "later_event": "",
       "verdict": "narrower wording",
       "wording": "\"Novatek is the direct accounting parent in the LEI record\" (no share).",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 18,
@@ -1061,7 +1124,7 @@
       "later_event": "",
       "verdict": "narrower wording",
       "wording": "\"Novatek is the direct accounting parent in the LEI record\" (no share).",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 20,
@@ -1297,7 +1360,7 @@
       "later_event": "The lists of 2026 still call him a shareholder.",
       "verdict": "narrower wording",
       "wording": "\"According to the EU act and the UK entry, shareholder of Sibur\"; \"according to the US Treasury (2018), a further 17% of the shares of Sibur was sold to him\". No current share is documented.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 25,
@@ -1371,7 +1434,7 @@
       "later_event": "The EU and UK entries of 2026 of the two persons do not state a marriage.",
       "verdict": "narrower wording",
       "wording": "\"According to the US Treasury (2018), Shamalov married Katerina Tikhonova in February 2013.\" Use the past tense: do not write that he is the son-in-law of the president today.",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 26,
@@ -1452,7 +1515,7 @@
       "later_event": "none",
       "verdict": "proved",
       "wording": "the EU act states it as a fact; the UK list says \"widely reported\"",
-      "in_report": "section 5.6"
+      "in_report": "section 5.2"
     },
     {
       "row": 27,
@@ -1540,7 +1603,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "largest shareholder; \"around 38% in 2013\" with its year",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 28,
@@ -1614,7 +1677,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"According to the EU listing of Stepan Kovalchuk, Yuriy Kovalchuk controls Sogaz.\" No share; the entries of Sogaz and of Yuriy Kovalchuk do not state it.",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 29,
@@ -1688,7 +1751,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act: \"long-time acquaintance\"",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 30,
@@ -1748,7 +1811,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"OFAC links ABR Management to Bank Rossiya and to Kovalchuk.\" No ownership stated in the entries.",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 31,
@@ -1836,7 +1899,7 @@
       "later_event": "sold in 2019 (EU act)",
       "verdict": "narrower wording",
       "wording": "\"former owner of Stroygazmontazh, which he sold in 2019 (EU listing)\".",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 32,
@@ -1904,7 +1967,7 @@
       "later_event": "entry 46 says the company \"was a subsidiary\" of Stroygazmontazh",
       "verdict": "narrower wording",
       "wording": "\"According to the EU act, Rotenberg owns Stroygazmontazh-Most.\" The wording dates from 2018 and no later document was read.",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 33,
@@ -1978,7 +2041,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act: \"close personal ties\"",
-      "in_report": "section 5.7"
+      "in_report": "section 5.2"
     },
     {
       "row": 34,
@@ -2053,7 +2116,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "heads Rosneft",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 35,
@@ -2127,7 +2190,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 36,
@@ -2212,7 +2275,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "heads Transneft",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 37,
@@ -2286,7 +2349,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 38,
@@ -2368,7 +2431,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "heads Rostec",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 39,
@@ -2449,7 +2512,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act or of the US Treasury",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 40,
@@ -2535,7 +2598,7 @@
       "later_event": "EU entry: chairman of the board of United Shipbuilding Corporation since 25 August 2023",
       "verdict": "proved",
       "wording": "heads VTB",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 41,
@@ -2623,7 +2686,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "heads Surgutneftegas",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 42,
@@ -2697,7 +2760,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act: \"maintains close ties\"",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 43,
@@ -2838,7 +2901,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "largest shareholder, EU act; \"acquired 75% minus one share through TKH-Invest\" as a press report of November 2020, in the past tense",
-      "in_report": "section 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 45,
@@ -2905,7 +2968,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"According to RFE/RL (November 2020), Lushnikov bought TKH-Invest.\" A secondary page gives 50% for his share (Interfax, not opened): do not state a share.",
-      "in_report": "section 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 46,
@@ -2979,7 +3042,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"TKH-Invest holds 75% minus one share of Kalashnikov, according to RFE/RL (2020)\". The EU act states only that TKH-Invest is the main shareholder of Izhevsk Aviation Plant, part of Kalashnikov Concern.",
-      "in_report": "section 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 47,
@@ -3054,7 +3117,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 48,
@@ -3137,7 +3200,7 @@
       "later_event": "none found (present tense in the text of 16 November 2026)",
       "verdict": "proved",
       "wording": "shareholder, no figure. Each sentence starts with the EU act and keeps its tense.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 49,
@@ -3220,7 +3283,7 @@
       "later_event": "The consolidated text of 16 November 2026 uses the past tense (\"was a shareholder\").",
       "verdict": "narrower wording",
       "wording": "\"was a shareholder and chief executive officer of 2Rivers Group (EU listing)\". Each sentence starts with the EU act and keeps its tense.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 50,
@@ -3303,7 +3366,7 @@
       "later_event": "The consolidated text of 16 November 2026 uses the past tense; the EU financial sanctions file still gives the function \"Shareholder in and Director of 2Rivers Group\".",
       "verdict": "narrower wording",
       "wording": "\"was a shareholder and director of 2Rivers Group (EU listing)\". Each sentence starts with the EU act and keeps its tense.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 51,
@@ -3386,7 +3449,7 @@
       "later_event": "The EU entries of the group speak of a \"change in name and ownership\" and of \"the previous owner\".",
       "verdict": "narrower wording",
       "wording": "\"founder of Coral Energy, now 2Rivers Group (EU listing)\". The UK wording joins three roles with \"or\": do not write \"owns\". Each sentence starts with the EU act and keeps its tense.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 52,
@@ -3434,7 +3497,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"Associated with\" is not ownership.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 53,
@@ -3488,7 +3551,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "the UK words with \"or\": \"involved in owning or controlling, or working as a director of\". This is the only text found that links a person to Nord Axis.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 54,
@@ -3536,7 +3599,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "owned by Vetus Investments, EU act; no share",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 55,
@@ -3583,7 +3646,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "owned by Vetus Investments, EU act; no share",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 56,
@@ -3691,7 +3754,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"part of a network of companies associated with the group 2Rivers (EU act)\". No owner of Nord Axis is named by the EU.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 58,
@@ -3779,7 +3842,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"part of a network organised around the 2Rivers Group, with shareholders sharing the same address in Dubai (EU act)\"",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 59,
@@ -3840,7 +3903,7 @@
       "later_event": "No later source read. The statements of Rosneft for 2021 give its own share in Vostok Oil (stored excerpt).",
       "verdict": "narrower wording",
       "wording": "\"Nord Axis bought 10% of Vostok Oil from Trafigura in July 2022, according to Trafigura as reported by Interfax.\" Do not state that it holds 10% today.",
-      "in_report": "section 5.9"
+      "in_report": "section 5.2"
     },
     {
       "row": 60,
@@ -3895,7 +3958,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "held 49.13% in May 2024, according to ICRA",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 61,
@@ -3943,7 +4006,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 62,
@@ -3977,7 +4040,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "subsidiary, no share",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 63,
@@ -4011,7 +4074,7 @@
       "later_event": "sold to Hara Capital on 11 January 2023",
       "verdict": "proved",
       "wording": "past holding, with the end date",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 64,
@@ -4045,7 +4108,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 65,
@@ -4078,7 +4141,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 66,
@@ -4112,7 +4175,7 @@
       "later_event": "The EU listed UCP Investment Group on 23 April 2026, after the report.",
       "verdict": "proved",
       "wording": "49.8% in May 2024; no list read names UCP PE Investments; the EU listed a party named UCP Investment Group on 23 April 2026 (entry 729, entities)",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 67,
@@ -4167,7 +4230,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 68,
@@ -4215,7 +4278,7 @@
       "later_event": "BP said on 27 February 2022 that it would exit its shareholding (known public statement, not opened here). No source read shows the holder of these shares in 2026.",
       "verdict": "narrower wording",
       "wording": "\"held 19.75% on 1 July 2021 (Rosneft)\". Do not state the holding in the present tense.",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 69,
@@ -4270,7 +4333,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"held 18.46% on 1 July 2021 (Rosneft)\"; the stored excerpt does not show the row itself: read the page before use.",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 70,
@@ -4318,7 +4381,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"held 9.60% on 1 July 2021 (Rosneft)\"",
-      "in_report": "section 5.4 and 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 71,
@@ -4365,7 +4428,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 72,
@@ -4405,7 +4468,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "stored excerpt gives the three figures",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 73,
@@ -4438,7 +4501,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 74,
@@ -4485,7 +4548,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"According to TASS (28 June 2024), Gazprom owns almost all of Gazprom Neft.\" No figure: the authors did not open the article.",
-      "in_report": "section 5.5"
+      "in_report": "section 5.2"
     },
     {
       "row": 75,
@@ -4532,7 +4595,7 @@
       "later_event": "not searched",
       "verdict": "narrower wording",
       "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 76,
@@ -4579,7 +4642,7 @@
       "later_event": "not searched",
       "verdict": "narrower wording",
       "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 77,
@@ -4647,7 +4710,7 @@
       "later_event": "not searched",
       "verdict": "narrower wording",
       "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 78,
@@ -4695,7 +4758,7 @@
       "later_event": "not searched",
       "verdict": "narrower wording",
       "wording": "holder, according to the stored citation of the shareholder page of the bank; no share: the copy of the page was not opened",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 79,
@@ -4773,7 +4836,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 80,
@@ -4814,7 +4877,7 @@
       "later_event": "not searched",
       "verdict": "narrower wording",
       "wording": "\"Transneft raised its share in Novoport Holding to 100% in 2018, according to Vedomosti\"",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 81,
@@ -4848,7 +4911,7 @@
       "later_event": "not searched",
       "verdict": "narrower wording",
       "wording": "\"in 2018, according to Vedomosti\"",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 82,
@@ -4894,7 +4957,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"majority-owned by the Government of Russia (US Treasury)\". The figures 50% and 52.32% have no stored excerpt: do not state them without a Sberbank document.",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 83,
@@ -4952,7 +5015,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"majority-owned by the Government of Russia (US Treasury)\"; no figure.",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 84,
@@ -5006,7 +5069,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "state development corporation; no share applies",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 85,
@@ -5059,7 +5122,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"owned by the Government of Russia (US Treasury)\"; do not state 82.81% without a Sovcomflot document.",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 86,
@@ -5119,7 +5182,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"state-owned company (EU and UK listings)\"; do not state 100%: the only source is Wikipedia.",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 87,
@@ -5172,7 +5235,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"state-owned (UK listing)\"; no document for 100%.",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 88,
@@ -5226,7 +5289,7 @@
       "later_event": "Rostec is now designated (OFAC 17260, UK RUS0238).",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 89,
@@ -5265,7 +5328,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 90,
@@ -5318,7 +5381,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 91,
@@ -5350,7 +5413,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 92,
@@ -5410,7 +5473,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"state-owned (EU act)\"; the decree only in the words of the title of the Interfax article, which the authors did not open",
-      "in_report": "section 5.4, 5.5, 5.10 and 5.11"
+      "in_report": "section 5.2"
     },
     {
       "row": 93,
@@ -5491,7 +5554,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 94,
@@ -5552,7 +5615,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "belongs to the group; no share",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 95,
@@ -5600,7 +5663,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"managed by SKF Arktika, a company of the Sovcomflot group (EU act)\".",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 96,
@@ -5648,7 +5711,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"managed by SKF Arktika, a company of the Sovcomflot group (EU act)\".",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 97,
@@ -5708,7 +5771,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "the words of the US Treasury. No owner of the company is named: do not state one.",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 98,
@@ -5768,7 +5831,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "the words of the US Treasury. No owner of the company is named: do not state one.",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 99,
@@ -5816,7 +5879,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "main shareholder, EU act of November 2026; no share). The owner of Prospect International Shipping is not named.",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 100,
@@ -5877,7 +5940,7 @@
       "later_event": "none",
       "verdict": "narrower wording",
       "wording": "the words of the EU act.",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 101,
@@ -5931,7 +5994,7 @@
       "later_event": "none found",
       "verdict": "narrower wording",
       "wording": "\"the marine transportation arm of Rosneft (US Treasury)\"; no share.",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 102,
@@ -5992,7 +6055,7 @@
       "later_event": "none found",
       "verdict": "proved",
       "wording": "subsidiary, no share",
-      "in_report": "section 5.10"
+      "in_report": "section 5.2"
     },
     {
       "row": 103,
@@ -6569,7 +6632,7 @@
       "later_event": "none found for ABH Holdings S.A.",
       "verdict": "proved",
       "wording": "32.86% at the end of 2023, according to the company in its request for arbitration",
-      "in_report": "section 5.8"
+      "in_report": "section 5.2"
     },
     {
       "row": 119,
@@ -6630,7 +6693,7 @@
       "later_event": "EU entry 674: \"In 2024, the Russian authorities expropriated the property rights of Union holding companies in the Russian holding company of Alfa Bank, JSC AB Holding … Aven subsequently sold his new direct property rights to a third party\". This event is about the Russian holding, not about ABH Holdings S.A.",
       "verdict": "proved",
       "wording": "",
-      "in_report": "section 5.8"
+      "in_report": "section 5.2"
     },
     {
       "row": 120,
@@ -6684,7 +6747,7 @@
       "later_event": "2024: the Russian authorities moved the rights in the Russian holding of Alfa-Bank to the indirect shareholders (EU entry 674).",
       "verdict": "narrower wording",
       "wording": "\"ABH Holdings controlled Alfa-Bank until 2024 (EU act)\". Do not state that it owns the bank today.",
-      "in_report": "section 5.8"
+      "in_report": "section 5.2"
     },
     {
       "row": 121,
@@ -6741,7 +6804,7 @@
       "later_event": "not verified: No event found. Register mirror shows AO Fintender (INN 7743113487) with no dissolution date and a link to Sovcombank, but no share and no dates (a joint stock company does not show shareholders in EGRUL). (source: https://www.opensanctions.org/entities/permid-5082430716/; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 122,
@@ -6798,7 +6861,7 @@
       "later_event": "holds: Active on the Bank of Russia register (reg. no. 1675, licences of 26.04.2023, INN 7812016906). It took over OOO Inlife Strakhovanie and OOO Home Credit Strakhovanie (merger started August 2024). Still a Sovcombank company. the 99.9% share today is not verified. Owner link from the mirror https://www.opensanctions.org/entities/ofac-34766/. (source: https://www.cbr.ru/finorg/foinfo/?ogrn=1027810229150; kind: official)",
       "verdict": "proved",
       "wording": "99.9% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 123,
@@ -6855,7 +6918,7 @@
       "later_event": "holds: No sale found. Register mirror: OOO Best2Pay (INN 7813531811, Russia) was held 100% by Sovcombank Securities Limited from 2021-10-29, by MK OOO Komeo Investments from 2022-04-18, and directly by Sovcombank 100% from 2022-06-22 with no end date. OpenSanctions mirror of EGRU (source: https://www.opensanctions.org/entities/ofac-34742/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 124,
@@ -6912,7 +6975,7 @@
       "later_event": "holds: No change found. Register mirror: Sovcombank 100% from 2017-10-05 with no end date; no dissolution date (INN 7730648774). the 'Active' status there is dated 2023-11-20. No annual report of the bank was reachable. (source: https://www.opensanctions.org/entities/ofac-34753/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 125,
@@ -6969,7 +7032,7 @@
       "later_event": "changed: The same legal person has the name Sovcombank Leasing LLC since 2020. (source: https://raexpert.ru/releases/2026/oct29; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 126,
@@ -7026,7 +7089,7 @@
       "later_event": "holds: No change found. Register mirror: Sovcombank 100% from 2021-05-26 with no end date (INN 7707404272; former Vostochny Capital Management Company). The Bank of Russia licence register was not checked. (source: https://www.opensanctions.org/entities/ofac-34757/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 127,
@@ -7083,7 +7146,7 @@
       "later_event": "holds: No change found. Register mirror: Sovcombank 100% from 2021-02-15 with no end date (INN 4400001172). The company presents itself in 2026 as the IT company of the Sovcombank group. (source: https://www.opensanctions.org/entities/ofac-34760/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 128,
@@ -7140,7 +7203,7 @@
       "later_event": "holds: No sale or end found. OOO Sovcomcard (INN 9717049581) took over OOO RusConsult on 2022-04-05. Register mirror: Sovcombank 100% from 2018-02-05. No source of 2023 or later states the share. (source: https://www.opensanctions.org/entities/ofac-34763/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 129,
@@ -7197,7 +7260,7 @@
       "later_event": "holds: No change found. Register mirror: OOO Sovkom Faktoring (INN 7736654990), Sovcombank 100% from 2018-08-06 with no end date, new general director recorded 2026-04-13. Do not confuse with OOO Sovcombank Factoring (INN 7725625041, former NFK-Premium, rated by Expert RA 20.11.2026): that is a second, different group company (source: https://www.opensanctions.org/entities/ru-inn-7736654990/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 130,
@@ -7254,7 +7317,7 @@
       "later_event": "holds: No change found. Expert RA confirmed the rating of OOO SK 'Sberbank strakhovanie' on 2026-02-04 under the same legal name; the Sberbank annual report 2025 names 'Sberbank Insurance LLC' and SberInsurance as Sber's company. (source: https://raexpert.ru/releases/2026/feb04a; kind: company)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 131,
@@ -7311,7 +7374,7 @@
       "later_event": "holds: No change found. Expert RA confirmed the rating of OOO SK 'Sberbank strakhovanie zhizni' on 2026-06-22 under the same legal name; the Sberbank annual report 2025 presents it as a Sber Group company. Brand name SberLife Insurance; legal name not changed. (source: https://www.raexpert.ru/releases/2026/jun22a; kind: company)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 132,
@@ -7368,7 +7431,7 @@
       "later_event": "not verified: No sale, merger, liquidation or new name found. No source of 2023 or later that names the holder was reachable. list-org.com search page shows the name AO 'Sberbank - AST' unchanged, no status. The OFAC SDN list (read 2026-12-14) still has the entry 'Linked To: PJSC Sberbank of Russia', but that list is stale: it still ha (source: ; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 133,
@@ -7425,7 +7488,7 @@
       "later_event": "holds: No change found. The Sberbank annual report 2023 names Sberbank Leasing as a subsidiary of the Bank. ACRA rating release of 2026-05-20 calls Sberbank the parent bank of SberLeasing. Brand name SberLeasing; legal name not verified in the register. (source: https://www.vedomosti.ru/press_releases/2026/05/20/akra-podtverdilo-visokii-kreditnii-reiting-sberlizinga-na-urovne-aaru; kind: company)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 134,
@@ -7482,7 +7545,7 @@
       "later_event": "holds: No change found. Expert RA confirmed the rating of AO 'NPF Sberbanka' on 2025-11-18 under the same legal name; the Sberbank annual report 2025 presents SberNPF as a Sber company. The annual report gives no share percentage. Brand name is SberNPF; legal name not changed. (source: https://raexpert.ru/releases/2025/nov18c; kind: company)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 135,
@@ -7539,7 +7602,7 @@
       "later_event": "not verified: No sale, merger, liquidation or new name found. No source of 2023 or later that names the holder was reachable. Register sites not reachable. The OFAC SDN list (read 2026-12-14) still has the entry 'Linked To: PJSC Sberbank of Russia', but that list is stale: it still has Sberbank Europe AG, Setelem Bank and JSC Sberbank (Ukraine) with the same lin (source: ; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 136,
@@ -7596,7 +7659,7 @@
       "later_event": "not verified: No sale, merger or liquidation found. The aggregator list-org.com shows the name OOO 'SB KIB Kholding' for INN 7709297379: check the exact legal name. Possible short name or new name, date not found. The OFAC SDN list (read 2026-12-14) still has the entry 'Linked To: PJSC Sberbank of Russia', but that list is stale: it still has Sberbank Europe AG, Setelem Bank a (source: https://www.list-org.com/search?type=inn&val=7709297379; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 137,
@@ -7653,7 +7716,7 @@
       "later_event": "not verified: No sale, merger, liquidation or new name found. No source of 2023 or later that names the holder was reachable. list-org.com search page shows the name unchanged, no status. The OFAC SDN list (read 2026-12-14) still has the entry 'Linked To: PJSC Sberbank of Russia', but that list is stale: it still has Sberbank Europe AG, Setelem Bank and JSC Sberbank (Ukraine) with the same link, so it is not (source: ; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 138,
@@ -7710,7 +7773,7 @@
       "later_event": "holds: No change found. The Sberbank annual report 2023 names Sberbank Factoring as a subsidiary of the Bank; SberFactoring was in operation in 2026. No company source of 2025 or 2026 read; press of June 2026 (comnews.ru) shows the business in operation. Brand name SberFactoring. (source: Sberbank, Annual Report 2023; kind: company)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 139,
@@ -7767,7 +7830,7 @@
       "later_event": "changed: A mirror of the Russian register records a liquidator from 2026-06-02. (source: https://www.list-org.com/search?type=inn&val=7736617998; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 140,
@@ -7824,7 +7887,7 @@
       "later_event": "not verified: No sale, merger, liquidation or new name found. The company was active on 2025-10-27 (AK&M: it left the founders of Medskan Lab). No source of 2023 or later names its holder. Do not confuse with the SberInvestments application. The OFAC SDN list (read 2026-12-14) still has the entry 'Linked To: PJSC Sberbank of Russia', but that list is  (source: https://www.akm.ru/news/sberbank_investitsii_vyshli_iz_sostava_uchrediteley_medskan_lab/; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 141,
@@ -7887,7 +7950,7 @@
       "later_event": "holds: No change after the share document. The name changed from OJSC BPS-Sberbank to OJSC Sber Bank on 2021-08-27 (National Bank of Belarus resolution No. 247). Expert RA, 2026-10-06: the parent, a large Russian systemic bank, holds more than 98% of the shares. The Sberbank annual report 2025 lists 'Sberbank (Belarus)' with the Sber Group companies. Name change source: ht (source: https://raexpert.ru/releases/2026/oct06i; kind: company)",
       "verdict": "proved",
       "wording": "98.4267% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 142,
@@ -7938,7 +8001,7 @@
       "later_event": "changed: In special administration since 2022-04-01. (source: https://www.fca.org.uk/news/news-stories/sberbank-cib-uk-limited-goes-special-administration; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 143,
@@ -7989,7 +8052,7 @@
       "later_event": "not verified: No liquidation, strike-off or sale found. GLEIF: entity ACTIVE but LEI LAPSED (last update 2023-08-28); direct parent is OOO 'SB Finans Kholding' (SB Finance Holding LLC, Russia) since 2019-02-14, ultimate parent Sberbank. Cyprus DRCOR (HE 287481) not read. GLEIF parent data is of the accounting year 2021, self-declared. (source: https://api.gleif.org/api/v1/lei-records/549300L1G21ZCED8UN98/direct-parent-relationship; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 144,
@@ -8040,7 +8103,7 @@
       "later_event": "not verified: No CySEC decision, liquidation or sale found. GLEIF: entity ACTIVE but LEI LAPSED (not renewed after 2023-06-14); direct parent is SBGB Cyprus Limited, not Sberbank. UK establishment FC033170: all directors terminated by 2023-02-28 (filed 2023-04-24), no filing after. OpenSanctions reports the Cyprus registry status 'a reminder le (source: https://api.gleif.org/api/v1/lei-records/F68F5WN6OGTEHIP5ZT82; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 145,
@@ -8103,7 +8166,7 @@
       "later_event": "not verified: No sale or change of owner found. The bank published an annual report for 2025; a Belarus regional government page calls VEB.RF its principal shareholder. Russian government decree 838 of 04.07.2026 sets rules for the disposal of VEB.RF assets; no link to BelVEB found. Legal name stays OJSC Belvnesheconombank. (source: https://www.eng.belveb.by/upload/documents/general/report2025.pdf; kind: company)",
       "verdict": "narrower wording",
       "wording": "\"97.52% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 146,
@@ -8160,7 +8223,7 @@
       "later_event": "holds: Still an active bank with a universal licence on the Bank of Russia register (charter last agreed 2026-08-06). It absorbed Zapsibcombank (2022), Bank Otkritie (2025-01-01) and Sarovbusinessbank. VTB dropped the plan to merge it into VTB (September 2025, Pyanov: 'cannot be merged'). VTB ownership after 2022 rests on press only (https://expert.ru/news/v-vtb-naz (source: https://www.cbr.ru/banking_sector/credit/coinfo/?id=450000601; kind: official)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 147,
@@ -8217,7 +8280,7 @@
       "later_event": "changed: Press only: in voluntary liquidation since 2025-04-29. (source: https://forbesafricalusofona.com/vtb-africa-extinto-do-sistema-financeiro-angolano-bna; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"50.1% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 148,
@@ -8274,7 +8337,7 @@
       "later_event": "holds: Still a VTB fund. It absorbed NPF Otkritie: reorganisation complete on 8 May 2024 (NPF Otkritie removed from the register on 3 May 2024). a change of the legal name is not confirmed. The share (100%) is not stated in the source. (source: https://1prime.ru/20240508/vtb-847999532.html; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 149,
@@ -8331,7 +8394,7 @@
       "later_event": "holds: No change found. A bank directory profile updated in April 2025 says VTB PJSC holds 100%; the bank published audited statements for 2025. The 2025 statements (vtb.am/NewVersion/uploads/Reports/2025/FS_VTB%20Bank_RUS_2025.pdf) downloaded but the text layer was not readable. (source: https://banks.am/en/banks/VTB-Bank-Armenia; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 150,
@@ -8394,7 +8457,7 @@
       "later_event": "not verified: No sale, merger or liquidation found. Expert RA rated the bank in February 2025 with support of its owner, but the result did not name the owner or the share. No source of 2023 or later that names VTB and the share was opened. (source: https://raexpert.ru/releases/2025/feb03; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 151,
@@ -8457,7 +8520,7 @@
       "later_event": "holds: No change found. On 30 April 2026 the sole shareholder approved the 2025 accounts and a dividend of 45.19 bn tenge paid to VTB Bank PJSC. A KASE register extract of 2024 names VTB Bank PJSC as sole shareholder. KASE extract seen in search results only (https://kase.kz/ru/information/news/show/1526391). (source: https://kz.kursiv.media/2026-05-04/dnlt-kazakhstanskiy-bank-vtb-napravit-rossiyskomu-aktsioneru-rekordnyye-45-mlrd-tenge-dividendov/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 152,
@@ -8514,7 +8577,7 @@
       "later_event": "not verified: No sale or liquidation found. The bank published a 2025 annual report with a shareholder table and called a shareholder meeting for 11 September 2026. Press of 2017 gave VTB 51% + VTB24 48.99%; the 100% share is not confirmed here. (source: https://vtb.az/site/assets/files/9158/2025_annual_report.pdf; kind: company)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 153,
@@ -8565,7 +8628,7 @@
       "later_event": "changed: In liquidation since 2022, with the new name OWH SE. The owner has no control. OFAC deleted its entry on 2024-04-02. (source: https://cyprus-mail.com/2023/11/09/russias-vtb-in-europe-changes-name-as-it-liquidates; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"99.39% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 154,
@@ -8622,7 +8685,7 @@
       "later_event": "not verified: In March 2022 the retail portfolio went to Basisbank and the corporate portfolio to Liberty Bank (National Bank of Georgia statements). The bank still exists: the NBG site hosts its Pillar 3 report for 2024 and audited statements for 2025. No event after the document date (2025-02-24) found. kind: official)",
       "verdict": "narrower wording",
       "wording": "\"97.38% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 155,
@@ -8673,7 +8736,7 @@
       "later_event": "changed: In administration since 2022-12-06. (source: https://find-and-update.company-information.service.gov.uk/company/00159752/insolvency; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"95.4% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 156,
@@ -8730,7 +8793,7 @@
       "later_event": "not verified: No sale or liquidation found. Expert RA lists the company as 'AO Holding VTB Capital' (INN 7703701010): the legal form is now AO, not ZAO. EGRUL not checked. Seen in search results only. (source: https://raexpert.ru/database/companies/vtb_kapital/; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 157,
@@ -8787,7 +8850,7 @@
       "later_event": "not verified: No sale, merger or liquidation found. Expert RA gave OOO VTB Factoring a rating on 11.12.2025, so the company is active. vtb.ru is not reachable (certificate of a Russian root authority). Seen in search results only. (source: https://raexpert.ru/database/companies/vtb_factoring/mentions/; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 158,
@@ -8838,7 +8901,7 @@
       "later_event": "holds: Company exists and stays in the Lukoil group. On 2023-12-01 it absorbed LUKOIL-Komi LLC. Designated by OFAC on 2025-10-22 as a Lukoil subsidiary. LUKOIL-Komi had a 0.01% holder K.N. Holding, so 100% direct may now be 99.99%: not verified. Company source: perm.lukoil.ru press release id 650048 (2024-02-01). (source: https://www.akm.ru/news/lukoyl_komi_voshel_v_sostav_lukoyl_perm/; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 159,
@@ -8883,7 +8946,7 @@
       "later_event": "changed: The owner keeps the shares. Press only: it lost control on 2025-11-21, and a sale is not closed. (source: https://www.interfax.ru/business/1078993; kind: press only)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 160,
@@ -8928,7 +8991,7 @@
       "later_event": "holds: No change found. GLEIF (golden copy 2026-12-14): LUKOIL Securities B.V., KVK 77250672, entity status ACTIVE, LEI renewed 2026-03-24, directly consolidated by PJSC LUKOIL. Issuer of the USD 1.5bn 3.875% notes due 2030. Lukoil said that LIG 'and a number of other foreign companies' left its consolidated accounts on 2025-11-21 (Interfax 2026-03-20); the names are not given, so it i (source: https://api.gleif.org/api/v1/lei-records/724500IVNQ6LF8OFIO42; kind: official)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 161,
@@ -8979,7 +9042,7 @@
       "later_event": "holds: No change found. LUKOIL-West Siberia LLC is active; LUKOIL holds 100%. Designated by OFAC on 2025-10-22 as a Lukoil subsidiary. The record has two owner rows for LUKOIL 100%, one with an end date 2023-01-24 and one open: a possible tiny share moved to a group company in January 2023 (as fo (source: https://www.opensanctions.org/entities/ru-inn-8608048498; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 162,
@@ -9031,7 +9094,7 @@
       "later_event": "holds: No change found. LUKOIL-Nizhnevolzhskneft LLC is active; LUKOIL holds 100% from 2003-12-29, no end date. (source: https://www.opensanctions.org/entities/ru-inn-3444070534; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 163,
@@ -9082,7 +9145,7 @@
       "later_event": "holds: No change found. RITEK LLC (INN 6317130144, OGRN 1186313094681) is active; LUKOIL holds 99.99894%, K.N. Holding LLC 0.00106% from 2023-01-12. Designated by OFAC on 2025-10-22 as a Lukoil subsidiary. Same company as the row 'RUSSIAN INNOVATION FUEL AND ENERGY COMPANY' (RITEK is the short na (source: https://www.opensanctions.org/entities/ru-inn-6317130144; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 164,
@@ -9143,7 +9206,7 @@
       "later_event": "holds: No change of group found. Record shows the direct owner as RN-Commerce LLC since January 2024, and Rosneft as controlling entity. Designated by OFAC in October 2025 as a Rosneft subsidiary. The holding is indirect since January 2024 (through RN-Commerce LLC). A claim of a direct 100% holdi (source: https://www.opensanctions.org/entities/ru-inn-6314006396; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 165,
@@ -9198,7 +9261,7 @@
       "later_event": "holds: No change found. Per EGRUL as cited by Prime on 2026-08-06: 51% RN-Razvedka i dobycha LLC, 49% BP Russian Investments Limited. BP announced its exit in February 2022 but is still on the register with 49%. No decree on temporary management of the BP share was found. (source: https://1prime.ru/20260806/sud-872090778.html; kind: press only)",
       "verdict": "proved",
       "wording": "51.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 166,
@@ -9253,7 +9316,7 @@
       "later_event": "holds: No change found. Record shows JSC Samotlorneftegaz active, owned or controlled by Rosneft. No percentage shown. The record lists a successor OAO Ravninnoe with no date (probably a spin-off; not checked). Legal form is now a non-public JSC (AO), not OJSC. (source: https://www.opensanctions.org/entities/ru-inn-8603089934; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 167,
@@ -9308,7 +9371,7 @@
       "later_event": "holds: No change found. Record shows the company active and controlled by Rosneft. Beijing Gas holds 20% since 2017 (Rosneft statement of February 2022, search result). No source of 2023+ opened that states the exact 79.96%. The legal form is now AO (non-public), not PJSC: the name in the claim m (source: https://www.opensanctions.org/entities/ru-inn-3808079367; kind: press only)",
       "verdict": "proved",
       "wording": "79.96% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 168,
@@ -9364,7 +9427,7 @@
       "later_event": "holds: Rosneft still controls Bashneft and increased its share: in June 2026 Bashkortostan sold a first part of its 25%+1 stake to Rosneft for RUB 14.8 billion (deal closed, stated by the acting finance minister on 2026-06-25). On 2026-08-12 the head of the republic said the rest will also go to Rosneft. Size of the sol (source: https://interfax.com/newsroom/top-stories/118692/; kind: press only)",
       "verdict": "proved",
       "wording": "60.33% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 169,
@@ -9419,7 +9482,7 @@
       "later_event": "holds: No change found. Record shows the company active in 2026. The register shows the direct holder as RN-Razvedka i Dobycha LLC (100% to 2022-01-25, then 97.74%) and RN-Service LLC 2.26% from 2022-01-26; owner rows stop at 2024-12-18 (owner data probably hidden after that). So the 100% is indi (source: https://www.opensanctions.org/entities/ru-inn-8604035473; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 170,
@@ -9468,7 +9531,7 @@
       "later_event": "changed: German state trusteeship since 2022; a decision of 2026-02-27 set a new trusteeship with no end date. The owner keeps the shares. (source: https://ofac.treasury.gov/media/935096/download; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\"; then state the later event. Do not say that the company is under a regime now.",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 171,
@@ -9517,7 +9580,7 @@
       "later_event": "holds: ACRA open data: ROSNEFT SINGAPORE PTE. LTD., UEN 201529654Z, status Live Company, annual return filed 2026-07-06; former name PETROL COMPLEX. Not struck off, not renamed after 2018. No source of 2023+ opened that states the 100% share; a 2026 Bloomberg Technoz item (search result only) still  (source: https://data.gov.sg/collections/2/view; kind: official)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 172,
@@ -9566,7 +9629,7 @@
       "later_event": "holds: Company exists (record changed 2026-07-17, new stake acquired 2026-05-28). It is held by PJSOC Bashneft (100% from 2016-06-30), not directly by Rosneft. No merger found. INN 7202170632. The 60.33% is the Rosneft share of Bashneft carried down: the holding is indirect, through Bashneft. The (source: https://www.opensanctions.org/entities/ru-inn-7202170632; kind: press only)",
       "verdict": "proved",
       "wording": "60.33% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 173,
@@ -9629,7 +9692,7 @@
       "later_event": "not verified: No sale or liquidation found. The Bank of Russia register shows OOO NKO 'YuMani' active (charter revised 2026-01-14). No official source of 2023 or later gives the holder; the OFAC entry (LLC Yoomoney, INN 7736554890) links it to Sberbank. Check which one the share document means. E (source: https://www.cbr.ru/finorg/foinfo/?ogrn=1127711000031; kind: official)",
       "verdict": "narrower wording",
       "wording": "\"100.0% on the date of the document\".",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 174,
@@ -9668,7 +9731,7 @@
       "later_event": "holds: No sale found. On 2025-12-25 the Mechel CEO named Port Mechel-Temryuk among non-core assets that Mechel may sell, with deals possible in 2026. No buyer or closed deal reported up to December 2026. A tender of July 2026 (saby.ru, search result) shows the company still operating. The Prime page was seen in search results only, not opened. E (source: https://1prime.ru/20251225/mechel-865920487.html; kind: press only)",
       "verdict": "proved",
       "wording": "100.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 175,
@@ -9717,7 +9780,7 @@
       "later_event": "holds: No change found. Interfax, 2023-04-04: Messoyakhaneftegaz is a joint venture of Gazprom Neft and Rosneft. The partner is Gazprom Neft (operator). The opened source does not state the 50/50 split; a 2011 item (dp.ru, search result) gives 50% each to Gazpromneft-Invest and TNK-BP Holding (TNK-BP went to Rosneft in 2013). No s (source: https://interfax.com/newsroom/top-stories/89285/; kind: press only)",
       "verdict": "proved",
       "wording": "50.0% at the document date; a source of 2023 or later supports the holding",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 176,
@@ -9762,7 +9825,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 177,
@@ -9812,7 +9875,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 178,
@@ -9861,7 +9924,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 179,
@@ -9905,7 +9968,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 180,
@@ -9943,7 +10006,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 181,
@@ -9993,7 +10056,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 182,
@@ -10037,7 +10100,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 183,
@@ -10087,7 +10150,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 184,
@@ -10137,7 +10200,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 185,
@@ -10187,7 +10250,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 186,
@@ -10237,7 +10300,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 187,
@@ -10276,7 +10339,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 188,
@@ -10320,7 +10383,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 189,
@@ -10364,7 +10427,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 190,
@@ -10403,7 +10466,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 191,
@@ -10448,7 +10511,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 192,
@@ -10487,7 +10550,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 193,
@@ -10531,7 +10594,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 194,
@@ -10581,7 +10644,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 195,
@@ -10630,7 +10693,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 196,
@@ -10674,7 +10737,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 197,
@@ -10718,7 +10781,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 198,
@@ -10762,7 +10825,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 199,
@@ -10800,7 +10863,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 200,
@@ -10850,7 +10913,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 201,
@@ -10894,7 +10957,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 202,
@@ -10942,7 +11005,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 203,
@@ -10992,7 +11055,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 204,
@@ -11042,7 +11105,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 205,
@@ -11092,7 +11155,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 206,
@@ -11142,7 +11205,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 207,
@@ -11192,7 +11255,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 208,
@@ -11242,7 +11305,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 209,
@@ -11286,7 +11349,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 210,
@@ -11335,7 +11398,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 211,
@@ -11385,7 +11448,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 212,
@@ -11435,7 +11498,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 213,
@@ -11474,7 +11537,7 @@
       "later_event": "",
       "verdict": "proved",
       "wording": "as a designated owner, with the measure of each regime; an ownership rule applies only where the measure is an asset freeze",
-      "in_report": "Annex A.7"
+      "in_report": "this file; section 5.1 gives the count"
     },
     {
       "row": 214,
@@ -11508,7 +11571,7 @@
       "later_event": "none found for ABH Holdings S.A.",
       "verdict": "proved",
       "wording": "40.9614% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
-      "in_report": "section 5.8"
+      "in_report": "section 5.2"
     },
     {
       "row": 215,
@@ -11542,7 +11605,7 @@
       "later_event": "none found for ABH Holdings S.A.",
       "verdict": "proved",
       "wording": "9.9% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
-      "in_report": "section 5.8"
+      "in_report": "section 5.2"
     },
     {
       "row": 216,
@@ -11576,7 +11639,7 @@
       "later_event": "none found for ABH Holdings S.A.",
       "verdict": "proved",
       "wording": "3.8736% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
-      "in_report": "section 5.8"
+      "in_report": "section 5.2"
     }
   ]
 }

@@ -12,16 +12,30 @@ const STRUCTURES = new Set(['holding company', 'trust', 'fund', 'state body']);
 
 describe('the evidence of the named account of part 5', () => {
   it('has a row with a proof for each natural person that the text names', () => {
-    // A person has the name of the official list: the family name in capitals, then the entries.
-    // FZCO and DMCC are forms of a company.
+    // A person has the name of the official list: the family name in capitals, then the entries
+    // ("EU 694, OFAC 16666, UK RUS0235"). FZCO and DMCC are forms of a company.
     const named = new Set(
       [
         ...text.matchAll(
-          /(?<!\w)((?:[A-Z][a-z]+ ){1,2}(?!FZCO|DMCC)[A-Z]{4,}) \((?:EU|OFAC|UK) entry /g,
+          /(?<!\w)((?:[A-Z][a-z]+ ){1,2}(?!FZCO|DMCC)[A-Z]{4,}) \((?:EU|OFAC|UK) [A-Z]*\d/g,
         ),
       ].map((match) => match[1] ?? ''),
     );
     expect(named.size).toBeGreaterThan(0);
+    // Each entry that the text gives for a person is an entry of that person in the file.
+    for (const [, name = '', list = ''] of text.matchAll(
+      /((?:[A-Z][a-z]+ ){1,2}[A-Z]{4,}) \(((?:EU|OFAC|UK) [A-Z]*\d[^)]*)\)/g,
+    )) {
+      const held = parties.find((party) => party.name.startsWith(name))?.entries ?? [];
+      for (const entry of list.split(', ')) {
+        const [regime = '', number = ''] = entry.split(' ');
+        expect(
+          held.some(
+            (one) => one.regime === (regime === 'OFAC' ? 'US' : regime) && one.entry === number,
+          ),
+        ).toBe(true);
+      }
+    }
     const persons = parties.filter((party) => party.type === 'natural person');
     for (const name of named)
       expect(persons.some((party) => party.name.startsWith(name))).toBe(true);
