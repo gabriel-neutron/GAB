@@ -29,7 +29,7 @@ describe('where the chains end', () => {
   it('has a caption that names the set and the day of the data file', () => {
     const caption = en.parts
       .flatMap((part) => part.blocks)
-      .find((block) => block.figure?.number === 12);
+      .find((block) => block.figure?.number === 13);
     const day = new Date(`${chainEnds.day}T00:00:00Z`).toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'long',

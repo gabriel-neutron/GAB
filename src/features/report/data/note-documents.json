@@ -4954,7 +4954,7 @@
       "documents": []
     },
     {
-      "id": "132",
+      "id": "168",
       "documents": [
         {
           "id": "doc_1c76ad0f2be1",
@@ -4978,92 +4978,6 @@
           "match": "exact"
         }
       ]
-    },
-    {
-      "id": "134",
-      "documents": []
-    },
-    {
-      "id": "137",
-      "documents": []
-    },
-    {
-      "id": "139",
-      "documents": []
-    },
-    {
-      "id": "140",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        }
-      ]
-    },
-    {
-      "id": "142",
-      "documents": []
-    },
-    {
-      "id": "146",
-      "documents": []
-    },
-    {
-      "id": "148",
-      "documents": []
-    },
-    {
-      "id": "150",
-      "documents": []
-    },
-    {
-      "id": "152",
-      "documents": []
-    },
-    {
-      "id": "153",
-      "documents": []
-    },
-    {
-      "id": "156",
-      "documents": []
-    },
-    {
-      "id": "157",
-      "documents": []
-    },
-    {
-      "id": "158",
-      "documents": []
-    },
-    {
-      "id": "162",
-      "documents": []
-    },
-    {
-      "id": "165",
-      "documents": []
-    },
-    {
-      "id": "167",
-      "documents": []
     },
     {
       "id": "127",

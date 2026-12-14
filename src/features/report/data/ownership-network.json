@@ -1,0 +1,1332 @@
+{
+  "parties": {
+    "state": {
+      "name": "Russian Federation (Government; Federal Agency for State Property Management, Rosimushchestvo)",
+      "label": "Russian Federation",
+      "type": "state body",
+      "entries": []
+    },
+    "rosneftegaz": {
+      "name": "JSC Rosneftegaz",
+      "label": "Rosneftegaz",
+      "type": "holding company",
+      "entries": []
+    },
+    "rosneft": {
+      "name": "Rosneft Oil Company",
+      "label": "Rosneft",
+      "type": "company",
+      "entries": ["OFAC 17022", "UK RUS3064"]
+    },
+    "gazprom": {
+      "name": "PJSC Gazprom",
+      "label": "Gazprom",
+      "type": "company",
+      "entries": ["OFAC 17250"]
+    },
+    "transneft": {
+      "name": "PJSC Transneft",
+      "label": "Transneft",
+      "type": "company",
+      "entries": ["OFAC 17254", "EU Annex VI", "EU Annex XIX", "UK RUS3423"]
+    },
+    "novoport": {
+      "name": "Novoport Holding Ltd",
+      "label": "Novoport Holding",
+      "type": "holding company",
+      "entries": []
+    },
+    "ncsp": {
+      "name": "PJSC Novorossiysk Commercial Sea Port (NCSP)",
+      "label": "Novorossiysk Commercial Sea Port",
+      "type": "company",
+      "entries": []
+    },
+    "zarubezhneft": {
+      "name": "Zarubezhneft JSC",
+      "label": "Zarubezhneft",
+      "type": "company",
+      "entries": ["UK RUS3781"]
+    },
+    "sberbank": {
+      "name": "Sberbank",
+      "label": "Sberbank",
+      "type": "bank",
+      "entries": ["OFAC 17018", "EU 108", "UK RUS0256"]
+    },
+    "vtb": {
+      "name": "VTB Bank (PJSC)",
+      "label": "VTB Bank",
+      "type": "bank",
+      "entries": ["OFAC 17013", "EU 82", "UK RUS0250"]
+    },
+    "psb": {
+      "name": "Promsvyazbank PJSC",
+      "label": "Promsvyazbank",
+      "type": "bank",
+      "entries": []
+    },
+    "veb": {
+      "name": "VEB.RF",
+      "label": "VEB.RF",
+      "type": "state body",
+      "entries": ["EU 55", "UK RUS0253", "OFAC 17015"]
+    },
+    "rncb": {
+      "name": "Russian National Commercial Bank",
+      "label": "Russian National Commercial Bank",
+      "type": "bank",
+      "entries": ["OFAC 17755", "EU 23", "UK RUS0193"]
+    },
+    "sechin": {
+      "name": "Igor Ivanovich SECHIN",
+      "label": "Igor SECHIN",
+      "type": "natural person",
+      "entries": ["OFAC 16692", "EU 671", "UK RUS0273"]
+    },
+    "tokarev": {
+      "name": "Nikolay Petrovich TOKAREV",
+      "label": "Nikolay TOKAREV",
+      "type": "natural person",
+      "entries": ["OFAC 35084", "EU 672", "UK RUS0271"]
+    },
+    "chemezov": {
+      "name": "Sergey Viktorovich CHEMEZOV",
+      "label": "Sergey CHEMEZOV",
+      "type": "natural person",
+      "entries": ["OFAC 16685", "EU 118", "UK RUS0088"]
+    },
+    "kostin": {
+      "name": "Andrei Leonidovich KOSTIN",
+      "label": "Andrei KOSTIN",
+      "type": "natural person",
+      "entries": ["OFAC 24063", "EU 226", "UK RUS0267"]
+    },
+    "bogdanov": {
+      "name": "Vladimir Leonidovich BOGDANOV",
+      "label": "Vladimir BOGDANOV",
+      "type": "natural person",
+      "entries": ["OFAC 24317", "EU 927", "UK RUS1326"]
+    },
+    "putin": {
+      "name": "Vladimir Vladimirovich PUTIN",
+      "label": "Vladimir PUTIN",
+      "type": "natural person",
+      "entries": ["OFAC 35096", "EU 669", "UK RUS0251"]
+    },
+    "rostec": {
+      "name": "State Corporation Rostec",
+      "label": "Rostec",
+      "type": "state body",
+      "entries": ["OFAC 17260", "UK RUS0238"]
+    },
+    "surgut": {
+      "name": "PJSC Surgutneftegas",
+      "label": "Surgutneftegas",
+      "type": "company",
+      "entries": ["OFAC 17145", "EU 580", "UK RUS2382"]
+    },
+    "bp": {
+      "name": "BP Russian Investments Limited",
+      "label": "BP Russian Investments",
+      "type": "company",
+      "entries": []
+    },
+    "qh": {
+      "name": "QH Oil Investments LLC (Qatar Investment Authority)",
+      "label": "QH Oil Investments LLC",
+      "type": "fund",
+      "entries": []
+    },
+    "rnnki": {
+      "name": "LLC RN-NeftKapitalInvest (a Rosneft subsidiary)",
+      "label": "RN-NeftKapitalInvest",
+      "type": "company",
+      "entries": []
+    },
+    "rosnefteflot": {
+      "name": "JSC Rosnefteflot",
+      "label": "Rosnefteflot",
+      "type": "company",
+      "entries": ["OFAC 51835"]
+    },
+    "rosneftsg": {
+      "name": "Rosneft Singapore Pte Limited",
+      "label": "Rosneft Singapore",
+      "type": "company",
+      "entries": []
+    },
+    "nayara": {
+      "name": "Nayara Energy Limited",
+      "label": "Nayara Energy",
+      "type": "company",
+      "entries": ["EU 639", "UK RUS3065"]
+    },
+    "kesani": {
+      "name": "Kesani Enterprises Company Limited",
+      "label": "Kesani Enterprises",
+      "type": "company",
+      "entries": []
+    },
+    "tendril": {
+      "name": "Tendril Ventures PTE Limited",
+      "label": "Tendril Ventures PTE Limited",
+      "type": "holding company",
+      "entries": []
+    },
+    "trafigura": {
+      "name": "Trafigura",
+      "label": "Trafigura",
+      "type": "company",
+      "entries": []
+    },
+    "hara": {
+      "name": "Hara Capital S.a.r.l (Luxembourg)",
+      "label": "Hara Capital S.a.r.l",
+      "type": "holding company",
+      "entries": []
+    },
+    "mareterra": {
+      "name": "Mareterra Group Holding S.r.l.",
+      "label": "Mareterra Group Holding S.r.l.",
+      "type": "holding company",
+      "entries": []
+    },
+    "ucp": {
+      "name": "UCP PE Investments Limited (Cyprus)",
+      "label": "UCP PE Investments Limited",
+      "type": "fund",
+      "entries": []
+    },
+    "gazpromneft": {
+      "name": "PJSC Gazprom Neft",
+      "label": "Gazprom Neft",
+      "type": "company",
+      "entries": ["OFAC 17143", "UK RUS2383"]
+    },
+    "bunker": {
+      "name": "LLC Gazpromneft Marine Bunker",
+      "label": "Gazpromneft Marine Bunker",
+      "type": "company",
+      "entries": ["OFAC 51613", "EU 746"]
+    },
+    "gpb": {
+      "name": "Gazprombank JSC",
+      "label": "Gazprombank",
+      "type": "bank",
+      "entries": ["OFAC 17016", "UK RUS1072"]
+    },
+    "gazpromkapital": {
+      "name": "Gazprom kapital (a Gazprom subsidiary)",
+      "label": "Gazprom kapital",
+      "type": "company",
+      "entries": []
+    },
+    "gazfond": {
+      "name": "Gazfond (non-state pension fund)",
+      "label": "Gazfond",
+      "type": "fund",
+      "entries": []
+    },
+    "timchenko": {
+      "name": "Gennady Nikolayevich TIMCHENKO",
+      "label": "Gennady TIMCHENKO",
+      "type": "natural person",
+      "entries": ["OFAC 16666", "EU 694", "UK RUS0235"]
+    },
+    "volga": {
+      "name": "OOO VOLGA GROUP",
+      "label": "Volga Group",
+      "type": "holding company",
+      "entries": ["OFAC 16806", "UK RUS1420"]
+    },
+    "gunvor": {
+      "name": "Gunvor",
+      "label": "Gunvor",
+      "type": "company",
+      "entries": []
+    },
+    "sequoia": {
+      "name": "Sequoia Treuhand Trust Reg (Liechtenstein)",
+      "label": "Sequoia Treuhand Trust Reg",
+      "type": "trust",
+      "entries": ["OFAC 41476"]
+    },
+    "novatek": {
+      "name": "PAO NOVATEK (OFAC: OAO NOVATEK)",
+      "label": "Novatek",
+      "type": "company",
+      "entries": ["OFAC 17064"]
+    },
+    "mikhelson": {
+      "name": "Leonid Viktorovich MIKHELSON",
+      "label": "Leonid MIKHELSON",
+      "type": "natural person",
+      "entries": ["UK RUS1126"]
+    },
+    "sibur": {
+      "name": "PJSC SIBUR Holding",
+      "label": "SIBUR Holding",
+      "type": "company",
+      "entries": ["UK RUS3793"]
+    },
+    "konov": {
+      "name": "Dmitry Vladimirovich KONOV",
+      "label": "Dmitry KONOV",
+      "type": "natural person",
+      "entries": ["EU 731", "UK RUS0784"]
+    },
+    "shamalov": {
+      "name": "Kirill Nikolayevich SHAMALOV",
+      "label": "Kirill SHAMALOV",
+      "type": "natural person",
+      "entries": ["OFAC 24184", "EU 908", "UK RUS0245"]
+    },
+    "tikhonova": {
+      "name": "Katerina Vladimirovna TIKHONOVA",
+      "label": "Katerina TIKHONOVA",
+      "type": "natural person",
+      "entries": ["OFAC 36236", "EU 912", "UK RUS1129"]
+    },
+    "arctic": {
+      "name": "LLC Arctic LNG 2",
+      "label": "Arctic LNG 2",
+      "type": "company",
+      "entries": ["OFAC 46030", "UK RUS2092"]
+    },
+    "novatekasia": {
+      "name": "NOVATEK GAS & POWER ASIA PTE. LTD.",
+      "label": "NOVATEK GAS & POWER ASIA",
+      "type": "company",
+      "entries": []
+    },
+    "novatekgmbh": {
+      "name": "NOVATEK GAS & POWER GmbH",
+      "label": "NOVATEK GAS & POWER GmbH",
+      "type": "company",
+      "entries": []
+    },
+    "kovalchuk": {
+      "name": "Yuriy Valentinovich KOVALCHUK",
+      "label": "Yuriy KOVALCHUK",
+      "type": "natural person",
+      "entries": ["OFAC 16680", "EU 94", "UK RUS0007"]
+    },
+    "rossiya": {
+      "name": "Bank Rossiya",
+      "label": "Bank Rossiya",
+      "type": "bank",
+      "entries": ["OFAC 16681", "EU 53", "UK RUS0232"]
+    },
+    "abr": {
+      "name": "AO ABR Management",
+      "label": "ABR Management",
+      "type": "company",
+      "entries": ["OFAC 20283"]
+    },
+    "sogaz": {
+      "name": "Gas Industry Insurance Company SOGAZ",
+      "label": "Sogaz",
+      "type": "company",
+      "entries": ["OFAC 49161", "EU 56", "UK RUS0771"]
+    },
+    "rotenberg": {
+      "name": "Arkady Romanovich ROTENBERG",
+      "label": "Arkady ROTENBERG",
+      "type": "natural person",
+      "entries": ["OFAC 16669", "EU 92", "UK RUS1552"]
+    },
+    "sgm": {
+      "name": "Stroygazmontazh (SGM Group)",
+      "label": "Stroygazmontazh",
+      "type": "company",
+      "entries": ["OFAC 16828", "EU 45", "UK RUS0203"]
+    },
+    "sgmmost": {
+      "name": "Stroygazmontazh-Most OOO",
+      "label": "Stroygazmontazh-Most",
+      "type": "company",
+      "entries": ["EU 46", "UK RUS0204"]
+    },
+    "kosogov": {
+      "name": "Andrey Kosogov",
+      "label": "Andrey Kosogov",
+      "type": "natural person",
+      "entries": []
+    },
+    "fridman": {
+      "name": "Mikhail Maratovich FRIDMAN",
+      "label": "Mikhail FRIDMAN",
+      "type": "natural person",
+      "entries": ["OFAC 44291", "UK RUS0664"]
+    },
+    "aven": {
+      "name": "Petr Olegovich AVEN",
+      "label": "Petr AVEN",
+      "type": "natural person",
+      "entries": ["OFAC 44290", "EU 674", "UK RUS0665"]
+    },
+    "unicredit": {
+      "name": "UniCredit S.p.A.",
+      "label": "UniCredit S.p.A.",
+      "type": "bank",
+      "entries": []
+    },
+    "markfoundation": {
+      "name": "The Mark Foundation for Cancer Research Ltd",
+      "label": "The Mark Foundation for Cancer Research",
+      "type": "fund",
+      "entries": []
+    },
+    "abh": {
+      "name": "ABH Holdings S.A. (Luxembourg)",
+      "label": "ABH Holdings S.A.",
+      "type": "holding company",
+      "entries": []
+    },
+    "alfabank": {
+      "name": "Alfa-Bank JSC",
+      "label": "Alfa-Bank",
+      "type": "bank",
+      "entries": ["OFAC 34682", "EU 198", "UK RUS1074"]
+    },
+    "vetus": {
+      "name": "Vetus Investments",
+      "label": "Vetus Investments",
+      "type": "holding company",
+      "entries": []
+    },
+    "dmcc": {
+      "name": "2Rivers DMCC (EU: 2Rivers FZCO a.k.a. Coral Energy DMCC)",
+      "label": "2Rivers DMCC",
+      "type": "company",
+      "entries": ["EU 625", "UK RUS2381"]
+    },
+    "pte": {
+      "name": "2Rivers PTE Ltd (a.k.a. Coral Energy PTE Ltd)",
+      "label": "2Rivers PTE Ltd",
+      "type": "company",
+      "entries": ["EU 626", "UK RUS2380"]
+    },
+    "group2r": {
+      "name": "2Rivers Group (formerly Coral Energy): 2Rivers DMCC / 2Rivers FZCO and 2Rivers PTE Ltd",
+      "label": "2Rivers Group (before: Coral Energy)",
+      "type": "company",
+      "entries": ["EU 625", "EU 626", "UK RUS2381", "UK RUS2380"]
+    },
+    "kerimov": {
+      "name": "Ahmed KERIMOV",
+      "label": "Ahmed KERIMOV",
+      "type": "natural person",
+      "entries": ["EU 1958", "UK RUS2529"]
+    },
+    "safarov": {
+      "name": "Talat SAFAROV",
+      "label": "Talat SAFAROV",
+      "type": "natural person",
+      "entries": ["EU 1984", "UK RUS2531"]
+    },
+    "madatli": {
+      "name": "Anar MADATLI",
+      "label": "Anar MADATLI",
+      "type": "natural person",
+      "entries": ["EU 1983", "UK RUS2532"]
+    },
+    "garayev": {
+      "name": "Tahir GARAYEV",
+      "label": "Tahir GARAYEV",
+      "type": "natural person",
+      "entries": ["EU 2055", "UK RUS2543"]
+    },
+    "eyyub": {
+      "name": "Etibar EYYUB (a.k.a. Akin KOCAK)",
+      "label": "Etibar EYYUB",
+      "type": "natural person",
+      "entries": ["EU 1985", "UK RUS2539"]
+    },
+    "ukcompanies": {
+      "name": "Trading companies that the United Kingdom lists as associated with Tahir GARAYEV",
+      "label": "Companies of a UK notice (2026)",
+      "type": "company",
+      "entries": []
+    },
+    "nordaxis": {
+      "name": "Nord Axis Ltd",
+      "label": "Nord Axis Ltd",
+      "type": "company",
+      "entries": ["EU 818", "UK RUS2541"]
+    },
+    "bellatrix": {
+      "name": "Bellatrix Energy Limited (BX Energy Ltd)",
+      "label": "Bellatrix Energy (BX Energy)",
+      "type": "company",
+      "entries": ["OFAC 47042", "EU 641", "UK RUS2537"]
+    },
+    "vostokoil": {
+      "name": "LLC Vostok Oil",
+      "label": "Vostok Oil",
+      "type": "company",
+      "entries": ["OFAC 52017", "UK RUS3809"]
+    },
+    "sovcomflot": {
+      "name": "PJSC Sovcomflot",
+      "label": "Sovcomflot",
+      "type": "company",
+      "entries": ["OFAC 34741", "EU 471", "UK RUS1097"]
+    },
+    "sun": {
+      "name": "SUN Ship Management (D) Ltd",
+      "label": "SUN Ship Management (D) Ltd",
+      "type": "company",
+      "entries": ["OFAC 46622", "EU 209", "UK RUS1853"]
+    },
+    "skf": {
+      "name": "LLC SKF Arktika",
+      "label": "SKF Arktika",
+      "type": "company",
+      "entries": ["EU 531"]
+    },
+    "yuzhny": {
+      "name": "LLC Yuzhny Flot (South Fleet)",
+      "label": "Yuzhny Flot",
+      "type": "company",
+      "entries": ["EU 532"]
+    },
+    "investflot": {
+      "name": "LLC Invest Flot (Invest Fleet)",
+      "label": "Invest Flot",
+      "type": "company",
+      "entries": ["EU 530"]
+    },
+    "stream": {
+      "name": "Stream Ship Management FZCO",
+      "label": "Stream Ship Management FZCO",
+      "type": "company",
+      "entries": ["OFAC 51755"]
+    },
+    "fornax": {
+      "name": "Fornax Ship Management FZCO",
+      "label": "Fornax Ship Management FZCO",
+      "type": "company",
+      "entries": ["OFAC 51729"]
+    },
+    "prospect": {
+      "name": "Prospect International Shipping Limited",
+      "label": "Prospect International Shipping",
+      "type": "company",
+      "entries": ["EU 1946"]
+    },
+    "citrine": {
+      "name": "Citrine Marine SPC",
+      "label": "Citrine Marine SPC",
+      "type": "company",
+      "entries": ["EU 685"]
+    },
+    "lushnikov": {
+      "name": "Alan Valerievich LUSHNIKOV",
+      "label": "Alan LUSHNIKOV",
+      "type": "natural person",
+      "entries": ["OFAC 40189", "EU 1246", "UK RUS1916"]
+    },
+    "kalashnikov": {
+      "name": "JSC Kalashnikov Concern",
+      "label": "Kalashnikov Concern",
+      "type": "company",
+      "entries": ["OFAC 16911", "EU 69", "UK RUS1356"]
+    },
+    "tkh": {
+      "name": "LLC TKH-Invest (OFAC: LIMITED LIABILITY COMPANY TKKH-INVEST)",
+      "label": "TKH-Invest",
+      "type": "holding company",
+      "entries": ["OFAC 40190", "EU 815"]
+    },
+    "almaz": {
+      "name": "JSC Aerospace Defense Concern Almaz-Antey",
+      "label": "Almaz-Antey",
+      "type": "company",
+      "entries": ["OFAC 16865", "EU 21", "UK RUS0178"]
+    },
+    "ktrv": {
+      "name": "JSC Tactical Missiles Corporation (KTRV)",
+      "label": "Tactical Missiles Corporation",
+      "type": "company",
+      "entries": ["OFAC 34876", "EU 68", "UK RUS0240"]
+    },
+    "usc": {
+      "name": "JSC United Shipbuilding Corporation",
+      "label": "United Shipbuilding Corporation",
+      "type": "company",
+      "entries": ["OFAC 16886", "EU 63", "UK RUS0242"]
+    }
+  },
+  "networks": [
+    {
+      "id": "state",
+      "title": "The state and its holdings",
+      "links": [
+        {
+          "row": 71,
+          "from": "state",
+          "to": "rosneftegaz",
+          "kind": "holding",
+          "label": "100% (2021)"
+        },
+        {
+          "row": 67,
+          "from": "rosneftegaz",
+          "to": "rosneft",
+          "kind": "holding",
+          "label": "40.40% (2021)"
+        },
+        {
+          "row": 72,
+          "from": "state",
+          "to": "gazprom",
+          "kind": "holding",
+          "label": "38.37% (2024)"
+        },
+        {
+          "row": 73,
+          "from": "rosneftegaz",
+          "to": "gazprom",
+          "kind": "holding",
+          "label": "10.97% (2024)"
+        },
+        {
+          "row": 79,
+          "from": "state",
+          "to": "transneft",
+          "kind": "holding",
+          "label": "78.55% of capital (2025)"
+        },
+        {
+          "row": 80,
+          "from": "transneft",
+          "to": "novoport",
+          "kind": "narrower",
+          "label": "100% (2018, press)"
+        },
+        {
+          "row": 81,
+          "from": "novoport",
+          "to": "ncsp",
+          "kind": "narrower",
+          "label": "50.1% (2018, press)"
+        },
+        {
+          "row": 217,
+          "from": "state",
+          "to": "ncsp",
+          "kind": "narrower",
+          "label": "20% (2018, press)"
+        },
+        {
+          "row": 89,
+          "from": "state",
+          "to": "zarubezhneft",
+          "kind": "holding",
+          "label": "100% (2026)"
+        },
+        {
+          "row": 82,
+          "from": "state",
+          "to": "sberbank",
+          "kind": "narrower",
+          "label": "majority-owned (2022)"
+        },
+        {
+          "row": 83,
+          "from": "state",
+          "to": "vtb",
+          "kind": "narrower",
+          "label": "majority-owned (2022)"
+        },
+        {
+          "row": 91,
+          "from": "state",
+          "to": "psb",
+          "kind": "narrower",
+          "label": "nationalised in 2018"
+        },
+        {
+          "row": 84,
+          "from": "state",
+          "to": "veb",
+          "kind": "narrower",
+          "label": "owned or controlled (2022)"
+        },
+        {
+          "row": 90,
+          "from": "state",
+          "to": "rncb",
+          "kind": "narrower",
+          "label": "since 2016"
+        }
+      ]
+    },
+    {
+      "id": "heads",
+      "title": "The heads of state companies and of Surgutneftegas",
+      "links": [
+        {
+          "row": 34,
+          "from": "sechin",
+          "to": "rosneft",
+          "kind": "relation",
+          "label": "chief executive officer"
+        },
+        {
+          "row": 35,
+          "from": "sechin",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"personal friend\""
+        },
+        {
+          "row": 36,
+          "from": "tokarev",
+          "to": "transneft",
+          "kind": "relation",
+          "label": "chief executive officer"
+        },
+        {
+          "row": 37,
+          "from": "tokarev",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"close associate\""
+        },
+        {
+          "row": 38,
+          "from": "chemezov",
+          "to": "rostec",
+          "kind": "relation",
+          "label": "chairman"
+        },
+        {
+          "row": 39,
+          "from": "chemezov",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"known close associates\""
+        },
+        {
+          "row": 40,
+          "from": "kostin",
+          "to": "vtb",
+          "kind": "relation",
+          "label": "president and chairman"
+        },
+        {
+          "row": 41,
+          "from": "bogdanov",
+          "to": "surgut",
+          "kind": "relation",
+          "label": "director general"
+        },
+        {
+          "row": 42,
+          "from": "bogdanov",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"maintains close ties\""
+        }
+      ]
+    },
+    {
+      "id": "rosneft",
+      "title": "Rosneft, Nayara Energy and Gazprom",
+      "links": [
+        {
+          "row": 68,
+          "from": "bp",
+          "to": "rosneft",
+          "kind": "narrower",
+          "label": "19.75% (2021)"
+        },
+        {
+          "row": 69,
+          "from": "qh",
+          "to": "rosneft",
+          "kind": "narrower",
+          "label": "18.46% (2021)"
+        },
+        {
+          "row": 70,
+          "from": "rnnki",
+          "to": "rosneft",
+          "kind": "narrower",
+          "label": "9.60% (2021)"
+        },
+        {
+          "row": 101,
+          "from": "rosneft",
+          "to": "rosnefteflot",
+          "kind": "narrower",
+          "label": "\"marine transportation arm\""
+        },
+        {
+          "row": 65,
+          "from": "mareterra",
+          "to": "hara",
+          "kind": "holding",
+          "label": "100% (2024)"
+        },
+        {
+          "row": 64,
+          "from": "hara",
+          "to": "tendril",
+          "kind": "holding",
+          "label": "49.8% (2024)"
+        },
+        {
+          "row": 63,
+          "from": "trafigura",
+          "to": "tendril",
+          "kind": "narrower",
+          "label": "49.8% until 2023"
+        },
+        {
+          "row": 66,
+          "from": "ucp",
+          "to": "tendril",
+          "kind": "holding",
+          "label": "49.8% (2024)"
+        },
+        {
+          "row": 62,
+          "from": "tendril",
+          "to": "kesani",
+          "kind": "holding",
+          "label": "parent (2024)"
+        },
+        {
+          "row": 61,
+          "from": "kesani",
+          "to": "nayara",
+          "kind": "holding",
+          "label": "49.13% (2024)"
+        },
+        {
+          "row": 60,
+          "from": "rosneftsg",
+          "to": "nayara",
+          "kind": "holding",
+          "label": "49.13% (2024)"
+        },
+        {
+          "row": 74,
+          "from": "gazprom",
+          "to": "gazpromneft",
+          "kind": "narrower",
+          "label": "\"almost all\" (2024, press)"
+        },
+        {
+          "row": 102,
+          "from": "gazpromneft",
+          "to": "bunker",
+          "kind": "narrower",
+          "label": "subsidiary (2025)"
+        },
+        {
+          "row": 75,
+          "from": "gazprom",
+          "to": "gpb",
+          "kind": "narrower",
+          "label": "holder (copy of 2022)"
+        },
+        {
+          "row": 76,
+          "from": "gazpromkapital",
+          "to": "gpb",
+          "kind": "narrower",
+          "label": "holder (copy of 2022)"
+        },
+        {
+          "row": 77,
+          "from": "veb",
+          "to": "gpb",
+          "kind": "narrower",
+          "label": "holder (copy of 2022)"
+        },
+        {
+          "row": 78,
+          "from": "gazfond",
+          "to": "gpb",
+          "kind": "narrower",
+          "label": "holder (copy of 2022)"
+        }
+      ]
+    },
+    {
+      "id": "novatek",
+      "title": "Novatek, Sibur and the Volga Group",
+      "links": [
+        {
+          "row": 7,
+          "from": "sequoia",
+          "to": "timchenko",
+          "kind": "relation",
+          "label": "\"linked to\" (OFAC)"
+        },
+        {
+          "row": 1,
+          "from": "timchenko",
+          "to": "volga",
+          "kind": "narrower",
+          "label": "sole shareholder (2014)"
+        },
+        {
+          "row": 2,
+          "from": "timchenko",
+          "to": "gunvor",
+          "kind": "relation",
+          "label": "a founder (2014)"
+        },
+        {
+          "row": 3,
+          "from": "timchenko",
+          "to": "novatek",
+          "kind": "narrower",
+          "label": "23.49% (2022, press)"
+        },
+        {
+          "row": 8,
+          "from": "mikhelson",
+          "to": "novatek",
+          "kind": "narrower",
+          "label": "24.76% (2022, press)"
+        },
+        {
+          "row": 4,
+          "from": "timchenko",
+          "to": "sibur",
+          "kind": "narrower",
+          "label": "\"majority stakes\""
+        },
+        {
+          "row": 9,
+          "from": "mikhelson",
+          "to": "sibur",
+          "kind": "narrower",
+          "label": "major shareholder"
+        },
+        {
+          "row": 11,
+          "from": "konov",
+          "to": "sibur",
+          "kind": "relation",
+          "label": "former chairman"
+        },
+        {
+          "row": 24,
+          "from": "shamalov",
+          "to": "sibur",
+          "kind": "narrower",
+          "label": "shareholder"
+        },
+        {
+          "row": 6,
+          "from": "timchenko",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"long-time acquaintance\""
+        },
+        {
+          "row": 25,
+          "from": "shamalov",
+          "to": "tikhonova",
+          "kind": "relation",
+          "label": "married in 2013 (US, 2018)"
+        },
+        {
+          "row": 26,
+          "from": "tikhonova",
+          "to": "putin",
+          "kind": "relation",
+          "label": "daughter (EU act)"
+        },
+        {
+          "row": 12,
+          "from": "novatek",
+          "to": "arctic",
+          "kind": "narrower",
+          "label": "joint owner (2025)"
+        },
+        {
+          "row": 17,
+          "from": "novatek",
+          "to": "novatekasia",
+          "kind": "narrower",
+          "label": "accounting parent (2019)"
+        },
+        {
+          "row": 19,
+          "from": "novatek",
+          "to": "novatekgmbh",
+          "kind": "narrower",
+          "label": "accounting parent (2005)"
+        }
+      ]
+    },
+    {
+      "id": "rossiya",
+      "title": "Bank Rossiya, Sogaz and Stroygazmontazh",
+      "links": [
+        {
+          "row": 27,
+          "from": "kovalchuk",
+          "to": "rossiya",
+          "kind": "narrower",
+          "label": "largest, about 38% (2013)"
+        },
+        {
+          "row": 5,
+          "from": "timchenko",
+          "to": "rossiya",
+          "kind": "narrower",
+          "label": "shareholder"
+        },
+        {
+          "row": 218,
+          "from": "kovalchuk",
+          "to": "abr",
+          "kind": "relation",
+          "label": "\"linked to\" (OFAC)"
+        },
+        {
+          "row": 30,
+          "from": "rossiya",
+          "to": "abr",
+          "kind": "relation",
+          "label": "\"linked to\" (OFAC)"
+        },
+        {
+          "row": 28,
+          "from": "kovalchuk",
+          "to": "sogaz",
+          "kind": "narrower",
+          "label": "controls (EU act)"
+        },
+        {
+          "row": 29,
+          "from": "kovalchuk",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"long-time acquaintance\""
+        },
+        {
+          "row": 31,
+          "from": "rotenberg",
+          "to": "sgm",
+          "kind": "narrower",
+          "label": "owner until 2019"
+        },
+        {
+          "row": 32,
+          "from": "rotenberg",
+          "to": "sgmmost",
+          "kind": "narrower",
+          "label": "owns (wording of 2018)"
+        },
+        {
+          "row": 33,
+          "from": "rotenberg",
+          "to": "putin",
+          "kind": "relation",
+          "label": "\"close personal ties\""
+        }
+      ]
+    },
+    {
+      "id": "tworivers",
+      "title": "The trading network of 2Rivers",
+      "links": [
+        {
+          "row": 54,
+          "from": "vetus",
+          "to": "dmcc",
+          "kind": "narrower",
+          "label": "owns"
+        },
+        {
+          "row": 55,
+          "from": "vetus",
+          "to": "pte",
+          "kind": "narrower",
+          "label": "owns"
+        },
+        {
+          "row": 48,
+          "from": "kerimov",
+          "to": "group2r",
+          "kind": "narrower",
+          "label": "shareholder"
+        },
+        {
+          "row": 49,
+          "from": "safarov",
+          "to": "group2r",
+          "kind": "narrower",
+          "label": "was a shareholder"
+        },
+        {
+          "row": 50,
+          "from": "madatli",
+          "to": "group2r",
+          "kind": "narrower",
+          "label": "was a shareholder"
+        },
+        {
+          "row": 51,
+          "from": "garayev",
+          "to": "group2r",
+          "kind": "relation",
+          "label": "founder"
+        },
+        {
+          "row": 53,
+          "from": "eyyub",
+          "to": "group2r",
+          "kind": "relation",
+          "label": "owner \"or\" director (UK)"
+        },
+        {
+          "row": 57,
+          "from": "nordaxis",
+          "to": "group2r",
+          "kind": "relation",
+          "label": "\"associated\" network"
+        },
+        {
+          "row": 58,
+          "from": "bellatrix",
+          "to": "group2r",
+          "kind": "relation",
+          "label": "network \"around\" it"
+        },
+        {
+          "row": 52,
+          "from": "garayev",
+          "to": "ukcompanies",
+          "kind": "relation",
+          "label": "\"associated with\" (UK)"
+        },
+        {
+          "row": 219,
+          "from": "eyyub",
+          "to": "nordaxis",
+          "kind": "relation",
+          "label": "owner \"or\" director (UK)"
+        },
+        {
+          "row": 220,
+          "from": "eyyub",
+          "to": "bellatrix",
+          "kind": "relation",
+          "label": "owner \"or\" director (UK)"
+        },
+        {
+          "row": 59,
+          "from": "nordaxis",
+          "to": "vostokoil",
+          "kind": "narrower",
+          "label": "bought 10% (2022, press)"
+        }
+      ]
+    },
+    {
+      "id": "alfa",
+      "title": "ABH Holdings and Alfa-Bank",
+      "links": [
+        {
+          "row": 214,
+          "from": "kosogov",
+          "to": "abh",
+          "kind": "holding",
+          "label": "40.9614% (2023)"
+        },
+        {
+          "row": 118,
+          "from": "fridman",
+          "to": "abh",
+          "kind": "holding",
+          "label": "32.8632% (2023)"
+        },
+        {
+          "row": 119,
+          "from": "aven",
+          "to": "abh",
+          "kind": "holding",
+          "label": "12.4018% (2023)"
+        },
+        {
+          "row": 215,
+          "from": "unicredit",
+          "to": "abh",
+          "kind": "holding",
+          "label": "9.9% (2023)"
+        },
+        {
+          "row": 216,
+          "from": "markfoundation",
+          "to": "abh",
+          "kind": "holding",
+          "label": "3.8736% (2023)"
+        },
+        {
+          "row": 120,
+          "from": "abh",
+          "to": "alfabank",
+          "kind": "narrower",
+          "label": "\"controlled\" until 2024"
+        }
+      ]
+    },
+    {
+      "id": "fleet",
+      "title": "The fleet companies",
+      "links": [
+        {
+          "row": 85,
+          "from": "state",
+          "to": "sovcomflot",
+          "kind": "narrower",
+          "label": "owned (2023)"
+        },
+        {
+          "row": 93,
+          "from": "sovcomflot",
+          "to": "sun",
+          "kind": "narrower",
+          "label": "owns (2023)"
+        },
+        {
+          "row": 94,
+          "from": "sovcomflot",
+          "to": "skf",
+          "kind": "narrower",
+          "label": "company of its group"
+        },
+        {
+          "row": 95,
+          "from": "skf",
+          "to": "yuzhny",
+          "kind": "relation",
+          "label": "manages"
+        },
+        {
+          "row": 96,
+          "from": "skf",
+          "to": "investflot",
+          "kind": "relation",
+          "label": "manages"
+        },
+        {
+          "row": 97,
+          "from": "sovcomflot",
+          "to": "stream",
+          "kind": "relation",
+          "label": "management of tankers"
+        },
+        {
+          "row": 98,
+          "from": "sovcomflot",
+          "to": "fornax",
+          "kind": "relation",
+          "label": "management of tankers"
+        },
+        {
+          "row": 99,
+          "from": "prospect",
+          "to": "citrine",
+          "kind": "narrower",
+          "label": "main shareholder (2026)"
+        },
+        {
+          "row": 100,
+          "from": "sovcomflot",
+          "to": "citrine",
+          "kind": "relation",
+          "label": "vessels it owned before"
+        }
+      ]
+    },
+    {
+      "id": "arms",
+      "title": "The arms makers",
+      "links": [
+        {
+          "row": 88,
+          "from": "state",
+          "to": "rostec",
+          "kind": "narrower",
+          "label": "state-owned (2014)"
+        },
+        {
+          "row": 47,
+          "from": "rostec",
+          "to": "kalashnikov",
+          "kind": "narrower",
+          "label": "25% plus one share"
+        },
+        {
+          "row": 45,
+          "from": "lushnikov",
+          "to": "tkh",
+          "kind": "narrower",
+          "label": "bought it (2020, press)"
+        },
+        {
+          "row": 46,
+          "from": "tkh",
+          "to": "kalashnikov",
+          "kind": "narrower",
+          "label": "75% minus one (2020, press)"
+        },
+        {
+          "row": 44,
+          "from": "lushnikov",
+          "to": "kalashnikov",
+          "kind": "narrower",
+          "label": "largest shareholder"
+        },
+        {
+          "row": 86,
+          "from": "state",
+          "to": "almaz",
+          "kind": "narrower",
+          "label": "state-owned"
+        },
+        {
+          "row": 87,
+          "from": "state",
+          "to": "ktrv",
+          "kind": "narrower",
+          "label": "state-owned (UK entry only)"
+        },
+        {
+          "row": 92,
+          "from": "state",
+          "to": "usc",
+          "kind": "narrower",
+          "label": "state-owned"
+        },
+        {
+          "row": 221,
+          "from": "vtb",
+          "to": "usc",
+          "kind": "narrower",
+          "label": "100%, decree (2023, press)"
+        },
+        {
+          "row": 222,
+          "from": "kostin",
+          "to": "usc",
+          "kind": "relation",
+          "label": "chairman since 2023"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '../../content';
 import evidence from '../../data/ownership-evidence.json';
+import network from '../../data/ownership-network.json';
 import edges from '../../edges-data';
 
 const text = (en.parts.find((part) => part.slug === 'ownership')?.blocks ?? [])
@@ -8,72 +9,61 @@ const text = (en.parts.find((part) => part.slug === 'ownership')?.blocks ?? [])
   .join(' ');
 const proved = evidence.rows.filter((row) => row.verdict !== 'not proved');
 const parties = proved.flatMap((row) => [row.owner, row.owned]);
-const STRUCTURES = new Set(['holding company', 'trust', 'fund', 'state body']);
+const drawn = Object.values(network.parties);
+// A row can give a party with the name of its country after it.
+const same = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
 
 describe('the evidence of the named account of part 5', () => {
-  it('has a row with a proof for each natural person that the text names', () => {
-    // A person has the name of the official list: the family name in capitals, then the entries
-    // ("EU 694, OFAC 16666, UK RUS0235"). FZCO and DMCC are forms of a company.
-    const named = new Set(
-      [
-        ...text.matchAll(
-          /(?<!\w)((?:[A-Z][a-z]+ ){1,2}(?!FZCO|DMCC)[A-Z]{4,}) \((?:EU|OFAC|UK) [A-Z]*\d/g,
-        ),
-      ].map((match) => match[1] ?? ''),
-    );
-    expect(named.size).toBeGreaterThan(0);
-    // Each entry that the text gives for a person is an entry of that person in the file.
-    for (const [, name = '', list = ''] of text.matchAll(
-      /((?:[A-Z][a-z]+ ){1,2}[A-Z]{4,}) \(((?:EU|OFAC|UK) [A-Z]*\d[^)]*)\)/g,
-    )) {
-      const held = parties.find((party) => party.name.startsWith(name))?.entries ?? [];
-      for (const entry of list.split(', ')) {
-        const [regime = '', number = ''] = entry.split(' ');
-        expect(
-          held.some(
-            (one) => one.regime === (regime === 'OFAC' ? 'US' : regime) && one.entry === number,
-          ),
-        ).toBe(true);
-      }
+  it('has a row with a proof for each party of figure 12, with its type and its list entries', () => {
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const party of drawn) {
+      const rows = parties.filter((one) => one.name === party.name);
+      expect(rows.length).toBeGreaterThan(0);
+      // The second test gives a state bank as a bank: the figure takes one type of the rows.
+      expect(rows.map((row) => row.type)).toContain(party.type);
+      // "OFAC" is the name of the list of the United States in the figure.
+      // A row can give an entry with the name of its list before the number, or with no number.
+      const entries = rows.flatMap((row) =>
+        row.entries.flatMap((one) => {
+          const entry = 'entry' in one ? one.entry : undefined;
+          if (entry === undefined) return [];
+          const number =
+            /Annex I entity (\d+)/.exec(entry)?.[1] ?? entry.replace(/^(US-SDN|UK) /, '');
+          return [`${one.regime === 'US' ? 'OFAC' : one.regime} ${number}`];
+        }),
+      );
+      expect(new Set(party.entries)).toEqual(new Set(entries));
     }
-    const persons = parties.filter((party) => party.type === 'natural person');
-    for (const name of named)
-      expect(persons.some((party) => party.name.startsWith(name))).toBe(true);
-    // Each person of the file with a proof is in the text, with a list entry in force.
-    // A person with no entry in the file has the name of the document, and the text holds it.
-    for (const person of persons) {
-      if (person.entries.length === 0) expect(text).toContain(person.name);
-      else expect([...named].some((name) => person.name.startsWith(name))).toBe(true);
-    }
+    // Each natural person of the named account with a proof is in the figure.
+    for (const row of proved.filter((one) => one.in_report === 'section 5.2'))
+      for (const party of [row.owner, row.owned].filter((one) => one.type === 'natural person'))
+        expect(drawn.some((one) => one.name === party.name)).toBe(true);
   });
 
-  it('has a row with a proof for each structure that the text names', () => {
-    const structures = [
-      'Volga Group',
-      'Sequoia Treuhand Trust Reg',
-      'Rosneftegaz',
-      'Novoport Holding',
-      'Vetus Investments',
-      'Tendril Ventures PTE Limited',
-      'Hara Capital S.a.r.l',
-      'Mareterra Group Holding S.r.l.',
-      'UCP PE Investments Limited',
-      'TKH-Invest',
-      'ABH Holdings S.A.',
-      'QH Oil Investments LLC',
-      'Gazfond',
-      'VEB.RF',
-      'Rostec',
-      'Rosimushchestvo',
-    ];
-    for (const name of structures) {
-      expect(text).toContain(name);
+  it('has a row with a proof for each link of figure 12, and draws no more than the row proves', () => {
+    const rows = new Map(evidence.rows.map((row) => [row.row, row]));
+    const nameOf: Readonly<Partial<Record<string, { readonly name: string }>>> = network.parties;
+    for (const link of network.networks.flatMap((one) => one.links)) {
+      const row = rows.get(link.row);
+      const [from, to] = [nameOf[link.from]?.name ?? '', nameOf[link.to]?.name ?? ''];
+      const [owner, owned] = [row?.owner.name ?? '', row?.owned.name ?? ''];
+      expect(row?.verdict).toMatch(/^(proved|narrower wording)$/);
+      // The two parties of the link are the two parties of its row. A role or a tie has no
+      // direction of ownership, so its row can give the parties in the other order.
       expect(
-        parties.some(
-          (party) =>
-            STRUCTURES.has(party.type) && party.name.toLowerCase().includes(name.toLowerCase()),
-        ),
+        (same(owner, from) && same(owned, to)) ||
+          (link.kind === 'relation' && same(owner, to) && same(owned, from)),
       ).toBe(true);
+      // A share of the label is in the fact of the row.
+      for (const share of link.label.match(/[\d.]+%/g) ?? []) expect(row?.fact).toContain(share);
+      if (link.kind !== 'holding') continue;
+      // A full line is a holding with the verdict "proved" in a document of a company or of a
+      // court: the words of a list or of an act are not sufficient.
+      expect(row?.verdict).toBe('proved');
+      expect(row?.proof_class).toMatch(/company statement|company register|court document/);
+      // Its label ends with the year of the proof: a year of the date of the row, or the year of the lists.
+      const year = /\((\d{4})\)$/.exec(link.label)?.[1] ?? 'no year';
+      expect(`${row?.date ?? ''} ${evidence.built}`).toContain(year);
     }
   });
 

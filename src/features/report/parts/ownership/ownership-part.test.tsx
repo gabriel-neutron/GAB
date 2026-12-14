@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { en } from '../../content';
+import network from '../../data/ownership-network.json';
 import { ContentContext, type ReportContent } from '../../use-content';
 import { ReportContext } from '../../use-report';
 import { OwnershipPart } from './ownership-part';
@@ -8,10 +9,8 @@ import { OwnershipPart } from './ownership-part';
 describe.each([['en', en]] as const)(
   'the ownership part of the %s page',
   (_lang, copy: ReportContent) => {
-    it('puts its list items in one list', () => {
+    it('draws each party and each link of the named networks in figure 12', () => {
       const part = copy.parts.find((one) => one.slug === 'ownership');
-      const count = part?.blocks.filter((block) => block.kind === 'li').length ?? 0;
-      expect(count).toBeGreaterThan(0);
       const html = renderToStaticMarkup(
         <ContentContext.Provider value={copy}>
           <ReportContext.Provider value={{ openNode: () => undefined }}>
@@ -19,11 +18,19 @@ describe.each([['en', en]] as const)(
           </ReportContext.Provider>
         </ContentContext.Provider>,
       );
-      // The figure has lists of its own: the mark selects the list of the text.
-      const lists = html.split('<ul data-list="text">');
-      expect(lists).toHaveLength(2);
-      const list = lists[1]?.split('</ul>')[0] ?? '';
-      expect(list.split('<li').length - 1).toBe(count);
+      const figure = html
+        .split('<figure')
+        .find((one) => one.includes(copy.ownershipUi.network.table));
+      expect(figure).toBeDefined();
+      const escaped = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      // The name of the evidence is the title of the mark; the short name is the text beside it.
+      for (const party of Object.values(network.parties)) {
+        expect(figure).toContain(`<title>${escaped(party.name)}`);
+        expect(figure).toContain(`>${escaped(party.label)}</text>`);
+      }
+      const links = network.networks.flatMap((one) => one.links);
+      expect(figure?.split('<path d="M').length).toBeGreaterThan(links.length);
+      for (const link of links) expect(figure).toContain(`>${escaped(link.label)}</text>`);
     });
   },
 );
