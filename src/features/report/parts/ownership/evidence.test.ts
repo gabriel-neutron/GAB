@@ -20,8 +20,10 @@ const shares = (cell: string | undefined) => (cell ?? '').match(/[\d.]+%/g) ?? [
 const CLASSES = [
   ['official list or act', /official list or act/],
   ['words of an act', /official list or act/],
-  ['company document', /company statement|company register/],
-  ['court document', /court document/],
+  ['US Treasury statement', /official list or act/],
+  ['stored citation', /company statement|company register/],
+  ['rating-agency report', /rating report/],
+  ['pleading of the company', /pleading of the company/],
   ['press', /press/],
 ] as const;
 
@@ -53,6 +55,10 @@ describe('the evidence of the named account of part 5', () => {
         expect(row?.verdict).toBe('proved');
       if (name === 'words of an act') expect(row?.verdict).toBe('narrower wording');
       if (row?.proof_class.startsWith('press')) expect(relation).toContain('press');
+      // A document that the authors did not open again has these words in the cell of the proof.
+      expect(proof?.includes('not opened')).toBe(
+        /not opened|stored citation kept/.test(row?.opened ?? ''),
+      );
     }
   });
 

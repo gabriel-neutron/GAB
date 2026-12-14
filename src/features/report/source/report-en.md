@@ -441,7 +441,7 @@ The regimes also do not list the same companies (figure 12). The list names the 
 
 FIGURE: Figure 12: The regimes freeze different owners, and only the United States names their companies
 
-*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists were read on 14 December 2026: the OFAC file of 10 December, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners; the bars count pairs before the check against later events, and a pair with no share documented measures the search, not the company.
+*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists are the OFAC file of 10 December 2026, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners. An empty segment measures the search only.
 
 The test counts the companies that a regime does not list, whose owner that regime freezes, and whose documented share meets the ownership test of that regime. A check against later events removed 17 companies of a first count of 72. The result is 55 companies: 13 for the United States, 37 for the EU and 53 for the United Kingdom. No regime lists 12 of the 55. Their owners are Sberbank (16 companies), VTB Bank (12), Rosneft (10), Sovcombank (9), Lukoil (6), VEB.RF (1) and Mechel (1). The report data name the 55 companies and the 38 owners.
 
@@ -451,7 +451,7 @@ The share documents of 54 of the 55 companies have a date from 2020 to 2022; a s
 
 ### 5.2 The named account
 
-Table 1 names each natural person and each holding structure with a proved link, with the share or relation and the proof. Each row says no more than its proof: "words of an act" is a statement of that act, not a finding. The report data give the words and the document of each row, and the links between companies. A link with no proof is not stated.
+Table 1 names each natural person and each holding structure with a proved link, with the share or relation and the proof. Each row says no more than its proof: "words of an act" is a statement of that act, not a finding. The report data give the documents and the links between companies.
 
 TABLE: Table 1: The persons of the named account and their holding structures
 | Who | Holds, leads or has a tie with | Share or relation (year) | Proof |
@@ -459,7 +459,7 @@ TABLE: Table 1: The persons of the named account and their holding structures
 | Novatek, Sibur, Bank Rossiya, Sogaz and Stroygazmontazh |
 | Gennady Nikolayevich TIMCHENKO ● | OOO VOLGA GROUP ● | sole shareholder (2014) | official list or act |
 | Gennady Nikolayevich TIMCHENKO ● | Sequoia Treuhand Trust Reg ● | "linked to" (OFAC) | words of an act |
-| Gennady Nikolayevich TIMCHENKO ● | Gunvor | one of the founders (2014) | words of an act |
+| Gennady Nikolayevich TIMCHENKO ● | Gunvor | one of the founders (2014) | US Treasury statement |
 | Gennady Nikolayevich TIMCHENKO ● | PAO NOVATEK ● | second largest shareholder; 23.49% (2022, press) | official list or act; press for the share |
 | Leonid Viktorovich MIKHELSON ● | PAO NOVATEK ● | major shareholder; 24.76% (2022, press) | official list or act; press for the share |
 | Gennady Nikolayevich TIMCHENKO ● | PJSC SIBUR Holding ● | "majority stakes"; no share | words of an act |
@@ -472,13 +472,13 @@ TABLE: Table 1: The persons of the named account and their holding structures
 | Yuriy Valentinovich KOVALCHUK ● | Gas Industry Insurance Company SOGAZ ● | controls; no share (2021) | words of an act |
 | Arkady Romanovich ROTENBERG ● | Stroygazmontazh (SGM Group) ● | owner until 2019 | words of an act |
 | Arkady Romanovich ROTENBERG ● | Stroygazmontazh-Most OOO ● | owns (wording of 2018) | words of an act |
-| ABH Holdings: the shares are in a pleading of the company, and no list names ABH Holdings |
-| Andrey Kosogov | ABH Holdings S.A. | 40.9614% (2023) | court document |
-| Mikhail Maratovich FRIDMAN ● | ABH Holdings S.A. | 32.8632% (2023) | court document |
-| Petr Olegovich AVEN ● | ABH Holdings S.A. | 12.4018% (2023) | court document |
-| UniCredit S.p.A. | ABH Holdings S.A. | 9.9% (2023) | court document |
-| The Mark Foundation for Cancer Research Ltd | ABH Holdings S.A. | 3.8736% (2023) | court document |
-| ABH Holdings S.A. | Alfa-Bank JSC ● | "controlled" until 2024 | words of an act |
+| ABH Holdings (no list names ABH Holdings) |
+| Andrey Kosogov | ABH Holdings S.A. | 40.9614% (2023) | pleading of the company |
+| Mikhail Maratovich FRIDMAN ● | ABH Holdings S.A. | 32.8632% (2023) | pleading of the company |
+| Petr Olegovich AVEN ● | ABH Holdings S.A. | 12.4018% (2023) | pleading of the company |
+| UniCredit S.p.A. | ABH Holdings S.A. | 9.9% (2023) | pleading of the company |
+| The Mark Foundation for Cancer Research Ltd | ABH Holdings S.A. | 3.8736% (2023) | pleading of the company |
+| ABH Holdings S.A. | Alfa-Bank JSC ● | "controlled" before 2024 | words of an act |
 | The 2Rivers network (2Rivers Group: formerly Coral Energy) |
 | Vetus Investments | 2Rivers DMCC ● | owns; no share | official list or act |
 | Vetus Investments | 2Rivers PTE Ltd ● | owns; no share | official list or act |
@@ -489,7 +489,7 @@ TABLE: Table 1: The persons of the named account and their holding structures
 | Etibar EYYUB (a.k.a. Akin KOCAK) ● | 2Rivers Group ● | owner "or" director (UK) | words of an act |
 | Etibar EYYUB (a.k.a. Akin KOCAK) ● | Nord Axis Ltd ● | owner "or" director (UK) | words of an act |
 | Etibar EYYUB (a.k.a. Akin KOCAK) ● | Bellatrix Energy Limited ● | owner "or" director (UK) | words of an act |
-| Tahir GARAYEV ● | Trading companies | "associated with" (UK, 2026) | words of an act |
+| Tahir GARAYEV ● | Trading companies | "associated with" (UK, 2026) | words of an act, not opened |
 | The heads of state companies, of Surgutneftegas and of Kalashnikov |
 | Igor Ivanovich SECHIN ● | Rosneft Oil Company ● | chief executive officer | official list or act |
 | Nikolay Petrovich TOKAREV ● | PJSC Transneft ● | chief executive officer | official list or act |
@@ -509,17 +509,17 @@ TABLE: Table 1: The persons of the named account and their holding structures
 | Yuriy Valentinovich KOVALCHUK ● | Vladimir Vladimirovich PUTIN ● | "long-time acquaintance" | words of an act |
 | Arkady Romanovich ROTENBERG ● | Vladimir Vladimirovich PUTIN ● | "close personal ties" | words of an act |
 | Katerina Vladimirovna TIKHONOVA ● | Vladimir Vladimirovich PUTIN ● | daughter | official list or act |
-| Kirill Nikolayevich SHAMALOV ● | Katerina Vladimirovna TIKHONOVA ● | married in 2013 (US, 2018) | words of an act |
-| Holding structures above companies (above Nayara Energy: from a report of a rating agency, not a register) |
-| JSC Rosneftegaz | Rosneft Oil Company ● | 40.40% (2021) | company document |
-| QH Oil Investments LLC | Rosneft Oil Company ● | 18.46% on 1 July 2021 | company document |
-| Gazfond | Gazprombank JSC ● | holder; no share (2022 copy) | company document |
-| PJSC Transneft ● | Novoport Holding Ltd | 100% (2018, press) | press |
-| UCP PE Investments Limited | Tendril Ventures PTE Limited | 49.8% (2024) | company document |
-| Hara Capital S.a.r.l | Tendril Ventures PTE Limited | 49.8%, bought in 2023 | company document |
-| Mareterra Group Holding S.r.l. | Hara Capital S.a.r.l | 100% (2024) | company document |
+| Kirill Nikolayevich SHAMALOV ● | Katerina Vladimirovna TIKHONOVA ● | married in 2013 (US, 2018) | US Treasury statement |
+| Holding structures above companies |
+| JSC Rosneftegaz | Rosneft Oil Company ● | 40.40% (2021) | stored citation, not opened |
+| QH Oil Investments LLC | Rosneft Oil Company ● | 18.46% on 1 July 2021 | stored citation, not opened |
+| Gazfond | Gazprombank JSC ● | holder; no share (2022 copy) | stored citation, not opened |
+| PJSC Transneft ● | Novoport Holding Ltd | 100% (2018, press) | press, not opened |
+| UCP PE Investments Limited | Tendril Ventures PTE Limited | 49.8% (2024) | rating-agency report |
+| Hara Capital S.a.r.l | Tendril Ventures PTE Limited | 49.8%, bought in 2023 | rating-agency report |
+| Mareterra Group Holding S.r.l. | Hara Capital S.a.r.l | 100% (2024) | rating-agency report |
 
-*Note:* ● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026.
+*Note:* ● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026. On 14 December 2026, the authors did not open again the pages of Rosneft, Gazprom, Gazprombank, Transneft and Zarubezhneft, the US Treasury press releases on Sberbank and VTB Bank, the Vedomosti article and the UK notice: they kept the stored citation.
 
 In company documents, the state holds 100% of Rosneftegaz, 38.37% of Gazprom (2024), 78.55% of the capital of Transneft (2025) and 100% of Zarubezhneft. The US Treasury states that it is the majority owner of Sberbank and of VTB Bank[^168].
 

@@ -1093,13 +1093,13 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'figure',
-        text: "Figure 12: The regimes freeze different owners, and only the United States names their companies. Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists were read on 14 December 2026: the OFAC file of 10 December, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners; the bars count pairs before the check against later events, and a pair with no share documented measures the search, not the company.",
+        text: "Figure 12: The regimes freeze different owners, and only the United States names their companies. Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists are the OFAC file of 10 December 2026, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners. An empty segment measures the search only.",
         figure: {
           number: 12,
           title:
             'The regimes freeze different owners, and only the United States names their companies',
           sources:
-            "Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists were read on 14 December 2026: the OFAC file of 10 December, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners; the bars count pairs before the check against later events, and a pair with no share documented measures the search, not the company.",
+            "Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists are the OFAC file of 10 December 2026, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners. An empty segment measures the search only.",
         },
       },
       {
@@ -1117,11 +1117,11 @@ export const parts: ReportPart[] = [
       { kind: 'h3', text: 'The named account' },
       {
         kind: 'p',
-        text: 'Table 1 names each natural person and each holding structure with a proved link, with the share or relation and the proof. Each row says no more than its proof: "words of an act" is a statement of that act, not a finding. The report data give the words and the document of each row, and the links between companies. A link with no proof is not stated.',
+        text: 'Table 1 names each natural person and each holding structure with a proved link, with the share or relation and the proof. Each row says no more than its proof: "words of an act" is a statement of that act, not a finding. The report data give the documents and the links between companies.',
       },
       {
         kind: 'table',
-        text: 'Table 1: The persons of the named account and their holding structures. ● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026.',
+        text: 'Table 1: The persons of the named account and their holding structures. ● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026. On 14 December 2026, the authors did not open again the pages of Rosneft, Gazprom, Gazprombank, Transneft and Zarubezhneft, the US Treasury press releases on Sberbank and VTB Bank, the Vedomosti article and the UK notice: they kept the stored citation.',
         table: {
           number: 1,
           title: 'The persons of the named account and their holding structures',
@@ -1146,7 +1146,7 @@ export const parts: ReportPart[] = [
                   'Gennady Nikolayevich TIMCHENKO ●',
                   'Gunvor',
                   'one of the founders (2014)',
-                  'words of an act',
+                  'US Treasury statement',
                 ],
                 [
                   'Gennady Nikolayevich TIMCHENKO ●',
@@ -1223,28 +1223,37 @@ export const parts: ReportPart[] = [
               ],
             },
             {
-              title:
-                'ABH Holdings: the shares are in a pleading of the company, and no list names ABH Holdings',
+              title: 'ABH Holdings (no list names ABH Holdings)',
               rows: [
-                ['Andrey Kosogov', 'ABH Holdings S.A.', '40.9614% (2023)', 'court document'],
+                [
+                  'Andrey Kosogov',
+                  'ABH Holdings S.A.',
+                  '40.9614% (2023)',
+                  'pleading of the company',
+                ],
                 [
                   'Mikhail Maratovich FRIDMAN ●',
                   'ABH Holdings S.A.',
                   '32.8632% (2023)',
-                  'court document',
+                  'pleading of the company',
                 ],
-                ['Petr Olegovich AVEN ●', 'ABH Holdings S.A.', '12.4018% (2023)', 'court document'],
-                ['UniCredit S.p.A.', 'ABH Holdings S.A.', '9.9% (2023)', 'court document'],
+                [
+                  'Petr Olegovich AVEN ●',
+                  'ABH Holdings S.A.',
+                  '12.4018% (2023)',
+                  'pleading of the company',
+                ],
+                ['UniCredit S.p.A.', 'ABH Holdings S.A.', '9.9% (2023)', 'pleading of the company'],
                 [
                   'The Mark Foundation for Cancer Research Ltd',
                   'ABH Holdings S.A.',
                   '3.8736% (2023)',
-                  'court document',
+                  'pleading of the company',
                 ],
                 [
                   'ABH Holdings S.A.',
                   'Alfa-Bank JSC ●',
-                  '"controlled" until 2024',
+                  '"controlled" before 2024',
                   'words of an act',
                 ],
               ],
@@ -1290,7 +1299,7 @@ export const parts: ReportPart[] = [
                   'Tahir GARAYEV ●',
                   'Trading companies',
                   '"associated with" (UK, 2026)',
-                  'words of an act',
+                  'words of an act, not opened',
                 ],
               ],
             },
@@ -1408,50 +1417,59 @@ export const parts: ReportPart[] = [
                   'Kirill Nikolayevich SHAMALOV ●',
                   'Katerina Vladimirovna TIKHONOVA ●',
                   'married in 2013 (US, 2018)',
-                  'words of an act',
+                  'US Treasury statement',
                 ],
               ],
             },
             {
-              title:
-                'Holding structures above companies (above Nayara Energy: from a report of a rating agency, not a register)',
+              title: 'Holding structures above companies',
               rows: [
-                ['JSC Rosneftegaz', 'Rosneft Oil Company ●', '40.40% (2021)', 'company document'],
+                [
+                  'JSC Rosneftegaz',
+                  'Rosneft Oil Company ●',
+                  '40.40% (2021)',
+                  'stored citation, not opened',
+                ],
                 [
                   'QH Oil Investments LLC',
                   'Rosneft Oil Company ●',
                   '18.46% on 1 July 2021',
-                  'company document',
+                  'stored citation, not opened',
                 ],
                 [
                   'Gazfond',
                   'Gazprombank JSC ●',
                   'holder; no share (2022 copy)',
-                  'company document',
+                  'stored citation, not opened',
                 ],
-                ['PJSC Transneft ●', 'Novoport Holding Ltd', '100% (2018, press)', 'press'],
+                [
+                  'PJSC Transneft ●',
+                  'Novoport Holding Ltd',
+                  '100% (2018, press)',
+                  'press, not opened',
+                ],
                 [
                   'UCP PE Investments Limited',
                   'Tendril Ventures PTE Limited',
                   '49.8% (2024)',
-                  'company document',
+                  'rating-agency report',
                 ],
                 [
                   'Hara Capital S.a.r.l',
                   'Tendril Ventures PTE Limited',
                   '49.8%, bought in 2023',
-                  'company document',
+                  'rating-agency report',
                 ],
                 [
                   'Mareterra Group Holding S.r.l.',
                   'Hara Capital S.a.r.l',
                   '100% (2024)',
-                  'company document',
+                  'rating-agency report',
                 ],
               ],
             },
           ],
-          note: '● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026.',
+          note: '● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026. On 14 December 2026, the authors did not open again the pages of Rosneft, Gazprom, Gazprombank, Transneft and Zarubezhneft, the US Treasury press releases on Sberbank and VTB Bank, the Vedomosti article and the UK notice: they kept the stored citation.',
         },
       },
       {
@@ -2748,15 +2766,16 @@ export const ownershipUi = {
       Transneft: 'Transneft',
       'PUBLICHNOE AKTSIONERNOE OBSHCHESTVO MECHEL': 'Mechel',
     },
-    bars: 'Pairs of an owner that the regime freezes and a company that it holds: does the list name the company?',
+    bars: 'Does the list name the company of a frozen owner?',
     listed: '{n} of {total} pairs listed by name',
     classes: {
       listed: 'Listed by name',
       meets: 'Not listed, a documented share meets the ownership test',
-      below: 'Not listed, the documented share is below the test',
+      other: 'Other pairs',
       none: 'Not listed, no share documented',
     },
-    below: 'Pairs with a share below the test: {counts}.',
+    other:
+      'A pair is one frozen owner and one company that it holds. Other pairs: a share below the test, or a pair that the check against later events removed ({counts}).',
   },
 } as const;
 

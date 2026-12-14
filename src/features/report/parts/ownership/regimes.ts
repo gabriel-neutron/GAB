@@ -1,5 +1,6 @@
 import countsFile from '../../data/ownership-second-test-counts.csv?raw';
 import ownersFile from '../../data/ownership-second-test-owners.csv?raw';
+import resultFile from '../../data/ownership-second-test.csv?raw';
 import { readCsv } from '../../line-panel';
 
 export const REGIMES = ['US', 'EU', 'UK'] as const;
@@ -7,17 +8,11 @@ export type Regime = (typeof REGIMES)[number];
 export const MEASURES = ['asset freeze', 'sector measure only', 'none'] as const;
 export type Measure = (typeof MEASURES)[number];
 // The classes of a pair whose owner the regime freezes, in the order of the bar.
-export const CLASSES = ['listed', 'meets', 'below', 'none'] as const;
+export const CLASSES = ['listed', 'meets', 'other', 'none'] as const;
 export type PairClass = (typeof CLASSES)[number];
-const COLUMNS: Readonly<Record<PairClass, string>> = {
-  listed: 'company_listed',
-  meets: 'share_meets_test',
-  below: 'share_below_test',
-  none: 'no_share_documented',
-};
-
 const owners = readCsv(ownersFile);
 const counts = readCsv(countsFile);
+const result = readCsv(resultFile);
 
 /** The measure of each regime on one owner of the second test. An owner that the file does not
  * hold, or a measure that the figure cannot draw, stops the build. */
@@ -33,7 +28,10 @@ export function measuresOf(owner: string): Readonly<Record<Regime, Measure>> {
 }
 
 /** The pairs of an owner that the regime freezes and of a company that this owner holds, by
- * class. The classes of a regime that do not sum to its frozen pairs stop the build. */
+ * class. `meets` is the result of the test, after the check against later events: each company of
+ * the result has one owner, so it is one pair. `other` holds the pairs with a share below the test
+ * and the pairs that the check removed. The classes of a regime that do not sum to its frozen
+ * pairs stop the build. */
 export const pairsOf = REGIMES.map((regime) => {
   const row = counts.find((one) => one['regime'] === regime);
   const count = (column: string): number => {
@@ -42,11 +40,14 @@ export const pairsOf = REGIMES.map((regime) => {
       throw new Error(`regimes: "${column}" of ${regime} is not a count`);
     return value;
   };
+  const meets = result.filter((one) => one['regime'] === regime).length;
+  const removed = count('share_meets_test') - meets;
+  if (removed < 0) throw new Error(`regimes: the result of ${regime} is above its first count`);
   const classes = {
-    listed: count(COLUMNS.listed),
-    meets: count(COLUMNS.meets),
-    below: count(COLUMNS.below),
-    none: count(COLUMNS.none),
+    listed: count('company_listed'),
+    meets,
+    other: count('share_below_test') + removed,
+    none: count('no_share_documented'),
   };
   const frozen = count('owner_frozen');
   if (CLASSES.reduce((sum, one) => sum + classes[one], 0) !== frozen)

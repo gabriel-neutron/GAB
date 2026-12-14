@@ -76,7 +76,18 @@ describe('the second ownership test', () => {
       expect(frozen).toBe(count(regime, 'owner_frozen'));
       expect(classes.listed).toBe(count(regime, 'company_listed'));
       expect(classes.none).toBe(count(regime, 'no_share_documented'));
+      // The class of the middle is the result of the test, and the rest is the last class.
+      expect(classes.meets).toBe(companies.filter((row) => row['regime'] === regime).length);
+      expect(classes.listed + classes.meets + classes.other + classes.none).toBe(frozen);
     }
+    const [us, eu, uk] = pairsOf.map((one) => String(one.classes.meets));
+    expect(text).toContain(
+      `${us ?? ''} for the United States, ${eu ?? ''} for the EU and ${uk ?? ''} for the United Kingdom`,
+    );
+    for (const { frozen, classes } of pairsOf)
+      expect(text).toMatch(
+        new RegExp(`\\b${String(classes.listed)} of (the )?${String(frozen)}\\b`),
+      );
     // Each owner of the matrix has a measure of the file for each regime.
     const drawn = Object.keys(en.ownershipUi.regimes.owners);
     for (const owner of drawn) expect(Object.keys(measuresOf(owner))).toEqual([...REGIMES]);

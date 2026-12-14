@@ -15,7 +15,7 @@ const MEASURE_MARKS: Readonly<Record<Measure, string>> = {
 const CLASS_MARKS: Readonly<Record<PairClass, string>> = {
   listed: 'bg-foreground text-background',
   meets: 'bg-signal text-background',
-  below: 'bg-chart-axis',
+  other: 'bg-chart-axis',
   none: 'border border-chart-axis text-foreground',
 };
 
@@ -39,7 +39,7 @@ const SIZES = {
     cell: 'h-[9px]',
     cellPad: 'px-[3px] py-px',
     swatch: 'h-[8px] w-[14px]',
-    bar: 'h-[26px]',
+    bar: 'h-[24px]',
     gap: 'mt-[13px]',
     legend: 'gap-x-3 gap-y-[3px]',
   },
@@ -182,10 +182,10 @@ function Bars({ size }: { readonly size: Size }) {
       {/* A block, because the older styles of the paper route take the margin of a paragraph. */}
       <div className={sizes.gap}>
         <p className={cn('font-mono text-label', sizes.label)}>
-          {copy.below.replace(
+          {copy.other.replace(
             '{counts}',
             pairsOf
-              .map((one) => `${copy.short[one.regime]} ${String(one.classes.below)}`)
+              .map((one) => `${copy.short[one.regime]} ${String(one.classes.other)}`)
               .join(', '),
           )}
         </p>

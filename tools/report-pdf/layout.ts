@@ -362,6 +362,21 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
         const [a, b] = Array.from(top.children) as HTMLElement[];
         if (a && b && a.tagName === 'FIGURE' && keepNext(a) && isHeading(b)) b.style.clear = 'none';
       }
+      // A page that starts in a table gets the head row of the table again.
+      const top = nextBody.firstElementChild as HTMLElement | null;
+      const below = top?.nextElementSibling as HTMLElement | null;
+      const head = document.querySelector<HTMLElement>('[data-head]:not([data-head-copy])');
+      if (
+        top &&
+        head &&
+        top.dataset['head'] === undefined &&
+        (top.dataset['row'] !== undefined ||
+          (top.dataset['keep'] !== undefined && below?.dataset['row'] !== undefined))
+      ) {
+        const copy = head.cloneNode(true) as HTMLElement;
+        copy.dataset['headCopy'] = '';
+        nextBody.prepend(copy);
+      }
       rehome();
     };
     const search = (): { m: number; split?: { head: HTMLElement; tail: HTMLElement } } => {
@@ -540,6 +555,11 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
         starts -= 1;
       }
     }
+    // The copies of the head row of a table go away: the new pages get their own.
+    for (let j = first; j < end; j += 1)
+      bodyOf(columnAt(j))
+        .querySelectorAll('[data-head-copy]')
+        .forEach((copy) => copy.remove());
     const host = bodyOf(columnAt(first));
     // On the first page too, a paragraph with no stop goes on in the next paragraph, before a figure.
     for (const el of Array.from(host.children)) {
@@ -783,12 +803,7 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
     for (const el of Array.from(bodyOf(column).children)) {
       const last = el.previousElementSibling;
       const cutOf = last?.getAttribute('data-cut') ?? '';
-      // A paragraph that was cut two times has two numbers: its parts go on with no stop.
-      if (
-        last &&
-        cutOf !== '' &&
-        (cutOf === el.getAttribute('data-cut') || (el.hasAttribute('data-cut') && goesOn(last, el)))
-      ) {
+      if (last && cutOf !== '' && cutOf === el.getAttribute('data-cut')) {
         last.append(' ', ...Array.from(el.childNodes));
         el.remove();
       }
