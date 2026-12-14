@@ -145,14 +145,25 @@ describe('the second ownership test', () => {
     ).toHaveLength(named.filter(([, , , state]) => state === 'changed').length + 1);
   });
 
-  it('holds only shares that meet the test of the regime, and names no company with no proof of 2026', () => {
+  it('holds only shares that meet the test of the regime, and names each company in the annex with its state', () => {
     for (const row of companies) {
       const share = Number(row['share_percent']);
       expect(row['regime'] === 'UK' ? share > 50 : share >= 50).toBe(true);
       expect(row['owner_entry']).not.toBe('');
       expect(row['document_url']).toMatch(/^https:\/\//u);
     }
-    for (const name of inState('not verified')) expect(text).not.toContain(name);
+    // The annex names each company of the file, and says in words when no source confirms the holding.
+    const items = (en.parts.find((part) => part.slug === 'annex-method')?.blocks ?? [])
+      .filter((block) => block.kind === 'li')
+      .map((block) => block.text);
+    const open = 'State in 2026: no source confirms the holding in 2026.';
+    for (const name of names(companies)) {
+      const item = items.find((one) => one.startsWith(`**${name}:** Owner: `)) ?? '';
+      expect(item).not.toBe('');
+      expect(item.endsWith(open)).toBe(inState('not verified').has(name));
+    }
+    for (const owner of new Set(owners.map((row) => row['owner'] ?? '')))
+      expect(items.some((one) => one.startsWith(`**${owner}:** The United States: `))).toBe(true);
     for (const row of companies.filter((one) => one['state_in_2026'] === 'changed'))
       expect(row['state_note']).not.toBe('');
   });

@@ -40,7 +40,7 @@ function PartyMarks({ id }: { readonly id: string }) {
  * spans the full width as a list in columns: 2 from 768px, 3 from 1024px. */
 export function NodeIndex() {
   const { ui, parts } = useContent();
-  // The ownership layer lists only the nodes that a part names: section 5 names no private party.
+  // The ownership layer lists only the nodes that a part names: section 5 names a party only with a proof.
   const named = new Set(parts.flatMap((part) => part.nodeIds));
   return (
     <section

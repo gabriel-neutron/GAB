@@ -5054,6 +5054,198 @@
       ]
     },
     {
+      "id": "131",
+      "documents": []
+    },
+    {
+      "id": "132",
+      "documents": [
+        {
+          "id": "doc_1c76ad0f2be1",
+          "type": "other",
+          "retrievedAt": "2026-10-24",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_af591c81e658",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-25",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_2d0c196e5240",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-09",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        }
+      ]
+    },
+    {
+      "id": "133",
+      "documents": []
+    },
+    {
+      "id": "134",
+      "documents": []
+    },
+    {
+      "id": "135",
+      "documents": []
+    },
+    {
+      "id": "136",
+      "documents": []
+    },
+    {
+      "id": "137",
+      "documents": []
+    },
+    {
+      "id": "138",
+      "documents": []
+    },
+    {
+      "id": "139",
+      "documents": []
+    },
+    {
+      "id": "140",
+      "documents": [
+        {
+          "id": "doc_1c76ad0f2be1",
+          "type": "other",
+          "retrievedAt": "2026-10-24",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_af591c81e658",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-25",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_2d0c196e5240",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-09",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        }
+      ]
+    },
+    {
+      "id": "141",
+      "documents": []
+    },
+    {
+      "id": "142",
+      "documents": []
+    },
+    {
+      "id": "143",
+      "documents": []
+    },
+    {
+      "id": "144",
+      "documents": []
+    },
+    {
+      "id": "145",
+      "documents": []
+    },
+    {
+      "id": "146",
+      "documents": []
+    },
+    {
+      "id": "147",
+      "documents": []
+    },
+    {
+      "id": "148",
+      "documents": []
+    },
+    {
+      "id": "149",
+      "documents": []
+    },
+    {
+      "id": "150",
+      "documents": []
+    },
+    {
+      "id": "151",
+      "documents": []
+    },
+    {
+      "id": "152",
+      "documents": []
+    },
+    {
+      "id": "153",
+      "documents": []
+    },
+    {
+      "id": "154",
+      "documents": []
+    },
+    {
+      "id": "155",
+      "documents": []
+    },
+    {
+      "id": "156",
+      "documents": []
+    },
+    {
+      "id": "157",
+      "documents": []
+    },
+    {
+      "id": "158",
+      "documents": []
+    },
+    {
+      "id": "159",
+      "documents": []
+    },
+    {
+      "id": "160",
+      "documents": []
+    },
+    {
+      "id": "161",
+      "documents": []
+    },
+    {
+      "id": "162",
+      "documents": []
+    },
+    {
+      "id": "163",
+      "documents": []
+    },
+    {
+      "id": "164",
+      "documents": []
+    },
+    {
+      "id": "165",
+      "documents": []
+    },
+    {
+      "id": "167",
+      "documents": []
+    },
+    {
+      "id": "166",
+      "documents": []
+    },
+    {
       "id": "127",
       "documents": [
         {
@@ -5233,6 +5425,10 @@
           "match": "exact"
         }
       ]
+    },
+    {
+      "id": "168",
+      "documents": []
     }
   ]
 }
