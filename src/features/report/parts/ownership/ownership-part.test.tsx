@@ -19,8 +19,10 @@ describe.each([['en', en]] as const)(
           </ReportContext.Provider>
         </ContentContext.Provider>,
       );
-      // The figure has lists of its own before the text: the list of the text is the last one.
-      const list = html.split('<ul>').at(-1)?.split('</ul>')[0] ?? '';
+      // The figure has lists of its own: the mark selects the list of the text.
+      const lists = html.split('<ul data-list="text">');
+      expect(lists).toHaveLength(2);
+      const list = lists[1]?.split('</ul>')[0] ?? '';
       expect(list.split('<li').length - 1).toBe(count);
     });
   },

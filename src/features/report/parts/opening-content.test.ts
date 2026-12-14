@@ -15,6 +15,7 @@ describe('opening copy', () => {
     });
     // The value column shows one number for each item; the other numbers stay in its sentence.
     expect(items[7]).toContain('55 companies');
+    expect(items[7]).toContain('(United States 13, EU 37, United Kingdom 53)');
     expect(items[2]).toContain('$19 to $27');
     const values = summaryValues(items, openingUi.summary.values).map((value) =>
       value.kind === 'number' ? `${value.label} ${value.format(value.value)}` : value.text,

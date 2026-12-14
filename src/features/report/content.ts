@@ -129,7 +129,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** The three regimes do not freeze the same owners: of 38 designated owners, 16 have an asset freeze in the three regimes. A check of the lists alone misses companies that the ownership rules reach: on documented shares, 55 companies meet the ownership test of a regime that freezes their owner and does not list them (United States 13, EU 37, United Kingdom 53). In a first test, documented shares reach a designated holder for 6 of 637 entities under watch.',
+        text: '**Owners:** The three regimes do not freeze the same owners: of 38 designated owners, 16 have an asset freeze in the three regimes. A check of the lists alone misses companies that meet the ownership test on a documented share: 55 companies meet the ownership test of a regime that freezes their owner and does not list them (United States 13, EU 37, United Kingdom 53). The share documents have a date from 2020 to 2022, and one has a date of 2025. In a first test, documented shares reach a designated holder for 6 of 637 entities under watch.',
       },
     ],
     notes: [
@@ -175,7 +175,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it tests the ownership rules of the three regimes from open sources, and it counts the companies that these rules reach and that the lists do not name (section 5).',
+        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it tests the ownership rules of the three regimes from open sources, and it counts the companies that meet an ownership test on a documented share and that the lists do not name (section 5).',
       },
     ],
     notes: [
@@ -984,7 +984,7 @@ export const parts: ReportPart[] = [
     blocks: [
       {
         kind: 'p',
-        text: 'A sanction also reaches the companies that a designated party owns. This part tests the ownership rules of the United States, the EU and the United Kingdom two times. The first test climbs from the 637 entities under watch to their owners. The second test goes down from the designated owners to the companies that they hold. The authors fixed the method of each test before its collection (Annex A.4).',
+        text: 'An ownership rule can also apply a sanction to a company that a designated party owns. This part tests the ownership rules of the United States, the EU and the United Kingdom two times. The first test climbs from the 637 entities under watch to their owners. The second test goes down from the designated owners to the companies that they hold. The authors fixed the method of each test before its collection, except the check against later events (Annex A.4).',
       },
       {
         kind: 'p',
@@ -996,7 +996,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'h3',
-        text: 'The companies that the rules reach and the lists do not name',
+        text: 'The companies that meet the ownership test and that the lists do not name',
       },
       {
         kind: 'p',
@@ -1024,7 +1024,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Two companies show a changed state. On the share of 100% that the same statements of Rosneft state, Rosneft Deutschland GmbH meets the ownership test of the United States and of the United Kingdom, and these two regimes do not list it. According to the Centre for Eastern Studies (OSW), the German state put the assets of Rosneft in Germany in trusteeship in 2022, and a decision of 27 February 2026 set a new trusteeship with no end date; an OFAC general licence of 5 March 2026 names the company[^109]. On the share of 95.40% that the consolidated financial statements of VTB Bank for 2019 state, and on the listing of VTB Bank by the three regimes, "VTB Capital", Plc meets the three ownership tests, and no regime lists it. The company went into administration on 6 December 2022[^110].',
+        text: 'Two companies show a changed state. On the share of 2020 that the same statements of Rosneft state (100%), Rosneft Deutschland GmbH meets the ownership test of the United States and of the United Kingdom, and these two regimes do not list it. According to the Centre for Eastern Studies (OSW), the German state put the assets of Rosneft in Germany in trusteeship in 2022, and a decision of 27 February 2026 set a new trusteeship with no end date; an OFAC general licence of 5 March 2026 names the company[^109]. The text does not say that the company is under a regime now. On the share of 2019 that the consolidated financial statements of VTB Bank state (95.40%), and on the listing of VTB Bank by the three regimes, "VTB Capital", Plc meets the three ownership tests, and no regime lists it. The company went into administration on 6 December 2022[^110]. The text does not say that the company is under a regime now.',
       },
       {
         kind: 'p',
@@ -1094,7 +1094,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**The rule:** The second test counts ownership only, and it does not add the shares of two owners. The EU and the United Kingdom also count control, so the rules can reach more companies than the count shows.',
+        text: '**The rule:** The second test counts ownership only, and it does not add the shares of two owners. The EU and the United Kingdom also count control, so more companies can meet the test of a regime than the count shows.',
       },
       {
         kind: 'li',
@@ -1262,7 +1262,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6), and of 38 designated owners, only 16 have an asset freeze in the three regimes (section 5.1). Third, on the report's hypothesis, new measures are slower than the channels that they target. The ownership rules extend a designation to the companies of a designated owner, but a check of the lists alone misses companies that these rules reach: on documented shares, 55 companies meet the ownership test of a regime that does not list them, 37 in the EU and 53 in the United Kingdom against 13 in the United States (section 5.1). A general recommendation follows: publish the companies that an ownership rule reaches, as the list of the United States already does for most of them.",
+        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6), and of 38 designated owners, only 16 have an asset freeze in the three regimes (section 5.1). Third, on the report's hypothesis, new measures are slower than the channels that they target. The ownership rules extend a designation to the companies of a designated owner, but a check of the lists alone misses companies that meet the ownership test on a documented share: 55 companies meet the ownership test of a regime that does not list them, 37 in the EU and 53 in the United Kingdom against 13 in the United States (section 5.1). Only the authority of a regime or a court decides the legal status of a company. A general recommendation follows: publish the companies that meet an ownership test on a documented share, as the list of the United States already names most of them.",
       },
       {
         kind: 'p',
@@ -1471,7 +1471,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that the rule reaches counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.',
+        text: 'The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that meets the test of the rule counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.',
       },
       {
         kind: 'p',

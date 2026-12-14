@@ -108,6 +108,43 @@ describe('the second ownership test', () => {
     expect(textOf('limits')).toContain(`for ${String(open)} of its ${String(total)} companies`);
   });
 
+  it('names in the body only companies of the file, with the share and the state of the file', () => {
+    // The words of the source in the text, the name of the file, the share as the text gives it.
+    const named = [
+      ['Rosneft Singapore Pte. Ltd.', 'Rosneft Singapore Pte Limited', '100%', 'holds'],
+      ['LUKOIL Securities B.V.', 'LUKOIL Securities B.V.', '100%', 'holds'],
+      [
+        'Sovcombank Insurance JSC',
+        'Aktsionernoe Obshchestvo Sovkombank Strakhovanie',
+        '99.9%',
+        'holds',
+      ],
+      ['Rosneft Deutschland GmbH', 'Rosneft Deutschland GmbH', '100%', 'changed'],
+      ['"VTB Capital", Plc', 'VTB CAPITAL PLC', '95.40%', 'changed'],
+    ] as const;
+    const lead = {
+      holds: 'Three companies show the result.',
+      changed: 'Two companies show a changed state.',
+    };
+    const blocks = en.parts.find((part) => part.slug === 'ownership')?.blocks ?? [];
+    for (const [words, name, share, state] of named) {
+      const rows = companies.filter((row) => row['company'] === name);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(Number(row['share_percent'])).toBe(parseFloat(share));
+        expect(row['state_in_2026']).toBe(state);
+      }
+      const block = blocks.find((one) => one.text.includes(words))?.text ?? '';
+      expect(block.startsWith(lead[state])).toBe(true);
+      expect(block).toContain(share);
+    }
+    // A changed state gets the sentence that the text gives no status of today.
+    const changed = blocks.find((one) => one.text.startsWith(lead.changed))?.text ?? '';
+    expect(
+      changed.split('The text does not say that the company is under a regime now.'),
+    ).toHaveLength(named.filter(([, , , state]) => state === 'changed').length + 1);
+  });
+
   it('holds only shares that meet the test of the regime, and names no company with no proof of 2026', () => {
     for (const row of companies) {
       const share = Number(row['share_percent']);
