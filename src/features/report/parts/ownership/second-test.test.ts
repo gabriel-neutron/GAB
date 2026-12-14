@@ -3,6 +3,7 @@ import { en } from '../../content';
 import countsFile from '../../data/ownership-second-test-counts.csv?raw';
 import ownersFile from '../../data/ownership-second-test-owners.csv?raw';
 import companiesFile from '../../data/ownership-second-test.csv?raw';
+import evidence from '../../data/ownership-evidence.json';
 import { readCsv } from '../../line-panel';
 
 const REGIMES = ['US', 'EU', 'UK'] as const;
@@ -60,17 +61,12 @@ describe('the second ownership test', () => {
     const [frozenUs, frozenEu, frozenUk] = say('owner_frozen');
     const [listedUs, listedEu, listedUk] = say('company_listed');
     const [noneUs, noneEu, noneUk] = say('no_share_documented');
-    const [belowUs, belowEu, belowUk] = say('share_below_test');
     expect(text).toContain(`${String(count('US', 'pairs'))} pairs, for`);
-    expect(text).toContain(
-      `For ${String(count('US', 'not_a_subsidiary'))} pairs, a document shows that the company is not a subsidiary any more.`,
-    );
     expect(text).toContain(
       `In the United States, ${frozenUs} pairs have a frozen owner, and the list names the company for ${listedUs} of them. In the EU, the list names the company for ${listedEu} of ${frozenEu} pairs. In the United Kingdom, the list names the company for ${listedUk} of ${frozenUk} pairs.`,
     );
     const open = `${noneUs} in the United States, ${noneEu} in the EU and ${noneUk} in the United Kingdom`;
     expect(text).toContain(`For ${open.replace(' in', ' pairs in')}, the regime freezes the owner`);
-    expect(text).toContain(`For ${belowUs}, ${belowEu} and ${belowUk} pairs, the documented share`);
     expect(textOf('limits')).toContain(`(${open})`);
   });
 
@@ -88,17 +84,37 @@ describe('the second ownership test', () => {
       (one) => inState(one).size,
     );
     expect((holds ?? 0) + (changed ?? 0) + (open ?? 0)).toBe(total);
-    expect(text).toContain(
-      `supports the holding for ${String(holds)} of the ${String(total)} companies. For ${String(changed)}, the state`,
-    );
-    expect(text).toContain(`For ${String(open)}, no source proves the holding in 2026`);
-    expect(text).toContain(
-      `For ${String(open)} of the ${String(total)} companies, no source proves`,
-    );
     const old = names(companies.filter((row) => /^202[0-2]/.test(row['document_date'] ?? '')));
     expect(text).toContain(
-      `The share documents of ${String(old.size)} of the ${String(total)} companies have a date from 2020 to 2022.`,
+      `The share documents of ${String(old.size)} of the ${String(total)} companies have a date from 2020 to 2022; a source of 2023 or later supports the holding for ${String(holds)} companies, the state changed for ${String(changed)}, and for ${String(open)} no source proves the holding in 2026.`,
     );
+    expect(textOf('summary')).toContain(
+      `a date from 2020 to 2022 for ${String(old.size)} of them, ${String(total)} companies`,
+    );
+    // The owners of the companies of the result, with the count of each owner.
+    const byOwner = new Map<string, Set<string>>();
+    for (const row of companies)
+      byOwner.set(
+        row['owner'] ?? '',
+        (byOwner.get(row['owner'] ?? '') ?? new Set()).add(row['company'] ?? ''),
+      );
+    const said = text.split('Their owners are ')[1]?.split(' A table of the report data')[0] ?? '';
+    const sizes = [...byOwner.values()].map((one) => one.size).sort((a, b) => b - a);
+    expect([...said.matchAll(/\((\d+)/g)].map((match) => Number(match[1]))).toEqual(sizes);
+    for (const short of [
+      'Sberbank',
+      'VTB Bank',
+      'Rosneft',
+      'Sovcombank',
+      'Lukoil',
+      'VEB.RF',
+      'Mechel',
+    ]) {
+      const owner = [...byOwner.keys()].find((one) =>
+        one.toLowerCase().includes(short.toLowerCase()),
+      );
+      expect(said).toContain(`${short} (${String(byOwner.get(owner ?? '')?.size)}`);
+    }
     expect(textOf('summary')).toContain(
       `${String(total)} companies meet the ownership test of a regime that freezes their owner and does not list them (United States ${us}, EU ${eu}, United Kingdom ${uk})`,
     );
@@ -122,11 +138,13 @@ describe('the second ownership test', () => {
       ['Rosneft Deutschland GmbH', 'Rosneft Deutschland GmbH', '100%', 'changed'],
       ['"VTB Capital", Plc', 'VTB CAPITAL PLC', '95.40%', 'changed'],
     ] as const;
-    const lead = {
-      holds: 'Three companies show the result.',
-      changed: 'Two companies show a changed state.',
-    };
     const blocks = en.parts.find((part) => part.slug === 'ownership')?.blocks ?? [];
+    const block = blocks.find((one) => one.text.startsWith('Three companies show the result'));
+    // The companies with a changed state come after the lead of the changed state.
+    const [holds = '', changed = ''] = (block?.text ?? '').split(
+      'Two companies show a changed state.',
+    );
+    const part = { holds, changed };
     for (const [words, name, share, state] of named) {
       const rows = companies.filter((row) => row['company'] === name);
       expect(rows.length).toBeGreaterThan(0);
@@ -134,36 +152,42 @@ describe('the second ownership test', () => {
         expect(Number(row['share_percent'])).toBe(parseFloat(share));
         expect(row['state_in_2026']).toBe(state);
       }
-      const block = blocks.find((one) => one.text.includes(words))?.text ?? '';
-      expect(block.startsWith(lead[state])).toBe(true);
-      expect(block).toContain(share);
+      expect(part[state]).toContain(words);
+      expect(part[state].slice(part[state].indexOf(words))).toContain(share);
     }
     // A changed state gets the sentence that the text gives no status of today.
-    const changed = blocks.find((one) => one.text.startsWith(lead.changed))?.text ?? '';
-    expect(
-      changed.split('The text does not say that the company is under a regime now.'),
-    ).toHaveLength(named.filter(([, , , state]) => state === 'changed').length + 1);
+    expect(changed).toContain(
+      'The text does not say that one of these companies is under a regime now.',
+    );
   });
 
-  it('holds only shares that meet the test of the regime, and names each company in the annex with its state', () => {
+  it('holds only shares that meet the test of the regime, and names each company and each owner in the table of the proofs', () => {
     for (const row of companies) {
       const share = Number(row['share_percent']);
       expect(row['regime'] === 'UK' ? share > 50 : share >= 50).toBe(true);
       expect(row['owner_entry']).not.toBe('');
       expect(row['document_url']).toMatch(/^https:\/\//u);
     }
-    // The annex names each company of the file, and says in words when no source confirms the holding.
-    const items = (en.parts.find((part) => part.slug === 'annex-method')?.blocks ?? [])
-      .filter((block) => block.kind === 'li')
-      .map((block) => block.text);
-    const open = 'State in 2026: no source confirms the holding in 2026.';
-    for (const name of names(companies)) {
-      const item = items.find((one) => one.startsWith(`**${name}:** Owner: `)) ?? '';
-      expect(item).not.toBe('');
-      expect(item.endsWith(open)).toBe(inState('not verified').has(name));
+    // The printed text names the parties through the table of the proofs: the table has one row
+    // for each company of the file, with its owner and its state in 2026, and one for each owner.
+    const rows = evidence.rows.filter((row) => row.group === 'Second test: 55 companies');
+    expect(rows).toHaveLength(names(companies).size);
+    for (const row of companies) {
+      const held = rows.find((one) => one.owned.name === row['company']);
+      expect(held?.owner.name).toBe(row['owner']);
+      expect(held?.later_event.startsWith(row['state_in_2026'] ?? '-')).toBe(true);
     }
-    for (const owner of new Set(owners.map((row) => row['owner'] ?? '')))
-      expect(items.some((one) => one.startsWith(`**${owner}:** The United States: `))).toBe(true);
+    const parties = evidence.rows
+      .filter((row) => row.group === 'Second test: 38 owners (party rows)')
+      .map((row) => row.owner.name);
+    expect([...parties].sort()).toEqual(
+      [...new Set(owners.map((row) => row['owner'] ?? ''))].sort(),
+    );
+    expect(text).toContain(
+      `names the ${String(names(companies).size)} companies and the ${String(parties.length)} owners`,
+    );
+    // The file holds the full method that Annex A.4 gives in a short form.
+    expect(evidence.method.length).toBeGreaterThan(10);
     for (const row of companies.filter((one) => one['state_in_2026'] === 'changed'))
       expect(row['state_note']).not.toBe('');
   });
