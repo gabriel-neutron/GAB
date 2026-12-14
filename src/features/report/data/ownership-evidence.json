@@ -3524,8 +3524,37 @@
       },
       "owned": {
         "type": "company",
-        "name": "Coral Energy (now 2Rivers Group), Nord Axis and BX Energy",
-        "entries": []
+        "name": "2Rivers Group (formerly Coral Energy): 2Rivers DMCC / 2Rivers FZCO and 2Rivers PTE Ltd",
+        "entries": [
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "625",
+            "name": "2Rivers FZCO a.k.a. 2Rivers a.k.a. Coral Energy DMCC",
+            "listed": "19.7.2025"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "626",
+            "name": "2Rivers PTE Ltd a.k.a. 2Rivers a.k.a. Coral Energy PTE Ltd"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS2381",
+            "name": "2Rivers DMCC",
+            "listed": "designated 17/12/2024"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS2380",
+            "name": "2Rivers PTE LTD",
+            "listed": "designated 17/12/2024"
+          }
+        ],
+        "note": "The lists name the two companies of the group, not a legal person called 2Rivers Group. No US entry found."
       },
       "fact": "owns or controls, or works as a director of (UK, on reasonable grounds to suspect)",
       "words": "UK entry RUS2539: \"Etibar EYYUB is or has been involved in obtaining a benefit from or supporting the Government of Russia by owning or controlling directly or indirectly or working as a director of CORAL ENERGY (now 2RIVERS GROUP), NORD AXIS and BX ENERGY\".",
@@ -3550,7 +3579,7 @@
       "date": "in force on 14 December 2026",
       "later_event": "none found",
       "verdict": "narrower wording",
-      "wording": "the UK words with \"or\": \"involved in owning or controlling, or working as a director of\". This is the only text found that links a person to Nord Axis.",
+      "wording": "the UK words with \"or\": \"involved in owning or controlling, or working as a director of\".",
       "in_report": "section 5.2"
     },
     {
@@ -11639,6 +11668,388 @@
       "later_event": "none found for ABH Holdings S.A.",
       "verdict": "proved",
       "wording": "3.8736% at the end of 2023, according to the company in its request for arbitration; nothing on a listing",
+      "in_report": "section 5.2"
+    },
+    {
+      "row": 217,
+      "group": "State holdings",
+      "owner": {
+        "type": "state body",
+        "name": "Russian Federation (Government; Federal Agency for State Property Management, Rosimushchestvo)",
+        "entries": []
+      },
+      "owned": {
+        "type": "company",
+        "name": "PJSC Novorossiysk Commercial Sea Port (NCSP)",
+        "entries": [],
+        "note": "No entry found in the list files."
+      },
+      "fact": "20% (October 2018), held by Rosimushchestvo",
+      "words": "Vedomosti (stored excerpt): \"Помимо этого 20% акций НМТП принадлежит Росимуществу\"",
+      "documents": [
+        {
+          "title": "«Транснефть» консолидировала 62% акций НМТП",
+          "publisher": "Vedomosti",
+          "url": "https://www.vedomosti.ru/business/news/2018/10/09/783225-transneft",
+          "date": "2018-10-09",
+          "page": "p. 1"
+        }
+      ],
+      "proof_class": "press only (Vedomosti, one outlet)",
+      "opened": "not opened",
+      "date": "2018-10-09",
+      "later_event": "not searched",
+      "verdict": "narrower wording",
+      "wording": "\"in 2018, according to Vedomosti\"",
+      "in_report": "section 5.2"
+    },
+    {
+      "row": 218,
+      "group": "Kovalchuk, Bank Rossiya, SOGAZ",
+      "owner": {
+        "type": "natural person",
+        "name": "Yuriy Valentinovich KOVALCHUK",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list (XML of 10 December 2026)",
+            "entry": "16680",
+            "name": "KOVALCHUK, Yuri Valentinovich"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "94",
+            "name": "Yuriy Valentinovich KOVALCHUK (Юрий Валентинович КОВАЛЬЧУК)",
+            "listed": "30.7.2014"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS0007",
+            "name": "Yuriy Valentinovich Kovalchuk",
+            "listed": "designated 31/12/2020"
+          }
+        ]
+      },
+      "owned": {
+        "type": "company",
+        "name": "AO ABR Management",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list (XML of 10 December 2026)",
+            "entry": "20283",
+            "name": "AO ABR MANAGEMENT"
+          }
+        ]
+      },
+      "fact": "linked to (OFAC entries)",
+      "words": "OFAC entry 16680 KOVALCHUK: \"(Linked To: AO ABR MANAGEMENT)\".",
+      "documents": [
+        {
+          "title": "Specially Designated Nationals and Blocked Persons List",
+          "publisher": "OFAC, US Treasury",
+          "url": "https://www.treasury.gov/ofac/downloads/sdn.xml",
+          "date": "2026-12-10",
+          "page": "entries 20283 and 16680"
+        }
+      ],
+      "proof_class": "official list or act",
+      "opened": "yes: list file of 14 December 2026",
+      "date": "in force on 10 December 2026",
+      "later_event": "none found",
+      "verdict": "narrower wording",
+      "wording": "\"OFAC links ABR Management to Kovalchuk.\" No ownership stated in the entry.",
+      "in_report": "section 5.2"
+    },
+    {
+      "row": 219,
+      "group": "2Rivers network (former Coral Energy)",
+      "owner": {
+        "type": "natural person",
+        "name": "Etibar EYYUB (a.k.a. Akin KOCAK)",
+        "entries": [
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "1985",
+            "name": "Etibar EYYUB a.k.a. Akin KOCAK",
+            "listed": "15.12.2025"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS2539",
+            "name": "Etibar EYYUB",
+            "listed": "designated 09/05/2025"
+          }
+        ]
+      },
+      "owned": {
+        "type": "company",
+        "name": "Nord Axis Ltd",
+        "entries": [
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "818",
+            "name": "Nord Axis Ltd",
+            "listed": "15.6.2026"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS2541",
+            "name": "NORD AXIS LTD",
+            "listed": "designated 09/05/2025"
+          }
+        ]
+      },
+      "fact": "owns or controls, or works as a director of (UK, on reasonable grounds to suspect)",
+      "words": "UK entry RUS2539: \"Etibar EYYUB is or has been involved in obtaining a benefit from or supporting the Government of Russia by owning or controlling directly or indirectly or working as a director of CORAL ENERGY (now 2RIVERS GROUP), NORD AXIS and BX ENERGY\".",
+      "documents": [
+        {
+          "title": "UK Sanctions List",
+          "publisher": "Foreign, Commonwealth and Development Office",
+          "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml",
+          "date": "2026-12-14",
+          "page": "entry RUS2539"
+        },
+        {
+          "title": "Council Regulation (EU) No 269/2014, consolidated text of 16 November 2026",
+          "publisher": "Council of the EU (Publications Office)",
+          "url": "http://publications.europa.eu/resource/celex/02014R0269-20261116",
+          "date": "2026-11-16",
+          "page": "Annex I, persons, entry 1985"
+        }
+      ],
+      "proof_class": "official list or act",
+      "opened": "yes: list file of 14 December 2026",
+      "date": "in force on 14 December 2026",
+      "later_event": "none found",
+      "verdict": "narrower wording",
+      "wording": "the UK words with \"or\": \"involved in owning or controlling, or working as a director of\". This is the only text found that links a person to Nord Axis.",
+      "in_report": "section 5.2"
+    },
+    {
+      "row": 220,
+      "group": "2Rivers network (former Coral Energy)",
+      "owner": {
+        "type": "natural person",
+        "name": "Etibar EYYUB (a.k.a. Akin KOCAK)",
+        "entries": [
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "1985",
+            "name": "Etibar EYYUB a.k.a. Akin KOCAK",
+            "listed": "15.12.2025"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS2539",
+            "name": "Etibar EYYUB",
+            "listed": "designated 09/05/2025"
+          }
+        ]
+      },
+      "owned": {
+        "type": "company",
+        "name": "Bellatrix Energy Limited (BX Energy Ltd)",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list (XML of 10 December 2026)",
+            "entry": "47042",
+            "name": "BELLATRIX ENERGY LIMITED"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "641",
+            "name": "Bellatrix Energy Limited a.k.a. Bellatrix Energy a.k.a. BX Energy Ltd"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS2537",
+            "name": "BX ENERGY",
+            "listed": "designated 09/05/2025"
+          }
+        ]
+      },
+      "fact": "owns or controls, or works as a director of (UK, on reasonable grounds to suspect)",
+      "words": "UK entry RUS2539: \"Etibar EYYUB is or has been involved in obtaining a benefit from or supporting the Government of Russia by owning or controlling directly or indirectly or working as a director of CORAL ENERGY (now 2RIVERS GROUP), NORD AXIS and BX ENERGY\".",
+      "documents": [
+        {
+          "title": "UK Sanctions List",
+          "publisher": "Foreign, Commonwealth and Development Office",
+          "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml",
+          "date": "2026-12-14",
+          "page": "entry RUS2539"
+        },
+        {
+          "title": "Council Regulation (EU) No 269/2014, consolidated text of 16 November 2026",
+          "publisher": "Council of the EU (Publications Office)",
+          "url": "http://publications.europa.eu/resource/celex/02014R0269-20261116",
+          "date": "2026-11-16",
+          "page": "Annex I, persons, entry 1985"
+        }
+      ],
+      "proof_class": "official list or act",
+      "opened": "yes: list file of 14 December 2026",
+      "date": "in force on 14 December 2026",
+      "later_event": "none found",
+      "verdict": "narrower wording",
+      "wording": "the UK words with \"or\": \"involved in owning or controlling, or working as a director of\".",
+      "in_report": "section 5.2"
+    },
+    {
+      "row": 221,
+      "group": "State holdings",
+      "owner": {
+        "type": "bank",
+        "name": "VTB Bank (PJSC)",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list",
+            "entry": "17013",
+            "name": "VTB BANK PUBLIC JOINT STOCK COMPANY"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation 269/2014 Annex I (entities)",
+            "entry": "82",
+            "name": "VTB Bank"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List",
+            "entry": "RUS0250",
+            "name": "VTB Bank (Public Joint-Stock Company)"
+          }
+        ]
+      },
+      "owned": {
+        "type": "company",
+        "name": "JSC United Shipbuilding Corporation",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list (XML of 10 December 2026)",
+            "entry": "16886",
+            "name": "JOINT STOCK COMPANY UNITED SHIPBUILDING CORPORATION"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "63",
+            "name": "JSC United Shipbuilding Corporation (Russian: АО Объединённая Судостроительная Корпорация)",
+            "listed": "15.3.2022"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS0242",
+            "name": "Public Joint Stock Company \"United Shipbuilding Corporation\"",
+            "listed": "designated 24/02/2022"
+          }
+        ]
+      },
+      "fact": "a decree gave VTB Bank 100% of the shares (title of an Interfax article, 2023)",
+      "words": "Interfax 9 October 2023, title: \"Putin signs decree granting VTB 100% of shares in United Shipbuilding Corporation\" (not opened).",
+      "documents": [
+        {
+          "title": "Putin signs decree granting VTB 100% of shares in United Shipbuilding Corporation",
+          "publisher": "Interfax",
+          "url": "https://interfax.com/newsroom/top-stories/95257/",
+          "date": "2023-10-09",
+          "page": ""
+        }
+      ],
+      "proof_class": "press only (Interfax, one outlet; the title only)",
+      "opened": "not opened",
+      "date": "2023",
+      "later_event": "none found",
+      "verdict": "narrower wording",
+      "wording": "the decree only in the words of the title of the Interfax article, which the authors did not open",
+      "in_report": "section 5.2"
+    },
+    {
+      "row": 222,
+      "group": "Managers of state companies and of Surgutneftegas",
+      "owner": {
+        "type": "natural person",
+        "name": "Andrei Leonidovich KOSTIN",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list (XML of 10 December 2026)",
+            "entry": "24063",
+            "name": "KOSTIN, Andrey Leonidovich"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "226",
+            "name": "Andrei Leonidovich KOSTIN (Андрей Леонидович КОСТИН)",
+            "listed": "23.2.2022"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS0267",
+            "name": "Andrei Leonidovich KOSTIN",
+            "listed": "designated 10/03/2022"
+          }
+        ]
+      },
+      "owned": {
+        "type": "company",
+        "name": "JSC United Shipbuilding Corporation",
+        "entries": [
+          {
+            "regime": "US",
+            "list": "OFAC SDN list (XML of 10 December 2026)",
+            "entry": "16886",
+            "name": "JOINT STOCK COMPANY UNITED SHIPBUILDING CORPORATION"
+          },
+          {
+            "regime": "EU",
+            "list": "Regulation (EU) No 269/2014, consolidated text of 16 November 2026, Annex I",
+            "entry": "63",
+            "name": "JSC United Shipbuilding Corporation (Russian: АО Объединённая Судостроительная Корпорация)",
+            "listed": "15.3.2022"
+          },
+          {
+            "regime": "UK",
+            "list": "UK Sanctions List (XML of 14 December 2026)",
+            "entry": "RUS0242",
+            "name": "Public Joint Stock Company \"United Shipbuilding Corporation\"",
+            "listed": "designated 24/02/2022"
+          }
+        ]
+      },
+      "fact": "chairman of the board of directors since 25 August 2023 (a role)",
+      "words": "EU entry 226: Kostin \"has been the chairman of the Board of Directors of the United Shipbuilding Corporation since 25 August 2023\".",
+      "documents": [
+        {
+          "title": "Council Regulation (EU) No 269/2014, consolidated text of 16 November 2026",
+          "publisher": "Council of the EU (Publications Office)",
+          "url": "http://publications.europa.eu/resource/celex/02014R0269-20261116",
+          "date": "2026-11-16",
+          "page": "Annex I, persons, entry 226"
+        }
+      ],
+      "proof_class": "official list or act",
+      "opened": "yes: list file of 14 December 2026",
+      "date": "in force on 16 November 2026",
+      "later_event": "none found",
+      "verdict": "proved",
+      "wording": "chairman of the board of directors since 2023 (a role, not a holding)",
       "in_report": "section 5.2"
     }
   ]

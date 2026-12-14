@@ -9,7 +9,7 @@ import { OwnershipPart } from './ownership-part';
 describe.each([['en', en]] as const)(
   'the ownership part of the %s page',
   (_lang, copy: ReportContent) => {
-    it('draws each party and each link of the named networks in figure 13', () => {
+    it('draws each party and each link of the named networks in figure 12', () => {
       const part = copy.parts.find((one) => one.slug === 'ownership');
       const html = renderToStaticMarkup(
         <ContentContext.Provider value={copy}>

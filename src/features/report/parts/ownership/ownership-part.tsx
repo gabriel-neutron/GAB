@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import type { ReportPart } from '../../content';
 import { FigureFrame } from '../../figure-frame';
+import { figureKey } from '../../figure-key';
 import { ChapterBreak } from '../../primitives/chapter-break';
 import { layout } from '../../primitives/layout';
 import { Reveal } from '../../primitives/reveal';
@@ -16,9 +17,11 @@ const PROSE = 'max-w-[64ch] text-report-body/[1.65] text-pretty  [&_button]:deco
 // the note opens in a sheet, so the text keeps the full column.
 const ROW = 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,64ch)] xl:gap-x-16';
 
-/** The ownership part: a chapter break over the chess set, figure 13 (the named networks) and figure 12 (where the chains end) across the page at their place in the text, and the text with a margin for its notes. */
+/** The ownership part: a chapter break over the chess set, figure 12 (the named networks) and figure 13 (where the chains end) across the page at their place in the text, and the text with a margin for its notes. */
 export function OwnershipPart({ part }: { readonly part: ReportPart }) {
   const { figureTexts, parts, ownershipUi } = useContent();
+  const figureNotes: Readonly<Partial<Record<string, { readonly note: string }>>> =
+    figureTexts.figures;
   const number = String(parts.indexOf(part) + 1).padStart(2, '0');
   const body: ReactNode[] = [];
   part.blocks.forEach((block, index) => {
@@ -32,10 +35,10 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
               number={block.figure.number}
               title={block.figure.title}
               sources={block.figure.sources}
-              note={figureTexts.figures['12'].note}
+              note={figureNotes[figureKey(block.figure.number) ?? '']?.note}
               partSlug={part.slug}
             >
-              {block.figure.number === 12 ? <ChainEndsFigure /> : <NetworkFigure />}
+              {block.figure.number === 12 ? <NetworkFigure /> : <ChainEndsFigure />}
             </FigureFrame>
           </div>
         </div>,

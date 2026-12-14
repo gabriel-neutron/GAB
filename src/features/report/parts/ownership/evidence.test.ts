@@ -14,7 +14,7 @@ const drawn = Object.values(network.parties);
 const same = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
 
 describe('the evidence of the named account of part 5', () => {
-  it('has a row with a proof for each party of figure 13, with its type and its list entries', () => {
+  it('has a row with a proof for each party of figure 12, with its type and its list entries', () => {
     expect(drawn.length).toBeGreaterThan(0);
     for (const party of drawn) {
       const rows = parties.filter((one) => one.name === party.name);
@@ -22,8 +22,15 @@ describe('the evidence of the named account of part 5', () => {
       // The second test gives a state bank as a bank: the figure takes one type of the rows.
       expect(rows.map((row) => row.type)).toContain(party.type);
       // "OFAC" is the name of the list of the United States in the figure.
+      // A row can give an entry with the name of its list before the number, or with no number.
       const entries = rows.flatMap((row) =>
-        row.entries.map((one) => `${one.regime === 'US' ? 'OFAC' : one.regime} ${one.entry}`),
+        row.entries.flatMap((one) => {
+          const entry = 'entry' in one ? one.entry : undefined;
+          if (entry === undefined) return [];
+          const number =
+            /Annex I entity (\d+)/.exec(entry)?.[1] ?? entry.replace(/^(US-SDN|UK) /, '');
+          return [`${one.regime === 'US' ? 'OFAC' : one.regime} ${number}`];
+        }),
       );
       expect(new Set(party.entries)).toEqual(new Set(entries));
     }
@@ -33,21 +40,30 @@ describe('the evidence of the named account of part 5', () => {
         expect(drawn.some((one) => one.name === party.name)).toBe(true);
   });
 
-  it('has a row with a proof for each link of figure 13, and draws no more than the row proves', () => {
+  it('has a row with a proof for each link of figure 12, and draws no more than the row proves', () => {
     const rows = new Map(evidence.rows.map((row) => [row.row, row]));
     const nameOf: Readonly<Partial<Record<string, { readonly name: string }>>> = network.parties;
     for (const link of network.networks.flatMap((one) => one.links)) {
       const row = rows.get(link.row);
       const [from, to] = [nameOf[link.from]?.name ?? '', nameOf[link.to]?.name ?? ''];
+      const [owner, owned] = [row?.owner.name ?? '', row?.owned.name ?? ''];
       expect(row?.verdict).toMatch(/^(proved|narrower wording)$/);
-      const named = [row?.owner.name ?? '', row?.owned.name ?? ''];
-      // The row names one party of the link at least; its words give the other party.
-      expect(named.some((name) => same(name, from) || same(name, to))).toBe(true);
-      // A full line is a holding: the row has the verdict "proved", and its owner and its owned
-      // party are those of the link.
+      // The two parties of the link are the two parties of its row. A role or a tie has no
+      // direction of ownership, so its row can give the parties in the other order.
+      expect(
+        (same(owner, from) && same(owned, to)) ||
+          (link.kind === 'relation' && same(owner, to) && same(owned, from)),
+      ).toBe(true);
+      // A share of the label is in the fact of the row.
+      for (const share of link.label.match(/[\d.]+%/g) ?? []) expect(row?.fact).toContain(share);
       if (link.kind !== 'holding') continue;
+      // A full line is a holding with the verdict "proved" in a document of a company or of a
+      // court: the words of a list or of an act are not sufficient.
       expect(row?.verdict).toBe('proved');
-      expect(same(named[0] ?? '', from) && same(named[1] ?? '', to)).toBe(true);
+      expect(row?.proof_class).toMatch(/company statement|company register|court document/);
+      // Its label ends with the year of the proof: a year of the date of the row, or the year of the lists.
+      const year = /\((\d{4})\)$/.exec(link.label)?.[1] ?? 'no year';
+      expect(`${row?.date ?? ''} ${evidence.built}`).toContain(year);
     }
   });
 

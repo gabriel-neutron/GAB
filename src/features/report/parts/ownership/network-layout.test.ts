@@ -48,7 +48,7 @@ describe('the layout of a network', () => {
     expect(wide?.width).toBeLessThanOrEqual(640);
   });
 
-  it('draws each network of figure 13 in the width of the paper, with no text on another text', () => {
+  it('draws each network of figure 12 in the width of the paper, with no text on another text', () => {
     expect(ownershipNetworks).toHaveLength(9);
     for (const piece of ownershipNetworks.flatMap((one) => one.pieces)) {
       expect(piece.width).toBeLessThanOrEqual(640);

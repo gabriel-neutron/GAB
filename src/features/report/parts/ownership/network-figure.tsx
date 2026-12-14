@@ -217,7 +217,7 @@ function Panel({ network, size }: { readonly network: Network; readonly size: Si
   );
 }
 
-/** Figure 13: the named ownership networks, one panel for each network, and the links as a table. */
+/** Figure 12: the named ownership networks, one panel for each network, and the links as a table. */
 export function NetworkFigure() {
   const { ownershipUi } = useContent();
   const copy = ownershipUi.network;
@@ -252,7 +252,7 @@ export function NetworkFigure() {
   );
 }
 
-/** Figure 13 for the paper report: the networks from `first` to `last`, with the legend above the
+/** Figure 12 for the paper report: the networks from `first` to `last`, with the legend above the
  * first network. The two exports draw the same panels: they are one job. */
 export function NetworkPrintFigure({
   first,

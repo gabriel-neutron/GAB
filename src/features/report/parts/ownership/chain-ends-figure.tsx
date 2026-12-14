@@ -264,7 +264,7 @@ function StopsTable({ size }: { readonly size: Size }) {
   );
 }
 
-/** Figure 12: where the ownership chains of the entities under watch end. A button for each layer
+/** Figure 13: where the ownership chains of the entities under watch end. A button for each layer
  * chooses the chart. The table of the stops stays open under it, and a second table gives the
  * reasons of stop 6 for each layer. */
 export function ChainEndsFigure() {
@@ -343,7 +343,7 @@ export function ChainEndsFigure() {
   );
 }
 
-/** Figure 12 for the paper report: the chart of all the layers and the table of the stops. */
+/** Figure 13 for the paper report: the chart of all the layers and the table of the stops. */
 export function ChainEndsPrintFigure() {
   const { ownershipUi } = useContent();
   return (

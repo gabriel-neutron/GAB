@@ -16,7 +16,7 @@
       "name": "Rosneft Oil Company",
       "label": "Rosneft",
       "type": "company",
-      "entries": ["OFAC 17022", "UK RUS3064", "OFAC US-SDN 17022", "EU undefined", "UK UK RUS3064"]
+      "entries": ["OFAC 17022", "UK RUS3064"]
     },
     "gazprom": {
       "name": "PJSC Gazprom",
@@ -46,18 +46,13 @@
       "name": "Zarubezhneft JSC",
       "label": "Zarubezhneft",
       "type": "company",
-      "entries": ["UK UK RUS3781"]
+      "entries": ["UK RUS3781"]
     },
     "sberbank": {
       "name": "Sberbank",
       "label": "Sberbank",
       "type": "bank",
-      "entries": [
-        "OFAC 17018",
-        "OFAC US-SDN 17018",
-        "EU EU-ACT Annex I entity 108; EU EU.8537.32",
-        "UK UK RUS0256"
-      ]
+      "entries": ["OFAC 17018", "EU 108", "UK RUS0256"]
     },
     "vtb": {
       "name": "VTB Bank (PJSC)",
@@ -75,14 +70,7 @@
       "name": "VEB.RF",
       "label": "VEB.RF",
       "type": "state body",
-      "entries": [
-        "EU 55",
-        "UK RUS0253",
-        "OFAC 17015",
-        "OFAC US-SDN 17015",
-        "EU EU-ACT Annex I entity 55; EU EU.7396.35",
-        "UK UK RUS0253"
-      ]
+      "entries": ["EU 55", "UK RUS0253", "OFAC 17015"]
     },
     "rncb": {
       "name": "Russian National Commercial Bank",
@@ -609,7 +597,7 @@
           "from": "state",
           "to": "transneft",
           "kind": "holding",
-          "label": "78.55% (2025)"
+          "label": "78.55% of capital (2025)"
         },
         {
           "row": 80,
@@ -626,7 +614,7 @@
           "label": "50.1% (2018, press)"
         },
         {
-          "row": 81,
+          "row": 217,
           "from": "state",
           "to": "ncsp",
           "kind": "narrower",
@@ -657,7 +645,7 @@
           "row": 91,
           "from": "state",
           "to": "psb",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "nationalised in 2018"
         },
         {
@@ -671,7 +659,7 @@
           "row": 90,
           "from": "state",
           "to": "rncb",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "since 2016"
         }
       ]
@@ -789,7 +777,7 @@
           "from": "hara",
           "to": "tendril",
           "kind": "holding",
-          "label": "49.8% from 2023"
+          "label": "49.8% (2024)"
         },
         {
           "row": 63,
@@ -837,7 +825,7 @@
           "row": 102,
           "from": "gazpromneft",
           "to": "bunker",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "subsidiary (2025)"
         },
         {
@@ -885,7 +873,7 @@
           "row": 1,
           "from": "timchenko",
           "to": "volga",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "sole shareholder (2014)"
         },
         {
@@ -920,7 +908,7 @@
           "row": 9,
           "from": "mikhelson",
           "to": "sibur",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "major shareholder"
         },
         {
@@ -989,18 +977,18 @@
           "row": 27,
           "from": "kovalchuk",
           "to": "rossiya",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "largest, about 38% (2013)"
         },
         {
           "row": 5,
           "from": "timchenko",
           "to": "rossiya",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "shareholder"
         },
         {
-          "row": 30,
+          "row": 218,
           "from": "kovalchuk",
           "to": "abr",
           "kind": "relation",
@@ -1018,7 +1006,7 @@
           "from": "kovalchuk",
           "to": "sogaz",
           "kind": "narrower",
-          "label": "controls (2021)"
+          "label": "controls (EU act)"
         },
         {
           "row": 29,
@@ -1051,54 +1039,6 @@
       ]
     },
     {
-      "id": "alfa",
-      "title": "ABH Holdings and Alfa-Bank",
-      "links": [
-        {
-          "row": 214,
-          "from": "kosogov",
-          "to": "abh",
-          "kind": "holding",
-          "label": "40.9614% (2023)"
-        },
-        {
-          "row": 118,
-          "from": "fridman",
-          "to": "abh",
-          "kind": "holding",
-          "label": "32.8632% (2023)"
-        },
-        {
-          "row": 119,
-          "from": "aven",
-          "to": "abh",
-          "kind": "holding",
-          "label": "12.4018% (2023)"
-        },
-        {
-          "row": 215,
-          "from": "unicredit",
-          "to": "abh",
-          "kind": "holding",
-          "label": "9.9% (2023)"
-        },
-        {
-          "row": 216,
-          "from": "markfoundation",
-          "to": "abh",
-          "kind": "holding",
-          "label": "3.8736% (2023)"
-        },
-        {
-          "row": 120,
-          "from": "abh",
-          "to": "alfabank",
-          "kind": "narrower",
-          "label": "\"controlled\" until 2024"
-        }
-      ]
-    },
-    {
       "id": "tworivers",
       "title": "The trading network of 2Rivers",
       "links": [
@@ -1106,21 +1046,21 @@
           "row": 54,
           "from": "vetus",
           "to": "dmcc",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "owns"
         },
         {
           "row": 55,
           "from": "vetus",
           "to": "pte",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "owns"
         },
         {
           "row": 48,
           "from": "kerimov",
           "to": "group2r",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "shareholder"
         },
         {
@@ -1173,14 +1113,14 @@
           "label": "\"associated with\" (UK)"
         },
         {
-          "row": 53,
+          "row": 219,
           "from": "eyyub",
           "to": "nordaxis",
           "kind": "relation",
           "label": "owner \"or\" director (UK)"
         },
         {
-          "row": 53,
+          "row": 220,
           "from": "eyyub",
           "to": "bellatrix",
           "kind": "relation",
@@ -1192,6 +1132,54 @@
           "to": "vostokoil",
           "kind": "narrower",
           "label": "bought 10% (2022, press)"
+        }
+      ]
+    },
+    {
+      "id": "alfa",
+      "title": "ABH Holdings and Alfa-Bank",
+      "links": [
+        {
+          "row": 214,
+          "from": "kosogov",
+          "to": "abh",
+          "kind": "holding",
+          "label": "40.9614% (2023)"
+        },
+        {
+          "row": 118,
+          "from": "fridman",
+          "to": "abh",
+          "kind": "holding",
+          "label": "32.8632% (2023)"
+        },
+        {
+          "row": 119,
+          "from": "aven",
+          "to": "abh",
+          "kind": "holding",
+          "label": "12.4018% (2023)"
+        },
+        {
+          "row": 215,
+          "from": "unicredit",
+          "to": "abh",
+          "kind": "holding",
+          "label": "9.9% (2023)"
+        },
+        {
+          "row": 216,
+          "from": "markfoundation",
+          "to": "abh",
+          "kind": "holding",
+          "label": "3.8736% (2023)"
+        },
+        {
+          "row": 120,
+          "from": "abh",
+          "to": "alfabank",
+          "kind": "narrower",
+          "label": "\"controlled\" until 2024"
         }
       ]
     },
@@ -1210,7 +1198,7 @@
           "row": 93,
           "from": "sovcomflot",
           "to": "sun",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "owns (2023)"
         },
         {
@@ -1252,7 +1240,7 @@
           "row": 99,
           "from": "prospect",
           "to": "citrine",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "main shareholder (2026)"
         },
         {
@@ -1272,14 +1260,14 @@
           "row": 88,
           "from": "state",
           "to": "rostec",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "state-owned (2014)"
         },
         {
           "row": 47,
           "from": "rostec",
           "to": "kalashnikov",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "25% plus one share"
         },
         {
@@ -1300,7 +1288,7 @@
           "row": 44,
           "from": "lushnikov",
           "to": "kalashnikov",
-          "kind": "holding",
+          "kind": "narrower",
           "label": "largest shareholder"
         },
         {
@@ -1325,14 +1313,14 @@
           "label": "state-owned"
         },
         {
-          "row": 92,
+          "row": 221,
           "from": "vtb",
           "to": "usc",
           "kind": "narrower",
           "label": "100%, decree (2023, press)"
         },
         {
-          "row": 40,
+          "row": 222,
           "from": "kostin",
           "to": "usc",
           "kind": "relation",
