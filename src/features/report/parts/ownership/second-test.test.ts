@@ -5,6 +5,7 @@ import ownersFile from '../../data/ownership-second-test-owners.csv?raw';
 import companiesFile from '../../data/ownership-second-test.csv?raw';
 import evidence from '../../data/ownership-evidence.json';
 import { readCsv } from '../../line-panel';
+import { measuresOf, pairsOf } from './regimes';
 
 const REGIMES = ['US', 'EU', 'UK'] as const;
 type Regime = (typeof REGIMES)[number];
@@ -35,7 +36,7 @@ describe('the second ownership test', () => {
     const total = new Set(owners.map((row) => row['owner'])).size;
     expect(owners).toHaveLength(total * REGIMES.length);
     expect(text).toContain(
-      `Of the ${String(total)} owners, the United States freezes the assets of ${String(frozen('US').size)}, the EU of ${String(frozen('EU').size)} and the United Kingdom of ${String(frozen('UK').size)}, and ${String(all.length)} owners have an asset freeze in the three regimes.`,
+      `Of the ${String(total)} owners, the United States freezes the assets of ${String(frozen('US').size)}, the EU of ${String(frozen('EU').size)} and the United Kingdom of ${String(frozen('UK').size)}, and ${String(all.length)} owners have an asset freeze in the three regimes`,
     );
     for (const slug of ['summary', 'conclusion'])
       expect(textOf(slug)).toContain(
@@ -63,11 +64,37 @@ describe('the second ownership test', () => {
     const [noneUs, noneEu, noneUk] = say('no_share_documented');
     expect(text).toContain(`${String(count('US', 'pairs'))} pairs, for`);
     expect(text).toContain(
-      `In the United States, ${frozenUs} pairs have a frozen owner, and the list names the company for ${listedUs} of them. In the EU, the list names the company for ${listedEu} of ${frozenEu} pairs. In the United Kingdom, the list names the company for ${listedUk} of ${frozenUk} pairs.`,
+      `The list names the company for ${listedUs} of the ${frozenUs} pairs with a frozen owner in the United States, for ${listedEu} of ${frozenEu} in the EU and for ${listedUk} of ${frozenUk} in the United Kingdom.`,
     );
     const open = `${noneUs} in the United States, ${noneEu} in the EU and ${noneUk} in the United Kingdom`;
-    expect(text).toContain(`For ${open.replace(' in', ' pairs in')}, the regime freezes the owner`);
+    // Figure 12 shows the pairs with no share documented, and the limits give them in words.
     expect(textOf('limits')).toContain(`(${open})`);
+  });
+
+  it('draws in figure 12 the counts and the owners of the text', () => {
+    for (const { regime, frozen, classes } of pairsOf) {
+      expect(frozen).toBe(count(regime, 'owner_frozen'));
+      expect(classes.listed).toBe(count(regime, 'company_listed'));
+      expect(classes.none).toBe(count(regime, 'no_share_documented'));
+      // The class of the middle is the result of the test, and the rest is the last class.
+      expect(classes.meets).toBe(companies.filter((row) => row['regime'] === regime).length);
+      expect(classes.listed + classes.meets + classes.other + classes.none).toBe(frozen);
+    }
+    const [us, eu, uk] = pairsOf.map((one) => String(one.classes.meets));
+    expect(text).toContain(
+      `${us ?? ''} for the United States, ${eu ?? ''} for the EU and ${uk ?? ''} for the United Kingdom`,
+    );
+    for (const { frozen, classes } of pairsOf)
+      expect(text).toMatch(
+        new RegExp(`\\b${String(classes.listed)} of (the )?${String(frozen)}\\b`),
+      );
+    // Each owner of the matrix has a measure of the file for each regime.
+    const drawn = Object.keys(en.ownershipUi.regimes.owners);
+    for (const owner of drawn) expect(Object.keys(measuresOf(owner))).toEqual([...REGIMES]);
+    const total = new Set(owners.map((row) => row['owner'])).size;
+    expect(text).toContain(
+      `The left panel shows ${String(drawn.length)} of the ${String(total)} owners`,
+    );
   });
 
   it('gives in the text the companies of the result, by regime and by state', () => {
@@ -98,7 +125,7 @@ describe('the second ownership test', () => {
         row['owner'] ?? '',
         (byOwner.get(row['owner'] ?? '') ?? new Set()).add(row['company'] ?? ''),
       );
-    const said = text.split('Their owners are ')[1]?.split(' A table of the report data')[0] ?? '';
+    const said = text.split('Their owners are ')[1]?.split(' The report data name')[0] ?? '';
     const sizes = [...byOwner.values()].map((one) => one.size).sort((a, b) => b - a);
     expect([...said.matchAll(/\((\d+)/g)].map((match) => Number(match[1]))).toEqual(sizes);
     for (const short of [
@@ -184,7 +211,7 @@ describe('the second ownership test', () => {
       [...new Set(owners.map((row) => row['owner'] ?? ''))].sort(),
     );
     expect(text).toContain(
-      `names the ${String(names(companies).size)} companies and the ${String(parties.length)} owners`,
+      `name the ${String(names(companies).size)} companies and the ${String(parties.length)} owners`,
     );
     // The file holds the full method that Annex A.4 gives in a short form.
     expect(evidence.method.length).toBeGreaterThan(10);

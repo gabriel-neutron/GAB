@@ -18,7 +18,7 @@ import { CasesFigure } from '@/features/report/cases-figure';
 import { AtlasFigure } from '@/features/report/atlas-figure';
 import { PlantsMapFigure } from '@/features/report/plants-map-figure';
 import { ChainEndsPrintFigure } from '@/features/report/parts/ownership/chain-ends-figure';
-import { NetworkPrintFigure } from '@/features/report/parts/ownership/network-figure';
+import { RegimesPrintFigure } from '@/features/report/parts/ownership/regimes-figure';
 import { MethodDiagram } from '@/features/report/method-diagram';
 import '@/features/report/report.css';
 
@@ -38,8 +38,7 @@ const figures = {
   chp: ChpFigure,
   cases: CasesFigure,
   ownership: ChainEndsPrintFigure,
-  'ownership-network-1': () => <NetworkPrintFigure first={0} last={5} />,
-  'ownership-network-2': () => <NetworkPrintFigure first={6} last={8} />,
+  'ownership-regimes': RegimesPrintFigure,
   atlas: AtlasFigure,
   plants: PlantsMapFigure,
   'ports-v1': PortsBeforeAfter,

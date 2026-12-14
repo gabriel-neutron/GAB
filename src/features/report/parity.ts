@@ -15,11 +15,20 @@ interface ReadSource {
   readonly notes: ReadonlyMap<string, string>;
   /** The subheadings of each part, with their section numbers. */
   readonly headings: ReadonlyMap<string, readonly string[]>;
+  /** Each numbered table: its caption (the title line and the note line) and its rows of cells. */
+  readonly tables: ReadonlyMap<number, SourceTable>;
+}
+interface SourceTable {
+  readonly slug: string;
+  text: string;
+  readonly rows: string[][];
 }
 
 const NOTE_LINE = /^\[\^([^\]]+)\]: (.*)$/;
 const FIGURE_LINE = /^FIGURE: Figure (\d+): /;
 const NOTE_OF_FIGURE = '*Source:* ';
+const TABLE_LINE = /^TABLE: Table (\d+): /;
+const NOTE_OF_TABLE = '*Note:* ';
 
 /** Read a source text: the body of each part, the figure captions and the notes. A heading, the
  * text inside a figure and the title of a figure with no number are not body text. */
@@ -29,6 +38,8 @@ export function readSource(source: Source): ReadSource {
   const notes = new Map<string, string>();
   const subheadings = new Map<string, string[]>();
   const headings = new Map(source.starts.map(([slug, heading]) => [heading, slug]));
+  const tables = new Map<number, SourceTable>();
+  let table: SourceTable | undefined;
   let slug: string | undefined;
   let figure: number | undefined;
   let inside = false;
@@ -49,6 +60,29 @@ export function readSource(source: Source): ReadSource {
       inside = line.startsWith('- ') || /^FIGURE \d+ /.test(line);
       if (inside) continue;
     }
+    // The title, the rows and the note of a table belong to the table, not to the text.
+    const opens = TABLE_LINE.exec(line);
+    if (opens !== null) {
+      table = { slug, text: line.replace(/^TABLE: /, ''), rows: [] };
+      tables.set(Number(opens[1]), table);
+      continue;
+    }
+    if (table !== undefined && line.startsWith('|')) {
+      // The line under the head of a Markdown table holds no words.
+      if (!/^[|\s:-]+$/.test(line))
+        table.rows.push(
+          line
+            .replace(/^\||\|$/g, '')
+            .split('|')
+            .map((cell) => cell.trim()),
+        );
+      continue;
+    }
+    if (table !== undefined && line.startsWith(NOTE_OF_TABLE))
+      table.text = `${table.text}. ${line.slice(NOTE_OF_TABLE.length)}`;
+    const closes = table !== undefined;
+    table = undefined;
+    if (closes && line.startsWith(NOTE_OF_TABLE)) continue;
     const lines = body.get(slug) ?? [];
     body.set(slug, lines);
     const number = FIGURE_LINE.exec(line);
@@ -68,7 +102,7 @@ export function readSource(source: Source): ReadSource {
     figure = undefined;
     lines.push(line);
   }
-  return { body, captions, notes, headings: subheadings };
+  return { body, captions, notes, headings: subheadings, tables };
 }
 
 // The month names of the two locales. A month name is in one language only, so the two lists can
@@ -110,7 +144,8 @@ const MOVED: ReadonlyMap<number, string> = new Map([[1, 'method-chronology']]);
 
 /** Compare the parts with the source text. Each difference is one line; no line means parity:
  * the body has the words of the source and the same numbers, months and note markers in the same
- * order, each figure caption has those of its source caption, the title, period and sources that
+ * order, each table has the caption and the cells of its source table, each figure caption has
+ * those of its source caption, the title, period and sources that
  * the frame shows rebuild that caption, each part holds exactly the notes it cites, with the
  * words of the source, each heading is a subheading of its part in the source, and each part
  * holds the figures of its source section, except the one figure that the page moves. The source
@@ -122,7 +157,9 @@ export function parity(parts: readonly ReportPart[], source: Source): readonly s
   const shown = new Set<number>();
   for (const part of parts) {
     const isFigure = (block: ReportBlock) => block.kind === 'figure';
-    const body = part.blocks.filter((block) => !isFigure(block) && block.kind !== 'h3');
+    const body = part.blocks.filter(
+      (block) => !isFigure(block) && block.kind !== 'h3' && block.kind !== 'table',
+    );
     const source = (read.body.get(part.slug) ?? []).join(' ');
     const text = body.map((block) => block.text).join(' ');
     const [want, have] = [tokens(source), tokens(text)];
@@ -158,6 +195,19 @@ export function parity(parts: readonly ReportPart[], source: Source): readonly s
       if (title === '' || rest?.replace(/^\p{L}+ ?: /u, '') !== sources)
         issues.push(`${part.slug}: figure ${String(number)} fields differ`);
     }
+    for (const block of part.blocks.filter((one) => one.kind === 'table')) {
+      const { number = 0, title = '', head = [], groups = [], note = '' } = block.table ?? {};
+      const table = read.tables.get(number);
+      // The rows of the page are the rows of the source: the head, then each group under its title.
+      const rows = [head, ...groups.flatMap((group) => [[group.title], ...group.rows])];
+      if (
+        table?.slug !== part.slug ||
+        table.text !== block.text ||
+        block.text !== `Table ${String(number)}: ${title}. ${note}` ||
+        JSON.stringify(table.rows) !== JSON.stringify(rows)
+      )
+        issues.push(`${part.slug}: table ${String(number)} differs`);
+    }
     const cited = new Set(part.blocks.flatMap((block) => noteIds(block.text)));
     const held = new Set(part.notes.map((note) => note.id));
     for (const id of cited) if (!held.has(id)) issues.push(`${part.slug}: note ${id} missing`);
@@ -171,5 +221,9 @@ export function parity(parts: readonly ReportPart[], source: Source): readonly s
   for (const [number, caption] of read.captions)
     if (slugs.has(caption.slug) && !shown.has(number))
       issues.push(`${caption.slug}: figure ${String(number)} not shown`);
+  const tables = new Set(parts.flatMap((part) => part.blocks.map((block) => block.table?.number)));
+  for (const [number, table] of read.tables)
+    if (slugs.has(table.slug) && !tables.has(number))
+      issues.push(`${table.slug}: table ${String(number)} not shown`);
   return issues;
 }

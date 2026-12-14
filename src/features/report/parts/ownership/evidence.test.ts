@@ -1,70 +1,112 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '../../content';
 import evidence from '../../data/ownership-evidence.json';
-import network from '../../data/ownership-network.json';
 import edges from '../../edges-data';
 
-const text = (en.parts.find((part) => part.slug === 'ownership')?.blocks ?? [])
-  .map((block) => block.text)
-  .join(' ');
+const blocks = en.parts.find((part) => part.slug === 'ownership')?.blocks ?? [];
+const text = blocks.map((block) => block.text).join(' ');
+const table = blocks.find((block) => block.kind === 'table')?.table;
+const tableRows = (table?.groups ?? []).flatMap((group) => group.rows);
+// The mark of a party that an official list names.
+const LISTED = ' ●';
+const bare = (cell: string | undefined) => (cell ?? '').replace(LISTED, '');
 const proved = evidence.rows.filter((row) => row.verdict !== 'not proved');
 const parties = proved.flatMap((row) => [row.owner, row.owned]);
-const drawn = Object.values(network.parties);
-// A row can give a party with the name of its country after it.
+// The table can give a party with no country, no second name and no words after its name.
 const same = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
+const shares = (cell: string | undefined) => (cell ?? '').match(/[\d.]+%/g) ?? [];
+// The classes of proof of the table (a document is of a company or of a court), and the class of
+// the evidence row that each one needs.
+const CLASSES = [
+  ['official list or act', /official list or act/],
+  ['words of an act', /official list or act/],
+  ['US Treasury statement', /official list or act/],
+  ['stored citation', /company statement|company register/],
+  ['rating-agency report', /rating report/],
+  ['pleading of the company', /pleading of the company/],
+  ['press', /press/],
+] as const;
 
 describe('the evidence of the named account of part 5', () => {
-  it('has a row with a proof for each party of figure 12, with its type and its list entries', () => {
-    expect(drawn.length).toBeGreaterThan(0);
-    for (const party of drawn) {
-      const rows = parties.filter((one) => one.name === party.name);
-      expect(rows.length).toBeGreaterThan(0);
-      // The second test gives a state bank as a bank: the figure takes one type of the rows.
-      expect(rows.map((row) => row.type)).toContain(party.type);
-      // "OFAC" is the name of the list of the United States in the figure.
-      // A row can give an entry with the name of its list before the number, or with no number.
-      const entries = rows.flatMap((row) =>
-        row.entries.flatMap((one) => {
-          const entry = 'entry' in one ? one.entry : undefined;
-          if (entry === undefined) return [];
-          const number =
-            /Annex I entity (\d+)/.exec(entry)?.[1] ?? entry.replace(/^(US-SDN|UK) /, '');
-          return [`${one.regime === 'US' ? 'OFAC' : one.regime} ${number}`];
-        }),
+  it('has an evidence row with a proof for each row of table 1, and the row says no more', () => {
+    expect(tableRows.length).toBeGreaterThan(0);
+    for (const [who, party, relation, proof] of tableRows) {
+      // The evidence rows with the same two parties. A role or a tie has no direction of
+      // ownership, so its evidence row can give the parties in the other order.
+      const rows = proved.filter(
+        (row) =>
+          (same(row.owner.name, bare(who)) && same(row.owned.name, bare(party))) ||
+          (shares(relation).length === 0 &&
+            same(row.owner.name, bare(party)) &&
+            same(row.owned.name, bare(who))),
       );
-      expect(new Set(party.entries)).toEqual(new Set(entries));
+      const [name, needs] = CLASSES.find(([one]) => proof?.startsWith(one)) ?? [];
+      // One row holds the share of the table in its fact, and has the class of proof of the table.
+      const row = rows.find(
+        (one) =>
+          shares(relation).every((share) => one.fact.includes(share)) &&
+          needs?.test(one.proof_class) === true,
+      );
+      expect(row, `${bare(who)} / ${bare(party)}`).toBeDefined();
+      expect(row?.verdict).toMatch(/^(proved|narrower wording)$/);
+      // A row with the narrower wording is not a fact of a list: it is the words of an act, a
+      // press report, a past holding or a holding with the year of its document.
+      if (name === 'official list or act' && !proof?.includes('press'))
+        expect(row?.verdict).toBe('proved');
+      if (name === 'words of an act') expect(row?.verdict).toBe('narrower wording');
+      if (row?.proof_class.startsWith('press')) expect(relation).toContain('press');
+      // A document that the authors did not open again has these words in the cell of the proof.
+      expect(proof?.includes('not opened')).toBe(
+        /not opened|stored citation kept/.test(row?.opened ?? ''),
+      );
     }
-    // Each natural person of the named account with a proof is in the figure.
-    for (const row of proved.filter((one) => one.in_report === 'section 5.2'))
-      for (const party of [row.owner, row.owned].filter((one) => one.type === 'natural person'))
-        expect(drawn.some((one) => one.name === party.name)).toBe(true);
   });
 
-  it('has a row with a proof for each link of figure 12, and draws no more than the row proves', () => {
-    const rows = new Map(evidence.rows.map((row) => [row.row, row]));
-    const nameOf: Readonly<Partial<Record<string, { readonly name: string }>>> = network.parties;
-    for (const link of network.networks.flatMap((one) => one.links)) {
-      const row = rows.get(link.row);
-      const [from, to] = [nameOf[link.from]?.name ?? '', nameOf[link.to]?.name ?? ''];
-      const [owner, owned] = [row?.owner.name ?? '', row?.owned.name ?? ''];
-      expect(row?.verdict).toMatch(/^(proved|narrower wording)$/);
-      // The two parties of the link are the two parties of its row. A role or a tie has no
-      // direction of ownership, so its row can give the parties in the other order.
-      expect(
-        (same(owner, from) && same(owned, to)) ||
-          (link.kind === 'relation' && same(owner, to) && same(owned, from)),
-      ).toBe(true);
-      // A share of the label is in the fact of the row.
-      for (const share of link.label.match(/[\d.]+%/g) ?? []) expect(row?.fact).toContain(share);
-      if (link.kind !== 'holding') continue;
-      // A full line is a holding with the verdict "proved" in a document of a company or of a
-      // court: the words of a list or of an act are not sufficient.
-      expect(row?.verdict).toBe('proved');
-      expect(row?.proof_class).toMatch(/company statement|company register|court document/);
-      // Its label ends with the year of the proof: a year of the date of the row, or the year of the lists.
-      const year = /\((\d{4})\)$/.exec(link.label)?.[1] ?? 'no year';
-      expect(`${row?.date ?? ''} ${evidence.built}`).toContain(year);
+  it('marks in table 1 each party that an official list names, and no other party', () => {
+    for (const cell of tableRows.flatMap((row) => row.slice(0, 2))) {
+      const named = parties.filter((one) => same(one.name, bare(cell)));
+      expect(named.length > 0 ? '' : cell).toBe('');
+      expect(cell.endsWith(LISTED)).toBe(named.some((one) => one.entries.length > 0));
     }
+  });
+
+  it('gives in table 1 each natural person and each holding structure of the named account', () => {
+    const cells = tableRows.flatMap((row) => row.slice(0, 2)).map(bare);
+    const types = /^(natural person|holding company|trust|fund)$/;
+    const wanted = proved
+      .filter((row) => row.in_report === 'section 5.2')
+      .flatMap((row) => [row.owner, row.owned])
+      .filter((party) => types.test(party.type));
+    expect(
+      new Set(wanted.filter((one) => one.type === 'natural person').map((one) => one.name)).size,
+    ).toBe(22);
+    expect(
+      wanted
+        .filter((party) => !cells.some((cell) => same(party.name, cell)))
+        .map((one) => one.name),
+    ).toEqual([]);
+    // Each row of the table has a natural person or a holding structure.
+    for (const row of tableRows)
+      expect(
+        wanted.some((party) => same(party.name, bare(row[0])) || same(party.name, bare(row[1]))),
+      ).toBe(true);
+  });
+
+  it('gives in the text only shares of the state that a company document proves', () => {
+    const block = blocks.find((one) =>
+      one.text.startsWith('In company documents, the state holds'),
+    );
+    const facts = proved
+      .filter(
+        (row) =>
+          /^(Russian Federation|JSC Rosneftegaz)/.test(row.owner.name) &&
+          row.verdict === 'proved' &&
+          row.proof_class.includes('company statement'),
+      )
+      .map((row) => row.fact);
+    expect(shares(block?.text).length).toBeGreaterThan(0);
+    for (const share of shares(block?.text))
+      expect(facts.some((fact) => fact.includes(share))).toBe(true);
   });
 
   it('states no link that has no proof', () => {

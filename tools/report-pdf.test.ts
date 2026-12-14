@@ -60,9 +60,9 @@ describe('report PDF', () => {
       [
         ...readFileSync(file, 'utf8')
           .replace(/<sup[^>]*>.*?<\/sup>/g, '')
-          // A block of text, or the text of a note at the foot of the page.
+          // A block of text, the text of a note at the foot of the page, or a cell of a table.
           .matchAll(
-            /<(p|h2|h3|figcaption)\b[^>]*>(.*?)<\/\1>|<span style="overflow-wrap: anywhere">(.*?)<\/span><\/div>/gs,
+            /<(p|h2|h3|figcaption)\b[^>]*>(.*?)<\/\1>|<span (?:style="overflow-wrap: anywhere"|data-cell)>(.*?)<\/span>/gs,
           ),
       ]
         .map((block) =>
