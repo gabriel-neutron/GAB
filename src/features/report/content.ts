@@ -129,7 +129,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** The sources that we searched document an owner for 77 of the 637 entities under watch. For 467, no search was made. In this collection, documented shares reach a designated holder for 6 of 637 entities: a person outside the companies can apply the share rules of the United States, the EU and the United Kingdom to these 6 only.',
+        text: '**Owners:** The three regimes do not freeze the same owners: of 38 designated owners, 16 have an asset freeze in the three regimes. A check of the lists alone misses companies that meet the ownership test on a documented share: 55 companies meet the ownership test of a regime that freezes their owner and does not list them (United States 13, EU 37, United Kingdom 53). The share documents have a date from 2020 to 2022, and one has a date of 2025. In a first test, documented shares reach a designated holder for 6 of 637 entities under watch.',
       },
     ],
     notes: [
@@ -175,7 +175,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it tests whether a person outside the companies can apply the ownership rules of the three regimes from open sources (section 5).',
+        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it tests the ownership rules of the three regimes from open sources, and it counts the companies that meet an ownership test on a documented share and that the lists do not name (section 5).',
       },
     ],
     notes: [
@@ -984,27 +984,59 @@ export const parts: ReportPart[] = [
     blocks: [
       {
         kind: 'p',
-        text: 'A sanction also reaches the companies that a designated party owns. This part asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the 637 entities under watch, from open sources? The authors fixed the method before the collection (Annex A.4).',
+        text: 'An ownership rule can also apply a sanction to a company that a designated party owns. This part tests the ownership rules of the United States, the EU and the United Kingdom two times. The first test climbs from the 637 entities under watch to their owners. The second test goes down from the designated owners to the companies that they hold. The authors fixed the method of each test before its collection, except the check against later events (Annex A.4).',
       },
       {
         kind: 'p',
-        text: 'In the United States, an entity that blocked persons own 50% or more, directly or indirectly and in aggregate, is itself blocked; the rule counts ownership, and for control by other means OFAC only advises caution[^95]. The EU guidance sets the same threshold, adds up the holdings of the listed persons, and counts control as well[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control; its sanctions office says that it would not simply add up the holdings of several designated persons[^97]. In 2023, two English judgments read control in two ways: the Court of Appeal said, in a passage that its decision did not need, that control through a political office can count; the High Court then asked for an influence that exists[^98]. The test of this part uses shares only.',
+        text: 'In the United States, an entity that blocked persons own 50% or more, directly or indirectly and in aggregate, is itself blocked; the rule counts ownership, and for control by other means OFAC only advises caution[^95]. The EU guidance sets the same threshold, adds up the holdings of the listed persons, and counts control as well[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control; its sanctions office says that it would not simply add up the holdings of several designated persons[^97]. In 2023, two English judgments read control in two ways: the Court of Appeal said, in a passage that its decision did not need, that control through a political office can count; the High Court then asked for an influence that exists[^98]. The two tests of this part use shares only.',
+      },
+      {
+        kind: 'p',
+        text: 'Only the authority of a regime or a court decides the legal status of a company. An ownership rule applies to a company that no list names, so a check of the lists alone does not show such a company. This part gives the result of a test of a rule: it does not give the legal status of a company.',
       },
       {
         kind: 'h3',
-        text: 'The holdings of the state',
+        text: 'The companies that meet the ownership test and that the lists do not name',
       },
       {
         kind: 'p',
-        text: 'The ownership chains of the 637 entities hold 10 holdings of a state body. Four have a documented share, and one of the four shares comes from a company disclosure: according to the shareholder page of [[N-P026|Rosneft]], a Russian state company, the state held 100% of [[N-O004|Rosneftegaz]] on 1 July 2021[^99].',
+        text: 'The second test takes each pair of a designated owner and a company or bank that this owner holds in the record: 253 pairs, for 38 owners that are legal persons. For 2 pairs, a document shows that the company is not a subsidiary any more. The lists were read on 14 December 2026[^100].',
+      },
+      {
+        kind: 'p',
+        text: 'The three regimes do not freeze the same owners. An ownership rule applies only where the owner has an asset freeze: a sector measure, such as a limit on financing, does not count. Of the 38 owners, the United States freezes the assets of 31, the EU of 24 and the United Kingdom of 30, and 16 owners have an asset freeze in the three regimes. The EU has only a sector measure for Rosneft, Gazprom Neft, Gazprombank and Transneft[^103], and it has no measure for Lukoil, Severstal, MMK and SUEK, which the United States and the United Kingdom freeze.',
+      },
+      {
+        kind: 'p',
+        text: 'The regimes also do not list the same companies. In the United States, 225 pairs have a frozen owner, and the list names the company for 156 of them. In the EU, the list names the company for 16 of 132 pairs. In the United Kingdom, the list names the company for 17 of 235 pairs. So the United States names most subsidiaries one by one, and the EU and the United Kingdom leave them to the ownership rule.',
+      },
+      {
+        kind: 'p',
+        text: 'The result is the count of the companies that a regime does not list, whose owner that regime freezes, and whose documented share meets the ownership test of that regime: 50% or more for the United States and the EU, more than 50% for the United Kingdom. The first count gave 72 companies, above the minimum of 20 that the method fixed (Annex A.4). The authors then checked each company against later events. The check removed 17 companies: for 15, the holding ended (a merger, a liquidation, a sale or a share that fell below the test); for 1, the sources do not show if the company still exists; 1 was in the record under two names. The check also removed one row of the United States, because OFAC deleted the entry of the company on 2 April 2024. The result is 55 companies: 13 for the United States, 37 for the EU and 53 for the United Kingdom. No regime lists 12 of the 55.',
+      },
+      {
+        kind: 'p',
+        text: 'A source of 2023 or later supports the holding for 32 of the 55 companies. For 8, the state of the company changed: the company is in administration, in trusteeship or in liquidation, or it has a new name. For 15, no source proves the holding in 2026, because the Russian company register withholds the data of some companies (Annex A.4). The text names none of these 15.',
+      },
+      {
+        kind: 'p',
+        text: 'Three companies show the result. On the share of 100% that the consolidated financial statements of Rosneft for 2020 state (12 February 2021), and on the listing of Rosneft (OFAC SDN list, entry 17022; UK Sanctions List, entry RUS3064), Rosneft Singapore Pte. Ltd. meets the ownership test of the United States and of the United Kingdom. The United States and the United Kingdom do not list it[^106]. On the share of 100% that the consolidated financial statements of Lukoil for 2021 state (2 March 2022), and on the listing of Lukoil (OFAC SDN list, entry 17248; UK Sanctions List, entry RUS3094), LUKOIL Securities B.V. meets the ownership test of the United States and of the United Kingdom. The United States and the United Kingdom do not list it[^107]. On the share of 99.9% that the interim financial statements of Sovcombank state (29 November 2021), and on the listing of Sovcombank (Regulation (EU) No 269/2014, Annex I, entity 81; UK Sanctions List, entry RUS0255), Sovcombank Insurance JSC meets the ownership test of the EU and of the United Kingdom. The EU and the United Kingdom do not list it; the United States lists it[^108].',
+      },
+      {
+        kind: 'p',
+        text: 'Two companies show a changed state. On the share of 2020 that the same statements of Rosneft state (100%), Rosneft Deutschland GmbH meets the ownership test of the United States and of the United Kingdom, and these two regimes do not list it. According to the Centre for Eastern Studies (OSW), the German state put the assets of Rosneft in Germany in trusteeship in 2022, and a decision of 27 February 2026 set a new trusteeship with no end date; an OFAC general licence of 5 March 2026 names the company[^109]. The text does not say that the company is under a regime now. On the share of 2019 that the consolidated financial statements of VTB Bank state (95.40%), and on the listing of VTB Bank by the three regimes, "VTB Capital", Plc meets the three ownership tests, and no regime lists it. The company went into administration on 6 December 2022[^110]. The text does not say that the company is under a regime now.',
+      },
+      {
+        kind: 'p',
+        text: 'A larger class stays open. For 50 pairs in the United States, 63 in the EU and 143 in the United Kingdom, the regime freezes the owner and does not list the company, and the sources that we read document no share. For 4, 1 and 6 pairs, the documented share is below the test.',
       },
       {
         kind: 'h3',
-        text: 'Where the chains end',
+        text: 'The first test: the entities under watch',
       },
       {
         kind: 'p',
-        text: 'The test climbs from each entity under watch to its owners and ends at one of six stops (figure 12); an entity with several owners takes the stop of highest priority (Annex A.4). For 77 of the 637 entities, the sources that we searched document an owner: 7 entities end at the state (stop 1), 63 at a designated party (stop 2) and 7 at a party that is not designated (stop 3). For 29 entities, a register was searched and it does not publish the owner (stop 4). All 29 are in the corporate register of the Marshall Islands, so this stop measures what one register publishes.',
+        text: 'The first test climbs from each entity under watch to its owners and ends at one of six stops (figure 12); an entity with several owners takes the stop of highest priority (Annex A.4). For 77 of the 637 entities, the sources that we searched document an owner: 7 entities end at the state (stop 1), 63 at a designated party (stop 2) and 7 at a party that is not designated (stop 3). For 29 entities, a register was searched and it does not publish the owner (stop 4). All 29 are in the corporate register of the Marshall Islands, so this stop measures what one register publishes.',
       },
       {
         kind: 'figure',
@@ -1018,11 +1050,19 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'For the 531 other entities, no search ended the chain (stop 6)[^102]. For 64 of them, a register was searched and the chain stays open: for 63, the register gives the shareholders only for a fee or after a sign-in. For the 467 others, no search was made. The four main reasons cover 348 of the 467: the register or the country is not known (106); the register blocked the automated search (94); a network fault of the collection stopped the search (91); the country has fewer than 10 entities under watch, the minimum of the method (57). The sample of vessels of the method was not read: 36 of the 37 vessels of the set are at stop 6.',
+        text: 'For the 531 other entities, no search ended the chain (stop 6)[^102]. For 64 of them, a register was searched and the chain stays open: for 63, the register gives the shareholders only for a fee or after a sign-in. For the 467 others, no search was made, and Annex A.4 gives the reasons.',
+      },
+      {
+        kind: 'p',
+        text: 'A share rule needs a documented share at each step up to a designated holder, and a designation text can state that a party is "owned or controlled by" a second party with no share. So 63 entities end at a designated party, but documented shares reach a designated holder for 6 of the 637. The method set a minimum of 30 (Annex A.4), so the first test does not compare the three regimes. This limit is the reason for the second test.',
       },
       {
         kind: 'h3',
-        text: 'Changes near the dates of designation',
+        text: 'The holdings of the state and the changes of owner',
+      },
+      {
+        kind: 'p',
+        text: 'The ownership chains of the 637 entities hold 10 holdings of a state body. Four have a documented share, and one of the four shares comes from a company disclosure: according to the shareholder page of [[N-P026|Rosneft]], a Russian state company, the state held 100% of [[N-O004|Rosneftegaz]] on 1 July 2021[^99].',
       },
       {
         kind: 'p',
@@ -1030,19 +1070,39 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'h3',
-        text: 'The limit',
+        text: 'The limits',
       },
       {
         kind: 'p',
-        text: 'A share rule needs a documented share at each step up to a designated holder, and a designation text can state that a party is "owned or controlled by" a second party with no share. So 63 entities end at a designated party, but documented shares reach a designated holder for 6 of the 637: in this collection, a person outside the companies can apply the three share rules to these 6 only. The method set a minimum of 30 (Annex A.4), so the report does not compare the three regimes. The limit is the result. It has two sides:',
+        text: 'The two tests have these limits:',
       },
       {
         kind: 'li',
-        text: '**The registers:** One register does not publish the owner (29 entities); others give the shareholders only for a fee or after a sign-in (63).',
+        text: '**The age of the documents:** The share documents of 54 of the 55 companies have a date from 2020 to 2022. The statements of Sberbank, VTB Bank and Sovcombank that we read for the later years hold no table of shares.',
       },
       {
         kind: 'li',
-        text: '**The collection:** For 467 entities, no search was made. The result describes this collection, not all that open sources hold: a new search can move an entity out of stop 6.',
+        text: '**The state in 2026:** For 15 of the 55 companies, no source proves the holding in 2026.',
+      },
+      {
+        kind: 'li',
+        text: '**The sources:** Sites of Russian issuers and the Russian company register did not answer from the network of the collection. So the class with no share documented is large, and it measures the search, not the companies.',
+      },
+      {
+        kind: 'li',
+        text: '**The lists:** For the United Kingdom, only the UK Sanctions List was read. An act that is later than the list files is not in the count.',
+      },
+      {
+        kind: 'li',
+        text: '**The rule:** The second test counts ownership only, and it does not add the shares of two owners. The EU and the United Kingdom also count control, so more companies can meet the test of a regime than the count shows.',
+      },
+      {
+        kind: 'li',
+        text: '**The registers of the first test:** One register does not publish the owner (29 entities); others give the shareholders only for a fee or after a sign-in (63).',
+      },
+      {
+        kind: 'li',
+        text: '**The collection of the first test:** For 467 entities, no search was made. The result describes this collection, not all that open sources hold: a new search can move an entity out of stop 6.',
       },
       {
         kind: 'p',
@@ -1067,8 +1127,32 @@ export const parts: ReportPart[] = [
         text: '@ewca-civ-2023-1132, paras 225–233; @ewhc-2023-2866, paras 70–71',
       },
       {
-        id: '99',
-        text: '@rosneft-shareholders, p. 1 | Count on the chains read on 12 December 2026. The record states no country for a state body: the authors read the 10 holdings, and 9 are holdings of a Russian state body.',
+        id: '100',
+        text: "authors' calculations based on @ofac-sdn-xml; @uk-list-xml; @eu-269-2014-cons-nov | The OFAC file has the date of 10 December 2026, the UK file the date of 14 December 2026 and the consolidated text of the EU act the date of 16 November 2026. In the project repository, three files of the report data give the proof of the counts: ownership-second-test-owners.csv gives the measure of each regime for each owner, with the list entry; ownership-second-test-counts.csv gives the pairs of each class; ownership-second-test.csv gives the 55 companies, each with the share, the document, its date and the state in 2026.",
+      },
+      {
+        id: '103',
+        text: '@eu-833-2014-cons-nov | The act names Rosneft, Gazprom Neft and Transneft in Annexes VI and XIX, and Gazprombank in Annex III. The United States also has only a sector measure for Transneft.',
+      },
+      {
+        id: '106',
+        text: '@rosneft-fs-2020; @acra-entities | Note 39 of the statements gives "Rosneft Singapore Pte. Ltd." at 100.00%. The register data of Singapore, updated on 16 November 2026, give a live company and no shareholder. The lists name the owner "OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY" (OFAC) and "PJSC Rosneft Oil Company" (United Kingdom, listed on 15 October 2025).',
+      },
+      {
+        id: '107',
+        text: '@lukoil-ifrs-2021; @gleif-lukoil-securities | Note 33 of the statements (p. 42) gives "LUKOIL Securities B.V." at 100.00%. The record of the legal entity identifier, read on 14 December 2026, gives an active company and PJSC LUKOIL as its accounting parent. The lists name the owner "LUKOIL OAO" (OFAC) and "PJSC Oil Company LUKOIL" (United Kingdom, listed on 15 October 2025).',
+      },
+      {
+        id: '108',
+        text: '@sovcombank-ifrs-9m-2021; @cbr-sovcombank-insurance | Note 36 of the statements (p. 65) gives "Sovcombank Insurance JSC" at 99.9% of the voting rights on 30 September 2021. The register of the Bank of Russia gives an active insurer and no shareholder. The lists name the owner "Sovcombank" (EU, listed on 8 April 2022) and "PJSC SOVCOMBANK" (United Kingdom, listed on 28 February 2022).',
+      },
+      {
+        id: '109',
+        text: '@rosneft-fs-2020; @osw-rosneft-2026; @ofac-gl-129a | Note 39 of the statements gives "Rosneft Deutschland GmbH" at 100.00%.',
+      },
+      {
+        id: '110',
+        text: '@vtb-ifrs-2019; @ch-vtb-capital | Note 46 of the statements (p. 109) gives "VTB Capital", Plc at 95.40% on 31 December 2019. The lists name the owner "VTB BANK PUBLIC JOINT STOCK COMPANY" (OFAC SDN list, entry 17013), "VTB Bank" (Regulation (EU) No 269/2014, Annex I, entity 82) and "VTB Bank (Public Joint-Stock Company)" (UK Sanctions List, entry RUS0250). The UK company register gave the status "In Administration" on 14 December 2026.',
       },
       {
         id: '101',
@@ -1077,6 +1161,10 @@ export const parts: ReportPart[] = [
       {
         id: '102',
         text: "authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons | Count of the command pnpm part5:counts on the chains read on 12 December 2026. The chains have 662 branches: 12 at stop 1, 67 at stop 2, 8 at stop 3, 29 at stop 4, 0 at stop 5 and 546 at stop 6. Entities at stop 6 by country of the record: Hong Kong 90; no country in the record 70; Seychelles 65; United Arab Emirates 50; China 46; Russia 39; India 36; vessels with no country 32 (4 other vessels at stop 6 are in other lines of this list); Turkey 23; Liberia 14; Mauritius 9; Vietnam 7; Antigua and Barbuda 6; Thailand 6; no row in the file of reasons 5; Singapore 4; Azerbaijan, Panama, Samoa and Serbia 3 each; British Virgin Islands, Kyrgyzstan, Marshall Islands and Moldova 2 each; 8 other countries 1 each; 1 entity with two countries.",
+      },
+      {
+        id: '99',
+        text: '@rosneft-shareholders, p. 1 | Count on the chains read on 12 December 2026. The record states no country for a state body: the authors read the 10 holdings, and 9 are holdings of a Russian state body.',
       },
       {
         id: '104',
@@ -1116,7 +1204,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Ownership:** The ownership test is not complete. No search was made for 467 of the 637 entities under watch, and the chains were read in the database on 12 December 2026, after the data release that the report names (section 5).',
+        text: '**Ownership:** The second ownership test uses share documents of 2020 to 2022 and counts ownership only, and no source proves the holding in 2026 for 15 of its 55 companies. The first test is not complete: no search was made for 467 of the 637 entities under watch, and the chains were read in the database on 12 December 2026, after the data release that the report names (section 5).',
       },
       {
         kind: 'li',
@@ -1144,7 +1232,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Complete the ownership chains:** Search the registers that the collection did not reach, and read the registered owner of each vessel, to apply the ownership rules to more than 6 entities.',
+        text: '**Complete the ownership tests:** Read the sources that did not answer, to class the pairs with no share documented (50 in the United States, 63 in the EU and 143 in the United Kingdom). Search the registers that the collection did not reach, and read the registered owner of each vessel, to apply the ownership rules to more than 6 entities under watch.',
       },
     ],
     notes: [
@@ -1174,7 +1262,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The ownership rules extend a designation to the companies of a designated owner, but in this collection documented shares reach a designated holder for 6 of the 637 entities under watch, and no search was made for 467 (section 5).",
+        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6), and of 38 designated owners, only 16 have an asset freeze in the three regimes (section 5.1). Third, on the report's hypothesis, new measures are slower than the channels that they target. The ownership rules extend a designation to the companies of a designated owner, but a check of the lists alone misses companies that meet the ownership test on a documented share: 55 companies meet the ownership test of a regime that does not list them, 37 in the EU and 53 in the United Kingdom against 13 in the United States (section 5.1). Only the authority of a regime or a court decides the legal status of a company. A general recommendation follows: publish the companies that meet an ownership test on a documented share, as the list of the United States already names most of them.",
       },
       {
         kind: 'p',
@@ -1267,7 +1355,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Section 5 asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote this section before they started the collection for this test. They add no source, no stop and no class after they know the results.',
+        text: 'Section 5 has two tests. The first test asks one question: can a person outside the companies apply the ownership rules of the United States, the EU and the United Kingdom to the entities under watch, from open sources? The authors wrote the method of the first test before they started the collection for this test. They add no source, no stop and no class after they know the results. The end of this section gives the method of the second test.',
       },
       {
         kind: 'p',
@@ -1383,7 +1471,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that the rule reaches counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.',
+        text: 'The rules run after the climb, from the top of a branch down to the entity under watch. Shares are never multiplied down a chain. For one rule, a company that meets the test of the rule counts as a designated holder for that rule at the next step down. The test uses shares only, because open sources rarely prove control. This is a limit of the test: the EU and the United Kingdom also count control, so a sanction can apply to a company that the share test does not reach.',
       },
       {
         kind: 'p',
@@ -1395,11 +1483,15 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Before the count, the authors fixed two more rules. The count of changes takes each entity under watch and each vessel that is a member of one, and it looks for the end of an owner or of a manager, or for a new one after an earlier one, within 365 days before or after the first designation. The test of the hypothesis that a chain with no documented owner protects a company compares, among the entities with a search, the entities at stop 4 or 5 with the entities at stop 1, 2 or 3: it counts how many of the three regimes designate each entity, and it gives no result when a group has fewer than 30 entities. The chains of section 5 were read in the database on 12 December 2026, after the data release that the report names: the count runs again when a data release holds them.',
+        text: 'After the collection and before the count, the authors fixed two more rules. The count of changes takes each entity under watch and each vessel that is a member of one, and it looks for the end of an owner or of a manager, or for a new one after an earlier one, within 365 days before or after the first designation. The test of the hypothesis that a chain with no documented owner protects a company compares, among the entities with a search, the entities at stop 4 or 5 with the entities at stop 1, 2 or 3: it counts how many of the three regimes designate each entity, and it gives no result when a group has fewer than 30 entities. The chains of section 5 were read in the database on 12 December 2026, after the data release that the report names: the count runs again when a data release holds them.',
       },
       {
         kind: 'p',
         text: 'The sample of vessels has 50 vessels, or all the vessels that are members of an entity under watch if they are fewer than 50. The authors put these vessels in the order of their IMO numbers and draw the sample at random, with a recorded seed, before the first read. No vessel replaces a vessel of the sample. A vessel that the ship database does not hold is at stop 5. The registered owner of a vessel is a step with a source and no share. The ship database gives no share, so the sample is not a test of the ownership rules: it shows only how often an owner can be named. The text states the size of the sample and does not apply its result to all vessels.',
+      },
+      {
+        kind: 'p',
+        text: 'Section 5.2 gives 467 entities with no search. The four main reasons cover 348 of the 467: the register or the country is not known (106); the register blocked the automated search (94); a network fault of the collection stopped the search (91); the country has fewer than 10 entities under watch, the minimum of the method (57). The sample of vessels was not read: 36 of the 37 vessels of the set are at stop 6.',
       },
       {
         kind: 'p',
@@ -1432,6 +1524,46 @@ export const parts: ReportPart[] = [
       {
         kind: 'li',
         text: '**Use:** A later part of the report uses the claim. If none does, the claim is deleted.',
+      },
+      {
+        kind: 'p',
+        text: 'Section 5.1 gives a second test. In the first test, documented shares reach a designated holder for 6 entities, below the minimum of 30. The authors then wrote the method of a second test on the issue of the project repository that holds the specification of section 5, before they started its collection. The second test asks: does each regime that freezes the assets of a designated owner also list the companies that this owner holds? These rules apply:',
+      },
+      {
+        kind: 'li',
+        text: '**Unit:** Each company or bank of the record that has an owner in the record, where the owner is a legal person with a designation in force. A facility, such as a field, a plant or a port, is an asset and not a legal person: it is not in the unit. A natural person is not in the unit, as an owner or as a company.',
+      },
+      {
+        kind: 'li',
+        text: '**Owners:** A regime counts for an owner only when the act of that regime freezes the assets of the owner. A sector measure does not count. Each owner is classed for each regime from the official list or act, before the count.',
+      },
+      {
+        kind: 'li',
+        text: '**Sources of a share:** The annual report or the financial statements of the owner or of the company, an official act that states the share, or an extract of a company register. A news article, a data aggregator and a repeater of sanctions data are leads only. Each share has its document, the date of the document, the page, the exact words and the date of the read.',
+      },
+      {
+        kind: 'li',
+        text: '**Test:** Ownership only: 50% or more for the United States and the EU, more than 50% for the United Kingdom. A holding through one or more companies counts when each step has a documented share. The shares of two owners are not added.',
+      },
+      {
+        kind: 'li',
+        text: '**Classes:** Each company has one class for each regime that freezes its owner: listed by the regime; not listed, and a documented share meets the test; not listed, and a documented share is below the test; not listed, and no share is documented in the sources that we read. The last class is counted and reported.',
+      },
+      {
+        kind: 'li',
+        text: '**Decision rule:** The count of the companies of the second class is the result, for each regime. If the count is below 20 companies in total, the text reports a small count and says that the lists cover the documented holdings. No class and no source is added after the count is known.',
+      },
+      {
+        kind: 'li',
+        text: '**Check against later events:** After the first count, the authors looked for a sale, a merger, a liquidation and a second name of each company of the result, and they read the lists again. A company whose holding ended goes out of the count. A company whose state changed stays, with a note. A company with no proof of the holding in 2026 stays with the state "not verified", and the text does not name it. This check was not in the method: the first count announced it, before a name went into the report. It can only make the result smaller.',
+      },
+      {
+        kind: 'li',
+        text: '**Naming:** A company is named only in the words of its source, with the document and its date. No natural person is named. The report does not decide the legal status of a company: only the authority of a regime or a court decides it.',
+      },
+      {
+        kind: 'li',
+        text: '**Limits:** The second test does not run on the data release: it uses the pairs of the record and the lists that were read on 14 December 2026. Section 5.4 gives its other limits.',
       },
       {
         kind: 'h3',
@@ -2259,7 +2391,7 @@ export const openingUi = {
       { words: '', note: '4' },
       { words: '', note: '5' },
       { words: '', note: '2' },
-      { words: '6 of 637', note: '' },
+      { words: '55 companies', note: '' },
     ],
   },
   introduction: {

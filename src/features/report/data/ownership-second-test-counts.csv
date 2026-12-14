@@ -1,0 +1,4 @@
+regime,pairs,not_a_subsidiary,owner_not_frozen,owner_frozen,company_listed,share_meets_test,share_below_test,no_share_documented,day
+US,253,2,26,225,156,15,4,50,2026-12-14
+EU,253,2,119,132,16,52,1,63,2026-12-14
+UK,253,2,16,235,17,69,6,143,2026-12-14

@@ -24,7 +24,12 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
   let items: ReactNode[] = [];
   const closeList = () => {
     if (items.length === 0) return;
-    body.push(<ul key={`${part.slug}-list-${String(body.length)}`}>{items}</ul>);
+    // The mark tells the list of the text from the lists of the figure.
+    body.push(
+      <ul key={`${part.slug}-list-${String(body.length)}`} data-list="text">
+        {items}
+      </ul>,
+    );
     items = [];
   };
   part.blocks.forEach((block, index) => {
