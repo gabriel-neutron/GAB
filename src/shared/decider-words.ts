@@ -14,7 +14,7 @@ const ruleOf = (origin: string | null): string | null => {
   const version = tag?.startsWith('v') ? Number(tag.slice(1)) : Number.NaN;
   if (kind !== 'rule' || name === undefined || !RULE_NAMES.includes(name)) return null;
   if (!Number.isInteger(version)) return null;
-  // ADR 0042: the rule self_report says that the company reported the fact itself.
+  // The rule self_report says that the company reported the fact itself.
   const reported = name === 'self_report' ? ' (reported by the company itself)' : '';
   return `the rule ${name.replaceAll('_', ' ')}${reported}, version ${version}`;
 };

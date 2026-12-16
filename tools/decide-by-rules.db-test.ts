@@ -935,9 +935,30 @@ test('a list counts alone for its own record, and not for a claim about another 
     await check(ask, entity);
     const relation = await linked(ask, await ends(ask), { author, ...OWN });
     await check(ask, relation);
+    // The listed party and its listing come in one unit, and both pass.
+    const doc = await document(ask, OWN_RECORD);
+    const party = randomUUID();
+    const listing = randomUUID();
+    const act = await held(ask, `Act ${randomUUID()}`);
+    await researched(ask, [
+      acted(doc, author, {
+        id: party,
+        op: 'create_entity',
+        payload: { type: 'military_unit', label: label(), sources: [doc] },
+      }),
+      acted(doc, author, {
+        id: listing,
+        op: 'create_relation',
+        payload: { type: 'designated_by', src_id: party, dst_id: act, sources: [doc] },
+        names: [party, act],
+      }),
+    ]);
+    for (const one of [party, listing]) await check(ask, { act: one, citation: '', claimKey: '' });
     return {
       marked,
       again,
+      party: await stateOf(ask, party),
+      listing: await stateOf(ask, listing),
       entity: await stateOf(ask, entity.act),
       relation: await stateOf(ask, relation.act),
       rule: await ruleOf(ask, relation.act),
@@ -951,7 +972,10 @@ test('a list counts alone for its own record, and not for a claim about another 
   });
   expect(read.marked).toStrictEqual([{ said: 'set' }]);
   expect(read.again).toStrictEqual([{ said: 'same' }]);
-  expect(read.entity.status).toBe('accepted');
+  // An entity that no listing names is another party, so it waits.
+  expect(read.entity.status).toBe('pending');
+  expect(read.party.status).toBe('accepted');
+  expect(read.listing.status).toBe('accepted');
   expect(read.relation.status).toBe('pending');
   expect(read.rule).toBe('weak_sources');
   expect(JSON.stringify(read.said)).toMatch(/counts alone only for its own record/u);
@@ -1142,6 +1166,98 @@ test('a report that is too old, a fact about another company, or a stake of the 
   expect(read.old.status).toBe('pending');
   expect(read.another.status).toBe('pending');
   expect(read.stake.status).toBe('pending');
+});
+
+// One unit of the research AI from the report: a new holder and the relation to the issuer.
+const newHolder = async (
+  ask: Ask,
+  doc: string,
+  author: string,
+  issuer: string,
+  attrs?: Record<string, unknown>,
+) => {
+  const holder = randomUUID();
+  const relation = randomUUID();
+  const span = [
+    { document: doc, text_extractor: EXTRACTOR, page: 1, start: 0, end: REPORT_PAGE.length },
+  ];
+  await researched(ask, [
+    {
+      ...acted(doc, author, {
+        id: holder,
+        op: 'create_entity',
+        payload: {
+          type: 'company',
+          label: `Holder Fund ${randomUUID()}`,
+          sources: [doc],
+          ...(attrs === undefined ? {} : { attrs }),
+        },
+      }),
+      citations: span,
+    },
+    {
+      ...acted(doc, author, {
+        id: relation,
+        op: 'create_relation',
+        payload: { type: 'owns', src_id: holder, dst_id: issuer, sources: [doc] },
+        names: [holder, issuer],
+      }),
+      citations: span,
+    },
+  ]);
+  for (const one of [holder, relation]) await check(ask, { act: one, citation: '', claimKey: '' });
+  return { holder, relation };
+};
+
+test('a new holder with only its name passes with its relation, and a holder with values does not', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const bareDoc = await reportDocument(ask, 'https://issuer.example/bare.pdf');
+    const bare = await newHolder(ask, bareDoc, author, issuer);
+    await declare(ask, bareDoc, issuer);
+    const fullDoc = await reportDocument(ask, 'https://issuer.example/full.pdf');
+    const full = await newHolder(ask, fullDoc, author, issuer, {
+      country: { v: 'CY', src: [fullDoc] },
+    });
+    await declare(ask, fullDoc, issuer);
+    return {
+      bare: await stateOf(ask, bare.holder),
+      bareRelation: await stateOf(ask, bare.relation),
+      full: await stateOf(ask, full.holder),
+      fullRelation: await stateOf(ask, full.relation),
+    };
+  });
+  expect(read.bare).toMatchObject({ status: 'accepted', decided_by: 'rule self_report v1' });
+  expect(read.bareRelation.status).toBe('accepted');
+  expect(read.full.status).toBe('pending');
+  expect(read.fullRelation.status).toBe('pending');
+});
+
+test('the declaration refuses a press page, and a page on a shared host outside the path of the company', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const press = await reportDocument(ask, 'https://issuer.example/press/annual.pdf');
+    const shared = await company(
+      ask,
+      `Shared ${randomUUID()}`,
+      'https://disclosure.example/portal/company?id=7',
+    );
+    const other = await reportDocument(ask, 'https://disclosure.example/portal/files/other.pdf');
+    const own = await reportDocument(
+      ask,
+      'https://www.disclosure.example/portal/company?id=7&file=2025.pdf',
+    );
+    return {
+      press: await refusal(ask, () => declare(ask, press, issuer)),
+      other: await refusal(ask, () => declare(ask, other, shared)),
+      own: await declare(ask, own, shared),
+    };
+  });
+  expect(read.press).toMatch(/press release or a news page/u);
+  expect(read.other).toMatch(/not on a website of the company/u);
+  expect(read.own).toStrictEqual([{ stored: true }]);
 });
 
 test('the declaration refuses a copy on another site, a company with no website, and a passage with no year', async () => {

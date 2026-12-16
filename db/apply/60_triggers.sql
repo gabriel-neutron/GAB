@@ -93,6 +93,11 @@ CREATE OR REPLACE TRIGGER document_title_change_append_only
   BEFORE UPDATE OR DELETE ON document_title_change
   FOR EACH ROW EXECUTE FUNCTION author_append_only_fn();
 
+-- The declaration of the report of a company is written once.
+CREATE OR REPLACE TRIGGER issuer_report_append_only
+  BEFORE UPDATE OR DELETE ON issuer_report
+  FOR EACH ROW EXECUTE FUNCTION author_append_only_fn();
+
 -- The approval of a reference dataset is written once.
 CREATE OR REPLACE TRIGGER reference_dataset_append_only
   BEFORE UPDATE OR DELETE ON reference_dataset
@@ -145,6 +150,7 @@ ALTER TABLE author_name ENABLE ALWAYS TRIGGER author_name_append_only;
 ALTER TABLE author_name_decision ENABLE ALWAYS TRIGGER author_name_decision_append_only;
 ALTER TABLE act_check ENABLE ALWAYS TRIGGER act_check_append_only;
 ALTER TABLE reference_approval ENABLE ALWAYS TRIGGER reference_approval_append_only;
+ALTER TABLE issuer_report ENABLE ALWAYS TRIGGER issuer_report_append_only;
 ALTER TABLE reference_dataset ENABLE ALWAYS TRIGGER reference_dataset_append_only;
 ALTER TABLE proposals ENABLE ALWAYS TRIGGER proposals_rate_author;
 ALTER TABLE rule_config ENABLE ALWAYS TRIGGER rule_config_budget_rises;

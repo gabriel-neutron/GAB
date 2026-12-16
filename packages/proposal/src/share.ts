@@ -35,7 +35,7 @@ export const shareWords = (attrs: HeldAttrs): string | null => {
 export const SHARE_DOCUMENT_DATE_KEY = 'share_document_date';
 
 /** The older key of the same date: the day that the document gives for the share. Accepted
- * relations hold it from before #1570, so a reader takes it when the newer key is absent. */
+ * relations hold it from before the newer key, so a reader takes it when the newer key is absent. */
 export const SHARE_AS_OF_KEY = 'share_as_of';
 
 /** A date of a document: a year, a year and a month, or a day. Many reports give only a year. */

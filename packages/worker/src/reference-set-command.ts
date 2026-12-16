@@ -63,7 +63,7 @@ const undone = async <T>(app: Client, work: () => Promise<T>): Promise<T> => {
  * stores the authors of such a file that the set does not hold, and keeps the others. With
  * `--dry-run` it prints what it would do, and writes nothing. `sites`
  * gives the sites of a file to each author of a stored set that has none, and the mark "own record
- * only" of the file (ADR 0042). `show` prints it.
+ * only" of the file. `show` prints it.
  * `approve` makes it usable. The operator reads it between the two. */
 export const referenceSetCommand: SubCommand = async (args) => {
   const [step, file, flag] = args;

@@ -410,7 +410,7 @@ CREATE VIEW api.proposal AS
          CASE
            WHEN status = 'pending' THEN 'Proposed — not checked'
            WHEN status <> 'accepted' THEN NULL
-           -- ADR 0042: the rule self_report says that the company reported the fact itself, and
+           -- The rule self_report says that the company reported the fact itself, and
            -- the date of its report.
            WHEN decision_origin ~ '^rule self_report v[0-9]+ \(report of [0-9]{4}-[0-9]{2}-[0-9]{2};'
            THEN

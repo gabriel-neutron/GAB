@@ -6141,7 +6141,7 @@ $$;
 --   strong_sources  no fault stops the unit, and each fact is strong (see fact_is_strong). A fact
 --                   with no passed second check never passes, a research fact included;
 --   self_report     no fault stops the unit, and each fact is strong or reported by the company
---                   itself in a dated report (see fact_self_report, ADR 0042);
+--                   itself in a dated report (see fact_self_report);
 --   weak_sources    every other unit. It waits.
 --
 -- The function reads and writes nothing. NULL when the unit has no act that waits.
@@ -6326,7 +6326,7 @@ BEGIN
     v_need := v_need || '. A source author ' || v_single || ' has no site yet, so it cannot count '
               || 'alone: run pnpm worker reference-set sites <file>';
   END IF;
-  -- A list counts alone only for its own record (ADR 0042).
+  -- A list counts alone only for its own record.
   IF EXISTS (SELECT 1 FROM public.proposals a
                JOIN public.proposals p ON p.claim_key = a.claim_key AND p.status <> 'rejected'
                                       AND p.originator IS NOT NULL
@@ -8096,7 +8096,7 @@ BEGIN
      AND to_jsonb(NEW) - 'sites' = to_jsonb(OLD) - 'sites' THEN
     RETURN NEW;
   END IF;
-  -- The mark "own record only" narrows what a lone source counts for (ADR 0042), so it is set
+  -- The mark "own record only" narrows what a lone source counts for, so it is set
   -- once and never taken back.
   IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'author'
      AND to_jsonb(OLD) -> 'own_record_only' = 'false'::jsonb
@@ -8310,7 +8310,7 @@ BEGIN
   RETURN 'filled';
 END $$;
 
--- THE DOOR OF THE OPERATOR THAT MARKS A REFERENCE AUTHOR "OWN RECORD ONLY" (ADR 0042). A lone
+-- THE DOOR OF THE OPERATOR THAT MARKS A REFERENCE AUTHOR "OWN RECORD ONLY". A lone
 -- source of such an author counts alone only for its own record (own_record_act). The mark only
 -- narrows what counts alone, so it is set once and never taken back. It answers what it found:
 --   set         the author holds the mark now;
@@ -9183,18 +9183,42 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
     FROM public.proposals p WHERE p.id = p_act
 $$;
 
--- IS AN ACT A CLAIM OF THE OWN RECORD OF A LIST (ADR 0042)? An entity, its name, type, place and
--- values are the identity data of the listed party. A relation, or a change of a relation, of
--- one of the types of own_record_types is the listing. Every other act, such as "X owns Y" in a
--- statement of reasons, is a claim about another party. No role holds this step.
+-- THE ENTITY OF AN END OF A RELATION, as text: the entity that stays after a join, or the text
+-- of an end that is no uuid. An end that names a new entity that waits gives the act.
+CREATE OR REPLACE FUNCTION end_entity(p_end text) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE WHEN pg_input_is_valid(p_end, 'uuid') THEN public.joined_entity(p_end::uuid)::text
+              ELSE p_end END
+$$;
+
+-- IS AN ACT A CLAIM OF THE OWN RECORD OF A LIST? A relation, or a change of a relation, of one
+-- of the types of own_record_types is the listing. An entity, its name, type, place and values
+-- are the identity data of a listed party or of the act that lists it: an end of a listing in
+-- the record, or of a new listing in the same unit. Every other act, such as "X owns Y" in a
+-- statement of reasons, or the values of a parent that the list does not name, is a claim about
+-- another party. No role holds this step.
 CREATE OR REPLACE FUNCTION own_record_act(p_act uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT coalesce(
-           p.op IN ('create_entity', 'update_entity')
-           OR (p.op = 'update_attrs' AND p.target_kind = 'entity')
-           OR public.act_relation_type(p.id) = ANY (public.own_record_types()),
+           public.act_relation_type(p.id) = ANY (public.own_record_types())
+           OR ((p.op IN ('create_entity', 'update_entity')
+                OR (p.op = 'update_attrs' AND p.target_kind = 'entity'))
+               -- A join moves the relations of the record to the entity that stays.
+               AND (EXISTS (SELECT 1 FROM public.relations r
+                             WHERE r.type = ANY (public.own_record_types())
+                               AND y.uid IN (r.src_id, r.dst_id))
+                    OR EXISTS (SELECT 1 FROM public.proposals q
+                                WHERE q.unit_id = p.unit_id AND q.op = 'create_relation'
+                                  AND q.payload->>'type' = ANY (public.own_record_types())
+                                  AND x.id IN (public.end_entity(q.payload->>'src_id'),
+                                               public.end_entity(q.payload->>'dst_id'))))),
            false)
-    FROM public.proposals p WHERE p.id = p_act
+    FROM public.proposals p
+    CROSS JOIN LATERAL (SELECT public.end_entity(CASE WHEN p.op = 'create_entity' THEN p.id::text
+                                                      ELSE p.target_id::text END) AS id) x
+    CROSS JOIN LATERAL (SELECT CASE WHEN pg_input_is_valid(x.id, 'uuid') THEN x.id::uuid END
+                                 AS uid) y
+   WHERE p.id = p_act
 $$;
 
 -- IS A DOCUMENT A CONSOLIDATED EU TEXT? EUR-Lex gives a consolidated text a CELEX number that
@@ -9222,7 +9246,7 @@ $$;
 -- gives the address where the file comes from. An upload that held its address before the address
 -- rule (migration 0066) can hold a purchase page, so it is on no site.
 --
--- AN AUTHOR MARKED "OWN RECORD ONLY" COUNTS ALONE ONLY FOR ITS OWN RECORD (ADR 0042), and a
+-- AN AUTHOR MARKED "OWN RECORD ONLY" COUNTS ALONE ONLY FOR ITS OWN RECORD, and a
 -- consolidated EU text is no lone source: it is a copy with no legal value.
 CREATE OR REPLACE FUNCTION fact_is_strong(p_claim_key text, p_single text, p_pair text,
                                           p_other text)
@@ -9249,7 +9273,7 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
 $$;
 
 -- ==================================================================== THE RULE SELF_REPORT ==
--- A DATED STATUTORY OR IFRS REPORT OF A COMPANY ABOUT ITSELF COUNTS ALONE (ADR 0042). A model
+-- A DATED STATUTORY OR IFRS REPORT OF A COMPANY ABOUT ITSELF COUNTS ALONE. A model
 -- decides none of the three tests. The company and the kind of the report are a declaration
 -- that the door checks (declare_issuer_report). "About itself" is a test of the act against the
 -- declared company. The age is the date of the declaration against the day of the rule.
@@ -9257,7 +9281,8 @@ $$;
 -- WHY A DOCUMENT CANNOT BE A REPORT OF A COMPANY, or NULL when it can. The company is an entity
 -- of the record, of the type company or bank. The document is on a website of the company that
 -- the record holds, so a copy on another host has no link to the issuer. A press release, a
--- press article, a post and a page of another kind are no report. The door and the rule read
+-- press article, a news page, a post and a page of another kind are no report. External
+-- constraint: the paths of the press pages of company sites, as the document types read them. The door and the rule read
 -- this one function. No role holds this step.
 CREATE OR REPLACE FUNCTION issuer_report_fault(p_document text, p_issuer uuid) RETURNS text
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
@@ -9268,14 +9293,26 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
                                                  || ', and a report is the report of a company'
     WHEN d.doc_type NOT IN ('report', 'company_publication', 'other')
       THEN 'the document is a ' || replace(d.doc_type, '_', ' ') || ', and not a report'
-    WHEN d.uri_before_pu1 OR NOT coalesce(public.on_site_of(d.uri, ARRAY(
-           SELECT public.uri_host(CASE WHEN w.site ~* '^[a-z][a-z0-9+.-]*://' THEN w.site
-                                       ELSE 'https://' || w.site END)
+    WHEN d.uri ~* '/(press|press-?releases?|presscorner|press-?cent(er|re)|news|novosti)(/|$|\?)'
+         OR d.title ~* '(press release|пресс-релиз)'
+      THEN 'the document is a press release or a news page, and not a report'
+    WHEN d.uri_before_pu1 OR NOT EXISTS (
+           SELECT 1
              FROM jsonb_array_elements_text(
                     CASE jsonb_typeof(e.attrs->'website'->'v')
                       WHEN 'array' THEN e.attrs->'website'->'v'
                       WHEN 'string' THEN jsonb_build_array(e.attrs->'website'->'v')
-                      ELSE '[]'::jsonb END) AS w(site))), false)
+                      ELSE '[]'::jsonb END) AS w(site)
+            CROSS JOIN LATERAL (SELECT CASE WHEN w.site ~* '^[a-z][a-z0-9+.-]*://' THEN w.site
+                                            ELSE 'https://' || w.site END AS url) u
+            -- A website with a path, such as a page of a company on a shared disclosure host,
+            -- covers only the addresses under that path. A website with no path covers its host.
+            WHERE CASE WHEN regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://[^/?#]*/?', '', 'i') = ''
+                       THEN coalesce(public.on_site_of(d.uri, ARRAY[public.uri_host(u.url)]), false)
+                       ELSE starts_with(
+                              lower(regexp_replace(d.uri, '^[a-z][a-z0-9+.-]*://(www\.)?', '', 'i')),
+                              lower(regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://(www\.)?', '', 'i')))
+                  END)
       THEN 'the document is not on a website of the company that the record holds'
   END
     FROM (SELECT 1) AS one
@@ -9292,17 +9329,11 @@ LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
   SELECT ARRAY['owns', 'controls', 'acts_for']
 $$;
 
--- THE ENTITY OF AN END OF A RELATION, as text: the entity that stays after a join, or the text
--- of an end that is no uuid. An end that names a new entity that waits gives the act.
-CREATE OR REPLACE FUNCTION end_entity(p_end text) RETURNS text
-LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
-  SELECT CASE WHEN pg_input_is_valid(p_end, 'uuid') THEN public.joined_entity(p_end::uuid)::text
-              ELSE p_end END
-$$;
-
 -- IS AN ACT ABOUT THE COMPANY ITSELF? A value, a name or a figure of the company; a relation of a
--- type of self_report_types to the company, or a change of such a relation; a new entity that a
--- new relation of such a type links to the company, as a new holder or a new member of the board.
+-- type of self_report_types to the company, or a change of such a relation; a new entity with
+-- only a type and a name that a new relation of such a type in the same unit links to the
+-- company, as a new holder or a new member of the board. The values of that entity are facts
+-- about another party. The unit passes as a whole, so the relation must pass too.
 -- No role holds this step.
 CREATE OR REPLACE FUNCTION act_about_issuer(p_act uuid, p_issuer uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
@@ -9329,8 +9360,10 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
         THEN p.payload->>'subject_id' IS NOT NULL
              AND public.joined_entity((p.payload->>'subject_id')::uuid)::text = i.id
       WHEN p.op = 'create_entity'
-        THEN EXISTS (SELECT 1 FROM public.proposals q
+        THEN (p.payload - 'type' - 'label' - 'sources') = '{}'::jsonb
+             AND EXISTS (SELECT 1 FROM public.proposals q
                       WHERE q.status = 'pending' AND q.op = 'create_relation'
+                        AND q.unit_id = p.unit_id
                         AND q.payload->>'type' = ANY (public.self_report_types())
                         AND q.payload->>'src_id' = p.id::text
                         AND public.end_entity(q.payload->>'dst_id') = i.id)
@@ -9373,7 +9406,7 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
 $$;
 
 -- THE DECLARATION THAT A STORED DOCUMENT IS A DATED STATUTORY OR IFRS REPORT OF ONE COMPANY
--- (ADR 0042). The operator and the research AI hold it: a reviewer reads the report and names the
+--. The operator and the research AI hold it: a reviewer reads the report and names the
 -- company, the kind, the date of the report and the passage that gives the date. The door checks
 -- what code can check: the company and the document (issuer_report_fault), a date that is not in
 -- the future and not after the retrieval, and a passage of the document that holds the year of

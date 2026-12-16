@@ -25,8 +25,9 @@ The operator approved two changes of S3 on 16 December 2026.
 
 - **A list counts alone only for its own record.** The operator marks a reference author "own
   record only" from the reference set file. A lone source of such an author counts alone only for
-  the identity data of an entity and for a listing: a designation, a restriction, an exemption and
-  the act that issued it. Each other claim of the author needs a second independent source, as
+  a listing (a designation, a restriction, an exemption, the act that issued it) and for the
+  identity data of the listed party or of the act. Each other claim, also the values of a parent
+  that the list does not name, of the author needs a second independent source, as
   any other claim. The mark only narrows what counts alone, so it needs no approval and it is
   never taken back. The Official Journal of the EU and OFAC hold the mark.
 - **A consolidated EU text is no lone source.** EUR-Lex marks a consolidated text in its CELEX
@@ -38,8 +39,9 @@ The operator approved two changes of S3 on 16 December 2026.
   - states the fact (no reported claim, no denial) and cites only a declared report of one
     company;
   - is about that company: its own values or figures, a holder that owns or controls the company,
-    a person who acts for the company, or a new entity that such a relation links to the
-    company. A stake of the company in another company is not in the rule: the operator approved
+    a person who acts for the company, or a new entity with only a type and a name that such a
+    relation in the same unit links to the company. The values of that new entity are facts
+    about another party. A stake of the company in another company is not in the rule: the operator approved
     the own holders, the own board and the own amounts only;
   - has an author C or better;
   - has a report date not more than 24 months before the day of the rule.
@@ -47,8 +49,9 @@ The operator approved two changes of S3 on 16 December 2026.
   statutory report. A reviewer, or the operator, declares the document, the company, the kind
   (statutory or IFRS), the date of the report and the passage that gives the date. The database
   refuses the declaration when the company is not a company or a bank, when the document is not
-  on a website of the company that the record holds (a copy has no link to the issuer), when the
-  document is a press release, an article or a post, when the date is in the future or after the
+  on a website of the company that the record holds (a copy has no link to the issuer; a website
+  with a path, such as a page on a shared disclosure host, covers only the addresses under that
+  path), when the document is a press release, an article, a news page or a post, when the date is in the future or after the
   retrieval, and when the passage does not hold the year of the date. A declaration is written
   once. The same tests run again when the rule reads the declaration.
 - **The public text names the rule.** The origin of the decision gives the date of the report,

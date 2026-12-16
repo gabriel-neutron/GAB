@@ -36,7 +36,7 @@ const author = z.strictObject({
   controller: z.string().trim().min(1).nullable(),
   party: z.boolean(),
   sites: z.array(site),
-  // ADR 0042: a lone source of the author counts alone only for its own record.
+  // A lone source of the author counts alone only for its own record.
   own_record_only: z.boolean().optional(),
 });
 
@@ -184,7 +184,7 @@ export interface SitesOfAuthor {
 
 /** Gives its sites to each author of the reference set that has none, from the text of a JSON file
  * in the shape of the reference answer. It also marks "own record only" each author that the file
- * marks so (ADR 0042): the mark only narrows what a lone source counts for, so it needs no
+ * marks so: the mark only narrows what a lone source counts for, so it needs no
  * approval and is never taken back. A set stored before the sites existed has no site, and
  * its authors A count alone only when they have one. The record never changes sites that an
  * author holds, and it reports an author of the file that the set does not hold. The caller wraps

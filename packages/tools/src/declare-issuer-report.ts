@@ -16,7 +16,7 @@ export const declareIssuerReport = defineTool({
     'about itself: an annual report, a list of holders on a stated date, financial statements. ' +
     'The rule self_report then accepts a fact of the company about itself (its own holders, its ' +
     'board, its own values and figures, and not its stakes in other companies) that this report states, when the report ' +
-    'is at most 24 months old on the day of the rule (ADR 0042). The public text says "reported ' +
+    'is at most 24 months old on the day of the rule. The public text says "reported ' +
     'by the company itself" with the date of the report. Never declare a press release, a press ' +
     'article, a presentation or a copy on another site. The database refuses a company that is ' +
     'not a company or a bank of the record, a document that is not on a website of the company ' +

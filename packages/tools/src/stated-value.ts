@@ -291,21 +291,21 @@ const joinPassages = (passages: readonly string[]): string => passages.join('\n\
 
 // A row of a table can hold a note number and two columns that a single space parts: "4 443 357
 // 357 801" is the note 4, then 443 357 and 357 801. So a run of groups that spaces part also gives
-// each shorter run of two groups or more that starts with a group of three digits. A run that
-// starts with a shorter group is the head of one number: "1 000 000" never states 1 000. A run
-// after the first group counts only in a run of five groups or more, which no amount of a report
-// fills, so "1 200 000" never states 200 000.
-// shortcut: a run of two columns also gives the number that joins their two inner groups (357 357
-// above); the second model reads the page and disputes it. Read the columns when this shows.
+// the two halves of each cut into two columns of two groups or more. A column starts with a group
+// of three digits and no zero first. The cut skips a first group of another form (a note number
+// such as "4" or "5.3"), or it keeps a first group of three digits ("525 550 485 923"). So "1 200 000" and
+// "1 200 000 000 000" never state 200 000, and "1 000 000" never states 1 000.
+// shortcut: a note number before two columns is not sure ("25 431 878 612 000" gives 612 000);
+// the second model reads the page and disputes it. Read the columns when this shows.
 const SPACE = /[\s'\u00A0\u202F]/u;
+const COLUMN_START = /^[1-9]\d{2}$/u;
 const writtenReadings = (written: string): number[] => {
   const groups = written.split(SPACE);
+  const start = COLUMN_START.test(groups[0] ?? '') ? 0 : 1;
   const runs = [written];
-  for (let first = 1; groups.length >= 5 && first < groups.length; first += 1)
-    for (let last = first + 1; last <= groups.length; last += 1)
-      if (/^[1-9]\d{2}$/u.test(groups[first] ?? '')) runs.push(groups.slice(first, last).join(' '));
-  for (let last = 2; last < groups.length; last += 1)
-    if (/^[1-9]\d{2}$/u.test(groups[0] ?? '')) runs.push(groups.slice(0, last).join(' '));
+  for (let cut = start + 2; cut <= groups.length - 2; cut += 1)
+    if (COLUMN_START.test(groups[start] ?? '') && COLUMN_START.test(groups[cut] ?? ''))
+      runs.push(groups.slice(start, cut).join(' '), groups.slice(cut).join(' '));
   return runs.flatMap(readingsOf);
 };
 

@@ -1,7 +1,7 @@
 -- =============================================================================================
 -- 0111 — a list counts alone for its own record, and a company report counts alone      ORDERED
 --
--- THE OPERATOR CHANGED RULE S3 ON 16 DECEMBER 2026 (decisions.md S3, ADR 0042).
+-- THE OPERATOR CHANGED RULE S3 ON 16 DECEMBER 2026 (decisions.md S3).
 --
 -- AN AUTHOR CAN COUNT ALONE ONLY FOR ITS OWN RECORD. A sanctions list or an official journal
 -- states its own record: a listing, a designation, a restriction and the identity data of the
@@ -61,6 +61,7 @@ ALTER TABLE proposals ADD CONSTRAINT proposals_remove_act_shape
   CHECK (op <> 'remove_act'
          OR (cardinality(names) = 1
              AND cardinality(src) >= 1
-             AND payload = '{}'::jsonb));
+             AND payload = '{}'::jsonb
+             AND (target_kind IS NULL) = (target_id IS NULL)));
 
 RESET ROLE;

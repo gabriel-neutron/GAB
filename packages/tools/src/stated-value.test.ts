@@ -1047,6 +1047,7 @@ test.each([
   [17703, 'Revenues 5 17,703 14,649'],
   [2700, 'Adjusted EBITDA 1,053 1,682 (35) 2,700'],
   [525550, 'Выручка 2.1, 5.3 525 550 485 923'],
+  [485923, 'Выручка 2.1, 5.3 525 550 485 923'],
   [443357, 'Выручка 4 443 357 357 801'],
   [357801, `Выручка 4${String.fromCodePoint(0xa0)}443${String.fromCodePoint(0xa0)}357 357 801`],
   [1445593, 'Revenue 1 445 593'],
@@ -1061,6 +1062,12 @@ test.each([
   // A comma before three digits has two readings, and another value is neither of them.
   [12.34, 'The index was 1,234.'],
   [1000, 'A tanker of 1 000 000 dwt.'],
+  // A column starts at a group of three digits after a note number, never inside a number.
+  [200_000, 'Revenue 1 200 000 000 000'],
+  [200, 'Revenue 1 200 000 000 000'],
+  [443, 'Выручка 4 443 357 357 801'],
+  [357_357, 'Выручка 4 443 357 357 801'],
+  [4443, 'Выручка 4 443 357 357 801'],
 ])('the passage does not state the figure %d', (value, passage) => {
   expect(unstatedValues(figureOf(value), [passage])).toStrictEqual([{ name: 'value', value }]);
 });
