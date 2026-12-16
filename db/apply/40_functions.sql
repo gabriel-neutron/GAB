@@ -3238,6 +3238,21 @@ $$;
 -- and the door of an AI reviewer run it. It rejects every act that waits in the unit, with one
 -- reason and one note, and it leaves each row: a rejected act is never deleted, because it is the
 -- record of what was set aside. A NULL origin is a decision of the operator.
+-- THE UNITS THAT WAIT AND THAT A REJECTION OF SOME ACTS CAN FREE: the rest of their units, and
+-- the acts of the same claims. A rejection calls the rules on these units, so a clean unit does
+-- not wait for a new act. A unit that names a rejected act stays for the reviewer, who rejects it
+-- with its reason. No role holds this step.
+CREATE OR REPLACE FUNCTION units_near_acts(p_acts uuid[]) RETURNS uuid[]
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT ARRAY(
+    SELECT DISTINCT q.unit_id
+      FROM public.proposals q
+     WHERE q.status = 'pending'
+       AND (q.unit_id IN (SELECT a.unit_id FROM public.proposals a WHERE a.id = ANY (p_acts))
+            OR q.claim_key IN (SELECT a.claim_key FROM public.proposals a
+                                WHERE a.id = ANY (p_acts) AND a.claim_key IS NOT NULL)))
+$$;
+
 CREATE OR REPLACE FUNCTION reject_unit_as(p_unit uuid, p_reason text, p_note text,
                                           p_decided_by text, p_origin text, p_why text)
 RETURNS int
@@ -3266,6 +3281,7 @@ BEGIN
          decision_origin = p_origin, decision_reason = p_why
     FROM public.proposals h
    WHERE x.id = ANY (v_left) AND h.id = p_unit;
+  PERFORM public.run_rules(public.units_near_acts(v_left));
   RETURN cardinality(v_left);
 END $$;
 
@@ -3377,6 +3393,7 @@ BEGIN
          decided_as = 'relation', reject_reason = p_reason, reject_note = v_note,
          decision_origin = p_origin, decision_reason = p_why
    WHERE id = p_id;
+  PERFORM public.run_rules(public.units_near_acts(ARRAY[p_id]));
 END $$;
 
 -- THE REJECTION OF ONE RELATION OF A UNIT, BY THE OPERATOR. Only the operator role holds it.
