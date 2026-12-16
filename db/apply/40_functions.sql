@@ -9281,9 +9281,9 @@ $$;
 -- WHY A DOCUMENT CANNOT BE A REPORT OF A COMPANY, or NULL when it can. The company is an entity
 -- of the record, of the type company or bank. The document is on a website of the company that
 -- the record holds, so a copy on another host has no link to the issuer. A press release, a
--- press article, a news page, a post and a page of another kind are no report. External
--- constraint: the paths of the press pages of company sites, as the document types read them. The door and the rule read
--- this one function. No role holds this step.
+-- press article, a news page, a post and a page of another kind are no report. The door and the
+-- rule read this one function. No role holds this step. External constraint: the paths of the
+-- press pages of company sites, as the document types read them.
 CREATE OR REPLACE FUNCTION issuer_report_fault(p_document text, p_issuer uuid) RETURNS text
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT CASE
@@ -9293,7 +9293,7 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
                                                  || ', and a report is the report of a company'
     WHEN d.doc_type NOT IN ('report', 'company_publication', 'other')
       THEN 'the document is a ' || replace(d.doc_type, '_', ' ') || ', and not a report'
-    WHEN d.uri ~* '/(press|press-?releases?|presscorner|press-?cent(er|re)|news|novosti)(/|$|\?)'
+    WHEN d.uri ~* '/(press|press-?releases?|presscorner|press-?cent(er|re)|media-?cent(er|re)|news|novosti)(/|$|\?)'
          OR d.title ~* '(press release|пресс-релиз)'
       THEN 'the document is a press release or a news page, and not a report'
     WHEN d.uri_before_pu1 OR NOT EXISTS (
@@ -9309,9 +9309,13 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
             -- covers only the addresses under that path. A website with no path covers its host.
             WHERE CASE WHEN regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://[^/?#]*/?', '', 'i') = ''
                        THEN coalesce(public.on_site_of(d.uri, ARRAY[public.uri_host(u.url)]), false)
-                       ELSE starts_with(
-                              lower(regexp_replace(d.uri, '^[a-z][a-z0-9+.-]*://(www\.)?', '', 'i')),
-                              lower(regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://(www\.)?', '', 'i')))
+                       -- The prefix ends at a mark, so "id=9" does not cover "id=93".
+                       ELSE lower(regexp_replace(d.uri, '^[a-z][a-z0-9+.-]*://(www\.)?', '', 'i'))
+                              ~ ('^' || regexp_replace(
+                                   rtrim(lower(regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://(www\.)?', '',
+                                                              'i')), '/'),
+                                   '([.^$*+?()\[\]{}|\\])', '\\\1', 'g')
+                                 || '([/?&#]|$)')
                   END)
       THEN 'the document is not on a website of the company that the record holds'
   END
@@ -9405,8 +9409,8 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
    WHERE s.author IS NOT NULL AND s.letter <= c.settings->>'letter'
 $$;
 
--- THE DECLARATION THAT A STORED DOCUMENT IS A DATED STATUTORY OR IFRS REPORT OF ONE COMPANY
---. The operator and the research AI hold it: a reviewer reads the report and names the
+-- THE DECLARATION THAT A STORED DOCUMENT IS A DATED STATUTORY OR IFRS REPORT OF ONE COMPANY.
+-- The operator and the research AI hold it: a reviewer reads the report and names the
 -- company, the kind, the date of the report and the passage that gives the date. The door checks
 -- what code can check: the company and the document (issuer_report_fault), a date that is not in
 -- the future and not after the retrieval, and a passage of the document that holds the year of

@@ -1245,6 +1245,7 @@ test('the declaration refuses a press page, and a page on a shared host outside 
       'https://disclosure.example/portal/company?id=7',
     );
     const other = await reportDocument(ask, 'https://disclosure.example/portal/files/other.pdf');
+    const next = await reportDocument(ask, 'https://disclosure.example/portal/company?id=70');
     const own = await reportDocument(
       ask,
       'https://www.disclosure.example/portal/company?id=7&file=2025.pdf',
@@ -1252,11 +1253,13 @@ test('the declaration refuses a press page, and a page on a shared host outside 
     return {
       press: await refusal(ask, () => declare(ask, press, issuer)),
       other: await refusal(ask, () => declare(ask, other, shared)),
+      next: await refusal(ask, () => declare(ask, next, shared)),
       own: await declare(ask, own, shared),
     };
   });
   expect(read.press).toMatch(/press release or a news page/u);
   expect(read.other).toMatch(/not on a website of the company/u);
+  expect(read.next).toMatch(/not on a website of the company/u);
   expect(read.own).toStrictEqual([{ stored: true }]);
 });
 

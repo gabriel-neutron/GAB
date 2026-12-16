@@ -295,8 +295,8 @@ const joinPassages = (passages: readonly string[]): string => passages.join('\n\
 // of three digits and no zero first. The cut skips a first group of another form (a note number
 // such as "4" or "5.3"), or it keeps a first group of three digits ("525 550 485 923"). So "1 200 000" and
 // "1 200 000 000 000" never state 200 000, and "1 000 000" never states 1 000.
-// shortcut: a note number before two columns is not sure ("25 431 878 612 000" gives 612 000);
-// the second model reads the page and disputes it. Read the columns when this shows.
+// shortcut: a cut into two columns is not sure: "25 431 878 612 000" gives 612 000, and
+// "123 456 789 012" gives 123 456 and 789 012; the second model reads the page and disputes it. Read the columns when this shows.
 const SPACE = /[\s'\u00A0\u202F]/u;
 const COLUMN_START = /^[1-9]\d{2}$/u;
 const writtenReadings = (written: string): number[] => {
