@@ -3377,6 +3377,8 @@ BEGIN
          decided_as = 'relation', reject_reason = p_reason, reject_note = v_note,
          decision_origin = p_origin, decision_reason = p_why
    WHERE id = p_id;
+  -- The rest of the unit can be clean now, so it does not wait for a new act.
+  PERFORM public.run_rules(ARRAY[p.unit_id]);
 END $$;
 
 -- THE REJECTION OF ONE RELATION OF A UNIT, BY THE OPERATOR. Only the operator role holds it.

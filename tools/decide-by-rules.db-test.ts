@@ -1281,3 +1281,37 @@ test('the declaration refuses a copy on another site, a company with no website,
   expect(read.year).toMatch(/does not hold the year 2025/u);
   expect(read.future).toMatch(/on or before the retrieval/u);
 });
+
+test('a rejected relation frees the rest of its unit through the rules', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const strong = name();
+    const weak = name();
+    await rate(ask, strong, 'A');
+    await rate(ask, weak, 'E');
+    const own = await document(ask, OWN_RECORD);
+    const other = await document(ask, 'https://other.example/page');
+    const parent = await held(ask, `Parent ${randomUUID()}`);
+    const entity = randomUUID();
+    const relation = randomUUID();
+    await researched(ask, [
+      acted(own, strong, {
+        id: entity,
+        op: 'create_entity',
+        payload: { type: 'military_unit', label: label(), sources: [own] },
+      }),
+      acted(other, weak, {
+        id: relation,
+        op: 'create_relation',
+        payload: { type: 'subordinate_to', src_id: entity, dst_id: parent, sources: [other] },
+        names: [entity, parent],
+      }),
+    ]);
+    for (const one of [entity, relation])
+      await check(ask, { act: one, citation: '', claimKey: '' });
+    const before = await stateOf(ask, entity);
+    await ask("SELECT public.reject_relation($1::uuid, 'wrong_value', NULL, 'a test')", [relation]);
+    return { before, after: await stateOf(ask, entity) };
+  });
+  expect(read.before.status).toBe('pending');
+  expect(read.after).toMatchObject({ status: 'accepted', decided_by: 'rule strong_sources v1' });
+});
