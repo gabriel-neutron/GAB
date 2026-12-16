@@ -145,6 +145,7 @@ REVOKE ALL ON FUNCTION ai_remove_act(uuid,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_join_entities(uuid,uuid,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_remove_value(uuid,text,jsonb,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_rename_entity(uuid,text,text,jsonb,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ai_retype_entity(uuid,text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_remove_source(uuid,text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_retitle_document(text,text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION change_document_title(text,text,text,text,text,text,jsonb) FROM PUBLIC;
@@ -189,6 +190,7 @@ REVOKE ALL ON FUNCTION store_author_letter(text,text,text,text,text[],text,boole
 REVOKE ALL ON FUNCTION store_reference_author(text,text,text,text,text[],text,boolean,text[])
   FROM PUBLIC;
 REVOKE ALL ON FUNCTION store_reference_sites(text,text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION store_reference_scope(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION join_author_name(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION name_joins_no_author(text,boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION name_row(text)              FROM PUBLIC;
@@ -234,6 +236,17 @@ REVOKE ALL ON FUNCTION store_act_check(uuid,text,text,text,text,text,text) FROM 
 REVOKE ALL ON FUNCTION value_target(text,text,uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fact_digit(text)            FROM PUBLIC, gabriel_app;
 REVOKE ALL ON FUNCTION fact_support(text)          FROM PUBLIC;
+REVOKE ALL ON FUNCTION own_record_types()          FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_relation_type(uuid)      FROM PUBLIC;
+REVOKE ALL ON FUNCTION own_record_act(uuid)         FROM PUBLIC;
+REVOKE ALL ON FUNCTION eu_consolidated_text(text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION issuer_report_fault(text,uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION self_report_types()          FROM PUBLIC;
+REVOKE ALL ON FUNCTION end_entity(text)             FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_about_issuer(uuid,uuid)  FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_self_report(uuid,date)   FROM PUBLIC;
+REVOKE ALL ON FUNCTION fact_self_report(text)       FROM PUBLIC;
+REVOKE ALL ON FUNCTION declare_issuer_report(text,uuid,text,date,jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fact_is_strong(text,text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION units_of_author(uuid)       FROM PUBLIC;
 REVOKE ALL ON FUNCTION unit_rule(uuid)             FROM PUBLIC, gabriel_app;
@@ -336,6 +349,9 @@ GRANT EXECUTE ON FUNCTION ai_join_entities(uuid,uuid,jsonb,text) TO gabriel_rese
 -- THE CORRECTIONS OF AN AI REVIEWER (ADR 0038): a value of a list, a name, a source, a title.
 GRANT EXECUTE ON FUNCTION ai_remove_value(uuid,text,jsonb,jsonb,text) TO gabriel_research;
 GRANT EXECUTE ON FUNCTION ai_rename_entity(uuid,text,text,jsonb,text) TO gabriel_research;
+GRANT EXECUTE ON FUNCTION ai_retype_entity(uuid,text,jsonb,text) TO gabriel_research;
+GRANT EXECUTE ON FUNCTION declare_issuer_report(text,uuid,text,date,jsonb)
+  TO gabriel_research, gabriel_app;
 GRANT EXECUTE ON FUNCTION ai_remove_source(uuid,text,jsonb,text) TO gabriel_research;
 GRANT EXECUTE ON FUNCTION ai_retitle_document(text,text,jsonb,text) TO gabriel_research;
 -- The act of the operator, proposed and promoted in one transaction. A machine role holds no
@@ -432,6 +448,7 @@ GRANT EXECUTE ON FUNCTION join_author_name(text,text) TO gabriel_agent;
 GRANT EXECUTE ON FUNCTION store_reference_author(text,text,text,text,text[],text,boolean,text[])
   TO gabriel_app;
 GRANT EXECUTE ON FUNCTION store_reference_sites(text,text[]) TO gabriel_app;
+GRANT EXECUTE ON FUNCTION store_reference_scope(text) TO gabriel_app;
 -- THE OPERATOR APPROVES THE REFERENCE SET, AND THE WORKER CANNOT. The worker reads the context of
 -- one name (the known authors and the approved set) and gives C to F through the door above. No
 -- grant here lets the worker role give a letter A or B, or approve a set.

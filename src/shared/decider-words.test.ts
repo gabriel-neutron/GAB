@@ -12,6 +12,13 @@ it('names the rule and its version when a rule decided, and says accepted or rej
   );
 });
 
+it('says that the company reported the fact itself when the rule self_report accepted it', () => {
+  const origin = 'rule self_report v1 (report of 2025-12-31; fact digits: 3)';
+  expect(deciderWords('rule', origin, 'accepted')).toBe(
+    'accepted by the rule self report (reported by the company itself), version 1',
+  );
+});
+
 it('names the reference dataset when a row of a dataset that the operator approved was accepted', () => {
   expect(deciderWords('rule', 'reference dataset GEM, approved by the operator', 'accepted')).toBe(
     'accepted from the reference dataset GEM, approved by the operator, not checked by GAB',

@@ -42,6 +42,8 @@ import { removeSource } from './remove-source.ts';
 import { removeValue } from './remove-value.ts';
 import { renameEntity } from './rename-entity.ts';
 import { retitleDocument } from './retitle-document.ts';
+import { retypeEntity } from './retype-entity.ts';
+import { declareIssuerReport } from './declare-issuer-report.ts';
 import { rejectUnit } from './reject-unit.ts';
 import { sanctionsMatch } from './sanctions-match.ts';
 import { searchGraph } from './search-graph.ts';
@@ -119,6 +121,8 @@ export const CATALOGUE = [
   renameEntity,
   removeSource,
   retitleDocument,
+  retypeEntity,
+  declareIssuerReport,
 ] as const;
 
 export type ToolName = (typeof CATALOGUE)[number]['name'];

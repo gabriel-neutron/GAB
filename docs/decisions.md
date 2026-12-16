@@ -258,8 +258,18 @@ order to each unit, and the first rule that matches decides:
    controllers (one state, one holding or one channel network counts as one author), different
    sites, and passages that are not copies of each other. When code is not sure, the two sources
    count as one author. A source that only reports what another party says never counts. The rule
-   accepts the unit.
-5. **Weak sources.** All other units wait for a better source, and the operator does not see them
+   accepts the unit. An official list or journal (the EU Official Journal, OFAC) counts alone only
+   for its own record: the listing, the designation and the identity data. A sentence of its
+   statement of reasons, such as "X owns Y", needs a second source. A consolidated EU text is a
+   copy (operator decision, 16 December 2026).
+5. **Self report.** Each fact is strong, or a dated statutory or IFRS report of a company states
+   it about the company itself: its own holders, its own board, its own amounts. The report is at
+   most 24 months older than the day of the rule, and it is on a website of the company. A press
+   release, a press article, a copy with no link to the company, a stake of the company in
+   another company and an adverse claim do not pass by this rule. The origin of the decision
+   names the rule and the date of the report, and the public text says "reported by the company
+   itself" (operator decision, 16 December 2026; ADR 0042).
+6. **Weak sources.** All other units wait for a better source, and the operator does not see them
    in the queue. A deepening search can look for a better source (P10). When a new source comes,
    the unit goes through the rules again. A unit whose only sources are D or E, after the
    deepening search, is rejected. Any other unit is kept and never rejected, because a source can

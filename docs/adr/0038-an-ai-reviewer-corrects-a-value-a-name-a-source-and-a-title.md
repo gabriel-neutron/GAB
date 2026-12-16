@@ -50,6 +50,12 @@ passage, nothing is erased, and a removal is an act.
   on the entry into force and, when the day counts from the publication, the one page line of the
   act with its date in the Official Journal. A citation of another act gives no date. Each other end must be a day that a passage writes. The checker of the second
   model reads the rule with the act.
+- **A reviewer corrects the type of an entity** (added on 16 December 2026), with a cited
+  passage, for example a company that a source called a bank. The copy of the act keeps the type
+  before, and a second correction is the undo. A type under which another entity holds the same
+  name is refused, because that is a join.
+- **A removal takes an accepted figure** (added on 16 December 2026). The row of the figure
+  leaves the record, and the ledger keeps the act.
 - **The audit reads the level as the operator role.** The operator role reads each document and
   each text already, so the right to read the level adds no new read. The audit role of the
   tunnel does not change.

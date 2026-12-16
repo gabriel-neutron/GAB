@@ -25,10 +25,11 @@ const print = (rows: readonly ReferenceRow[]): void => {
   for (const one of rows) {
     const party = one.party ? ' (party)' : '';
     const controller = one.controller === null ? '' : ` [controller: ${one.controller}]`;
+    const own = one.own_record_only ? ' (alone only for its own record)' : '';
     const state = one.approved ? 'approved' : 'not approved';
     const sites = one.sites.length === 0 ? 'no site' : one.sites.join(', ');
     console.log(
-      `${one.letter}  ${one.name_key}${party}${controller}  ${state}\n   ${one.reason}\n   sites: ${sites}`,
+      `${one.letter}  ${one.name_key}${party}${controller}${own}  ${state}\n   ${one.reason}\n   sites: ${sites}`,
     );
   }
   console.log(`${String(rows.length)} authors.`);
@@ -61,7 +62,8 @@ const undone = async <T>(app: Client, work: () => Promise<T>): Promise<T> => {
  * reason of each letter. `load` stores a set that experts wrote in a file, with no model. `add`
  * stores the authors of such a file that the set does not hold, and keeps the others. With
  * `--dry-run` it prints what it would do, and writes nothing. `sites`
- * gives the sites of a file to each author of a stored set that has none. `show` prints it.
+ * gives the sites of a file to each author of a stored set that has none, and the mark "own record
+ * only" of the file. `show` prints it.
  * `approve` makes it usable. The operator reads it between the two. */
 export const referenceSetCommand: SubCommand = async (args) => {
   const [step, file, flag] = args;

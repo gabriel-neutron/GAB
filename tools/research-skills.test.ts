@@ -128,6 +128,7 @@ test('the Claude Code settings allow each tool of the server, except the ones th
     .strictObject({
       permissions: z.strictObject({ allow: z.array(z.string()), deny: z.array(z.string()) }),
       hooks: z.unknown(),
+      enabledMcpjsonServers: z.array(z.string()),
     })
     .parse(JSON.parse(read(path.join(ROOT, 'research', '.claude', 'settings.json'))));
   const allowed = [...RESEARCH]
@@ -142,6 +143,8 @@ test('the Claude Code settings allow each tool of the server, except the ones th
     'Bash(pnpm -C .. db:migrate)',
     'mcp__Claude_Browser__*',
     'mcp__playwright__*',
+    'mcp__sharp-search__search',
+    'mcp__sharp-search__fetch',
   ];
   expect([...settings.permissions.allow].sort()).toStrictEqual([...allowed, ...ownRules].sort());
   expect(settings.permissions.deny).toStrictEqual([
@@ -157,6 +160,8 @@ test('the Claude Code settings allow each tool of the server, except the ones th
     'mcp__playwright__browser_run_code_unsafe',
     'mcp__playwright__browser_evaluate',
     'mcp__playwright__browser_file_upload',
+    'WebSearch',
+    'WebFetch',
   ]);
 });
 

@@ -6,7 +6,8 @@
       "reason": "It issues its own legal acts.",
       "controller": "EU institutions",
       "party": false,
-      "sites": ["eur-lex.europa.eu", "publications.europa.eu"]
+      "sites": ["eur-lex.europa.eu", "publications.europa.eu"],
+      "own_record_only": true
     },
     {
       "name": "OFAC (US Treasury)",
@@ -14,7 +15,8 @@
       "reason": "It issues its own sanctions designations.",
       "controller": "US government",
       "party": false,
-      "sites": ["ofac.treasury.gov", "ofac.treas.gov", "home.treasury.gov"]
+      "sites": ["ofac.treasury.gov", "ofac.treas.gov", "home.treasury.gov"],
+      "own_record_only": true
     },
     {
       "name": "Companies House (UK)",

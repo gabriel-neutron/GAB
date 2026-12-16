@@ -48,6 +48,7 @@ test('the role matrix of the doors', async () => {
       "public.ai_remove_value": "research",
       "public.ai_rename_entity": "research",
       "public.ai_retitle_document": "research",
+      "public.ai_retype_entity": "research",
       "public.approve_reference_dataset": "app",
       "public.approve_reference_set": "app",
       "public.area_of": "agent",
@@ -59,6 +60,7 @@ test('the role matrix of the doors', async () => {
       "public.correct_document_title": "app",
       "public.decide_author_name": "app",
       "public.decision_said": "app",
+      "public.declare_issuer_report": "app research",
       "public.document_jobs": "app research",
       "public.document_level": "agent app research",
       "public.document_restricted": "agent research",
@@ -127,6 +129,7 @@ test('the role matrix of the doors', async () => {
       "public.store_author_letter": "agent",
       "public.store_name_candidates": "app",
       "public.store_reference_author": "app",
+      "public.store_reference_scope": "app",
       "public.store_reference_sites": "app",
       "public.undo_merge": "app",
     }
