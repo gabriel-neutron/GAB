@@ -1288,35 +1288,29 @@ test('a rejected relation frees the rest of its unit through the rules', async (
     const weak = name();
     await rate(ask, strong, 'A');
     await rate(ask, weak, 'E');
-    const run = async () => {
-      const own = await document(ask, OWN_RECORD);
-      const other = await document(ask, 'https://other.example/page');
-      const parent = await held(ask, `Parent ${randomUUID()}`);
-      const entity = randomUUID();
-      const relation = randomUUID();
-      await researched(ask, [
-        acted(own, strong, {
-          id: entity,
-          op: 'create_entity',
-          payload: { type: 'military_unit', label: label(), sources: [own] },
-        }),
-        acted(other, weak, {
-          id: relation,
-          op: 'create_relation',
-          payload: { type: 'subordinate_to', src_id: entity, dst_id: parent, sources: [other] },
-          names: [entity, parent],
-        }),
-      ]);
-      for (const one of [entity, relation])
-        await check(ask, { act: one, citation: '', claimKey: '' });
-      return { entity, relation };
-    };
-    const first = await run();
-    const before = await stateOf(ask, first.entity);
-    await ask("SELECT public.reject_relation($1::uuid, 'wrong_value', NULL, 'a test')", [
-      first.relation,
+    const own = await document(ask, OWN_RECORD);
+    const other = await document(ask, 'https://other.example/page');
+    const parent = await held(ask, `Parent ${randomUUID()}`);
+    const entity = randomUUID();
+    const relation = randomUUID();
+    await researched(ask, [
+      acted(own, strong, {
+        id: entity,
+        op: 'create_entity',
+        payload: { type: 'military_unit', label: label(), sources: [own] },
+      }),
+      acted(other, weak, {
+        id: relation,
+        op: 'create_relation',
+        payload: { type: 'subordinate_to', src_id: entity, dst_id: parent, sources: [other] },
+        names: [entity, parent],
+      }),
     ]);
-    return { before, after: await stateOf(ask, first.entity) };
+    for (const one of [entity, relation])
+      await check(ask, { act: one, citation: '', claimKey: '' });
+    const before = await stateOf(ask, entity);
+    await ask("SELECT public.reject_relation($1::uuid, 'wrong_value', NULL, 'a test')", [relation]);
+    return { before, after: await stateOf(ask, entity) };
   });
   expect(read.before.status).toBe('pending');
   expect(read.after).toMatchObject({ status: 'accepted', decided_by: 'rule strong_sources v1' });

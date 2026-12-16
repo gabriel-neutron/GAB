@@ -243,7 +243,6 @@ REVOKE ALL ON FUNCTION eu_consolidated_text(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION issuer_report_fault(text,uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION self_report_types()          FROM PUBLIC;
 REVOKE ALL ON FUNCTION end_entity(text)             FROM PUBLIC;
-REVOKE ALL ON FUNCTION units_near_acts(uuid[])      FROM PUBLIC;
 REVOKE ALL ON FUNCTION act_about_issuer(uuid,uuid)  FROM PUBLIC;
 REVOKE ALL ON FUNCTION act_self_report(uuid,date)   FROM PUBLIC;
 REVOKE ALL ON FUNCTION fact_self_report(text)       FROM PUBLIC;
