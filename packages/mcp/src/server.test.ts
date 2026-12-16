@@ -201,6 +201,8 @@ test('the tool list, in the order of the surface, with the hint of each tool', a
       "rename_entity: write",
       "remove_source: write",
       "retitle_document: write",
+      "retype_entity: write",
+      "declare_issuer_report: write",
     ]
   `);
 });

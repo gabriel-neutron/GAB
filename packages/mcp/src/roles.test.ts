@@ -60,7 +60,8 @@ test('the roles keep the separation of the wave', () => {
     (WORKER_ROLES[role] as readonly string[]).includes(tool);
   const deciding = ['promote_unit', 'reject_unit', 'reject_relation', 'join_unit'];
   deciding.push('promote_clean_proposals', 'remove_act', 'join_entities', 'remove_value');
-  deciding.push('rename_entity', 'remove_source', 'retitle_document');
+  deciding.push('rename_entity', 'remove_source', 'retitle_document', 'retype_entity');
+  deciding.push('declare_issuer_report');
   for (const role of ROLES) {
     expect(has(role, 'start_lead')).toBe(false);
     if (role !== 'reviewer') expect(deciding.filter((tool) => has(role, tool))).toStrictEqual([]);

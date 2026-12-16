@@ -16,6 +16,7 @@ import {
   OWN_SITE,
   rate as worker,
   reference,
+  refusal,
   type Cited,
   type Source,
 } from './author-fixture.ts';
@@ -911,4 +912,253 @@ test('a source that only reports what another party says is no source A on its o
   });
   expect(read.state.status).toBe('pending');
   expect(read.rule).toBe('weak_sources');
+});
+
+// ------------------------------------------------- ADR 0042: the own record of a list ---
+
+// The operator marks a reference author A "own record only".
+const ownRecordOnly = async (ask: Ask, author: string): Promise<unknown> => {
+  await rate(ask, author, 'A');
+  return as(ask, 'gabriel_app', () =>
+    ask('SELECT public.store_reference_scope($1) AS said', [author]),
+  );
+};
+
+test('a list counts alone for its own record, and not for a claim about another party', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    const marked = await ownRecordOnly(ask, author);
+    const again = await as(ask, 'gabriel_app', () =>
+      ask('SELECT public.store_reference_scope($1) AS said', [author]),
+    );
+    const entity = await cited(ask, { author, label: label(), ...OWN });
+    await check(ask, entity);
+    const relation = await linked(ask, await ends(ask), { author, ...OWN });
+    await check(ask, relation);
+    return {
+      marked,
+      again,
+      entity: await stateOf(ask, entity.act),
+      relation: await stateOf(ask, relation.act),
+      rule: await ruleOf(ask, relation.act),
+      said: await ask(
+        `SELECT public.unit_said(unit_id, 'weak_sources',
+           (SELECT f.faults FROM public.unit_faults(ARRAY[unit_id]) f)) AS said
+           FROM public.proposals WHERE id = $1`,
+        [relation.act],
+      ),
+    };
+  });
+  expect(read.marked).toStrictEqual([{ said: 'set' }]);
+  expect(read.again).toStrictEqual([{ said: 'same' }]);
+  expect(read.entity.status).toBe('accepted');
+  expect(read.relation.status).toBe('pending');
+  expect(read.rule).toBe('weak_sources');
+  expect(JSON.stringify(read.said)).toMatch(/counts alone only for its own record/u);
+});
+
+test('the mark "own record only" is never taken back', async () => {
+  const refused = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await ownRecordOnly(ask, author);
+    return refusal(ask, () =>
+      ask('UPDATE public.author SET own_record_only = false WHERE name_key = public.name_key($1)', [
+        author,
+      ]),
+    );
+  });
+  expect(refused).toMatch(/is never updated/u);
+});
+
+test.each([
+  [
+    'a CELEX number that starts with 0',
+    'https://register.example/legal-content/EN/TXT/?uri=CELEX:02014R0833-20240625',
+  ],
+  [
+    'an ELI address with the date of a version',
+    'https://register.example/eli/reg/2014/833/2024-06-25',
+  ],
+])('a consolidated EU text with %s does not count alone', async (_case, uri) => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'A');
+    const one = await cited(ask, { author, label: label(), ...ONE, uri });
+    await check(ask, one);
+    return stateOf(ask, one.act);
+  });
+  expect(read.status).toBe('pending');
+});
+
+// ------------------------------------------------ ADR 0042: the report of a company ---
+
+const REPORT_PAGE =
+  'Annual report 2025, with the figures of 2024. As of 31 December 2025, Holder Fund owns 51% of Issuer.';
+const REPORT_DATE = '2025-12-31';
+
+// A company of the record, with its website when one is given.
+const company = async (ask: Ask, label: string, website?: string): Promise<string> => {
+  const act = await as(ask, 'gabriel_app', () =>
+    first(
+      ask,
+      `SELECT public.propose_change('create_entity', $1::jsonb, ARRAY['manual']::text[]) AS id`,
+      [JSON.stringify({ type: 'company', label })],
+    ),
+  );
+  return first(
+    ask,
+    `INSERT INTO public.entities (type, label, sources, promoted_from, attrs)
+     VALUES ('company', $1, ARRAY['manual']::doc_id[], $2, $3::jsonb) RETURNING id`,
+    [
+      label,
+      act,
+      JSON.stringify(website === undefined ? {} : { website: { v: website, src: ['manual'] } }),
+    ],
+  );
+};
+
+const reportDocument = async (ask: Ask, uri: string): Promise<string> => {
+  const doc = `doc_${randomUUID().slice(0, 8)}`;
+  await ask(
+    `SELECT public.put_document($1, 'file', $2, $3, $4, NULL, NULL, 'text/plain',
+       '2026-10-07'::date)`,
+    [doc, `Report ${doc}`, `raw/${doc}.txt`, uri],
+  );
+  await ask('SELECT public.put_document_text($1, $2::jsonb, $3)', [
+    doc,
+    JSON.stringify([REPORT_PAGE]),
+    EXTRACTOR,
+  ]);
+  return doc;
+};
+
+// One act of the research AI: the holder owns the issuer, from the report, checked.
+const owned = async (ask: Ask, doc: string, author: string, holder: string, issuer: string) => {
+  const act = randomUUID();
+  await researched(ask, [
+    {
+      ...acted(doc, author, {
+        id: act,
+        op: 'create_relation',
+        payload: { type: 'owns', src_id: holder, dst_id: issuer, sources: [doc] },
+        names: [holder, issuer],
+      }),
+      citations: [
+        { document: doc, text_extractor: EXTRACTOR, page: 1, start: 0, end: REPORT_PAGE.length },
+      ],
+    },
+  ]);
+  await check(ask, { act, citation: '', claimKey: '' });
+  return act;
+};
+
+const declare = (
+  ask: Ask,
+  doc: string,
+  issuer: string,
+  date = REPORT_DATE,
+  words = 'December 2025',
+) =>
+  as(ask, 'gabriel_research', () =>
+    ask('SELECT public.declare_issuer_report($1, $2::uuid, $3, $4::date, $5::jsonb) AS stored', [
+      doc,
+      issuer,
+      'statutory',
+      date,
+      JSON.stringify({
+        document: doc,
+        text_extractor: EXTRACTOR,
+        page: 1,
+        start: REPORT_PAGE.indexOf(words),
+        end: REPORT_PAGE.indexOf(words) + words.length,
+      }),
+    ]),
+  );
+
+test('a dated report of a company about its own holders passes alone, and the origin names the rule', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'www.issuer.example');
+    const holder = await company(ask, `Holder ${randomUUID()}`);
+    const doc = await reportDocument(ask, 'https://ir.issuer.example/reports/annual-2025.pdf');
+    const act = await owned(ask, doc, author, holder, issuer);
+    const before = await stateOf(ask, act);
+    const stored = await declare(ask, doc, issuer);
+    const again = await declare(ask, doc, issuer);
+    const other = await refusal(ask, () => declare(ask, doc, issuer, '2025-06-30', '2025'));
+    return {
+      before,
+      stored,
+      again,
+      other,
+      after: await stateOf(ask, act),
+      label: await ask('SELECT origin_label FROM api.proposal WHERE id = $1', [act]),
+    };
+  });
+  expect(read.before.status).toBe('pending');
+  expect(read.stored).toStrictEqual([{ stored: true }]);
+  expect(read.again).toStrictEqual([{ stored: false }]);
+  expect(read.other).toMatch(/declared already/u);
+  expect(read.after).toMatchObject({ status: 'accepted', decided_by: 'rule self_report v1' });
+  expect(read.after.decision_origin).toBe(
+    `rule self_report v1 (report of ${REPORT_DATE}; fact digits: 3)`,
+  );
+  expect(read.label).toStrictEqual([
+    {
+      origin_label: expect.stringMatching(
+        new RegExp(
+          `^Accepted by rule self_report v1 — reported by the company itself, in its report of ` +
+            `${REPORT_DATE} — no person read it, on \\d{4}-\\d{2}-\\d{2}$`,
+          'u',
+        ),
+      ) as unknown,
+    },
+  ]);
+});
+
+test('a report that is too old, a fact about another company, or a stake of the company does not pass alone', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const holder = await company(ask, `Holder ${randomUUID()}`);
+    const third = await company(ask, `Third ${randomUUID()}`);
+    const oldDoc = await reportDocument(ask, 'https://issuer.example/old.pdf');
+    const old = await owned(ask, oldDoc, author, holder, issuer);
+    await declare(ask, oldDoc, issuer, '2024-06-30', '2024');
+    const otherDoc = await reportDocument(ask, 'https://issuer.example/new.pdf');
+    const another = await owned(ask, otherDoc, author, holder, third);
+    await declare(ask, otherDoc, issuer);
+    const stakeDoc = await reportDocument(ask, 'https://issuer.example/stakes.pdf');
+    const stake = await owned(ask, stakeDoc, author, issuer, third);
+    await declare(ask, stakeDoc, issuer);
+    return {
+      old: await stateOf(ask, old),
+      another: await stateOf(ask, another),
+      stake: await stateOf(ask, stake),
+    };
+  });
+  expect(read.old.status).toBe('pending');
+  expect(read.another.status).toBe('pending');
+  expect(read.stake.status).toBe('pending');
+});
+
+test('the declaration refuses a copy on another site, a company with no website, and a passage with no year', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const bare = await company(ask, `Bare ${randomUUID()}`);
+    const copy = await reportDocument(ask, 'https://news.example/issuer-report.pdf');
+    const own = await reportDocument(ask, 'https://issuer.example/annual.pdf');
+    return {
+      copy: await refusal(ask, () => declare(ask, copy, issuer)),
+      bare: await refusal(ask, () => declare(ask, own, bare)),
+      year: await refusal(ask, () => declare(ask, own, issuer, REPORT_DATE, 'Holder Fund')),
+      future: await refusal(ask, () => declare(ask, own, issuer, '2026-11-30', '2025')),
+    };
+  });
+  expect(read.copy).toMatch(/not on a website of the company/u);
+  expect(read.bare).toMatch(/not on a website of the company/u);
+  expect(read.year).toMatch(/does not hold the year 2025/u);
+  expect(read.future).toMatch(/on or before the retrieval/u);
 });

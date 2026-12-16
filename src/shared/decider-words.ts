@@ -1,15 +1,22 @@
 import type { DecisionMode } from './read/model';
 
 // The origin of a rule decision is "rule <name> v<version>", and the inputs of the rule may follow.
-const RULE_NAMES: readonly string[] = ['impossible', 'doubt', 'strong_sources', 'weak_sources'];
+const RULE_NAMES: readonly string[] = [
+  'impossible',
+  'doubt',
+  'strong_sources',
+  'self_report',
+  'weak_sources',
+];
 
 const ruleOf = (origin: string | null): string | null => {
   const [kind, name, tag] = (origin ?? '').split(' ');
   const version = tag?.startsWith('v') ? Number(tag.slice(1)) : Number.NaN;
   if (kind !== 'rule' || name === undefined || !RULE_NAMES.includes(name)) return null;
-  return Number.isInteger(version)
-    ? `the rule ${name.replaceAll('_', ' ')}, version ${version}`
-    : null;
+  if (!Number.isInteger(version)) return null;
+  // ADR 0042: the rule self_report says that the company reported the fact itself.
+  const reported = name === 'self_report' ? ' (reported by the company itself)' : '';
+  return `the rule ${name.replaceAll('_', ' ')}${reported}, version ${version}`;
 };
 
 /** The origin that the record keeps for a decision of an AI reviewer. */

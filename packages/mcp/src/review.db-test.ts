@@ -1142,6 +1142,49 @@ test('rename_entity gives the current name, keeps the old one, and remove_act ta
   expect(found.back).toStrictEqual({ label: 'Nordic Holding', attrs: {}, sources: [DOC] });
 });
 
+const TYPE = 'SELECT type, sources::text[] AS sources FROM public.entities WHERE id = $1';
+
+test('retype_entity gives the correct type, keeps the documents, and a second call corrects it back', async () => {
+  const found = await rolledBack('superuser', async (ask) => {
+    const units = await promoted(ask);
+    await withFixPage(ask);
+    const passage = fix('The firm Nordic Maritime Holding');
+    const calls = await asResearch(ask, async (call) => ({
+      same: await call('retype_entity', {
+        entityId: units.owner,
+        type: 'company',
+        passage,
+        why: WHY,
+      }),
+      unknown: await call('retype_entity', {
+        entityId: units.owner,
+        type: 'galaxy',
+        passage,
+        why: WHY,
+      }),
+      bank: z
+        .object({ retype: z.uuid(), before: z.string(), after: z.string(), origin: z.string() })
+        .parse(
+          outputOf(
+            await call('retype_entity', { entityId: units.owner, type: 'bank', passage, why: WHY }),
+          ),
+        ),
+    }));
+    const after = await ask(TYPE, [units.owner]);
+    const back = await asResearch(ask, async (call) =>
+      call('retype_entity', { entityId: units.owner, type: 'company', passage, why: WHY }),
+    );
+    return { calls, after, back, last: await ask(TYPE, [units.owner]) };
+  });
+  expect(found.calls.same.text).toMatch(/^the record refused the call: type: .*has this type/u);
+  expect(found.calls.unknown.text).toMatch(/^the record refused the call: type: .*no type/u);
+  expect(found.calls.bank).toMatchObject({ before: 'company', after: 'bank', origin: AI });
+  // The row keeps each document that it held, and takes the cited page.
+  expect(found.after).toStrictEqual([{ type: 'bank', sources: [DOC, FIX] }]);
+  expect(found.back.refused).toBe(false);
+  expect(found.last).toStrictEqual([{ type: 'company', sources: [DOC, FIX] }]);
+});
+
 const RELATION = `SELECT valid_to::text AS valid_to, attrs, sources::text[] AS sources
    FROM public.relations WHERE id = $1`;
 

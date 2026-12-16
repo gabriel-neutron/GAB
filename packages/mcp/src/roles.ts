@@ -64,6 +64,8 @@ const DECIDE = [
   'rename_entity',
   'remove_source',
   'retitle_document',
+  'retype_entity',
+  'declare_issuer_report',
 ] as const satisfies readonly ToolName[];
 
 export const WORKER_ROLES = {

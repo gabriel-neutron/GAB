@@ -54,8 +54,8 @@ decide the unit.
   unit is closed. Read the waiting unit with `read_unit` first. The waiting unit stays in the
   queue for its reviewer.
 - `remove_act`: removes one accepted act that is wrong, with a cited passage and your reason. It
-  takes a new relation, a change of the values of an entity or of a relation, a rename, and a
-  start, an end or a source of a relation. A relation leaves the graph. Each value, name or date
+  takes a new relation, a change of the values of an entity or of a relation, a rename, a
+  start, an end or a source of a relation, and a figure. A relation or a figure leaves the record. Each value, name or date
   goes back to the value before the act. The act leaves each read, each export and each count,
   and the ledger keeps it with the removal.
 - `remove_value`: takes one wrong value out of a list of an entity (an alias, a former name, a
@@ -65,6 +65,12 @@ decide the unit.
   goes to former_names (the source says it is an old name) or to aliases (another spelling).
 - `remove_source`: takes one wrong source out of a relation. The relation keeps one source.
 - `retitle_document`: corrects a false title of a stored document. The passage writes the title.
+- `retype_entity`: gives an entity its correct type, for example a company that a source called a
+  bank. The passage shows the type.
+- `declare_issuer_report`: declares that a stored document is a dated statutory or IFRS report of
+  a company about itself. The rule self_report then accepts the facts of the company about itself
+  that the report states, while the report is at most 24 months old. The passage gives the date.
+  Never declare a press release, an article or a copy on another site.
 - `join_entities`: joins two accepted entities of one thing, of one type, with a cited passage
   and your reason. The older entity stays and takes the values, the relations, the documents and
   the name of the newer one. The operator can undo the join.

@@ -210,7 +210,7 @@ operator to accept" a proposal.
   a source is refused.
 - Correct the record as an AI reviewer, with a reason and a cited passage (ADR 0035, ADR 0038):
   - `remove_act` removes an accepted act that is wrong: a new relation, a change of the values of
-    an entity or of a relation, a rename, or a start, an end or a source of a relation.
+    an entity or of a relation, a rename, a start, an end or a source of a relation, or a figure.
   - `join_entities` joins two accepted entities of one thing into the older one.
   - `remove_value` takes one wrong value out of a list of an entity: an alias, a former name (also
     one that a join added), a flag, an MMSI or a call sign. A change of these lists through
@@ -222,6 +222,9 @@ operator to accept" a proposal.
   - `remove_source` takes one wrong source out of a relation. The relation keeps one source.
   - `retitle_document` corrects the title of a stored document. The bytes, the hash and the
     address stay, and the record keeps the title before.
+  - `retype_entity` gives an entity its correct type, and the record keeps the type before.
+  - `declare_issuer_report` declares a dated statutory or IFRS report of a company about itself
+    (ADR 0042). Never declare a press release, an article or a copy on another site.
 
   Follow the skill `review-unit`. A count of the accepted acts leaves out each removed act: the
   read of the acts names its removal.

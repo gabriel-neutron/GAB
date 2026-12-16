@@ -222,4 +222,6 @@ export const RESEARCH_TOOLS = {
   rename_entity: DECIDE,
   remove_source: DECIDE,
   retitle_document: DECIDE,
+  retype_entity: DECIDE,
+  declare_issuer_report: DECIDE,
 } as const satisfies Record<ToolName, ToolAnnotations>;

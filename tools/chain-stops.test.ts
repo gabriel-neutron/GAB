@@ -283,7 +283,8 @@ test('the measure runs on the files of a release, with no database', async () =>
       ],
       claims: [
         claim('r1', 'share_pct', '100'),
-        claim('r1', 'share_document_date', '2024'),
+        // The older key of the date of the document counts when the newer one is absent.
+        claim('r1', 'share_as_of', '2024-12-31'),
         // The owner of `free` sold it before the day of the release.
         claim('r2', 'valid_to', '2026-01-01'),
       ],

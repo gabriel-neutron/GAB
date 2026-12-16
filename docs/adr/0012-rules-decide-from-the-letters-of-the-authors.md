@@ -65,7 +65,9 @@ ADR 0011 had a similar method, but it was large, and the product removed it on 7
   reference set, which the operator approves. Each reference author keeps its **sites**: the host
   names where it publishes its own records. One source A counts alone only when the cited
   document is on a site of its author. A faithful copy of the record on another site needs a
-  second independent source, like any other source (operator ruling, 2026-10-11).
+  second independent source, like any other source (operator ruling, 2026-10-11). An author
+  marked "own record only" counts alone only for its own record, and a company report about the
+  company itself can pass alone under its own rule (ADR 0042).
   An author with no site never counts alone, so an author A of a set stored before the sites
   counts alone only after the operator gives it its sites. An author A of a written set can have
   no site, when it publishes only on a host that many authors share: OFSI publishes on the site

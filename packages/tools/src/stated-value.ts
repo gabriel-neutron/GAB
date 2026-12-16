@@ -260,10 +260,11 @@ const FIRST_GROUP = /^[1-9]\d{0,2}$/u;
 const isGrouping = (groups: readonly string[]): boolean =>
   FIRST_GROUP.test(groups[0] ?? '') && groups.slice(1).every((group) => /^\d{3}$/u.test(group));
 
-// Origin: decided. A written number has one reading, or none. "1,234" is a thousand and more in
-// English and a little more than one in French, and "1.000" is a thousand in German and one in
-// English. Such a number states no value, so the item is disputed and the operator reads the
-// page. Two different marks, or one mark that comes back, give one reading.
+// Origin: decided. A written number has one reading, two, or none. "1,234" is a thousand and more
+// in English and a little more than one in French, and "1.000" is a thousand in German and one in
+// English. Such a number gives its two readings, and a value passes only when it is one of them:
+// the second model then checks the value against the page. Two different marks, or one mark that
+// comes back, give one reading.
 const readingsOf = (written: string): number[] => {
   const plain = written.replace(/[\s'\u00A0\u202F]/gu, '');
   const marks = plain.replace(/[^,.]/gu, '');
@@ -278,7 +279,8 @@ const readingsOf = (written: string): number[] => {
     const groups = whole.split(other);
     return isGrouping(groups) ? [Number(`${groups.join('')}.${fraction}`)] : [];
   }
-  if (fraction.length === 3 && FIRST_GROUP.test(whole)) return [];
+  if (fraction.length === 3 && FIRST_GROUP.test(whole))
+    return [Number(`${whole}${fraction}`), Number(`${whole}.${fraction}`)];
   return [Number(`${whole}.${fraction}`)].filter(Number.isFinite);
 };
 
@@ -287,8 +289,28 @@ const readingsOf = (written: string): number[] => {
 // line breaks never join.
 const joinPassages = (passages: readonly string[]): string => passages.join('\n\n');
 
+// A row of a table can hold a note number and two columns that a single space parts: "4 443 357
+// 357 801" is the note 4, then 443 357 and 357 801. So a run of groups that spaces part also gives
+// each shorter run of two groups or more that starts with a group of three digits. A run that
+// starts with a shorter group is the head of one number: "1 000 000" never states 1 000. A run
+// after the first group counts only in a run of five groups or more, which no amount of a report
+// fills, so "1 200 000" never states 200 000.
+// shortcut: a run of two columns also gives the number that joins their two inner groups (357 357
+// above); the second model reads the page and disputes it. Read the columns when this shows.
+const SPACE = /[\s'\u00A0\u202F]/u;
+const writtenReadings = (written: string): number[] => {
+  const groups = written.split(SPACE);
+  const runs = [written];
+  for (let first = 1; groups.length >= 5 && first < groups.length; first += 1)
+    for (let last = first + 1; last <= groups.length; last += 1)
+      if (/^[1-9]\d{2}$/u.test(groups[first] ?? '')) runs.push(groups.slice(first, last).join(' '));
+  for (let last = 2; last < groups.length; last += 1)
+    if (/^[1-9]\d{2}$/u.test(groups[0] ?? '')) runs.push(groups.slice(0, last).join(' '));
+  return runs.flatMap(readingsOf);
+};
+
 const numbersIn = (text: string): number[] =>
-  [...text.matchAll(NUMBER)].flatMap(([written]) => readingsOf(written));
+  [...text.matchAll(NUMBER)].flatMap(([written]) => writtenReadings(written));
 
 // A minus sign that stands after no letter and no digit, or a word that says minus, makes the
 // number after it negative. "3-5" is a range, and "ID-5" is a name: neither one states -5.
@@ -299,7 +321,7 @@ const SIGNED = new RegExp(
 
 const negativesIn = (text: string): number[] =>
   [...text.matchAll(SIGNED)].flatMap(([, written = '']) =>
-    readingsOf(written).map((reading) => -reading),
+    writtenReadings(written).map((reading) => -reading),
   );
 
 const sameNumber = (left: number, right: number): boolean =>

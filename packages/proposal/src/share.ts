@@ -34,6 +34,14 @@ export const shareWords = (attrs: HeldAttrs): string | null => {
  * the date of a register extract. It is not the day of the read, which the document row holds. */
 export const SHARE_DOCUMENT_DATE_KEY = 'share_document_date';
 
+/** The older key of the same date: the day that the document gives for the share. Accepted
+ * relations hold it from before #1570, so a reader takes it when the newer key is absent. */
+export const SHARE_AS_OF_KEY = 'share_as_of';
+
 /** A date of a document: a year, a year and a month, or a day. Many reports give only a year. */
 export const isDocumentDate = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/.test(value);
+
+/** The date of the document of a share: the newer key, or else the older key, or null. */
+export const shareDateOf = (newer: unknown, older: unknown): string | null =>
+  isDocumentDate(newer) ? newer : isDocumentDate(older) ? older : null;

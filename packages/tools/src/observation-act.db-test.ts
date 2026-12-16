@@ -283,3 +283,34 @@ test('the public read does not see a figure act whose document has no open licen
   });
   expect(seen).toStrictEqual({ read: 0, app: 1 });
 });
+
+test('an AI reviewer removes an accepted figure: its row leaves the record, and the ledger keeps the act', async () => {
+  const seen = await rolledBack('superuser', async (ask) => {
+    await page(ask);
+    const act = await proposalOf(ask, figure(71.03));
+    await datedBack(ask, act.proposalId);
+    await ask("SELECT public.promote_unit($1::uuid, 'a test')", [act.proposalId]);
+    const before = figures.parse(await ask(FIGURES, [act.proposalId])).length;
+    const removed = await as(ask, 'gabriel_research', () =>
+      ask(
+        "SELECT public.ai_remove_act($1::uuid, $2::jsonb, 'The page gives another figure.') AS said",
+        [
+          act.proposalId,
+          JSON.stringify({ document: DOC, text_extractor: EXTRACTOR, page: 1, start: 0, end: 22 }),
+        ],
+      ),
+    );
+    return {
+      before,
+      removed,
+      after: figures.parse(await ask(FIGURES, [act.proposalId])).length,
+      ledger: await ask('SELECT act_id::text AS act FROM public.removed_act WHERE act_id = $1', [
+        act.proposalId,
+      ]),
+    };
+  });
+  expect(seen.before).toBe(1);
+  expect(seen.removed).toMatchObject([{ said: { name: 'figure urals_price 2024-03' } }]);
+  expect(seen.after).toBe(0);
+  expect(seen.ledger).toHaveLength(1);
+});

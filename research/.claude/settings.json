@@ -57,6 +57,8 @@
       "mcp__gab__remove_value",
       "mcp__gab__rename_entity",
       "mcp__gab__retitle_document",
+      "mcp__gab__retype_entity",
+      "mcp__gab__declare_issuer_report",
       "mcp__gab__sanctions_match",
       "mcp__gab__search_graph",
       "mcp__gab__sentinel2_pairs",

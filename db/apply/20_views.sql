@@ -410,6 +410,15 @@ CREATE VIEW api.proposal AS
          CASE
            WHEN status = 'pending' THEN 'Proposed — not checked'
            WHEN status <> 'accepted' THEN NULL
+           -- ADR 0042: the rule self_report says that the company reported the fact itself, and
+           -- the date of its report.
+           WHEN decision_origin ~ '^rule self_report v[0-9]+ \(report of [0-9]{4}-[0-9]{2}-[0-9]{2};'
+           THEN
+             'Accepted by rule ' || substring(decision_origin FROM '^rule ([a-z_]+ v[0-9]+)')
+             || ' — reported by the company itself, in its report of '
+             || substring(decision_origin FROM 'report of ([0-9]{4}-[0-9]{2}-[0-9]{2})')
+             || ' — no person read it, on '
+             || to_char(decided_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')
            WHEN decision_origin ~ '^rule [a-z_]+ v[0-9]+( |$)' THEN
              'Accepted by rule ' || substring(decision_origin FROM '^rule ([a-z_]+ v[0-9]+)')
              || ' — no person read it, on '

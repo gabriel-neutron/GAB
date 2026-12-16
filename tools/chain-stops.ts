@@ -22,7 +22,12 @@ import { argv } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { isDocumentDate, SHARE_DOCUMENT_DATE_KEY, SHARE_KEY } from '@gab/proposal/share';
+import {
+  SHARE_AS_OF_KEY,
+  SHARE_DOCUMENT_DATE_KEY,
+  SHARE_KEY,
+  shareDateOf,
+} from '@gab/proposal/share';
 
 import {
   claimedDays,
@@ -73,11 +78,13 @@ export const readMeasure = async (reader: Reader, watched: readonly Watched[], t
     sources: readonly string[];
     share: Held | null;
     date: Held | null;
+    asOf: Held | null;
   }>(
     reader,
     `SELECT id, src_id AS owner, dst_id AS owned, valid_from::text AS "validFrom",
        valid_to::text AS "validTo", sources::text[] AS sources,
-       attrs -> '${SHARE_KEY}' AS share, attrs -> '${SHARE_DOCUMENT_DATE_KEY}' AS date
+       attrs -> '${SHARE_KEY}' AS share, attrs -> '${SHARE_DOCUMENT_DATE_KEY}' AS date,
+       attrs -> '${SHARE_AS_OF_KEY}' AS "asOf"
      FROM api.relation WHERE type = 'owns' AND src_kind = 'entity' AND dst_kind = 'entity'`,
   );
   const designations = await rows<{ id: string; from: string | null; to: string | null }>(
@@ -128,7 +135,7 @@ export const readMeasure = async (reader: Reader, watched: readonly Watched[], t
     sources: one.sources,
     sharePct: percentOf(one.share?.v),
     shareSources: one.share?.src ?? [],
-    shareDocumentDate: isDocumentDate(one.date?.v) ? one.date.v : null,
+    shareDocumentDate: shareDateOf(one.date?.v, one.asOf?.v),
   }));
   const result = chainStops({
     watched,
@@ -190,6 +197,7 @@ export const releaseSteps = ({ relations, claims }: ReleaseFiles) => {
       const id = row['id'] ?? '';
       const share = values.get(`${id} ${SHARE_KEY}`);
       const date = values.get(`${id} ${SHARE_DOCUMENT_DATE_KEY}`)?.value;
+      const asOf = values.get(`${id} ${SHARE_AS_OF_KEY}`)?.value;
       return {
         id,
         owner: row['from_id'] ?? '',
@@ -198,7 +206,7 @@ export const releaseSteps = ({ relations, claims }: ReleaseFiles) => {
         sources: (row['document_ids'] ?? '').split(/[\s|;,]+/).filter((one) => one !== ''),
         sharePct: percentOf(share?.value),
         shareSources: share?.documents ?? [],
-        shareDocumentDate: isDocumentDate(date) ? date : null,
+        shareDocumentDate: shareDateOf(date, asOf),
       };
     });
   return { steps, readDays };
@@ -282,7 +290,7 @@ export const summaryOf = (
     'A state body ends a chain at stop 1 with each share, and the share class of the chain shows a small one. A designated company is of the state only with a state share of 50% or more.',
     'A company never ends at stop 3: no fact of the record shows that a company has no controlling holder.',
     'A relation with no end date is current. A chain does not account for the part of a company that no recorded owner holds.',
-    'The date of the document of a share is the attribute share_document_date of the relation. The record held no field for this date before this measure, so the first count of withNoDateOfTheDocument is the full count of the shares.',
+    'The date of the document of a share is the attribute share_document_date of the relation, or else the older attribute share_as_of of the same date.',
   ],
 });
 

@@ -36,6 +36,8 @@ const author = z.strictObject({
   controller: z.string().trim().min(1).nullable(),
   party: z.boolean(),
   sites: z.array(site),
+  // ADR 0042: a lone source of the author counts alone only for its own record.
+  own_record_only: z.boolean().optional(),
 });
 
 /** The rules that every author of a set passes: one name for each author, a controller for a
@@ -87,16 +89,18 @@ const row = z.object({
   controller: z.string().nullable(),
   party: z.boolean(),
   sites: z.array(z.string()),
+  own_record_only: z.boolean(),
   approved: z.boolean(),
 });
 
 export type ReferenceRow = z.infer<typeof row>;
 
-const READ = `SELECT name_key, letter::text, reason, controller, party, sites, approved
-  FROM public.reference_set()`;
+const READ = `SELECT name_key, letter::text, reason, controller, party, sites, own_record_only,
+  approved FROM public.reference_set()`;
 const STORE = `SELECT public.store_reference_author($1::text, $2::text, $3::text, $4::text,
   '{}'::text[], $5::text, $6::boolean, $7::text[]) AS id`;
 const SITES = 'SELECT public.store_reference_sites($1::text, $2::text[]) AS said';
+const SCOPE = 'SELECT public.store_reference_scope($1::text) AS said';
 const APPROVE = 'SELECT public.approve_reference_set() AS n';
 
 /** The reference set as the record holds it, for the operator to read. */
@@ -116,8 +120,9 @@ const refuseSecondSet = async (app: Queryable, ending: string): Promise<void> =>
 
 type Author = Authors[number];
 
-/** Stores one author of the set. It gives false when the name is a name of an author that the
- * worker rated: the rated author stands, and the set does not hold the name. */
+/** Stores one author of the set, with its mark "own record only". It gives false when the name is
+ * a name of an author that the worker rated: the rated author stands, and the set does not hold
+ * the name. */
 const storeAuthor = async (app: Queryable, one: Author, model: string): Promise<boolean> => {
   const [stored] = z
     .array(z.object({ id: z.string().nullable() }))
@@ -135,7 +140,9 @@ const storeAuthor = async (app: Queryable, one: Author, model: string): Promise<
         ])
       ).rows,
     );
-  return stored?.id !== null;
+  if (stored?.id === null) return false;
+  if (one.own_record_only === true) await app.query(SCOPE, [one.name]);
+  return true;
 };
 
 const storeAuthors = async (
@@ -165,14 +172,20 @@ export const loadReferenceSet = async (
 
 const filled = z.object({ said: z.enum(['filled', 'same', 'other', 'not_in_set']) });
 
-/** What the record did with the sites of one author of the file. */
+const scoped = z.object({ said: z.enum(['set', 'same', 'not_in_set']) });
+
+/** What the record did with the sites, or with the mark "own record only", of one author of the
+ * file. */
 export interface SitesOfAuthor {
   readonly name: string;
-  readonly said: z.infer<typeof filled>['said'];
+  readonly said:
+    z.infer<typeof filled>['said'] | `own record only: ${z.infer<typeof scoped>['said']}`;
 }
 
 /** Gives its sites to each author of the reference set that has none, from the text of a JSON file
- * in the shape of the reference answer. A set stored before the sites existed has no site, and
+ * in the shape of the reference answer. It also marks "own record only" each author that the file
+ * marks so (ADR 0042): the mark only narrows what a lone source counts for, so it needs no
+ * approval and is never taken back. A set stored before the sites existed has no site, and
  * its authors A count alone only when they have one. The record never changes sites that an
  * author holds, and it reports an author of the file that the set does not hold. The caller wraps
  * the call in one transaction. */
@@ -182,11 +195,16 @@ export const fillReferenceSites = async (
 ): Promise<{ readonly sites: readonly SitesOfAuthor[]; readonly set: readonly ReferenceRow[] }> => {
   const set = writtenSet.parse(JSON.parse(text));
   const sites: SitesOfAuthor[] = [];
-  for (const one of set.authors)
+  for (const one of set.authors) {
     if (one.sites.length > 0) {
       const row = filled.parse((await app.query(SITES, [one.name, one.sites])).rows[0]);
       sites.push({ name: one.name, said: row.said });
     }
+    if (one.own_record_only === true) {
+      const row = scoped.parse((await app.query(SCOPE, [one.name])).rows[0]);
+      sites.push({ name: one.name, said: `own record only: ${row.said}` });
+    }
+  }
   return { sites, set: await readReferenceSet(app) };
 };
 
