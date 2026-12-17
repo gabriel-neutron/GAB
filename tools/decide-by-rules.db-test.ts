@@ -1435,6 +1435,37 @@ test('the website that the company states in its report passes with a second aut
   ]);
 });
 
+// An issuer card or a register entry gives the website only as a link; a press page names it in words.
+test.each<[string, Partial<WebsiteSource>]>([
+  [
+    'an issuer card on moex.com that links the host',
+    { text: 'Issuer card. Website: [https://issuer.example](https://issuer.example)' },
+  ],
+  [
+    'a card on e-disclosure that links a page of the host after www.',
+    {
+      uri: 'https://www.e-disclosure.ru/portal/company.aspx?id=1',
+      text: 'Card of the issuer. Website: [http://www.issuer.example/investors/info/](http://www.issuer.example/investors/info/)',
+    },
+  ],
+  [
+    'a press page that names the host after www. in words',
+    {
+      uri: 'https://www.interfax.ru/business/3',
+      text: 'The issuer publishes its disclosures at www.issuer.example since 2010.',
+    },
+  ],
+])('%s confirms the website by the rule own_website', async (_case, second) => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const made = await confirmed(ask, {}, second);
+    return ask(
+      "SELECT count(*)::int AS n FROM public.proposals WHERE id = ANY ($1::uuid[]) AND status = 'accepted' AND decided_by = 'rule own_website v1'",
+      [[made.first, made.late]],
+    );
+  });
+  expect(read).toStrictEqual([{ n: 1 }]);
+});
+
 test.each<[string, Partial<WebsiteSource>, Partial<WebsiteSource> & { letter?: string }]>([
   [
     'a filing on e-disclosure and an Interfax article, one author',
@@ -1446,9 +1477,17 @@ test.each<[string, Partial<WebsiteSource>, Partial<WebsiteSource> & { letter?: s
     },
   ],
   [
-    'a second excerpt that names the host only in a link',
+    'a press page that names the host only in a link',
     {},
-    { text: 'Issuer card. Website: [link](https://issuer.example/) and https://issuer.example/en' },
+    {
+      uri: 'https://www.interfax.ru/business/2',
+      text: 'The issuer said: [link](https://issuer.example/) and https://issuer.example/en',
+    },
+  ],
+  [
+    'an issuer card that links another host',
+    {},
+    { text: 'Issuer card. Website: [https://other.example](https://other.example)' },
   ],
   [
     'a second excerpt that names a page of the host',

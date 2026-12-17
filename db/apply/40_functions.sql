@@ -9603,22 +9603,34 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
      WHERE e.id = public.joined_entity(p_entity) AND r.author_id = p_author AND NOT r.waits)
 $$;
 
--- DOES THE EXCERPT OF A CITATION NAME A HOST IN ITS OWN WORDS? The host, or the host after
--- "www.", is a word of the excerpt. A web address or the target of a link does not count, because
--- it is a link and not the words of the author. A host with a path names a page, and not the
--- website, so it does not count. An excerpt that code cannot read names nothing.
+-- DOES THE EXCERPT OF A CITATION NAME A HOST? The host, or the host after "www.", is a word of
+-- the excerpt. On a press page, a web address or the target of a link does not count, because it
+-- is a link and not the words of the author. A host with a path names a page, and not the
+-- website, so it does not count. An issuer card or a register entry on a disclosure host or on
+-- moex.com gives the website only as a link, so there a web address in the excerpt counts when
+-- its host, after "www.", is the host, and its path does not matter. An excerpt that code cannot
+-- read names nothing.
 CREATE OR REPLACE FUNCTION citation_names_host(p_citation uuid, p_host text) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT coalesce((
-    SELECT regexp_replace(lower(coalesce(c.transcription,
-                                         substr(t.text, c.start + 1, c."end" - c.start))),
+    SELECT regexp_replace(x.excerpt,
                           '(\]\([^)]*\)|<[^>]*>|[a-z][a-z0-9+.-]*://[^[:space:]]*)', ' ', 'g')
            ~ ('(^|[^a-z0-9.@/-])(www\.)?'
               || regexp_replace(lower(p_host), '([.^$*+?()\[\]{}|\\-])', '\\\1', 'g')
               || '(?![a-z0-9@/?#-]|\.[a-z0-9])')
+           OR ((public.shared_disclosure_host(d.uri) OR public.on_site_of(d.uri, ARRAY['moex.com']))
+               AND EXISTS (SELECT 1
+                             FROM regexp_matches(x.excerpt,
+                                                 '[a-z][a-z0-9+.-]*://[^[:space:]()<>"\]\[]+',
+                                                 'g') AS m
+                            WHERE public.uri_host(m[1]) = lower(p_host)))
       FROM public.citation c
+      JOIN public.documents d ON d.id = c.doc_id
       LEFT JOIN public.document_text t ON t.document_id = c.doc_id
                                       AND t.extractor = c.text_extractor AND t.page = c.page
+     CROSS JOIN LATERAL (SELECT lower(coalesce(c.transcription,
+                                               substr(t.text, c.start + 1, c."end" - c.start)))
+                                  AS excerpt) x
      WHERE c.id = p_citation AND p_host <> ''), false)
 $$;
 
