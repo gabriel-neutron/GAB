@@ -78,6 +78,9 @@ not decide that rule.
 - The test of a report reads the type, the address and the title of the document. An annual
   report with a title of no known form waits.
 - A host that the second author writes in another script, or with a path, does not count.
+- The test of a card reads only the host, the address and the title of the page. Another page of
+  a disclosure host or of the Moscow Exchange that is no press page and no report also counts as
+  a card. Its link still must give the host of the website, and its author must be independent.
 
 ## Alternatives
 

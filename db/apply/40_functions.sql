@@ -9610,8 +9610,7 @@ $$;
 -- moex.com gives the website only as a link, so there a web address in the excerpt counts when
 -- its host, after "www." is dropped, is the host, and its path does not matter. A press page or a
 -- report on such a host is no card. A mark of the sentence at the end of the address is no part
--- of it. An excerpt that code cannot
--- read names nothing.
+-- of it. An excerpt that code cannot read names nothing.
 CREATE OR REPLACE FUNCTION citation_names_host(p_citation uuid, p_host text) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT coalesce((
