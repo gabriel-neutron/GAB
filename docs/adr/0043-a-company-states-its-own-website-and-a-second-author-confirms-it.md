@@ -34,9 +34,12 @@ same day.
 - **A second author confirms it.** Another checked source of the same fact has an author with a
   letter C or better, and this author is no name of the company. One of its citations is
   independent of a citation of the company, by the same proof as the digit: different authors,
-  controllers, sites and passages. Its excerpt names the host in its own words. A web address or
-  the target of a link in the excerpt does not count. A longer host that starts with the same
-  name does not count.
+  controllers, sites and passages. Its excerpt names the host. On an issuer card or a register
+  entry of a disclosure host or of a host of the Moscow Exchange, a web address or a link in the
+  excerpt counts when its host, after "www." is dropped, is the host; its path does not matter. A
+  press page or a report on such a host is no card. On any other page, the excerpt names the host
+  in its own words, with or without "www.": a web address or the target of a link does not count.
+  A longer host that starts with the same name does not count.
 - **When code is not sure, the fact stays open.** An author that no worker answer resolved, a
   passage that code cannot read, or a pair that code cannot prove independent counts as one
   author.
@@ -50,6 +53,13 @@ same day.
 - **The rule decides nothing else.** It never accepts another value of the company, a value of
   another entity or a relation. After the website enters the record, a reviewer can declare the
   reports on that host (ADR 0042).
+
+## Correction, 17 December 2026
+
+The first build read every excerpt as press and erased each link. An issuer card gives the
+website only as a link, so no card could confirm a website, and the best second author of the
+panel verdict never counted. The "own words" limit now applies to press only. All other limits
+stay.
 
 ## A later step that this ADR does not decide
 
@@ -68,6 +78,9 @@ not decide that rule.
 - The test of a report reads the type, the address and the title of the document. An annual
   report with a title of no known form waits.
 - A host that the second author writes in another script, or with a path, does not count.
+- The test of a card reads only the host, the address and the title of the page. Another page of
+  a disclosure host or of the Moscow Exchange that is no press page and no report also counts as
+  a card. Its link still must give the host of the website, and its author must be independent.
 
 ## Alternatives
 
