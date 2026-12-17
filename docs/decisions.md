@@ -261,7 +261,9 @@ order to each unit, and the first rule that matches decides:
    accepts the unit. An official list or journal (the EU Official Journal, OFAC) counts alone only
    for its own record: the listing, the designation and the identity data. A sentence of its
    statement of reasons, such as "X owns Y", needs a second source. A consolidated EU text is a
-   copy (operator decision, 16 December 2026).
+   copy (operator decision, 16 December 2026). The UK Sanctions List of the FCDO is the
+   exception: a sentence of its statement of reasons counts alone, and the public text gives it
+   as a statement of the UK government (operator decision, 17 December 2026).
 5. **Self report.** Each fact is strong, or a dated statutory or IFRS report of a company states
    it about the company itself: its own holders, its own board, its own amounts. The report is at
    most 24 months older than the day of the rule, and it is on a website of the company. A press
