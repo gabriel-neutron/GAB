@@ -139,7 +139,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** The State holds nine groups at the centre of the three layers, from Rosneft to VTB Bank, directly or through holding companies. Private holders on the sanctions lists sit beside it, as in the gas producer Novatek.',
+        text: '**Owners:** The State holds eight groups at the centre of the three layers, from Rosneft to VTB Bank, directly or through holding companies. Private holders on the sanctions lists sit beside it, as in the gas producer Novatek.',
       },
     ],
     notes: [
@@ -731,7 +731,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. Kyrgyzstan then concentrated rouble payments in two banks in which the state holds a stake, [[N-M026|Capital Bank]] and [[N-M025|Keremet Bank]][^71]. The EU targeted both banks in 2026, after two other Kyrgyz banks[^72].',
+        text: '**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then limited rouble operations to two state-owned banks, [[N-M025|Keremet Bank]] and [[N-M026|Capital Bank]][^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].',
       },
       {
         kind: 'li',
@@ -889,7 +889,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Hong Kong is a platform. It takes a rising share of Russian imports of processors and integrated circuits, in place of the coalition, which may signal re-exported Western chips[^83]. Hong Kong applies only the sanctions decided by the UN Security Council, which do not target Russia: EU and US sanctions are not part of its law, although US export controls still follow goods of US origin. A company there can hide its owner and be created or dissolved quickly, so Hong Kong suits shell companies, which have no real activity of their own[^84]. Sanctions on intermediaries in Hong Kong can therefore affect the transit and the payment.',
+        text: 'Hong Kong is a platform. It takes a rising share of Russian imports of processors and integrated circuits, in place of the coalition, which may signal re-exported Western chips[^83]. Hong Kong applies only the sanctions decided by the UN Security Council, which do not target Russia: EU and US sanctions are not part of its law, although US export controls still follow goods of US origin. According to a US congressional commission, little public data on company owners in Hong Kong eases the use of shell companies, which have no real activity of their own[^84]. Sanctions on intermediaries in Hong Kong can therefore affect the transit and the payment.',
       },
       {
         kind: 'figure',
@@ -1076,31 +1076,31 @@ export const parts: ReportPart[] = [
     blocks: [
       {
         kind: 'p',
-        text: 'A sanction can reach further than the companies that a list names. In the United States, an entity that blocked persons own 50% or more, in aggregate, is itself blocked; the rule counts ownership[^95]. The EU guidance sets the same threshold and also counts control[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control[^97]. The owners of the companies of the three layers thus decide how far a designation reaches (figure 12).',
+        text: 'A sanction can reach further than the companies that a list names. In the United States, an entity that blocked persons own 50% or more, in aggregate, is itself blocked; the rule counts ownership[^95]. The EU guidance sets the same threshold and also counts control[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control[^97]. The status of the owners of the companies of the three layers thus sets how far a designation reaches (figure 12).',
       },
       {
         kind: 'figure',
-        text: "Figure 12: The Russian State and its nine groups. Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB.",
+        text: "Figure 12: The Russian State and the groups of the three layers. Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         figure: {
           number: 12,
-          title: 'The Russian State and its nine groups',
+          title: 'The Russian State and the groups of the three layers',
           sources:
-            "Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB.",
+            "Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         },
       },
       { kind: 'h3', text: 'The State and the other holders' },
       {
         kind: 'p',
-        text: 'The State holds the largest groups of the three layers, directly or through holding companies. To pay, it holds Rosneft, Gazprom, Transneft and the shipowner Sovcomflot; to fight, Rostec and Rosatom, two state corporations with no shares; to finance, Sberbank and VTB Bank[^99]. Its share is not always a majority. In Rosneft, the holding company Rosneftegaz, which the UK government lists as owned by the State, holds 40.4%[^100].',
+        text: 'The State holds the largest groups of the three layers, directly or through holding companies. To pay, it holds Rosneft, Gazprom, Transneft and the shipowner Sovcomflot; to fight, Rostec and Rosatom, two state corporations with no shares; to finance, Sberbank and VTB Bank[^99]. Its share is not always a majority. In Rosneft, the holding company Rosneftegaz, which the UK government lists as owned by the State, held 40.4% in 2021[^100].',
       },
       {
         kind: 'p',
-        text: 'Other holders sit beside the State. Rosneft lists two foreign holders with more than a third of its shares together: BP Russian Investments and QH Oil Investments, a company of the Qatar Investment Authority. BP announced its exit in February 2022, and no source that the authors found states who holds these shares now[^101]. Private holders lead the gas producer Novatek: in the last data that it disclosed, in 2022, Leonid Mikhelson and Gennady Timchenko held close to half of it[^102]. According to the EU list, the two men also hold the majority stakes in the petrochemical group Sibur[^103].',
+        text: 'Other holders sit beside the State. In 2021, Rosneft listed two foreign holders with more than a third of its shares together: BP Russian Investments and QH Oil Investments, a company of the Qatar Investment Authority. No source that the authors found states who holds these shares now[^101]. Private holders lead the gas producer Novatek: in the last data that it disclosed, in 2022, Leonid Mikhelson and Gennady Timchenko held close to half of it[^102]. According to the EU list, the two men also hold the majority stakes in the petrochemical group Sibur[^103].',
       },
       { kind: 'h3', text: 'Who runs the groups' },
       {
         kind: 'p',
-        text: 'The State also runs its groups through their heads and their boards. According to the EU list, Igor Sechin is the chief executive of Rosneft and Sergey Chemezov heads Rostec[^104]. In 2018, the US Treasury designated the heads of Gazprom, Gazprombank and VTB Bank, Alexey Miller, Andrey Akimov and Andrey Kostin, as officials of the Government of the Russian Federation; the EU and UK lists give Kostin and Akimov the same posts in 2026[^105]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^106].',
+        text: 'The sanctions lists and state acts name the heads of several groups. According to the EU list, Igor Sechin is the chief executive of Rosneft and Sergey Chemezov heads Rostec[^104]. In 2018, the US Treasury designated the heads of Gazprom, Gazprombank and VTB Bank, Alexey Miller, Andrey Akimov and Andrey Kostin, as officials of the Government of the Russian Federation; in 2026, the EU list gives Kostin the same post, and the UK government gives Akimov the same post[^105]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^106].',
       },
       {
         kind: 'p',
@@ -1125,7 +1125,7 @@ export const parts: ReportPart[] = [
         id: '99',
         text: '@ru-decree-167-2020; @rosatom-law-2007, art. 3; @frank-sberbank-2026 | The decree and the law name Rostec and Rosatom as state corporations. According to Frank Media, the government holds 50% plus one share of Sberbank on 8 June 2026.',
       },
-      { id: '100', text: '@rosneft-shareholders, p. 1; @uk-list-xml, entry RUS0273' },
+      { id: '100', text: '@rosneft-shareholders, p. 1; @uk-list-xml, entry RUS0273 (Igor Sechin)' },
       {
         id: '101',
         text: '@rosneft-shareholders, p. 1; @gleif-qh-oil | Rosneft lists 19.75% for BP Russian Investments and 18.46% for QH Oil Investments on 1 July 2021.',
@@ -2011,7 +2011,7 @@ export const openingUi = {
       { words: '', note: '4' },
       { words: '', note: '5' },
       { words: '', note: '2' },
-      { words: 'nine groups', note: '' },
+      { words: 'eight groups', note: '' },
     ],
   },
   introduction: {
@@ -2291,7 +2291,7 @@ export const ownershipUi = {
   state: {
     centre: ['Russian', 'State'],
     shares: {
-      Rosneft: '40.4 %',
+      Rosneft: '40.4 % (2021)',
       Gazprom: '50.2 %',
       Transneft: '100 %',
       Sovcomflot: '82.8 %',
