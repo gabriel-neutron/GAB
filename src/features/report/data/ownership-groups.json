@@ -1,0 +1,86 @@
+[
+  {
+    "group": "Rosneft",
+    "layer": "Pay",
+    "kinds": {
+      "field": 92,
+      "vessel": 10,
+      "company": 59,
+      "refinery": 12,
+      "pipeline": 1,
+      "site": 3,
+      "lng": 1
+    }
+  },
+  {
+    "group": "Gazprom",
+    "layer": "Pay",
+    "kinds": {
+      "company": 59,
+      "field": 94,
+      "site": 4,
+      "pipeline": 6,
+      "bank": 5,
+      "refinery": 1,
+      "terminal": 1
+    }
+  },
+  {
+    "group": "Transneft",
+    "layer": "Pay",
+    "kinds": {
+      "pipeline": 27,
+      "company": 20,
+      "terminal": 2
+    }
+  },
+  {
+    "group": "Sovcomflot",
+    "layer": "Pay",
+    "kinds": {
+      "vessel": 27,
+      "company": 21
+    }
+  },
+  {
+    "group": "Rostec",
+    "layer": "Fight",
+    "kinds": {
+      "bank": 2,
+      "company": 82,
+      "site": 2
+    }
+  },
+  {
+    "group": "Rosatom",
+    "layer": "Fight",
+    "kinds": {
+      "terminal": 1,
+      "company": 18
+    }
+  },
+  {
+    "group": "Sberbank",
+    "layer": "Finance",
+    "kinds": {
+      "bank": 21,
+      "company": 14
+    }
+  },
+  {
+    "group": "VTB",
+    "layer": "Finance",
+    "kinds": {
+      "bank": 11,
+      "company": 14
+    }
+  },
+  {
+    "group": "Central Bank",
+    "layer": "Finance",
+    "kinds": {
+      "company": 13,
+      "bank": 2
+    }
+  }
+]
