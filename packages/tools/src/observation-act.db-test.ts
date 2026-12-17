@@ -267,6 +267,9 @@ test.each([
   [234.5, 'Revenue 1.234,5'],
   [332.5, 'Revenue RUB 1,332.5bn'],
   [1.445, 'Revenue 1,445,593 million'],
+  [1, 'Server 192.168.100.1'],
+  [123456, 'Code 0,123,456'],
+  [100.2, 'Codes 100,200,300,45'],
 ])('a promotion refuses the value %d in %j', async (value, excerpt) => {
   expect(await promotion(value, `📈 ${excerpt}.`, excerpt)).toBe('observation_value_stated');
 });

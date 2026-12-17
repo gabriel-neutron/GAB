@@ -2797,9 +2797,9 @@ BEGIN
          SELECT 1
            FROM regexp_matches(coalesce(v_span, ''),
                   '(?<![[:alnum:]])(?<![0-9][.,])([-' || chr(8722) || ']?(?:[0-9]{1,3}(?:'
-                  || v_space || '[0-9]{3})+|[0-9]{1,3}(?:,[0-9]{3})+(?=[.][0-9])'
-                  || '|[0-9]{1,3}(?:[.][0-9]{3})+(?=,[0-9])|[0-9]{1,3}(?:,[0-9]{3}){2,}'
-                  || '|[0-9]{1,3}(?:[.][0-9]{3}){2,}|[0-9]+)(?:[.,][0-9]+)?)(?![0-9])(?![.,][0-9])',
+                  || v_space || '[0-9]{3})+|[1-9][0-9]{0,2}(?:,[0-9]{3})+(?=[.][0-9])'
+                  || '|[1-9][0-9]{0,2}(?:[.][0-9]{3})+(?=,[0-9])|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,}'
+                  || '|[1-9][0-9]{0,2}(?:[.][0-9]{3}){2,}|[0-9]+)(?:[.,][0-9]+)?)(?![0-9])(?![.,][0-9])',
                   'g') AS m(token),
                 LATERAL (SELECT replace(regexp_replace(m.token[1], v_space, '', 'g'),
                                         chr(8722), '-') AS plain) AS n,
@@ -2811,6 +2811,8 @@ BEGIN
                                     THEN replace(n.plain, '.', '')
                                   WHEN n.plain ~ '^-?[0-9]{1,3}([.][0-9]{3})+,[0-9]+$'
                                     THEN replace(replace(n.plain, '.', ''), ',', '.')
+                                  -- Any other token with two marks, as an IP address, has no reading.
+                                  WHEN n.plain ~ '[.,].*[.,]' THEN NULL
                                   ELSE replace(n.plain, ',', '.') END AS reading
                          UNION ALL
                          SELECT regexp_replace(n.plain, '[.,]', '')
