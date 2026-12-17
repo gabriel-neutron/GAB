@@ -1509,7 +1509,8 @@ test('the rule own_website needs the company as the author of its report', async
 
 const RELEASE_PAGE =
   'Shareholder structure. As of 1 November 2025, Holder Fund owns 51% of Issuer. ' +
-  'Revenue under IFRS for 2025 was 120 billion roubles. The list is dated 01.11.2025.';
+  'Revenue under IFRS for 2025 was 120 billion roubles. The list is dated 01.11.2025. ' +
+  'An older list is dated 11.01.2025.';
 const RELEASE_DATE = '2025-11-01';
 
 const releaseDocument = async (ask: Ask, uri: string): Promise<string> => {
@@ -1638,7 +1639,18 @@ test('a release gives the revenue as an IFRS line item, and never an adjusted fi
       ),
       ebitda: await fromRelease(ask, doc, author, figure(issuer, 'ebitda', 'IFRS')),
       noStandard: await fromRelease(ask, doc, author, figure(issuer, 'net_profit', 'as reported')),
-      nonIfrs: await fromRelease(ask, doc, author, figure(issuer, 'revenue', 'non-IFRS measure')),
+      nonIfrs: await fromRelease(
+        ask,
+        doc,
+        author,
+        figure(issuer, 'revenue', 'non\u2011IFRS measure'),
+      ),
+      exVat: await fromRelease(
+        ask,
+        doc,
+        author,
+        figure(issuer, 'net_income', 'RAS, exclusive of VAT'),
+      ),
       board: await fromRelease(ask, doc, author, relation(doc, 'acts_for', person, issuer)),
       stake: await fromRelease(ask, doc, author, relation(doc, 'owns', issuer, third)),
     };
@@ -1653,6 +1665,7 @@ test('a release gives the revenue as an IFRS line item, and never an adjusted fi
     ebitda: 'pending',
     noStandard: 'pending',
     nonIfrs: 'pending',
+    exVat: 'accepted',
     board: 'pending',
     stake: 'pending',
   });
@@ -1683,6 +1696,7 @@ test('the declaration of a release needs the day of its date in the passage, and
     const copy = await releaseDocument(ask, 'https://news.example/issuer-holders');
     return {
       day: await refusal(ask, () => declareRelease(ask, own, issuer, 'November 2025')),
+      swapped: await refusal(ask, () => declareRelease(ask, own, issuer, '11.01.2025')),
       digits: await declareRelease(
         ask,
         await releaseDocument(ask, 'https://issuer.example/investors/list'),
@@ -1709,7 +1723,8 @@ test('the declaration of a release needs the day of its date in the passage, and
       ),
     };
   });
-  expect(read.day).toMatch(/does not hold the day and the month/u);
+  expect(read.day).toMatch(/does not write its "as of" date/u);
+  expect(read.swapped).toMatch(/does not write its "as of" date/u);
   expect(read.digits).toStrictEqual([{ stored: true }]);
   expect(read.copy).toMatch(/not on a website of the company/u);
   expect(read.statutory).toMatch(/press release or a news page/u);

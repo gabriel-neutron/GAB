@@ -9453,16 +9453,20 @@ $$;
 
 -- IS A FIGURE THE REVENUE OR THE NET INCOME OF A COMPANY AS AN IFRS OR RAS LINE ITEM? The method
 -- names the standard. An adjusted, normalized, underlying, pro forma, non-IFRS or management
--- figure, a figure before or with no part of a standard, and EBITDA are no line item. External constraint: the words of the standards in English and Russian.
+-- figure, a figure before a standard applies, a figure that excludes a part of a standard, and
+-- EBITDA are no line item. External constraint: the words of the standards in English and
+-- Russian.
 CREATE OR REPLACE FUNCTION release_figure(p_payload jsonb) RETURNS boolean
 LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
   SELECT coalesce(
            p_payload->>'measure' IN ('revenue', 'net_income', 'net_profit')
            AND lower(p_payload->>'method') ~ '(^|[^a-zа-яё])(ifrs|ras|мсфо|рсбу)([^a-zа-яё]|$)'
            AND lower(p_payload->>'measure' || ' ' || (p_payload->>'method'))
-               !~ ('(adjust|normali[sz]|underlying|pro[ -]?forma|ebitda|non[ -]?(ifrs|ras|gaap)|excl'
-                   || '|before|pre[ -]?ifrs|management|скорр|нормализ|не[ -]?по[ -]?(мсфо|рсбу)'
-                   || '|без[ -]+уч[её]т|управленческ|до[ -]+применени)'),
+               !~ ('(adjust|normali[sz]|underlying|pro[^a-z]?forma|ebitda'
+                   || '|non[^a-z]?(ifrs|ras|gaap)|pre[^a-z]?ifrs|management'
+                   || '|(excl[a-z]*|before|без[^а-яё]+уч[её]т[а-яё]*|до[^а-яё]+применени[а-яё]*)'
+                   || '[^a-zа-яё]+(ifrs|мсфо)'
+                   || '|скорр|нормализ|не[^а-яё]?по[^а-яё]?(мсфо|рсбу)|управленческ)'),
            false)
 $$;
 
@@ -9723,25 +9727,30 @@ BEGIN
                     to_char(p_report_date, 'YYYY')
       USING CONSTRAINT = 'review_passage', HINT = 'passage';
   END IF;
-  -- A release gives the "as of" date in its own words, so the passage holds the day and the month
-  -- too, as numbers or as a name. The day of the retrieval never counts. External constraint: the
-  -- names of the months in English and Russian.
-  IF p_kind = 'release' AND NOT EXISTS (
-       SELECT 1
-         FROM (SELECT coalesce(public.passage_words(
-                        p_document, p_citation->>'text_extractor', (p_citation->>'page')::int,
-                        (p_citation->>'start')::int, (p_citation->>'end')::int), '{}') AS w) x
-        WHERE x.w && ARRAY[to_char(p_report_date, 'FMDD'), to_char(p_report_date, 'DD')]
-          AND (x.w && ARRAY[to_char(p_report_date, 'FMMM'), to_char(p_report_date, 'MM'),
-                            lower(to_char(p_report_date, 'FMMonth')),
-                            lower(to_char(p_report_date, 'Mon'))]
-               OR EXISTS (SELECT 1 FROM unnest(x.w) AS m(word)
-                           WHERE m.word ~ ('^' || (ARRAY['январ', 'феврал', 'март', 'апрел',
-                                                         'ма[яй]$', 'июн', 'июл', 'август',
-                                                         'сентябр', 'октябр', 'ноябр',
-                                                         'декабр'])[extract(month FROM p_report_date)::int])))) THEN
-    RAISE EXCEPTION 'the passage of a release does not hold the day and the month of its "as of" '
-                    'date %', p_report_date
+  -- A release gives the "as of" date in its own words, so the passage writes the whole date in
+  -- one known form: 01.11.2025, 2025-11-01, 1 November 2025, November 1 2025 or 1 ноября 2025.
+  -- The day of the retrieval never counts. External constraint: the names of the months in
+  -- English and Russian.
+  IF p_kind = 'release' AND NOT coalesce((
+       SELECT lower(substr(t.text, (p_citation->>'start')::int + 1,
+                           (p_citation->>'end')::int - (p_citation->>'start')::int))
+              ~ ('(^|[^0-9])0?' || f.d || '[./]0?' || f.m || '[./]' || f.y || '([^0-9]|$)'
+                 || '|(^|[^0-9])' || f.y || '-0?' || f.m || '-0?' || f.d || '([^0-9]|$)'
+                 || '|(^|[^0-9])0?' || f.d || '(st|nd|rd|th)?[[:space:]]+(' || f.en || '|'
+                 || left(f.en, 3) || '|' || f.ru || ')[^[:space:]]*[[:space:]]+' || f.y
+                 || '|(' || f.en || '|' || left(f.en, 3) || ')[a-z.]*[[:space:]]+0?' || f.d
+                 || '(st|nd|rd|th)?,?[[:space:]]+' || f.y)
+         FROM public.document_text t,
+              (SELECT to_char(p_report_date, 'FMDD') AS d, to_char(p_report_date, 'FMMM') AS m,
+                      to_char(p_report_date, 'YYYY') AS y,
+                      lower(to_char(p_report_date, 'FMMonth')) AS en,
+                      (ARRAY['январ', 'феврал', 'март', 'апрел', 'ма[яй]', 'июн', 'июл',
+                             'август', 'сентябр', 'октябр', 'ноябр', 'декабр'])
+                        [extract(month FROM p_report_date)::int] AS ru) f
+        WHERE t.document_id = p_document AND t.extractor = p_citation->>'text_extractor'
+          AND t.page = (p_citation->>'page')::int), false) THEN
+    RAISE EXCEPTION 'the passage of a release does not write its "as of" date % in a known form',
+                    p_report_date
       USING CONSTRAINT = 'review_passage', HINT = 'passage';
   END IF;
   SELECT * INTO v_held FROM public.issuer_report r WHERE r.document_id = p_document FOR UPDATE;
