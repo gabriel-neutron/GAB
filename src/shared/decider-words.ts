@@ -6,6 +6,8 @@ const RULE_NAMES: readonly string[] = [
   'doubt',
   'strong_sources',
   'self_report',
+  'own_release',
+  'own_website',
   'weak_sources',
 ];
 
@@ -14,9 +16,21 @@ const ruleOf = (origin: string | null): string | null => {
   const version = tag?.startsWith('v') ? Number(tag.slice(1)) : Number.NaN;
   if (kind !== 'rule' || name === undefined || !RULE_NAMES.includes(name)) return null;
   if (!Number.isInteger(version)) return null;
-  // The rule self_report says that the company reported the fact itself.
-  const reported = name === 'self_report' ? ' (reported by the company itself)' : '';
-  return `the rule ${name.replaceAll('_', ' ')}${reported}, version ${version}`;
+  // The rules self_report and own_release say that the company reported the fact itself, and the
+  // rule own_website says who confirmed the website that the company stated.
+  const confirmer = /\(confirmed by ([^;]+);/u.exec(origin ?? '')?.[1] ?? 'a second author';
+  const holder = (origin ?? '').includes('; direct holder;')
+    ? 'direct holder named by the company, '
+    : '';
+  const said =
+    name === 'self_report'
+      ? ' (reported by the company itself)'
+      : name === 'own_release'
+        ? ` (${holder}reported by the company itself)`
+        : name === 'own_website'
+          ? ` (website stated by the company and confirmed by ${confirmer})`
+          : '';
+  return `the rule ${name.replaceAll('_', ' ')}${said}, version ${version}`;
 };
 
 /** The origin that the record keeps for a decision of an AI reviewer. */

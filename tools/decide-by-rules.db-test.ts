@@ -1315,3 +1315,417 @@ test('a rejected relation frees the rest of its unit through the rules', async (
   expect(read.before.status).toBe('pending');
   expect(read.after).toMatchObject({ status: 'accepted', decided_by: 'rule strong_sources v1' });
 });
+
+// --------------------------------------------- ADR 0043: the own website of a company ---
+
+const OWN_PAGE = 'Annual report 2025 of the company. The company publishes its disclosures online.';
+const MOEX_PAGE = 'Issuer card. The issuer publishes its disclosures at issuer.example since 2010.';
+
+interface WebsiteSource {
+  readonly author: string;
+  readonly uri: string;
+  readonly text: string;
+  readonly title?: string;
+  readonly key?: string;
+  readonly value?: string;
+}
+
+// One act of the research AI that gives a value of a company, from one page, checked.
+const stated = async (ask: Ask, issuer: string, source: WebsiteSource): Promise<string> => {
+  const doc = `doc_${randomUUID().slice(0, 8)}`;
+  await ask(
+    `SELECT public.put_document($1, 'file', $2, $3, $4, NULL, NULL, 'text/plain',
+       '2026-10-07'::date)`,
+    [doc, source.title ?? `Page ${doc}`, `raw/${doc}.txt`, source.uri],
+  );
+  await ask('SELECT public.put_document_text($1, $2::jsonb, $3)', [
+    doc,
+    JSON.stringify([source.text]),
+    EXTRACTOR,
+  ]);
+  const act = randomUUID();
+  await researched(ask, [
+    {
+      ...acted(doc, source.author, {
+        id: act,
+        op: 'update_attrs',
+        target_kind: 'entity',
+        target_id: issuer,
+        payload: {
+          attrs: { [source.key ?? 'website']: { v: source.value ?? 'issuer.example', src: [doc] } },
+        },
+      }),
+      citations: [
+        { document: doc, text_extractor: EXTRACTOR, page: 1, start: 0, end: source.text.length },
+      ],
+    },
+  ]);
+  await check(ask, { act, citation: '', claimKey: '' });
+  return act;
+};
+
+// A company of the record, the act of the company from its own report, and the act of a second
+// author. The name of the company is the name of the first author.
+const confirmed = async (
+  ask: Ask,
+  own: Partial<WebsiteSource>,
+  second: Partial<WebsiteSource> & { readonly letter?: string },
+) => {
+  const issuerName = `Issuer ${randomUUID()}`;
+  const other = `Moscow Exchange ${randomUUID()}`;
+  await rate(ask, issuerName, 'D');
+  await rate(ask, other, second.letter ?? 'C');
+  const issuer = await company(ask, issuerName);
+  const first = await stated(ask, issuer, {
+    author: issuerName,
+    uri: 'https://ir.issuer.example/reports/annual-2025.pdf',
+    title: 'Annual report 2025',
+    text: OWN_PAGE,
+    ...own,
+  });
+  const late = await stated(ask, issuer, {
+    author: other,
+    uri: 'https://www.moex.com/ru/issue/card-1',
+    text: MOEX_PAGE,
+    ...second,
+  });
+  return { issuer, other, first, late };
+};
+
+// The two acts state one fact, so the first act that a rule writes closes the other as its twin.
+test('the website that the company states in its report passes with a second author that names the host', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const made = await confirmed(ask, {}, {});
+    const [accepted] = z
+      .array(z.object({ id: z.uuid() }))
+      .parse(
+        await ask(
+          "SELECT id FROM public.proposals WHERE id = ANY ($1::uuid[]) AND status = 'accepted'",
+          [[made.first, made.late]],
+        ),
+      );
+    if (accepted === undefined) throw new Error('no act of the fact is accepted');
+    return {
+      other: made.other,
+      accepted: await stateOf(ask, accepted.id),
+      twin: await stateOf(ask, accepted.id === made.first ? made.late : made.first),
+      website: await ask(
+        "SELECT e.attrs->'website'->'v' AS v FROM public.entities e WHERE e.id = $1",
+        [made.issuer],
+      ),
+      label: await ask('SELECT origin_label FROM api.proposal WHERE id = $1', [accepted.id]),
+    };
+  });
+  expect(read.accepted).toMatchObject({ status: 'accepted', decided_by: 'rule own_website v1' });
+  expect(read.accepted.decision_origin).toBe(
+    `rule own_website v1 (confirmed by ${read.other}; fact digits: 1)`,
+  );
+  expect(read.twin).toMatchObject({ status: 'rejected', reject_reason: 'duplicate' });
+  expect(read.website).toStrictEqual([{ v: 'issuer.example' }]);
+  expect(read.label).toStrictEqual([
+    {
+      origin_label: expect.stringMatching(
+        new RegExp(
+          `^Accepted by rule own_website v1 — website stated by the company and confirmed by ` +
+            `${read.other} — no person read it, on \\d{4}-\\d{2}-\\d{2}$`,
+          'u',
+        ),
+      ) as unknown,
+    },
+  ]);
+});
+
+test.each<[string, Partial<WebsiteSource>, Partial<WebsiteSource> & { letter?: string }]>([
+  [
+    'a filing on e-disclosure and an Interfax article, one author',
+    { uri: 'https://www.e-disclosure.ru/portal/files/annual-2025.pdf', value: 'e-disclosure.ru' },
+    {
+      uri: 'https://www.interfax.ru/business/1',
+      text: 'The issuer files its reports on e-disclosure.ru, the disclosure host of the group.',
+      value: 'e-disclosure.ru',
+    },
+  ],
+  [
+    'a second excerpt that names the host only in a link',
+    {},
+    { text: 'Issuer card. Website: [link](https://issuer.example/) and https://issuer.example/en' },
+  ],
+  [
+    'a second excerpt that names a page of the host',
+    {},
+    { text: 'Issuer card. The issuer publishes its disclosures at issuer.example/ru since 2010.' },
+  ],
+  [
+    'a second excerpt that names a longer host',
+    {},
+    { text: 'Issuer card. The issuer publishes its disclosures at issuer.example.org since 2010.' },
+  ],
+  ['a report on another host', { uri: 'https://reports.example/issuer/annual-2025.pdf' }, {}],
+  [
+    'a press release of the company',
+    { uri: 'https://issuer.example/press/annual-2025', title: 'Press release: annual results' },
+    {},
+  ],
+  [
+    'a page of the company that is no report',
+    { uri: 'https://issuer.example/about', title: 'About us' },
+    {},
+  ],
+  ['a second author below C', {}, { letter: 'D' }],
+  ['a website with a path', { value: 'issuer.example/ru' }, { value: 'issuer.example/ru' }],
+  ['an attribute that is not the website', { key: 'homepage' }, { key: 'homepage' }],
+])('%s does not pass by the rule own_website', async (_case, own, second) => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const made = await confirmed(ask, own, second);
+    return { first: await stateOf(ask, made.first), rule: await ruleOf(ask, made.first) };
+  });
+  expect(read.first.status).toBe('pending');
+  expect(read.rule).toBe('weak_sources');
+});
+
+test('the rule own_website needs the company as the author of its report', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const [one, two] = [name(), name()];
+    await rate(ask, one, 'C');
+    await rate(ask, two, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`);
+    const first = await stated(ask, issuer, {
+      author: one,
+      uri: 'https://ir.issuer.example/reports/annual-2025.pdf',
+      title: 'Annual report 2025',
+      text: OWN_PAGE,
+    });
+    await stated(ask, issuer, {
+      author: two,
+      uri: 'https://www.moex.com/ru/issue/card-2',
+      text: MOEX_PAGE,
+    });
+    return stateOf(ask, first);
+  });
+  expect(read.status).toBe('pending');
+});
+
+// ------------------------------------- ADR 0043: the own release of a company ---
+
+const RELEASE_PAGE =
+  'Shareholder structure. As of 1 November 2025, Holder Fund owns 51% of Issuer. ' +
+  'Revenue under IFRS for 2025 was 120 billion roubles. The list is dated 01.11.2025. ' +
+  'An older list is dated 11.01.2025.';
+const RELEASE_DATE = '2025-11-01';
+
+const releaseDocument = async (ask: Ask, uri: string): Promise<string> => {
+  const doc = `doc_${randomUUID().slice(0, 8)}`;
+  await ask(
+    `SELECT public.put_document($1, 'file', $2, $3, $4, NULL, NULL, 'text/plain',
+       '2026-10-07'::date)`,
+    [doc, `Results ${doc}`, `raw/${doc}.txt`, uri],
+  );
+  await ask('SELECT public.put_document_text($1, $2::jsonb, $3)', [
+    doc,
+    JSON.stringify([RELEASE_PAGE]),
+    EXTRACTOR,
+  ]);
+  return doc;
+};
+
+const declareRelease = (ask: Ask, doc: string, issuer: string, words = '1 November 2025') =>
+  as(ask, 'gabriel_research', () =>
+    ask('SELECT public.declare_issuer_report($1, $2::uuid, $3, $4::date, $5::jsonb) AS stored', [
+      doc,
+      issuer,
+      'release',
+      RELEASE_DATE,
+      JSON.stringify({
+        document: doc,
+        text_extractor: EXTRACTOR,
+        page: 1,
+        start: RELEASE_PAGE.indexOf(words),
+        end: RELEASE_PAGE.indexOf(words) + words.length,
+      }),
+    ]),
+  );
+
+// One act of the research AI from the release, checked.
+const fromRelease = async (
+  ask: Ask,
+  doc: string,
+  author: string,
+  extra: Record<string, unknown>,
+) => {
+  const act = randomUUID();
+  await researched(ask, [
+    {
+      ...acted(doc, author, { id: act, ...extra }),
+      citations: [
+        { document: doc, text_extractor: EXTRACTOR, page: 1, start: 0, end: RELEASE_PAGE.length },
+      ],
+    },
+  ]);
+  await check(ask, { act, citation: '', claimKey: '' });
+  return act;
+};
+
+const relation = (doc: string, type: string, src: string, dst: string) => ({
+  op: 'create_relation',
+  payload: { type, src_id: src, dst_id: dst, sources: [doc] },
+  names: [src, dst],
+});
+
+const figure = (issuer: string, measure: string, method: string) => ({
+  op: 'create_observation',
+  payload: {
+    measure,
+    value: 120,
+    unit: 'RUB bn',
+    period: '2025',
+    reporter: 'RU',
+    method,
+    publisher: 'Issuer',
+    subject_id: issuer,
+  },
+});
+
+test('a direct holder in a dated release of the company passes, and the label never says owner', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const holder = await company(ask, `Holder ${randomUUID()}`);
+    const doc = await releaseDocument(ask, 'https://issuer.example/press/shareholders-2025');
+    const act = await fromRelease(ask, doc, author, relation(doc, 'owns', holder, issuer));
+    const before = await stateOf(ask, act);
+    const stored = await declareRelease(ask, doc, issuer);
+    return {
+      before,
+      stored,
+      after: await stateOf(ask, act),
+      label: await ask('SELECT origin_label FROM api.proposal WHERE id = $1', [act]),
+    };
+  });
+  expect(read.before.status).toBe('pending');
+  expect(read.stored).toStrictEqual([{ stored: true }]);
+  expect(read.after).toMatchObject({ status: 'accepted', decided_by: 'rule own_release v1' });
+  expect(read.after.decision_origin).toBe(
+    `rule own_release v1 (release of ${RELEASE_DATE}; direct holder; fact digits: 3)`,
+  );
+  expect(read.label).toStrictEqual([
+    {
+      origin_label: expect.stringMatching(
+        new RegExp(
+          `^Accepted by rule own_release v1 — direct holder named by the company, reported by ` +
+            `the company itself, ${RELEASE_DATE} — no person read it, on \\d{4}-\\d{2}-\\d{2}$`,
+          'u',
+        ),
+      ) as unknown,
+    },
+  ]);
+});
+
+test('a release gives the revenue as an IFRS line item, and never an adjusted figure, EBITDA, the board or a stake', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const person = await company(ask, `Board ${randomUUID()}`);
+    const third = await company(ask, `Third ${randomUUID()}`);
+    const doc = await releaseDocument(ask, 'https://issuer.example/investors/results-2025');
+    const acts = {
+      revenue: await fromRelease(ask, doc, author, figure(issuer, 'revenue', 'IFRS, consolidated')),
+      adjusted: await fromRelease(
+        ask,
+        doc,
+        author,
+        figure(issuer, 'net_income', 'IFRS, adjusted for one-off items'),
+      ),
+      ebitda: await fromRelease(ask, doc, author, figure(issuer, 'ebitda', 'IFRS')),
+      noStandard: await fromRelease(ask, doc, author, figure(issuer, 'net_profit', 'as reported')),
+      nonIfrs: await fromRelease(
+        ask,
+        doc,
+        author,
+        figure(issuer, 'revenue', 'non\u2011IFRS measure'),
+      ),
+      exVat: await fromRelease(
+        ask,
+        doc,
+        author,
+        figure(issuer, 'net_income', 'RAS, exclusive of VAT'),
+      ),
+      board: await fromRelease(ask, doc, author, relation(doc, 'acts_for', person, issuer)),
+      stake: await fromRelease(ask, doc, author, relation(doc, 'owns', issuer, third)),
+    };
+    await declareRelease(ask, doc, issuer);
+    const states: Record<string, string> = {};
+    for (const [key, act] of Object.entries(acts)) states[key] = (await stateOf(ask, act)).status;
+    return { states, revenue: await stateOf(ask, acts.revenue) };
+  });
+  expect(read.states).toStrictEqual({
+    revenue: 'accepted',
+    adjusted: 'pending',
+    ebitda: 'pending',
+    noStandard: 'pending',
+    nonIfrs: 'pending',
+    exVat: 'accepted',
+    board: 'pending',
+    stake: 'pending',
+  });
+  expect(read.revenue.decision_origin).toBe(
+    `rule own_release v1 (release of ${RELEASE_DATE}; fact digits: 3)`,
+  );
+});
+
+test('a statutory report of the same date or later wins over a release', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const author = name();
+    await rate(ask, author, 'C');
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const holder = await company(ask, `Holder ${randomUUID()}`);
+    await declare(ask, await reportDocument(ask, 'https://issuer.example/annual-2025.pdf'), issuer);
+    const doc = await releaseDocument(ask, 'https://issuer.example/investors/holders');
+    const act = await fromRelease(ask, doc, author, relation(doc, 'controls', holder, issuer));
+    await declareRelease(ask, doc, issuer);
+    return stateOf(ask, act);
+  });
+  expect(read.status).toBe('pending');
+});
+
+test('the declaration of a release needs the day of its date in the passage, and the host of the company', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    const issuer = await company(ask, `Issuer ${randomUUID()}`, 'https://issuer.example/');
+    const own = await releaseDocument(ask, 'https://issuer.example/press/holders');
+    const copy = await releaseDocument(ask, 'https://news.example/issuer-holders');
+    return {
+      day: await refusal(ask, () => declareRelease(ask, own, issuer, 'November 2025')),
+      swapped: await refusal(ask, () => declareRelease(ask, own, issuer, '11.01.2025')),
+      digits: await declareRelease(
+        ask,
+        await releaseDocument(ask, 'https://issuer.example/investors/list'),
+        issuer,
+        '01.11.2025',
+      ),
+      copy: await refusal(ask, () => declareRelease(ask, copy, issuer)),
+      statutory: await refusal(ask, () =>
+        as(ask, 'gabriel_research', () =>
+          ask('SELECT public.declare_issuer_report($1, $2::uuid, $3, $4::date, $5::jsonb)', [
+            own,
+            issuer,
+            'statutory',
+            RELEASE_DATE,
+            JSON.stringify({
+              document: own,
+              text_extractor: EXTRACTOR,
+              page: 1,
+              start: RELEASE_PAGE.indexOf('1 November 2025'),
+              end: RELEASE_PAGE.indexOf('1 November 2025') + 15,
+            }),
+          ]),
+        ),
+      ),
+    };
+  });
+  expect(read.day).toMatch(/does not write its "as of" date/u);
+  expect(read.swapped).toMatch(/does not write its "as of" date/u);
+  expect(read.digits).toStrictEqual([{ stored: true }]);
+  expect(read.copy).toMatch(/not on a website of the company/u);
+  expect(read.statutory).toMatch(/press release or a news page/u);
+});

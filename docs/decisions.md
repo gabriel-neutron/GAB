@@ -269,7 +269,27 @@ order to each unit, and the first rule that matches decides:
    another company and an adverse claim do not pass by this rule. The origin of the decision
    names the rule and the date of the report, and the public text says "reported by the company
    itself" (operator decision, 16 December 2026; ADR 0042).
-6. **Weak sources.** All other units wait for a better source, and the operator does not see them
+6. **Own release.** Each fact is strong, or a dated results release or investor page of a company,
+   on a website of the company, states one of these facts about the company itself: a direct
+   holder that owns or controls it, or its revenue or net income as an IFRS or RAS line item. A
+   reviewer declares the page with its own kind, and the passage gives the "as of" date in the
+   words of the page. The page is at most 24 months older than the day of the rule. An adjusted,
+   normalized or underlying figure, EBITDA, the board and a stake in another company do not pass
+   by this rule. An audited statutory or IFRS report of the same date or later wins, and a later
+   differing company document blocks the figure. The public text says "reported by the company
+   itself" with the date, and "direct holder named by the company" for a holder, never "owner"
+   (operator decision, 17 December 2026; ADR 0044).
+7. **Own website.** Each fact is strong, or it is the website of a company or a bank itself, as
+   one host with no path. The company is the author of one source, which cites its own annual,
+   statutory or IFRS report on that host. One more source of the same fact, by an author C or
+   better that is independent of the company, names the host in its own words, not only in a
+   link. An e-disclosure page and an Interfax article are one author. A press release, a news
+   page, a report on another host and a shared disclosure host do not pass by this rule. When code
+   is not sure that the second author is independent or that its excerpt names the host, the two
+   sources count as one author, and the fact waits. The rule decides no other fact. The public
+   text says "website stated by the company and confirmed by" the second author (operator
+   decision, 17 December 2026; ADR 0043).
+8. **Weak sources.** All other units wait for a better source, and the operator does not see them
    in the queue. A deepening search can look for a better source (P10). When a new source comes,
    the unit goes through the rules again. A unit whose only sources are D or E, after the
    deepening search, is rejected. Any other unit is kept and never rejected, because a source can

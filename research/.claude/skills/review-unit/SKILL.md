@@ -71,6 +71,15 @@ decide the unit.
   a company about itself. The rule self_report then accepts the facts of the company about itself
   that the report states, while the report is at most 24 months old. The passage gives the date.
   Never declare a press release, an article or a copy on another site.
+  A company with no website in the record cannot have a declared report. Propose the website
+  first: the rule own_website accepts it when the company states it in its own report on that
+  host, and one independent author C or better, such as the issuer page of the Moscow Exchange,
+  names the host in its own words.
+  The kind release declares a dated results release or investor page of the company on its
+  website. The passage gives the "as of" date of the page, with its day. The rule own_release then
+  accepts only the direct holders of the company and its revenue and net income as IFRS or RAS
+  line items: the measure revenue, net income or net profit, with a method that names IFRS
+  or RAS.
 - `join_entities`: joins two accepted entities of one thing, of one type, with a cited passage
   and your reason. The older entity stays and takes the values, the relations, the documents and
   the name of the newer one. The operator can undo the join.
