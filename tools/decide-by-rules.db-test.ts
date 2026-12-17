@@ -1217,6 +1217,9 @@ test('a new holder with only its name passes with its relation, and a holder wit
     const bareDoc = await reportDocument(ask, 'https://issuer.example/bare.pdf');
     const bare = await newHolder(ask, bareDoc, author, issuer);
     await declare(ask, bareDoc, issuer);
+    const emptyDoc = await reportDocument(ask, 'https://issuer.example/empty.pdf');
+    const empty = await newHolder(ask, emptyDoc, author, issuer, {});
+    await declare(ask, emptyDoc, issuer);
     const fullDoc = await reportDocument(ask, 'https://issuer.example/full.pdf');
     const full = await newHolder(ask, fullDoc, author, issuer, {
       country: { v: 'CY', src: [fullDoc] },
@@ -1225,12 +1228,16 @@ test('a new holder with only its name passes with its relation, and a holder wit
     return {
       bare: await stateOf(ask, bare.holder),
       bareRelation: await stateOf(ask, bare.relation),
+      empty: await stateOf(ask, empty.holder),
+      emptyRelation: await stateOf(ask, empty.relation),
       full: await stateOf(ask, full.holder),
       fullRelation: await stateOf(ask, full.relation),
     };
   });
   expect(read.bare).toMatchObject({ status: 'accepted', decided_by: 'rule self_report v1' });
   expect(read.bareRelation.status).toBe('accepted');
+  expect(read.empty).toMatchObject({ status: 'accepted', decided_by: 'rule self_report v1' });
+  expect(read.emptyRelation.status).toBe('accepted');
   expect(read.full.status).toBe('pending');
   expect(read.fullRelation.status).toBe('pending');
 });
