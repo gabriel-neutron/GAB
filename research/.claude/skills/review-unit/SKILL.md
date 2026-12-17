@@ -78,7 +78,7 @@ decide the unit.
   The kind release declares a dated results release or investor page of the company on its
   website. The passage gives the "as of" date of the page, with its day. The rule own_release then
   accepts only the direct holders of the company and its revenue and net income as IFRS or RAS
-  line items: the measure `revenue`, `net_income` or `net_profit`, with a method that names IFRS
+  line items: the measure revenue, net income or net profit, with a method that names IFRS
   or RAS.
 - `join_entities`: joins two accepted entities of one thing, of one type, with a cited passage
   and your reason. The older entity stays and takes the values, the relations, the documents and
