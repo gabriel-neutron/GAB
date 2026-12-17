@@ -4823,7 +4823,29 @@
     },
     {
       "id": "100",
-      "documents": []
+      "documents": [
+        {
+          "id": "doc_1c76ad0f2be1",
+          "type": "other",
+          "retrievedAt": "2026-10-24",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_af591c81e658",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-25",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_2d0c196e5240",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-09",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        }
+      ]
     },
     {
       "id": "103",
@@ -4831,14 +4853,6 @@
     },
     {
       "id": "106",
-      "documents": []
-    },
-    {
-      "id": "108",
-      "documents": []
-    },
-    {
-      "id": "109",
       "documents": []
     },
     {
@@ -4864,120 +4878,12 @@
           "retrievedAt": "2026-10-09",
           "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
           "match": "exact"
-        },
-        {
-          "id": "doc_6dcfd29e5085",
-          "type": "other",
-          "retrievedAt": "2026-10-27",
-          "url": "https://tass.com/economy/1810035",
-          "match": "exact"
-        },
-        {
-          "id": "doc_3ee21e47ef56",
-          "type": "other",
-          "retrievedAt": "2026-10-26",
-          "url": "https://web.archive.org/web/20220218053856id_/https://www.gazprombank.ru/about/shareholders/",
-          "match": "manual"
-        },
-        {
-          "id": "doc_7e821d039948",
-          "type": "other",
-          "retrievedAt": "2026-10-26",
-          "url": "https://web.archive.org/web/20220613220804id_/https://www.gazprombank.ru/about/shareholders/",
-          "match": "manual"
-        },
-        {
-          "id": "doc_1483275a97ec",
-          "type": "other",
-          "retrievedAt": "2026-10-09",
-          "url": "https://web.archive.org/web/20250518165637id_/https://www.gazprom.com/investors/stock/structure/",
-          "match": "manual"
         }
       ]
     },
     {
       "id": "102",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_6dcfd29e5085",
-          "type": "other",
-          "retrievedAt": "2026-10-27",
-          "url": "https://tass.com/economy/1810035",
-          "match": "exact"
-        },
-        {
-          "id": "doc_3ee21e47ef56",
-          "type": "other",
-          "retrievedAt": "2026-10-26",
-          "url": "https://web.archive.org/web/20220218053856id_/https://www.gazprombank.ru/about/shareholders/",
-          "match": "manual"
-        },
-        {
-          "id": "doc_7e821d039948",
-          "type": "other",
-          "retrievedAt": "2026-10-26",
-          "url": "https://web.archive.org/web/20220613220804id_/https://www.gazprombank.ru/about/shareholders/",
-          "match": "manual"
-        },
-        {
-          "id": "doc_1483275a97ec",
-          "type": "other",
-          "retrievedAt": "2026-10-09",
-          "url": "https://web.archive.org/web/20250518165637id_/https://www.gazprom.com/investors/stock/structure/",
-          "match": "manual"
-        }
-      ]
-    },
-    {
-      "id": "169",
       "documents": []
-    },
-    {
-      "id": "168",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        }
-      ]
     },
     {
       "id": "127",
@@ -5159,6 +5065,44 @@
           "match": "exact"
         }
       ]
+    },
+    {
+      "id": "98",
+      "documents": [
+        {
+          "id": "doc_1c76ad0f2be1",
+          "type": "other",
+          "retrievedAt": "2026-10-24",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_af591c81e658",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-25",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_2d0c196e5240",
+          "type": "company_publication",
+          "retrievedAt": "2026-10-09",
+          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
+          "match": "exact"
+        }
+      ]
+    },
+    {
+      "id": "99",
+      "documents": []
+    },
+    {
+      "id": "104",
+      "documents": []
+    },
+    {
+      "id": "105",
+      "documents": []
     }
   ]
 }

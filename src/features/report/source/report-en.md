@@ -22,7 +22,7 @@
 
 - –**Fleet:** According to the KSE Institute of the Kyiv School of Economics, the tankers of the so-called "shadow fleet", tied to a country outside the coalition and with no Western insurance, carried 79% of the crude exported by sea in January 2026[^2]. Of 711 tankers with a dated designation, 318 called at a port at least once after it, and 22 of them called in the EU or the United Kingdom.
 
-- –**Owners:** The three regimes do not freeze the same owners: of 38 designated owners, 16 have an asset freeze in the three regimes. On share documents that have a date from 2020 to 2022 for 54 of them, 55 companies meet the ownership test of a regime that freezes their owner and does not list them (United States 13, EU 37, United Kingdom 53).
+- –**Owners:** The State holds nine groups at the centre of the three layers, from Rosneft to VTB Bank, directly or through holding companies. Private holders on the sanctions lists sit beside it, as in the gas producer Novatek.
 
 
 [^1]: authors' calculations based on @bruegel-tracker, fig. 2
@@ -47,7 +47,7 @@ Yet the war goes on in 2026, and the Russian state pays for it. At constant pric
 
 Which entities (companies, infrastructure, ships, banks) make it possible to finance the war? Who owns them? How do they get around the sanctions?
 
-The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it tests the rules of the three regimes from open sources, and it names each party for which a document proves the link (section 5).
+The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it links the groups of the three layers to the State and to their other holders, and it names each party for which a document proves the link (section 5).
 
 [^6]: @eu-269-2014, Annex I; @eu-833-2014, Arts. 2–5
 
@@ -429,109 +429,23 @@ Yet weapon debris gives a biased picture of where the parts come from. The publi
 
 ## 5 Who owns what
 
-An ownership rule can also apply a sanction to a company that a designated party owns. This part tests the ownership rules of the United States, the EU and the United Kingdom two times, and it names each party for which a document proves the link. The authors fixed the method of each test before its collection, except the check against later events (Annex A.4).
+A sanction can reach further than the companies that a list names. In the United States, an entity that blocked persons own 50% or more, in aggregate, is itself blocked; the rule counts ownership[^95]. The EU guidance sets the same threshold and also counts control[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control[^97]. The owners of the companies of the three layers thus decide how far a designation reaches (figure 12).
 
-In the United States, an entity that blocked persons own 50% or more, directly or indirectly and in aggregate, is itself blocked; the rule counts ownership[^95]. The EU guidance sets the same threshold, adds up the holdings of the listed persons, and counts control as well[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control; its sanctions office says that it would not simply add up the holdings of several designated persons[^97]. The two tests use shares only. Only the authority of a regime or a court decides the legal status of a company.
+FIGURE: Figure 12: The Russian State and its nine groups
 
-### 5.1 The result: companies that the lists do not name
+*Source:* Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB.
 
-The second test takes each pair of a designated owner and a company or bank that this owner holds in the record: 253 pairs, for 38 owners that are legal persons. The lists were read on 14 December 2026[^100]. An ownership rule applies only where the owner has an asset freeze: a sector measure does not count. Of the 38 owners, the United States freezes the assets of 31, the EU of 24 and the United Kingdom of 30, and 16 owners have an asset freeze in the three regimes[^103].
+### 5.1 The State and the other holders
 
-The regimes also do not list the same companies (figure 12). The list names the company for 156 of the 225 pairs with a frozen owner in the United States, for 16 of 132 in the EU and for 17 of 235 in the United Kingdom. So the United States names most subsidiaries, and the EU and the United Kingdom leave them to the ownership rule.
+The State holds the largest groups of the three layers, directly or through holding companies. To pay, it holds Rosneft, Gazprom, Transneft and the shipowner Sovcomflot; to fight, Rostec and Rosatom, two state corporations with no shares; to finance, Sberbank and VTB Bank[^99]. Its share is not always a majority. In Rosneft, the holding company Rosneftegaz, which the UK government lists as owned by the State, holds 40.4%[^100].
 
-FIGURE: Figure 12: The regimes freeze different owners, and only the United States names their companies
+Other holders sit beside the State. Rosneft lists two foreign holders with more than a third of its shares together: BP Russian Investments and QH Oil Investments, a company of the Qatar Investment Authority. BP announced its exit in February 2022, and no source that the authors found states who holds these shares now[^101]. Private holders lead the gas producer Novatek: in the last data that it disclosed, in 2022, Leonid Mikhelson and Gennady Timchenko held close to half of it[^102]. According to the EU list, the two men also hold the majority stakes in the petrochemical group Sibur[^103].
 
-*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026); Regulation (EU) No 833/2014 (2026)[^169]. The lists are the OFAC file of 10 December 2026, the UK file of 14 December and the EU texts of 16 and 27 November. The left panel shows 10 of the 38 owners. An empty segment measures the search only.
+### 5.2 Who runs the groups
 
-The test counts the companies that a regime does not list, whose owner that regime freezes, and whose documented share meets the ownership test of that regime. A check against later events removed 17 companies of a first count of 72. The result is 55 companies: 13 for the United States, 37 for the EU and 53 for the United Kingdom. No regime lists 12 of the 55. Their owners are Sberbank (16 companies), VTB Bank (12), Rosneft (10), Sovcombank (9), Lukoil (6), VEB.RF (1) and Mechel (1). The report data name the 55 companies and the 38 owners.
+The State also runs its groups through their heads and their boards. According to the EU list, Igor Sechin is the chief executive of Rosneft and Sergey Chemezov heads Rostec[^104]. In 2018, the US Treasury designated the heads of Gazprom, Gazprombank and VTB Bank, Alexey Miller, Andrey Akimov and Andrey Kostin, as officials of the Government of the Russian Federation; the EU and UK lists give Kostin and Akimov the same posts in 2026[^105]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^106].
 
-Three companies show the result. Rosneft Singapore Pte. Ltd. (100%, statements for 2020) and LUKOIL Securities B.V. (100%, statements for 2021) meet the ownership test of the United States and of the United Kingdom, which do not list them[^106]. Sovcombank Insurance JSC (99.9% on 30 September 2021) meets the test of the EU and of the United Kingdom, which do not list it[^108]. Two companies show a changed state. Rosneft Deutschland GmbH (100% in 2020) is in the trusteeship of the German state from 2022, and "VTB Capital", Plc (95.40% in 2019) went into administration on 6 December 2022[^109]. The text does not say that one of these companies is under a regime now.
-
-The share documents of 54 of the 55 companies have a date from 2020 to 2022; a source of 2023 or later supports the holding for 32 companies, the state changed for 8, and for 15 no source proves the holding in 2026.
-
-### 5.2 The named account
-
-Table 1 names each natural person and each holding structure with a proved link, with the share or relation and the proof. Each row says no more than its proof: "words of an act" is a statement of that act, not a finding. The report data give the documents and the links between companies.
-
-TABLE: Table 1: The persons of the named account and their holding structures
-| Who | Holds, leads or has a tie with | Share or relation (year) | Proof |
-|---|---|---|---|
-| Novatek, Sibur, Bank Rossiya, Sogaz and Stroygazmontazh |
-| Gennady Nikolayevich TIMCHENKO ● | OOO VOLGA GROUP ● | sole shareholder (2014) | official list or act |
-| Gennady Nikolayevich TIMCHENKO ● | Sequoia Treuhand Trust Reg ● | "linked to" (OFAC) | words of an act |
-| Gennady Nikolayevich TIMCHENKO ● | Gunvor | one of the founders (2014) | US Treasury statement |
-| Gennady Nikolayevich TIMCHENKO ● | PAO NOVATEK ● | second largest shareholder; 23.49% (2022, press) | official list or act; press for the share |
-| Leonid Viktorovich MIKHELSON ● | PAO NOVATEK ● | major shareholder; 24.76% (2022, press) | official list or act; press for the share |
-| Gennady Nikolayevich TIMCHENKO ● | PJSC SIBUR Holding ● | "majority stakes"; no share | words of an act |
-| Leonid Viktorovich MIKHELSON ● | PJSC SIBUR Holding ● | major shareholder; no share | official list or act |
-| Dmitry Vladimirovich KONOV ● | PJSC SIBUR Holding ● | former chairman | official list or act |
-| Kirill Nikolayevich SHAMALOV ● | PJSC SIBUR Holding ● | shareholder; no share | words of an act |
-| Yuriy Valentinovich KOVALCHUK ● | Bank Rossiya ● | largest; about 38% (2013) | official list or act |
-| Gennady Nikolayevich TIMCHENKO ● | Bank Rossiya ● | shareholder; no share | official list or act |
-| Yuriy Valentinovich KOVALCHUK ● | AO ABR Management ● | "linked to" (OFAC) | words of an act |
-| Yuriy Valentinovich KOVALCHUK ● | Gas Industry Insurance Company SOGAZ ● | controls; no share (2021) | words of an act |
-| Arkady Romanovich ROTENBERG ● | Stroygazmontazh (SGM Group) ● | owner until 2019 | words of an act |
-| Arkady Romanovich ROTENBERG ● | Stroygazmontazh-Most OOO ● | owns (wording of 2018) | words of an act |
-| ABH Holdings (no list names ABH Holdings) |
-| Andrey Kosogov | ABH Holdings S.A. | 40.9614% (2023) | pleading of the company |
-| Mikhail Maratovich FRIDMAN ● | ABH Holdings S.A. | 32.8632% (2023) | pleading of the company |
-| Petr Olegovich AVEN ● | ABH Holdings S.A. | 12.4018% (2023) | pleading of the company |
-| UniCredit S.p.A. | ABH Holdings S.A. | 9.9% (2023) | pleading of the company |
-| The Mark Foundation for Cancer Research Ltd | ABH Holdings S.A. | 3.8736% (2023) | pleading of the company |
-| ABH Holdings S.A. | Alfa-Bank JSC ● | "controlled" before 2024 | words of an act |
-| The 2Rivers network (2Rivers Group: formerly Coral Energy) |
-| Vetus Investments | 2Rivers DMCC ● | owns; no share | official list or act |
-| Vetus Investments | 2Rivers PTE Ltd ● | owns; no share | official list or act |
-| Ahmed KERIMOV ● | 2Rivers Group ● | shareholder; no share | official list or act |
-| Talat SAFAROV ● | 2Rivers Group ● | was a shareholder | words of an act |
-| Anar MADATLI ● | 2Rivers Group ● | was a shareholder | words of an act |
-| Tahir GARAYEV ● | 2Rivers Group ● | founder | words of an act |
-| Etibar EYYUB (a.k.a. Akin KOCAK) ● | 2Rivers Group ● | owner "or" director (UK) | words of an act |
-| Etibar EYYUB (a.k.a. Akin KOCAK) ● | Nord Axis Ltd ● | owner "or" director (UK) | words of an act |
-| Etibar EYYUB (a.k.a. Akin KOCAK) ● | Bellatrix Energy Limited ● | owner "or" director (UK) | words of an act |
-| Tahir GARAYEV ● | Trading companies | "associated with" (UK, 2026) | words of an act, not opened |
-| The heads of state companies, of Surgutneftegas and of Kalashnikov |
-| Igor Ivanovich SECHIN ● | Rosneft Oil Company ● | chief executive officer | official list or act |
-| Nikolay Petrovich TOKAREV ● | PJSC Transneft ● | chief executive officer | official list or act |
-| Sergey Viktorovich CHEMEZOV ● | State Corporation Rostec ● | chairman | official list or act |
-| Andrei Leonidovich KOSTIN ● | VTB Bank (PJSC) ● | president and chairman | official list or act |
-| Andrei Leonidovich KOSTIN ● | JSC United Shipbuilding Corporation ● | chairman since 2023 | official list or act |
-| Vladimir Leonidovich BOGDANOV ● | PJSC Surgutneftegas ● | director general | official list or act |
-| Alan Valerievich LUSHNIKOV ● | JSC Kalashnikov Concern ● | largest shareholder | official list or act |
-| Alan Valerievich LUSHNIKOV ● | LLC TKH-Invest ● | bought it (2020, press) | press |
-| LLC TKH-Invest ● | JSC Kalashnikov Concern ● | 75% minus one (2020, press) | press |
-| Ties to Vladimir Putin, in the words of the acts |
-| Igor Ivanovich SECHIN ● | Vladimir Vladimirovich PUTIN ● | "personal friend" | words of an act |
-| Nikolay Petrovich TOKAREV ● | Vladimir Vladimirovich PUTIN ● | "close associate" | words of an act |
-| Sergey Viktorovich CHEMEZOV ● | Vladimir Vladimirovich PUTIN ● | "known close associates" | words of an act |
-| Vladimir Leonidovich BOGDANOV ● | Vladimir Vladimirovich PUTIN ● | "maintains close ties" | words of an act |
-| Gennady Nikolayevich TIMCHENKO ● | Vladimir Vladimirovich PUTIN ● | "long-time acquaintance" | words of an act |
-| Yuriy Valentinovich KOVALCHUK ● | Vladimir Vladimirovich PUTIN ● | "long-time acquaintance" | words of an act |
-| Arkady Romanovich ROTENBERG ● | Vladimir Vladimirovich PUTIN ● | "close personal ties" | words of an act |
-| Katerina Vladimirovna TIKHONOVA ● | Vladimir Vladimirovich PUTIN ● | daughter | official list or act |
-| Kirill Nikolayevich SHAMALOV ● | Katerina Vladimirovna TIKHONOVA ● | married in 2013 (US, 2018) | US Treasury statement |
-| Holding structures above companies |
-| JSC Rosneftegaz | Rosneft Oil Company ● | 40.40% (2021) | stored citation, not opened |
-| QH Oil Investments LLC | Rosneft Oil Company ● | 18.46% on 1 July 2021 | stored citation, not opened |
-| Gazfond | Gazprombank JSC ● | holder; no share (2022 copy) | stored citation, not opened |
-| PJSC Transneft ● | Novoport Holding Ltd | 100% (2018, press) | press, not opened |
-| UCP PE Investments Limited | Tendril Ventures PTE Limited | 49.8% (2024) | rating-agency report |
-| Hara Capital S.a.r.l | Tendril Ventures PTE Limited | 49.8%, bought in 2023 | rating-agency report |
-| Mareterra Group Holding S.r.l. | Hara Capital S.a.r.l | 100% (2024) | rating-agency report |
-
-*Note:* ● An official list names the party (the lists of figure 12, and the OFAC list of 4 November 2026). A relation with no year is in these lists. No row states that a holding is the same in 2026. On 14 December 2026, the authors did not open again the pages of Rosneft, Gazprom, Gazprombank, Transneft and Zarubezhneft, the US Treasury press releases on Sberbank and VTB Bank, the Vedomosti article and the UK notice: they kept the stored citation.
-
-In company documents, the state holds 100% of Rosneftegaz, 38.37% of Gazprom (2024), 78.55% of the capital of Transneft (2025) and 100% of Zarubezhneft. The US Treasury states that it is the majority owner of Sberbank and of VTB Bank[^168].
-
-### 5.3 The first test, and the limits of the two tests
-
-The first test climbs from each of the 637 entities under watch to its owners and ends at one of six stops (figure 13; Annex A.4). The sources that we searched document an owner for 77 entities, and no search ended the chain for 531[^102]. Documented shares reach a designated holder for 6 of the 637 entities, below the minimum of 30 of the method, so the first test does not compare the three regimes.
-
-FIGURE: Figure 13: Where the ownership chains of the entities under watch end
-
-*Source:* Authors' calculations based on OFAC (2026); FCDO (2026); Regulation (EU) No 269/2014 (2026)[^101]. The data release data-2026-11-30.1 gives the 637 entities under watch. The chains were read in the database on 12 December 2026: they are not in that release (Annex A.4). Stop 6 measures the search, not the entity.
-
-Sites of Russian issuers and the Russian company register did not answer from the network of the collection. For the United Kingdom, only the UK Sanctions List was read. The EU and the United Kingdom also count control, so more companies can meet their tests than the count shows.
+A post, a board seat or a listing is not a finding of control or of fault, and many links of the record have no share (section 6.1). In the United States, a designation reaches the companies that a designated party owns, not those that its people run[^95].
 
 [^95]: @ofac-guidance-2014; @ofac-faq-401
 
@@ -539,23 +453,23 @@ Sites of Russian issuers and the Russian company register did not answer from th
 
 [^97]: @uk-si-2019-855, regulation 7; @hmt-ofsi-guidance, section 4 | The guidance adds the holdings when a joint arrangement links the designated persons or when one controls the rights of the other.
 
-[^100]: authors' calculations based on @ofac-sdn-xml; @uk-list-xml; @eu-269-2014-cons-nov | The OFAC file has the date of 10 December 2026, the UK file the date of 14 December 2026 and the consolidated text of the EU act the date of 16 November 2026.
+[^98]: @rosneft-shareholders, p. 1; @gazprom-equity, p. 1; @transneft-company, p. 1; @interfax-sovcomflot-2026; @vtb-capital-structure | Rosneft: 1 July 2021. Gazprom: 38.37% for the Federal Agency for State Property Management, 10.97% for Rosneftegaz and 0.89% for Rosgazifikatsiya on 31 December 2024; the sum is ours. Transneft: 100% of the voting shares. Sovcomflot: 82.8% on 24 November 2026. VTB Bank: 74.45% of the ordinary shares on 29 April 2026.
 
-[^103]: @eu-833-2014-cons-nov; @uk-list-xml, entry RUS3423 | The act names Rosneft, Gazprom Neft and Transneft in Annexes VI and XIX, and Gazprombank in Annex III.
+[^99]: @ru-decree-167-2020; @rosatom-law-2007, art. 3; @frank-sberbank-2026 | The decree and the law name Rostec and Rosatom as state corporations. According to Frank Media, the government holds 50% plus one share of Sberbank on 8 June 2026.
 
-[^106]: @rosneft-fs-2020; @acra-entities; @lukoil-ifrs-2021; @gleif-lukoil-securities
+[^100]: @rosneft-shareholders, p. 1; @uk-list-xml, entry RUS0273
 
-[^108]: @sovcombank-ifrs-9m-2021; @cbr-sovcombank-insurance
+[^101]: @rosneft-shareholders, p. 1; @gleif-qh-oil | Rosneft lists 19.75% for BP Russian Investments and 18.46% for QH Oil Investments on 1 July 2021.
 
-[^109]: @rosneft-fs-2020; @osw-rosneft-2026; @vtb-ifrs-2019; @ch-vtb-capital
+[^102]: @interfax-novatek-2022 | 24.76% for Leonid Mikhelson and 23.49% for Gennady Timchenko.
 
-[^169]: authors' calculations based on @ofac-sdn-xml; @uk-list-xml; @eu-269-2014-cons-nov; @eu-833-2014-cons-nov
+[^103]: @eu-269-2014-cons-nov, Annex I, persons, entry 731
 
-[^168]: @uk-list-xml, entry RUS0273; @rosneft-shareholders, p. 1; @gazprom-equity, p. 1; @transneft-company, p. 1; @transneft-capital, p. 2; @vedomosti-nmtp, p. 1; @zarubezhneft-about, p. 1; @ust-jy0608; @ust-jy0705; @ust-jy0602; @eu-269-2014-cons-nov, Annex I, entities, entry 23; @eu-269-2014-cons-nov, Annex I, persons, entries 118, 226, 669, 671, 672 and 927, and entities, entry 580; @uk-list-xml, entries RUS0088, RUS0267, RUS0271 and RUS0273; @gleif-qh-oil; @ust-jy2777; @icra-nayara-2024, pp. 2–4; @eu-269-2014-cons-nov, Annex I, entities, entries 639 and 729; @tass-gazpromneft; @gazprombank-shareholders, p. 1; @ust-jl2369; @ust-jl23331; @eu-269-2014-cons-nov, Annex I, persons, entry 694; @uk-list-xml, entries RUS0235 and RUS1420; @ofac-sdn-xml, entries 16666, 16806 and 41476; @uk-list-xml, entry RUS1126; @interfax-novatek-2022; @totalenergies-urd-2025, p. 68; @gleif-novatek-asia; @gleif-novatek-gmbh; @eu-269-2014-cons-nov, Annex I, persons, entries 731, 908 and 912; @uk-list-xml, entries RUS0245, RUS0784 and RUS1129; @ust-sm0338; @eu-269-2014-cons-nov, Annex I, persons, entries 94 and 694, and entities, entry 53; @uk-list-xml, entries RUS0007 and RUS0235; @ofac-sdn-xml, entries 16680 and 20283; @eu-269-2014-cons-nov, Annex I, persons, entries 92 and 1381, and entities, entries 45, 46 and 56; @uk-list-xml, entry RUS1552; @abh-arbitration-2023, p. 6; @eu-269-2014-cons-nov, Annex I, persons, entry 674; @uk-list-xml, entry RUS0664; @eu-269-2014-cons-nov, Annex I, persons, entries 1958, 1983, 1984, 1985 and 2055, and entities, entries 625, 626, 641 and 818; @uk-list-xml, entries RUS2529, RUS2531, RUS2532, RUS2539 and RUS2543; @ofsi-notice-2026-02-24, pp. 7–249; @interfax-vostok-oil-2022; @ust-jy2008; @eu-269-2014-cons-nov, Annex I, entities, entries 209, 471, 530, 531, 532, 685 and 1946; @ofac-sdn-xml, entries 51729 and 51755; @eu-269-2014-cons-nov, Annex I, persons, entry 1246, and entities, entries 69 and 815; @uk-list-xml, entries RUS1356 and RUS1916; @rferl-kalashnikov-2020; @eu-269-2014-cons-nov, Annex I, persons, entry 226, and entities, entries 21, 63 and 68; @uk-list-xml, entries RUS0178 and RUS0240; @interfax-usc-vtb | The EU entries of different persons, not the entries of the companies, state that Yuriy Kovalchuk controls Sogaz and that Gennady Timchenko owns "majority stakes" in Sibur. The UK entries of Etibar Eyyub and Tahir Garayev rest on "reasonable grounds to suspect".
+[^104]: @eu-269-2014-cons-nov, Annex I, persons, entries 118 and 671
 
-[^101]: authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons
+[^105]: @ust-sm0338; @eu-269-2014-cons-nov, Annex I, persons, entry 226; @uk-list-xml, entry RUS1122
 
-[^102]: authors' calculations based on @ofac-sdn; @uk-list; @eu-269-2014-cons | The chains have 662 branches: 12 at stop 1, 67 at stop 2, 8 at stop 3, 29 at stop 4, 0 at stop 5 and 546 at stop 6.
+[^106]: @ru-decree-167-2020; @ru-decree-829-2026
 
 ## 6 Limitations
 
@@ -569,7 +483,7 @@ The report does not measure the effect of sanctions: where no source establishes
 
 - –**Mirror data:** Because Russia no longer publishes its trade by product, the report reads the declarations of its partners, which therefore cover only part of the trade. The United Arab Emirates reports no product-level data to UN Comtrade, the UN trade database; the last monthly data date from December 2023 for Vietnam, February 2024 for Kazakhstan and February 2025 for Thailand[^127].
 
-- –**Ownership:** The second ownership test uses share documents of 2020 to 2022 and counts ownership only, and no source proves the holding in 2026 for 15 of its 55 companies. In the first test, no search was made for 467 of the 637 entities under watch, and section 5 states what each document proves on its date: a share of an earlier year is not a share of 2026.
+- –**Ownership:** Many links of the record have no share. The shares of the private holders of Novatek date from 2022, and no source that the authors found gives the holder of the Rosneft shares listed for BP after 2022. A share of an earlier year is not a share of 2026.
 
 - –**The fleet:** Changes of owner and manager come from the GUR, a party to the conflict. It gives the vessel's current owner or manager and the date it took up the role, but rarely the first change after designation[^128]. The Global Fishing Watch registry shows the loss of the AIS identity tied to the IMO number. This remains a lead: the report does not measure it, and the database has archived that registry only since 28 October 2026.
 
@@ -587,7 +501,7 @@ These limits point to directions for research:
 
 - –**Document payments and components:** Link the relevant companies to payments and components, with amounts, to learn what volume passes through Kyrgyz banks and A7's sub-agents.
 
-- –**Complete the ownership tests:** Read the sources that did not answer, to class the pairs with no share documented (50 in the United States, 63 in the EU and 143 in the United Kingdom). Search the registers that the collection did not reach, and read again the documents that the authors could not open.
+- –**Complete the ownership map:** Search the registers that the collection did not reach, to give a dated share to each link between a group and its companies.
 
 ## Conclusion
 
@@ -595,7 +509,7 @@ Sanctions weigh on the Russian economy, but they do not stop it: oil and gas rev
 
 Russia adapts in two ways. It relies on a parallel market on the margins of Western sanctions: tankers outside the coalition, managers based in third countries and payment agents. And, legally, it turns to partners that do not apply the sanctions: China and India buy its oil, and China sells it most of the priority goods for weapons. These partners pay less for its oil and charge more for their goods, because Russia has few other choices. According to the report's hypothesis, part of the cost of sanctions for Russia thus becomes a gain for its new partners.
 
-Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6), and of 38 designated owners, only 16 have an asset freeze in the three regimes (section 5.1). Third, on the report's hypothesis, new measures are slower than the channels that they target. A check of the lists alone also misses companies: on a documented share, 55 companies meet the ownership test of a regime that does not list them, 37 in the EU and 53 in the United Kingdom against 13 in the United States (section 5.1), and only the authority of a regime or a court decides their legal status. A general recommendation follows: publish the companies that meet an ownership test on a documented share, as the list of the United States already names most of them.
+Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The State holds the largest groups of the three layers, and people on the sanctions lists run them or hold beside it (section 5): under the ownership rules of the United States and the EU, a designation of a group reaches the companies that it owns at 50% or more. A general recommendation follows: publish, for each designated group, the companies that it owns at that threshold, so that a check of the lists does not stop at the names that they give.
 
 EU sanctions follow these channels step by step. They go up the chain: the product, then the means, then the source. The EU first targeted oil, through the embargo and the price cap, then the vessels that carry it, then the ports it leaves from. Each step answers the circumvention of the one before and arrives late; the report assumes that the parallel market re-forms faster than the lists grow.
 
@@ -639,13 +553,9 @@ Vessels of one management company, or failing that of one owner, form a single e
 
 The period runs from 1 January 2024 to 31 December 2026. The count of entities under watch is 637. It is the result of one fixed calculation on the data release data-2026-11-30.1. The calculation first checks the SHA-256 hash of the release, then applies the three conditions to each entity. A second run on the same release gives the same count. An entity that the release does not hold is not counted. A date that the release gives as a claim of a relation is a date of that relation. A designation with no date takes the date of its act. Russia is the target of the sanctions, so it is not a third country. For 572 of the 637 entities under watch, each condition rests on a document of an official issuer (ADMIRALTY letter A). The calculation derives the layer of each entity under watch from its member entities, because the release gives no layer: Pay 413, Finance 7, Fight 217. The count changes with the rule: 1,323 entities if Russia counts as a third country, 574 with no country of a counterparty. An earlier count of 493 (450 entities of the record and 43 of a first list) and the figure of 416 cannot be rebuilt, because their query was not kept. In the data release, a port call carries no date (the dated calls of figure 8 come from the Global Fishing Watch file), so most entities under watch are active only by a dated designation. Figures 8 and 9 and the tanker counts of sections 2.5 and 2.6 use a record scan of 30 October 2026, LNG tankers included, and AIS port calls to 26 October 2026. These counts differ from the counts of the data release, because the scan has an earlier cut date and because the release does not count LNG tankers as tankers.
 
-### A.4 The ownership tests
+### A.4 Naming parties
 
-Section 5 has two tests. The authors wrote the method of each test before its collection. The first test climbs the ownership chain of each entity under watch, one holder at a time, through the designation texts, the company disclosures and the company registers. Each branch ends at the first of six stops: the state; a designated party; a party that is not designated; a register that does not publish the owner; a register that holds no record of the company; no search ended the chain. An entity takes the stop of highest priority among its branches: stop 2, then stops 1, 3, 4, 5 and 6. A statement that a party is "owned or controlled by" a second party, with no share, is a step with a source: it is not a documented share. A repeater of sanctions data is a lead only. The comparison of the regimes needed 30 entities whose documented shares reach a designated holder. The chains were read in the database on 12 December 2026, after the data release that the report names.
-
-The second test asks: does each regime that freezes the assets of a designated owner also list the companies that this owner holds? Its unit is each company or bank of the record whose owner is a legal person with a designation in force; a natural person and a facility are not in the unit. A share comes from the financial statements of the owner or of the company, from an official act or from an extract of a company register. The result needed 20 companies at least. The check against later events was not in the method: the first count announced it, before a name went into the report, and it can only make the result smaller.
-
-The authors name a party when a document proves who the party is and the fact stated. The proof has one of five classes: an official list or act; a company statement; a company register; a court document; the press. A natural person has the name of the official list, and only when the designation is in force on the date of publication; a family link is written only when an official act states it. The text says "no owner documented in the sources that we searched": it never says that an owner hides. The table of the proofs, in the report data, also holds the full text of the method of the two tests.
+The authors name a party when a document proves who the party is and the fact stated. The proof is an official list or act, a company statement, a company register, a court document or the press. A natural person has the name of the official list, and only when the designation is in force on the date of publication. A fact that only the UK Sanctions List gives is a statement of the UK government. A post or a board seat is not a holding.
 
 ### A.5 Checking facts and text
 

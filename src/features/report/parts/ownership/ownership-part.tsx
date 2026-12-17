@@ -8,9 +8,7 @@ import { layout } from '../../primitives/layout';
 import { Reveal } from '../../primitives/reveal';
 import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
-import { ChainEndsFigure } from './chain-ends-figure';
-import { RegimesFigure } from './regimes-figure';
-import { ReportTable } from './report-table';
+import { StateFigure } from './state-figure';
 
 // One body size for all the text of the part. A node reference keeps a thin dotted underline.
 const PROSE = 'max-w-[64ch] text-report-body/[1.65] text-pretty  [&_button]:decoration-dotted';
@@ -18,7 +16,7 @@ const PROSE = 'max-w-[64ch] text-report-body/[1.65] text-pretty  [&_button]:deco
 // the note opens in a sheet, so the text keeps the full column.
 const ROW = 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,64ch)] xl:gap-x-16';
 
-/** The ownership part: a chapter break over the chess set, figure 12 (the regimes), table 1 (the named account) and figure 13 (where the chains end) across the page at their place in the text, and the text with a margin for its notes. */
+/** The ownership part: a chapter break over the chess set, figure 12 (the State and its nine groups) across the page at its place in the text, and the text with a margin for its notes. */
 export function OwnershipPart({ part }: { readonly part: ReportPart }) {
   const { figureTexts, parts, ownershipUi } = useContent();
   const figureNotes: Readonly<Partial<Record<string, { readonly note: string }>>> =
@@ -39,18 +37,8 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
               note={figureNotes[figureKey(block.figure.number) ?? '']?.note}
               partSlug={part.slug}
             >
-              {block.figure.number === 12 ? <RegimesFigure /> : <ChainEndsFigure />}
+              <StateFigure />
             </FigureFrame>
-          </div>
-        </div>,
-      );
-      return;
-    }
-    if (block.kind === 'table' && block.table !== undefined) {
-      body.push(
-        <div key={key} className={cn(layout.bleed, 'my-16 md:my-24')}>
-          <div className="mx-auto max-w-[1100px] px-4 md:px-8">
-            <ReportTable table={block.table} partSlug={part.slug} />
           </div>
         </div>,
       );
