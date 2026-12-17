@@ -253,6 +253,10 @@ test.each([
   [64.21, 'Импорт 2023 64,21 долл.'],
   [1234.5, 'Доход 1 234,5 млрд'],
   [1234.5, 'Revenue 1,234 or 1234,5'],
+  [1332.5, 'Revenue RUB 1,332.5bn'],
+  [1234567.5, 'Доход 1.234.567,5 руб'],
+  [1445593, 'Revenue 1,445,593 million'],
+  [1445593, 'Выручка 1.445.593 млн'],
 ])('a promotion accepts the value %d in %j', async (value, excerpt) => {
   expect(await promotion(value, `📈 ${excerpt}.`, excerpt)).toBe('promoted');
 });
@@ -261,6 +265,8 @@ test.each([
   [53, 'Доля 53,5 %'],
   [1234, 'Код 12 34'],
   [234.5, 'Revenue 1.234,5'],
+  [332.5, 'Revenue RUB 1,332.5bn'],
+  [1.445, 'Revenue 1,445,593 million'],
 ])('a promotion refuses the value %d in %j', async (value, excerpt) => {
   expect(await promotion(value, `📈 ${excerpt}.`, excerpt)).toBe('observation_value_stated');
 });

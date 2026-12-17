@@ -2784,8 +2784,9 @@ BEGIN
     -- decimal part after a point or a comma. No digit and no letter touches a number. Each number
     -- gives its readings: the comma is a decimal mark, and one mark before exactly three digits
     -- can also join groups. A reading that is equal to the value, as a number, states it.
-    -- shortcut: a number with two marks ("1.234,5", "1,234.5") states no value, so such a figure
-    -- is refused; add the form when a page needs it.
+    -- A number with two kinds of marks ("1,234.5", "1.234,5") has one reading: the last mark is the
+    -- decimal mark, and the other marks join groups of three digits. Two or more of the same mark
+    -- ("1,445,593") join groups only.
     -- The span counts code points, as substr does (packages/tools/src/excerpt.ts).
     SELECT substr(t.text, v_cite.start + 1, v_cite."end" - v_cite.start) INTO v_span
       FROM public.document_text t
@@ -2796,11 +2797,21 @@ BEGIN
          SELECT 1
            FROM regexp_matches(coalesce(v_span, ''),
                   '(?<![[:alnum:]])(?<![0-9][.,])([-' || chr(8722) || ']?(?:[0-9]{1,3}(?:'
-                  || v_space || '[0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?)(?![0-9])(?![.,][0-9])',
+                  || v_space || '[0-9]{3})+|[0-9]{1,3}(?:,[0-9]{3})+(?=[.][0-9])'
+                  || '|[0-9]{1,3}(?:[.][0-9]{3})+(?=,[0-9])|[0-9]{1,3}(?:,[0-9]{3}){2,}'
+                  || '|[0-9]{1,3}(?:[.][0-9]{3}){2,}|[0-9]+)(?:[.,][0-9]+)?)(?![0-9])(?![.,][0-9])',
                   'g') AS m(token),
                 LATERAL (SELECT replace(regexp_replace(m.token[1], v_space, '', 'g'),
                                         chr(8722), '-') AS plain) AS n,
-                LATERAL (SELECT replace(n.plain, ',', '.') AS reading
+                LATERAL (SELECT CASE
+                                  WHEN n.plain ~ '^-?[0-9]{1,3}(,[0-9]{3})+[.][0-9]+$'
+                                    OR n.plain ~ '^-?[0-9]{1,3}(,[0-9]{3}){2,}$'
+                                    THEN replace(n.plain, ',', '')
+                                  WHEN n.plain ~ '^-?[0-9]{1,3}([.][0-9]{3}){2,}$'
+                                    THEN replace(n.plain, '.', '')
+                                  WHEN n.plain ~ '^-?[0-9]{1,3}([.][0-9]{3})+,[0-9]+$'
+                                    THEN replace(replace(n.plain, '.', ''), ',', '.')
+                                  ELSE replace(n.plain, ',', '.') END AS reading
                          UNION ALL
                          SELECT regexp_replace(n.plain, '[.,]', '')
                           WHERE n.plain ~ '^-?[0-9]+[.,][0-9]{3}$') AS r
