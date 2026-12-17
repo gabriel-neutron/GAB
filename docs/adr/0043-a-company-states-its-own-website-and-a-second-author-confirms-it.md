@@ -34,11 +34,12 @@ same day.
 - **A second author confirms it.** Another checked source of the same fact has an author with a
   letter C or better, and this author is no name of the company. One of its citations is
   independent of a citation of the company, by the same proof as the digit: different authors,
-  controllers, sites and passages. Its excerpt names the host. On a press page, the excerpt names
-  the host in its own words, with or without "www.": a web address or the target of a link does
-  not count. On an issuer card or a register entry of a disclosure host or of the Moscow
-  Exchange, a web address or a link in the excerpt counts when its host, with no "www.", is the
-  host; its path does not matter. A longer host that starts with the same name does not count.
+  controllers, sites and passages. Its excerpt names the host. On an issuer card or a register
+  entry of a disclosure host or of a host of the Moscow Exchange, a web address or a link in the
+  excerpt counts when its host, after "www." is dropped, is the host; its path does not matter. A
+  press page or a report on such a host is no card. On any other page, the excerpt names the host
+  in its own words, with or without "www.": a web address or the target of a link does not count.
+  A longer host that starts with the same name does not count.
 - **When code is not sure, the fact stays open.** An author that no worker answer resolved, a
   passage that code cannot read, or a pair that code cannot prove independent counts as one
   author.

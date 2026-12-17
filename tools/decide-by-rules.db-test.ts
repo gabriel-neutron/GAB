@@ -1449,6 +1449,10 @@ test.each<[string, Partial<WebsiteSource>]>([
     },
   ],
   [
+    'an issuer card that links the host at the end of a sentence',
+    { text: 'Issuer card. Website: https://issuer.example. Phone: none.' },
+  ],
+  [
     'a press page that names the host after www. in words',
     {
       uri: 'https://www.interfax.ru/business/3',
@@ -1483,6 +1487,20 @@ test.each<[string, Partial<WebsiteSource>, Partial<WebsiteSource> & { letter?: s
       uri: 'https://www.interfax.ru/business/2',
       text: 'The issuer said: [link](https://issuer.example/) and https://issuer.example/en',
     },
+  ],
+  [
+    'a press release on moex.com that links the host',
+    {},
+    {
+      uri: 'https://www.moex.com/n1/press-release',
+      title: 'Press release',
+      text: 'The issuer joins the list. Website: https://issuer.example/',
+    },
+  ],
+  [
+    'an issuer card that links a longer host',
+    {},
+    { text: 'Issuer card. Website: https://issuer.example.evil.example/' },
   ],
   [
     'an issuer card that links another host',
