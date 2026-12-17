@@ -9398,7 +9398,9 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
         THEN p.payload->>'subject_id' IS NOT NULL
              AND public.joined_entity((p.payload->>'subject_id')::uuid)::text = i.id
       WHEN p.op = 'create_entity'
-        THEN (p.payload - 'type' - 'label' - 'sources') = '{}'::jsonb
+        -- An empty `attrs` object or a key with a null value is no value: the propose tool sends them.
+        THEN NOT EXISTS (SELECT 1 FROM jsonb_each(p.payload - 'type' - 'label' - 'sources') AS k
+                          WHERE k.value NOT IN ('null'::jsonb, '{}'::jsonb))
              AND EXISTS (SELECT 1 FROM public.proposals q
                       WHERE q.status = 'pending' AND q.op = 'create_relation'
                         AND q.unit_id = p.unit_id
