@@ -32,7 +32,8 @@ export const declareIssuerReport = defineTool({
     'the words of the page, with its day, and never the day of the retrieval. The rule ' +
     'own_release then accepts only the direct holders of the company (the public text says ' +
     '"direct holder named by the company") and its revenue and net income as IFRS or RAS line ' +
-    'items, never an adjusted figure, EBITDA, the board or a stake in another company.',
+    'items (the measure revenue, net_income or net_profit, with a method that names IFRS or ' +
+    'RAS), never an adjusted figure, EBITDA, the board or a stake in another company.',
   input: z.strictObject({
     document: documentId.describe('the id of the report, from find_document'),
     issuerId: z.uuid().describe('the id of the company that wrote the report, from read_entity'),

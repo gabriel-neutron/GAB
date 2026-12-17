@@ -9313,7 +9313,7 @@ $$;
 -- the record holds, so a copy on another host has no link to the issuer. A press release, a
 -- press article, a news page, a post and a page of another kind are no report. A results release
 -- or an investor page of the company (the kind release) can be a press release or a news page of
--- the company: the kind lifts only that refusal (ADR 0043). The door and the rules read this one
+-- the company: the kind lifts only that refusal (ADR 0044). The door and the rules read this one
 -- function. No role holds this step. External constraint: the paths of the press pages of company
 -- sites (press_page).
 DROP FUNCTION IF EXISTS issuer_report_fault(text, uuid);
@@ -9446,21 +9446,23 @@ $$;
 
 -- =================================================================== THE RULE OWN_RELEASE ==
 -- A DATED RESULTS RELEASE OR INVESTOR PAGE OF A COMPANY COUNTS ALONE FOR A SMALL SET OF FACTS
--- (ADR 0043): the direct holders of the company, and its revenue and net income as IFRS or RAS
+-- (ADR 0044): the direct holders of the company, and its revenue and net income as IFRS or RAS
 -- line items. A reviewer declares the page with the kind release, and the door checks that the
 -- passage gives the "as of" date. The board, a stake of the company in another company and any
 -- other figure do not pass by this rule.
 
 -- IS A FIGURE THE REVENUE OR THE NET INCOME OF A COMPANY AS AN IFRS OR RAS LINE ITEM? The method
--- names the standard. An adjusted, normalized, underlying or pro forma figure and EBITDA are no
--- line item. External constraint: the words of the standards in English and Russian.
+-- names the standard. An adjusted, normalized, underlying, pro forma, non-IFRS or management
+-- figure, a figure before or with no part of a standard, and EBITDA are no line item. External constraint: the words of the standards in English and Russian.
 CREATE OR REPLACE FUNCTION release_figure(p_payload jsonb) RETURNS boolean
 LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
   SELECT coalesce(
            p_payload->>'measure' IN ('revenue', 'net_income', 'net_profit')
            AND lower(p_payload->>'method') ~ '(^|[^a-zа-яё])(ifrs|ras|мсфо|рсбу)([^a-zа-яё]|$)'
            AND lower(p_payload->>'measure' || ' ' || (p_payload->>'method'))
-               !~ '(adjust|normali[sz]|underlying|pro[ -]?forma|ebitda|скорр|нормализ)',
+               !~ ('(adjust|normali[sz]|underlying|pro[ -]?forma|ebitda|non[ -]?(ifrs|ras|gaap)|excl'
+                   || '|before|pre[ -]?ifrs|management|скорр|нормализ|не[ -]?по[ -]?(мсфо|рсбу)'
+                   || '|без[ -]+уч[её]т|управленческ|до[ -]+применени)'),
            false)
 $$;
 
@@ -9557,10 +9559,11 @@ $$;
 
 -- IS A HOST A SHARED DISCLOSURE HOST? Such a host publishes the filings of many companies, so it
 -- is the website of no company, and its publisher is the author of its pages. External
--- constraint: e-disclosure.ru is a site of Interfax, on 17 December 2026.
+-- constraint: the disclosure hosts of Russia (e-disclosure.ru is a site of Interfax), on
+-- 17 December 2026.
 CREATE OR REPLACE FUNCTION shared_disclosure_host(p_uri text) RETURNS boolean
 LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, public, pg_temp AS $$
-  SELECT public.on_site_of(p_uri, ARRAY['e-disclosure.ru'])
+  SELECT public.on_site_of(p_uri, ARRAY['e-disclosure.ru', 'disclosure.skrin.ru', 'disclosure.ru'])
 $$;
 
 -- IS A DOCUMENT AN ANNUAL, STATUTORY OR IFRS REPORT? Its type is a report, or it is a company
@@ -9598,7 +9601,8 @@ $$;
 
 -- DOES THE EXCERPT OF A CITATION NAME A HOST IN ITS OWN WORDS? The host, or the host after
 -- "www.", is a word of the excerpt. A web address or the target of a link does not count, because
--- it is a link and not the words of the author. An excerpt that code cannot read names nothing.
+-- it is a link and not the words of the author. A host with a path names a page, and not the
+-- website, so it does not count. An excerpt that code cannot read names nothing.
 CREATE OR REPLACE FUNCTION citation_names_host(p_citation uuid, p_host text) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT coalesce((
@@ -9607,7 +9611,7 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
                           '(\]\([^)]*\)|<[^>]*>|[a-z][a-z0-9+.-]*://[^[:space:]]*)', ' ', 'g')
            ~ ('(^|[^a-z0-9.@/-])(www\.)?'
               || regexp_replace(lower(p_host), '([.^$*+?()\[\]{}|\\-])', '\\\1', 'g')
-              || '(?![a-z0-9@-]|\.[a-z0-9])')
+              || '(?![a-z0-9@/?#-]|\.[a-z0-9])')
       FROM public.citation c
       LEFT JOIN public.document_text t ON t.document_id = c.doc_id
                                       AND t.extractor = c.text_extractor AND t.page = c.page
@@ -9719,13 +9723,25 @@ BEGIN
                     to_char(p_report_date, 'YYYY')
       USING CONSTRAINT = 'review_passage', HINT = 'passage';
   END IF;
-  -- A release gives the "as of" date in its own words, so the passage holds the day too. The day
-  -- of the retrieval never counts.
-  IF p_kind = 'release' AND NOT to_char(p_report_date, 'FMDD') = ANY (coalesce(public.passage_words(
-           p_document, p_citation->>'text_extractor', (p_citation->>'page')::int,
-           (p_citation->>'start')::int, (p_citation->>'end')::int), '{}')) THEN
-    RAISE EXCEPTION 'the passage of a release does not hold the day % of its "as of" date',
-                    to_char(p_report_date, 'FMDD')
+  -- A release gives the "as of" date in its own words, so the passage holds the day and the month
+  -- too, as numbers or as a name. The day of the retrieval never counts. External constraint: the
+  -- names of the months in English and Russian.
+  IF p_kind = 'release' AND NOT EXISTS (
+       SELECT 1
+         FROM (SELECT coalesce(public.passage_words(
+                        p_document, p_citation->>'text_extractor', (p_citation->>'page')::int,
+                        (p_citation->>'start')::int, (p_citation->>'end')::int), '{}') AS w) x
+        WHERE x.w && ARRAY[to_char(p_report_date, 'FMDD'), to_char(p_report_date, 'DD')]
+          AND (x.w && ARRAY[to_char(p_report_date, 'FMMM'), to_char(p_report_date, 'MM'),
+                            lower(to_char(p_report_date, 'FMMonth')),
+                            lower(to_char(p_report_date, 'Mon'))]
+               OR EXISTS (SELECT 1 FROM unnest(x.w) AS m(word)
+                           WHERE m.word ~ ('^' || (ARRAY['январ', 'феврал', 'март', 'апрел',
+                                                         'ма[яй]$', 'июн', 'июл', 'август',
+                                                         'сентябр', 'октябр', 'ноябр',
+                                                         'декабр'])[extract(month FROM p_report_date)::int])))) THEN
+    RAISE EXCEPTION 'the passage of a release does not hold the day and the month of its "as of" '
+                    'date %', p_report_date
       USING CONSTRAINT = 'review_passage', HINT = 'passage';
   END IF;
   SELECT * INTO v_held FROM public.issuer_report r WHERE r.document_id = p_document FOR UPDATE;
@@ -9915,7 +9931,8 @@ BEGIN
   -- "direct holder named by the company" when the unit holds a holder. With two releases, the
   -- older date counts.
   IF v_rule = 'own_release' THEN
-    SELECT v_by || ' (release of ' || min(public.fact_own_release(a.claim_key))::text
+    SELECT v_by || ' (release of '
+           || coalesce(min(public.fact_own_release(a.claim_key))::text, 'no date')
            || CASE WHEN bool_or(coalesce(public.act_relation_type(a.id) IN ('owns', 'controls'),
                                          false))
                    THEN '; direct holder' ELSE '' END
@@ -9927,7 +9944,8 @@ BEGIN
   -- S4: the public text says "website stated by the company and confirmed by" the second author.
   -- With two authors, the first name in the order of the alphabet counts.
   IF v_rule = 'own_website' THEN
-    SELECT v_by || ' (confirmed by ' || min(public.fact_own_website(a.claim_key))
+    SELECT v_by || ' (confirmed by '
+           || coalesce(min(public.fact_own_website(a.claim_key)), 'a second author')
            || '; fact digits: ' || coalesce(v_digits, 'no fact') || ')'
       INTO v_origin
       FROM public.proposals a

@@ -49,6 +49,8 @@ are of less use. The operator approved a narrow rule for such pages on 17 Decemb
   holder", so a reader does not read it as the final owner.
 - A later document that gives other holders does not block a holder: code cannot tell that a list
   of holders changed. A later differing figure blocks a figure.
+- A unit that holds a fact of a declared report and a fact of a declared release waits: each rule
+  reads only its own kind of declaration.
 - The test of the standard reads the method of the figure. A figure whose method does not name
   IFRS or RAS waits.
 
