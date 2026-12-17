@@ -419,6 +419,26 @@ CREATE VIEW api.proposal AS
              || substring(decision_origin FROM 'report of ([0-9]{4}-[0-9]{2}-[0-9]{2})')
              || ' — no person read it, on '
              || to_char(decided_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')
+           -- The rule own_release says that the company reported the fact itself, and the date of
+           -- its release. A holder is a direct holder that the company names, never an owner.
+           WHEN decision_origin ~ '^rule own_release v[0-9]+ \(release of [0-9]{4}-[0-9]{2}-[0-9]{2};'
+           THEN
+             'Accepted by rule ' || substring(decision_origin FROM '^rule ([a-z_]+ v[0-9]+)')
+             || ' — '
+             || CASE WHEN decision_origin ~ '; direct holder;'
+                     THEN 'direct holder named by the company, ' ELSE '' END
+             || 'reported by the company itself, '
+             || substring(decision_origin FROM 'release of ([0-9]{4}-[0-9]{2}-[0-9]{2})')
+             || ' — no person read it, on '
+             || to_char(decided_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')
+           -- The rule own_website says that the company stated its website, and who confirmed it.
+           WHEN decision_origin ~ '^rule own_website v[0-9]+ \(confirmed by [^;]+;'
+           THEN
+             'Accepted by rule ' || substring(decision_origin FROM '^rule ([a-z_]+ v[0-9]+)')
+             || ' — website stated by the company and confirmed by '
+             || substring(decision_origin FROM '\(confirmed by ([^;]+);')
+             || ' — no person read it, on '
+             || to_char(decided_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')
            WHEN decision_origin ~ '^rule [a-z_]+ v[0-9]+( |$)' THEN
              'Accepted by rule ' || substring(decision_origin FROM '^rule ([a-z_]+ v[0-9]+)')
              || ' — no person read it, on '

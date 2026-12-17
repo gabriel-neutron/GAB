@@ -130,7 +130,8 @@ ADR 0016 gives the NATO pair of a claim, which reads the digit and the support o
 - The function runs on a unit when its acts are written, when the check by the second model ends,
   when one of its authors gets a letter, when a name joins a known author, when the operator
   decides a joined name, and when a new act cites a new source for one of its facts.
-- The **first rule that matches** decides: impossible, doubt, reference dataset, strong sources, weak sources.
+- The **first rule that matches** decides: impossible, doubt, reference dataset, strong sources,
+  self report (ADR 0042), own release (ADR 0044), own website (ADR 0043), weak sources.
 - **Doubt** holds the cases of S3 (`decisions.md`). A contradiction from an author F is not a doubt:
   the unit waits, and the card shows the conflict.
 - **Reference dataset** accepts a row of a promoted mapping when the operator approved the edition of
