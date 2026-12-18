@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { as, cited, label, rate, reference, refusal, type Cited } from './author-fixture.ts';
 import { rolledBack, staleMarks } from './fact-mark-probe.ts';
-import { type Ask } from './probe.ts';
+import { probe, type Ask } from './probe.ts';
 
 const CHECK = 'SELECT public.record_research_check($1::uuid, $2, $3, $4, $5)';
 
@@ -184,4 +184,48 @@ test('the write of migration 0113 gives each fact its pair again from an empty t
     return { empty, filled: await pairOf(ask, first.act) };
   });
   expect(read).toStrictEqual({ empty: null, filled: 'B1' });
+});
+
+test('a second writer of one fact waits until the first transaction ends, and then sees its act', async () => {
+  const fact = label();
+  const waited = await probe('superuser', (first) =>
+    probe('superuser', async (second) => {
+      await first('BEGIN');
+      await second('BEGIN');
+      // A wait on a lock that the case does not expect ends the case, and does not hang it.
+      await second(`SET LOCAL lock_timeout = '10s'`);
+      try {
+        // Each writer has its own reference author, so the second writer waits on no row of the first.
+        await rate(first, 'Writer One', 'C', { references: ['Reference Of Writer One'] });
+        await rate(second, 'Writer Two', 'D', { references: ['Reference Of Writer Two'] });
+        await check(first, await cited(first, { author: 'Writer One', label: fact, ...ONE }));
+        const [pid] = z
+          .array(z.object({ pid: z.number() }))
+          .parse(await second('SELECT pg_backend_pid() AS pid'));
+        const late = cited(second, { author: 'Writer Two', label: fact, ...TWO }).then((one) =>
+          check(second, one),
+        );
+        // The second writer stops on the lock of the fact, and not on another lock.
+        let blocked = false;
+        for (let tries = 0; tries < 50 && !blocked; tries += 1) {
+          await new Promise((done) => setTimeout(done, 100));
+          blocked =
+            (
+              await first(
+                `SELECT 1 FROM pg_locks WHERE pid = $1 AND locktype = 'advisory' AND NOT granted`,
+                [pid?.pid],
+              )
+            ).length > 0;
+        }
+        await first('ROLLBACK');
+        await late;
+        expect(await staleMarks(second)).toStrictEqual([]);
+        return blocked;
+      } finally {
+        await first('ROLLBACK');
+        await second('ROLLBACK');
+      }
+    }),
+  );
+  expect(waited).toBe(true);
 });

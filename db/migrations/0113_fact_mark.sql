@@ -37,10 +37,29 @@ CREATE INDEX citation_doc_idx ON citation (doc_id);
 -- for no change makes two writers of near facts wait for each other, and then they can deadlock.
 -- plpgsql reads fact_digit and fact_support only when it runs, because the re-runnable files
 -- create them after the ordered files. No role holds this step.
+--
+-- ONE WRITER AT A TIME FOR EACH FACT. A transaction does not see the uncommitted acts of another
+-- one. Without a lock, two writers that each add a citation to one fact each store the digit of
+-- their own citation, and the digit of the two together is never stored. So the function locks
+-- each fact until its transaction ends, and only then reads the inputs, in a new statement that
+-- sees each committed act (READ COMMITTED). The keys are locked in order, so two writers of one
+-- set wait in turn and do not deadlock. A large set takes one lock for all facts, because the table of locks is
+-- small; each small set holds that lock shared.
 CREATE FUNCTION refresh_fact_mark(p_keys text[]) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_keys text[] := ARRAY(SELECT DISTINCT u FROM unnest(p_keys) AS u WHERE u IS NOT NULL ORDER BY u);
+  v_key  text;
 BEGIN
+  IF cardinality(v_keys) > 200 THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended('fact_mark', 0));
+  ELSE
+    PERFORM pg_advisory_xact_lock_shared(hashtextextended('fact_mark', 0));
+    FOREACH v_key IN ARRAY v_keys LOOP
+      PERFORM pg_advisory_xact_lock(hashtextextended('fact_mark:' || v_key, 0));
+    END LOOP;
+  END IF;
   CREATE TEMP TABLE IF NOT EXISTS fact_mark_new
     (claim_key text PRIMARY KEY, letter char(1), digit smallint) ON COMMIT DROP;
   TRUNCATE fact_mark_new;
@@ -50,7 +69,7 @@ BEGIN
     FROM (SELECT k.claim_key, public.fact_digit(k.claim_key) AS digit,
                  (SELECT min(s.letter) FROM public.fact_support(k.claim_key) s
                    WHERE s.author IS NOT NULL) AS letter
-            FROM (SELECT DISTINCT u AS claim_key FROM unnest(p_keys) AS u WHERE u IS NOT NULL) k
+            FROM unnest(v_keys) AS k(claim_key)
            OFFSET 0) j;
   DELETE FROM public.fact_mark m
    USING fact_mark_new n
@@ -63,7 +82,8 @@ BEGIN
   SELECT n.claim_key, n.letter, n.digit FROM fact_mark_new n
    WHERE n.digit IS NOT NULL AND n.letter IS NOT NULL
      AND NOT EXISTS (SELECT 1 FROM public.fact_mark m WHERE m.claim_key = n.claim_key)
-   ORDER BY n.claim_key;
+   ORDER BY n.claim_key
+  ON CONFLICT (claim_key) DO UPDATE SET letter = EXCLUDED.letter, digit = EXCLUDED.digit;
 END $$;
 
 REVOKE ALL ON FUNCTION refresh_fact_mark(text[]) FROM PUBLIC;
