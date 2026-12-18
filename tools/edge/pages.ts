@@ -581,9 +581,9 @@ export const openApi = (site: string, r: Release): object => ({
         required: ['type', 'title', 'status', 'error', 'code', 'hint'],
         properties: {
           type: { type: 'string', description: 'The problem type (RFC 9457), as about:blank.' },
-          title: { type: 'string', description: 'The same text as error.' },
+          title: { type: 'string', description: 'The phrase of the HTTP status.' },
           status: { type: 'integer', description: 'The HTTP status.' },
-          detail: { type: 'string', description: 'The same text as hint.' },
+          detail: { type: 'string', description: 'The same text as error.' },
           error: { type: 'string', description: 'What went wrong.' },
           code: { type: 'string', description: 'A stable code, as not_found.' },
           hint: { type: 'string', description: 'What to do next.' },

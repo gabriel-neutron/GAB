@@ -327,10 +327,11 @@ const wantsMarkdown = (request: Request, shell: boolean): boolean => {
   const htmlRank = accept.split(',').findIndex((part) => /^(text\/html|\*\/\*)/u.test(part.trim()));
   if (markdownRank !== -1 && (htmlRank === -1 || markdownRank < htmlRank)) return true;
   // A known AI crawler gets markdown only for a page with no text of its own: a prerendered page
-  // already holds its text for the crawler.
-  // An agent that asks for HTML by name gets HTML.
+  // already holds its text for the crawler. A crawler that names text/html gets HTML.
   return (
-    shell && !accept.includes('text/html') && AI_AGENT.test(request.headers.get('user-agent') ?? '')
+    shell &&
+    !accept.toLowerCase().includes('text/html') &&
+    AI_AGENT.test(request.headers.get('user-agent') ?? '')
   );
 };
 
@@ -342,11 +343,20 @@ const isAppPath = (path: string): boolean => {
 
 // An error body is an RFC 9457 problem. It keeps the members error, code and hint of docs.md.
 const PROBLEM = 'application/problem+json; charset=utf-8';
+// With the type about:blank, the title is the phrase of the HTTP status (RFC 9457, 4.2.1).
+const STATUS_TITLE: Readonly<Record<number, string>> = {
+  400: 'Bad Request',
+  404: 'Not Found',
+  405: 'Method Not Allowed',
+  413: 'Content Too Large',
+  429: 'Too Many Requests',
+  503: 'Service Unavailable',
+};
 const problem = (status: number, code: string, error: string, hint: string): object => ({
   type: 'about:blank',
-  title: error,
+  title: STATUS_TITLE[status] ?? 'Error',
   status,
-  detail: hint,
+  detail: error,
   error,
   code,
   hint,
