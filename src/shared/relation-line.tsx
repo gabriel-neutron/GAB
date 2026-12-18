@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/utils';
 
-// The dash patterns of `design/system/components/RelationLine`, in pixels along the line.
+// The dash patterns of `docs/design.md` (RelationLine), in pixels along the line.
 export const FAMILY_DASH = {
   ownership: undefined,
   designation: '12 5',

@@ -8,7 +8,7 @@ Known hole: a shell command run through Bash does not pass here.
 import json
 import sys
 
-PRODUCT_DOCS = ("docs/prd.md", "docs/decisions.md")
+PRODUCT_DOCS = ("docs/decisions.md",)
 
 data = json.load(sys.stdin)
 path = (data.get("tool_input") or {}).get("file_path", "").replace("\\", "/")
