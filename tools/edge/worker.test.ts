@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { APP_SEGMENTS } from './pages.ts';
-import worker, { toHtml } from './worker.ts';
+import worker, { toHtml, tuned } from './worker.ts';
 
 const MANIFEST = {
   version: '1',
@@ -414,5 +414,54 @@ describe('a redirect that is not to a GitHub release asset', () => {
     );
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe('https://example.com/x.csv');
+  });
+});
+
+describe('tuned', () => {
+  const file = (type: string) =>
+    new Response('a,b\n', { headers: { 'content-type': type, 'content-length': '4' } });
+  const asking = new Request('https://example.org/', {
+    headers: { 'accept-encoding': 'gzip, br' },
+  });
+
+  it('compresses a release CSV for a client that takes gzip, and the bytes decode', async () => {
+    const out = tuned(asking, '/release/relations.csv', file('text/csv'));
+    expect(out.headers.get('content-encoding')).toBe('gzip');
+    expect(out.headers.get('content-length')).toBeNull();
+    expect(out.headers.get('vary')).toContain('Accept-Encoding');
+    const plain = out.body?.pipeThrough(new DecompressionStream('gzip'));
+    expect(await new Response(plain).text()).toBe('a,b\n');
+  });
+
+  it('sends a HEAD answer with no encoding', () => {
+    const head = new Request('https://example.org/', {
+      method: 'HEAD',
+      headers: { 'accept-encoding': 'gzip' },
+    });
+    const out = tuned(
+      head,
+      '/release/relations.csv',
+      new Response(null, { headers: { 'content-length': '4' } }),
+    );
+    expect(out.headers.get('content-encoding')).toBeNull();
+    expect(out.headers.get('content-length')).toBe('4');
+  });
+
+  it('keeps a hashed asset for one year and leaves it as the host sent it', () => {
+    const out = tuned(asking, '/assets/graph-CWdN-9Ix.js', file('text/javascript'));
+    expect(out.headers.get('cache-control')).toContain('immutable');
+    expect(out.headers.get('content-encoding')).toBeNull();
+  });
+
+  it('keeps a file under /assets/ with no hash in its name for no year', () => {
+    const out = tuned(asking, '/assets/logo.svg', file('image/svg+xml'));
+    expect(out.headers.get('cache-control')).toBeNull();
+  });
+
+  it('sends a CSV as it is to a client that takes no gzip', () => {
+    const plain = new Request('https://example.org/');
+    expect(
+      tuned(plain, '/release/entities.csv', file('text/csv')).headers.get('content-length'),
+    ).toBe('4');
   });
 });

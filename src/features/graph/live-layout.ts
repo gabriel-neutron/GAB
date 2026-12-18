@@ -77,31 +77,31 @@ export function createLiveLayout(
     return rest.length === 0 ? 0.5 : Math.max(CORE_MIN, radius - RING_GAP);
   };
 
-  const median = (values: number[]): number => {
-    values.sort((one, two) => one - two);
-    return values[Math.floor(values.length / 2)] ?? 0;
-  };
-
-  // The picture is centred on the median, and its radius is the radius of 98% of the nodes. A
-  // node that the forces throw further is pulled back to a thin band outside that radius, so
-  // one far node cannot shrink the rest, and the band is a circle and not a frame.
+  // The worker packs the groups and pulls the far nodes in (`pack-groups.ts`), so the picture is
+  // fitted to its box.
   const paint = (nodes: readonly string[], settled: boolean): void => {
-    const midX = median(nodes.map((node) => placeOf(node).x));
-    const midY = median(nodes.map((node) => placeOf(node).y));
-    const distances = nodes
-      .map((node) => Math.hypot(placeOf(node).x - midX, placeOf(node).y - midY))
-      .sort((one, two) => one - two);
-    const inner = Math.max(distances[Math.floor(distances.length * 0.98)] ?? 0, Number.EPSILON);
-    const scale = (reach * frame.span) / (inner * 1.1);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const node of nodes) {
+      const { x, y } = placeOf(node);
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+    const half = Math.max(maxX - minX, maxY - minY, Number.EPSILON) / 2;
+    const scale = (reach * frame.span) / half;
     const places = new Map<string, Point>();
     for (const node of nodes) {
       const at = placeOf(node);
-      const dx = at.x - midX;
-      const dy = at.y - midY;
-      const far = Math.hypot(dx, dy);
-      const shown = far <= inner ? far : inner * (1 + 0.1 * (1 - Math.exp(-(far - inner) / inner)));
-      const factor = far === 0 ? 0 : (shown / far) * scale;
-      places.set(node, { x: frame.cx + dx * factor, y: frame.cy + dy * factor });
+      places.set(node, {
+        x: frame.cx + (at.x - midX) * scale,
+        y: frame.cy + (at.y - midY) * scale,
+      });
     }
     write(places, settled);
   };
