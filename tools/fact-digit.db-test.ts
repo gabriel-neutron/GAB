@@ -1,7 +1,7 @@
-// The digit of a fact is computed on read. It never reads a letter: it comes from the citations,
-// the independence of their authors, controllers, sites and passages, the conflicts between
-// values, and the check by a second model family. Each case runs inside a transaction that
-// rolls back.
+// The digit of a fact is computed from its inputs, and stored after each change of one. It never
+// reads a letter: it comes from the citations, the independence of their authors, controllers,
+// sites and passages, the conflicts between values, and the check by a second model family. Each
+// case runs inside a transaction that rolls back.
 
 import { expect, test } from 'vitest';
 import { z } from 'zod';
@@ -16,7 +16,8 @@ import {
   type Cited,
   type Source,
 } from './author-fixture.ts';
-import { rolledBack, type Ask } from './probe.ts';
+import { rolledBack } from './fact-mark-probe.ts';
+import { type Ask } from './probe.ts';
 
 const CHECK = 'SELECT public.record_research_check($1::uuid, $2, $3, $4, $5)';
 
@@ -311,7 +312,7 @@ test('the digit never reads a letter', async () => {
   ]);
 });
 
-test('the digit is computed on read and stored nowhere', async () => {
+test('the digit is stored only in fact_mark, and a new source writes it again', async () => {
   const read = await rolledBack('superuser', async (ask) => {
     await twoAuthors(ask);
     const fact = label();
@@ -328,7 +329,11 @@ test('the digit is computed on read and stored nowhere', async () => {
     );
     return { alone, together: await digitOf(ask, first.claimKey), columns };
   });
-  expect(read).toStrictEqual({ alone: 3, together: 1, columns: [] });
+  expect(read).toStrictEqual({
+    alone: 3,
+    together: 1,
+    columns: [{ table_name: 'fact_mark', column_name: 'digit' }],
+  });
 });
 
 test('the digit door is closed to the operator, the worker and the public read', async () => {

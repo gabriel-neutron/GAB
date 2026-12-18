@@ -1,12 +1,14 @@
 // The NATO pair of a claim: the digit of its fact, and the best letter among the authors of the
-// acts that the rules count as support for the fact. The pair is computed on read. Each case runs
+// acts that the rules count as support for the fact. The pair is stored, and each case proves at its
+// end that the stored pair equals the pair of now (fact-mark-probe.ts). Each case runs
 // inside a transaction that rolls back.
 
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 
 import { as, cited, label, rate, reference, refusal, type Cited } from './author-fixture.ts';
-import { rolledBack, type Ask } from './probe.ts';
+import { rolledBack, staleMarks } from './fact-mark-probe.ts';
+import { type Ask } from './probe.ts';
 
 const CHECK = 'SELECT public.record_research_check($1::uuid, $2, $3, $4, $5)';
 
@@ -157,4 +159,29 @@ test('only the operator role can read a pair: the AI roles and the public read r
   });
   expect(said.app).toBe('C3');
   for (const one of said.refused) expect(one).toMatch(/permission denied/u);
+});
+
+test('the stored pair of each fact of the record equals the pair of now', async () => {
+  const stale = await rolledBack('superuser', staleMarks);
+  expect(stale).toStrictEqual([]);
+});
+
+test('the write of migration 0113 gives each fact its pair again from an empty table', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    await reference(ask, 'Author One', 'B');
+    await rate(ask, 'Author Two', 'D');
+    const fact = label();
+    const first = await cited(ask, { author: 'Author Two', label: fact, ...ONE });
+    await check(ask, first);
+    const second = await cited(ask, { author: 'Author One', label: fact, ...TWO });
+    await check(ask, second);
+    await ask('DELETE FROM public.fact_mark');
+    const empty = await pairOf(ask, first.act);
+    await ask(`SELECT public.refresh_fact_mark(ARRAY(
+                 SELECT DISTINCT p.claim_key FROM public.proposals p
+                  WHERE p.claim_key IS NOT NULL AND p.originator IS NOT NULL
+                    AND p.status <> 'rejected'))`);
+    return { empty, filled: await pairOf(ask, first.act) };
+  });
+  expect(read).toStrictEqual({ empty: null, filled: 'B1' });
 });

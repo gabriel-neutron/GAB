@@ -1,8 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
-import { SiteReleaseFault } from '@gab/release/site-release-fault';
-import { SiteFolderExists, writeSite } from '@gab/site/write-site';
 import { openReadStore, type RawStore } from '@gab/store/bucket';
 import { readObject } from '@gab/store/reading';
 import { Client } from 'pg';
@@ -46,15 +44,13 @@ const flagsOf = (
 };
 
 /** Writes one release folder from the record, with the release manifest that the operator gives,
- * and the changelog since the previous release folder when the operator gives one. Then it builds
- * the application with the files of the release, and writes the site of the release beside it:
- * each page at its permanent address holds its text in the HTML.
+ * and the changelog since the previous release folder when the operator gives one. It writes no
+ * site: `pnpm worker site` builds the site from the release folder in a separate step.
  *
  * Each of these gives 2 with a message, and writes no release folder: a usage fault, a refused
  * manifest, a refused sheet of the candidate nodes, a volume table that cannot be read, a refused
  * previous release, a claim that cites a provider with no credit line, an image of a strike that does
- * not match its hash or images above the cap, a release of the same date, and a site that cannot be
- * built or written. A row
+ * not match its hash or images above the cap, and a release of the same date. A row
  * of the volume table that the release rejects is left out, and the command gives its line and the
  * reason. The command also gives the line of a row whose asset label names more than one entity:
  * that row joins no link. The paths of the sheet and of the volume table are relative to the
@@ -86,21 +82,14 @@ export const releaseCommand: SubCommand = async (args) => {
     // A stopped command drops its connection, and the server then ends the statement it runs. Else
     // the statement runs on to its end, and a new release shares the machine with it.
     await client.query(`SET client_connection_check_interval = '5s'`);
-    const site = join(flags.out, `gab-site-${manifest.date}`);
     const written = await inOneSnapshot(client, () =>
-      writeRelease(
-        client,
-        manifest,
-        flags.out,
-        flags.previous,
-        (folder) => writeSite(folder, site),
-        (key) => readObject((store ??= openReadStore()), key),
+      writeRelease(client, manifest, flags.out, flags.previous, (key) =>
+        readObject((store ??= openReadStore()), key),
       ),
     );
     console.log(
       `The release ${manifest.version} is in ${written.folder}: ${String(written.entities)} ` +
-        `entities, ${String(written.relations)} relations, ${String(written.claims)} claims. ` +
-        `Its site is in ${site}.`,
+        `entities, ${String(written.relations)} relations, ${String(written.claims)} claims.`,
     );
     for (const one of written.volumeRejections)
       console.error(`The volume table, line ${String(one.line)}: ${one.why}. The row is left out.`);
@@ -118,9 +107,7 @@ export const releaseCommand: SubCommand = async (args) => {
       fault instanceof CriticalNodesSheetFault ||
       fault instanceof EventImageFault ||
       fault instanceof VolumeTableFault ||
-      fault instanceof PreviousReleaseFault ||
-      fault instanceof SiteFolderExists ||
-      fault instanceof SiteReleaseFault
+      fault instanceof PreviousReleaseFault
     ))
       throw fault;
     console.error(fault.message);

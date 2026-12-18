@@ -281,6 +281,8 @@ REVOKE ALL ON FUNCTION release_disclaimer()     FROM PUBLIC;
 REVOKE ALL ON FUNCTION release_merges()         FROM PUBLIC;
 REVOKE ALL ON FUNCTION release_observations()   FROM PUBLIC;
 REVOKE ALL ON FUNCTION nato_pair(uuid[])        FROM PUBLIC;
+REVOKE ALL ON FUNCTION fact_mark_after()        FROM PUBLIC;
+REVOKE ALL ON FUNCTION refresh_fact_mark(text[]) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION put_document_text(text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fill_document_uri(text,text) FROM PUBLIC;

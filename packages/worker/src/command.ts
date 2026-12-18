@@ -46,6 +46,7 @@ const COMMANDS = {
   run: async () => (await import('./run-command.ts')).runCommand,
   'sentinel2-pairs': async () =>
     (await import('./sentinel2-pairs-command.ts')).sentinel2PairsCommand,
+  site: async () => (await import('./release/site-command.ts')).siteCommand,
   'set-point': async () => (await import('./set-point-command.ts')).setPointCommand,
   'tanker-port-calls': async () =>
     (await import('./release/tanker-port-calls-command.ts')).tankerPortCallsCommand,

@@ -22,8 +22,11 @@ after the first publication.
   read one list, so they cannot disagree on what supports a fact. No new rating rule exists.
 - The two marks are judged apart, and the function only puts them side by side.
 - A claim with no digit, or with no known author in its support, has no pair.
-- The pair is computed on read, so it never goes stale. The function judges each fact once, also
-  when many claims share it.
+- The pair of each fact is stored, and the function reads the stored pair. A trigger writes the
+  pair of a fact again after each change of one of its inputs, so it never goes stale. A release is
+  then an export of stored values: to judge each fact again on the record took more than 25 minutes.
+  The cost: a change of the rule of the digit or of the support needs a migration that writes each
+  stored pair again, and each write of an input pays for the facts that it touches.
 
 ### Only the operator role reads it
 
