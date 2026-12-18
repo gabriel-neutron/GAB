@@ -105,7 +105,8 @@ manifests. The unit tests of the site writer check the same files on a rendered 
 ## A report names its data release
 
 `public/report/stamp.json` holds a `record` key: the tag and the SHA-256 of the data release that
-`tools/data-release.ts` pins. The release is the public record (PU1) on its date, with the entities,
+`recordOf` in `tools/report-pdf.ts` names. The site deploys the release that `tools/data-release.ts`
+pins, and that release can be newer than the release of the report. The release is the public record (PU1) on its date, with the entities,
 the relations and the claims with their source documents and dates, and it lists a checksum for each
 file. To publish a report:
 
@@ -116,7 +117,8 @@ file. To publish a report:
    `pnpm worker site --release <release folder>`. Make `release.tar.gz` with GNU tar and
    `--owner=0 --group=0 --numeric-owner`, or the archive publishes the user name of the machine.
    `tar -tvzf release.tar.gz` must show `0/0` on each line. Then upload it as a GitHub release.
-3. Pin its tag and checksum in `tools/data-release.ts`.
+3. Pin its tag and checksum in `tools/data-release.ts` for the site, and in `recordOf` for a new
+   report.
 4. Run `pnpm report:pdf`, and commit the PDF files and the stamp together.
 
 A test fails when the stamp and the pin differ. The release holds the public record only, so a count
