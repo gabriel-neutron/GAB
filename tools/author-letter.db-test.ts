@@ -16,7 +16,8 @@ import {
   storeUnapproved,
   type Options,
 } from './author-fixture.ts';
-import { rolledBack, type Ask } from './probe.ts';
+import { rolledBack } from './fact-mark-probe.ts';
+import { type Ask } from './probe.ts';
 
 const JOIN = 'SELECT public.join_author_name($1, $2)';
 const REFERENCE = `SELECT public.store_reference_author($1, $2, $3, $4, $5::text[], $6, $7) AS id`;

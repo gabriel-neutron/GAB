@@ -1,12 +1,14 @@
 // The NATO pair of a claim: the digit of its fact, and the best letter among the authors of the
-// acts that the rules count as support for the fact. The pair is computed on read. Each case runs
+// acts that the rules count as support for the fact. The pair is stored, and each case proves at its
+// end that the stored pair equals the pair of now (fact-mark-probe.ts). Each case runs
 // inside a transaction that rolls back.
 
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 
 import { as, cited, label, rate, reference, refusal, type Cited } from './author-fixture.ts';
-import { rolledBack, type Ask } from './probe.ts';
+import { drainMarks, rolledBack, staleMarks } from './fact-mark-probe.ts';
+import { type Ask } from './probe.ts';
 
 const CHECK = 'SELECT public.record_research_check($1::uuid, $2, $3, $4, $5)';
 
@@ -19,6 +21,7 @@ const pairShape = z.array(z.object({ act: z.uuid(), letter: z.string(), digit: z
 
 /** The pair of the claim of each act, as the operator role reads it, or null when there is none. */
 const pairsOf = async (ask: Ask, acts: readonly string[]): Promise<(string | null)[]> => {
+  await drainMarks(ask);
   const rows = pairShape.parse(
     await as(ask, 'gabriel_app', () =>
       ask('SELECT act, letter, digit::int AS digit FROM public.nato_pair($1::uuid[])', [acts]),
@@ -157,4 +160,68 @@ test('only the operator role can read a pair: the AI roles and the public read r
   });
   expect(said.app).toBe('C3');
   for (const one of said.refused) expect(one).toMatch(/permission denied/u);
+});
+
+test('the stored pair of each fact of the record equals the pair of now', async () => {
+  const stale = await rolledBack('superuser', staleMarks);
+  expect(stale).toStrictEqual([]);
+});
+
+test('the write of migration 0113 gives each fact its pair again from an empty table', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    await reference(ask, 'Author One', 'B');
+    await rate(ask, 'Author Two', 'D');
+    const fact = label();
+    const first = await cited(ask, { author: 'Author Two', label: fact, ...ONE });
+    await check(ask, first);
+    const second = await cited(ask, { author: 'Author One', label: fact, ...TWO });
+    await check(ask, second);
+    await drainMarks(ask);
+    await ask('DELETE FROM public.fact_mark');
+    const empty = z
+      .array(z.object({ n: z.number() }))
+      .parse(await ask('SELECT count(*)::int AS n FROM public.fact_mark'))[0]?.n;
+    await ask(`SELECT public.refresh_fact_mark(ARRAY(
+                 SELECT DISTINCT p.claim_key FROM public.proposals p
+                  WHERE p.claim_key IS NOT NULL AND p.originator IS NOT NULL
+                    AND p.status <> 'rejected'))`);
+    return { empty, filled: await pairOf(ask, first.act) };
+  });
+  expect(read).toStrictEqual({ empty: 0, filled: 'B1' });
+});
+
+test('a write only queues its fact, and the pair changes when the queue is emptied', async () => {
+  const read = await rolledBack('superuser', async (ask) => {
+    await rate(ask, 'Author Two', 'D');
+    const one = await cited(ask, { author: 'Author Two', label: label(), ...ONE });
+    await drainMarks(ask);
+    await check(ask, one);
+    const queued = z
+      .array(z.object({ n: z.number() }))
+      .parse(
+        await ask('SELECT count(*)::int AS n FROM public.fact_mark_stale WHERE claim_key = $1', [
+          one.claimKey,
+        ]),
+      )[0]?.n;
+    return { queued, after: await pairOf(ask, one.act) };
+  });
+  expect(read).toStrictEqual({ queued: 1, after: 'D3' });
+});
+
+test('a read of a pair whose fact waits in the queue stops, so a release never shows a late pair', async () => {
+  const code = await rolledBack('superuser', async (ask) => {
+    await rate(ask, 'Author Two', 'D');
+    const one = await cited(ask, { author: 'Author Two', label: label(), ...ONE });
+    await check(ask, one);
+    await ask('SAVEPOINT late');
+    const said = await as(ask, 'gabriel_app', () =>
+      ask('SELECT * FROM public.nato_pair($1::uuid[])', [[one.act]]),
+    ).then(
+      () => 'read',
+      (fault: unknown) => z.object({ code: z.string() }).parse(fault).code,
+    );
+    await ask('ROLLBACK TO SAVEPOINT late');
+    return said;
+  });
+  expect(code).toBe('40001');
 });

@@ -22,8 +22,16 @@ after the first publication.
   read one list, so they cannot disagree on what supports a fact. No new rating rule exists.
 - The two marks are judged apart, and the function only puts them side by side.
 - A claim with no digit, or with no known author in its support, has no pair.
-- The pair is computed on read, so it never goes stale. The function judges each fact once, also
-  when many claims share it.
+- The pair of each fact is stored, and the function reads the stored pair. A release is then an
+  export of stored values: to judge each fact again on the record took more than 25 minutes.
+- A write of an input only puts the facts that it touches in a queue. It takes no lock, so two
+  writers never wait for each other. The worker empties the queue each minute, and the release
+  empties it before it reads. The refresher runs alone, after the writers commit, so it reads
+  only committed data, and a fact that changes during a turn stays in the queue.
+- The cost: a change of the rule of the digit or of the support needs a migration that writes each
+  stored pair again. Between a write and the next turn of the refresher, the stored pair can be
+  late. A read of a pair whose fact waits in the queue stops, so a release never shows a late
+  pair: it empties the queue and reads again.
 
 ### Only the operator role reads it
 

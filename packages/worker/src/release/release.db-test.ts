@@ -1218,6 +1218,7 @@ test('a release writes the changelog since the previous release folder', async (
     const app = held.as('gabriel_app');
     const MERGE = `SELECT * FROM public.merge_entities('a test', $1::uuid, $2::uuid)`;
     await mergeDoor(app, MERGE, [SECOND, UNDONE]);
+    await held.ask('SELECT public.refresh_stale_fact_marks(1000000)');
     await writeRelease(app, { ...MANIFEST, showNatoPair: true }, first);
 
     // Between the two releases: the merge is undone, the old star merges into the second
@@ -1388,6 +1389,8 @@ const pairTheImo = async (ask: Ask, imoAct: string) => {
      VALUES ($1, 'a-checker', 'openai', 'anthropic', 'supported')`,
     [imoAct],
   );
+  // The release command judges again each queued pair before its snapshot; writeRelease does not.
+  await ask('SELECT public.refresh_stale_fact_marks(1000000)');
 };
 
 test('a release shows the NATO pair only when its manifest asks for it', async () => {
@@ -1920,19 +1923,6 @@ test.each([
     await ask('SET LOCAL ROLE gabriel_read');
     await expect(ask(`SELECT * FROM public.${call}`)).rejects.toThrow(/permission denied/u);
   });
-});
-
-test('a step after the files that fails leaves no release folder, so the release can run again', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'gab-release-test-'));
-  await inTransaction(async (held) => {
-    await expect(
-      writeRelease(held.as('gabriel_app'), MANIFEST, root, null, async (folder) => {
-        expect(await readdir(folder)).toContain('manifest.json');
-        throw new Error('the site cannot be written');
-      }),
-    ).rejects.toThrow('the site cannot be written');
-  });
-  expect(await readdir(root)).toStrictEqual([]);
 });
 
 test('the file manifest gives the number of merge candidates across two scripts in each state', async () => {

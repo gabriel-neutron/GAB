@@ -281,6 +281,9 @@ REVOKE ALL ON FUNCTION release_disclaimer()     FROM PUBLIC;
 REVOKE ALL ON FUNCTION release_merges()         FROM PUBLIC;
 REVOKE ALL ON FUNCTION release_observations()   FROM PUBLIC;
 REVOKE ALL ON FUNCTION nato_pair(uuid[])        FROM PUBLIC;
+REVOKE ALL ON FUNCTION fact_mark_after()        FROM PUBLIC;
+REVOKE ALL ON FUNCTION refresh_fact_mark(text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION refresh_stale_fact_marks(int) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION put_document_text(text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fill_document_uri(text,text) FROM PUBLIC;
@@ -491,6 +494,9 @@ GRANT EXECUTE ON FUNCTION release_entities(), release_relations(), release_claim
 -- that read the pair would read the letters and the digits that the rules decide from, and the
 -- public does not see them.
 GRANT EXECUTE ON FUNCTION nato_pair(uuid[]) TO gabriel_app;
+-- The release and the worker empty the queue of the stored NATO pairs. The function gives only a
+-- count, so the worker reads no pair.
+GRANT EXECUTE ON FUNCTION refresh_stale_fact_marks(int) TO gabriel_app, gabriel_agent;
 
 -- THE RULES DECIDE, AND NO ROLE CALLS THEM. The doors that write an act, a letter, a name or a
 -- check call the function of the rules inside the database, so it holds no grant. The same holds
