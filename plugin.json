@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "gab-dataset",
+  "displayName": "GAB dataset",
+  "description": "Read-only MCP server for the GAB dataset: sourced claims about sanctions, trade and shipping.",
+  "homepage": "https://gabrielosint.org/mcp",
+  "repository": "https://github.com/gabriel-neutron/GAB",
+  "license": "MIT",
+  "keywords": ["mcp", "sanctions", "osint", "dataset"]
+}

@@ -74,9 +74,11 @@ describe('the edge worker', () => {
     };
     expect(index.skills[0]?.digest).toMatch(/^sha256:[0-9a-f]{64}$/u);
     const catalog = (await (await get('/.well-known/ai-catalog.json')).json()) as {
-      entries: unknown[];
+      entries: { trustManifests: { contributor: string }[] }[];
     };
     expect(catalog.entries.length).toBeGreaterThan(0);
+    for (const entry of catalog.entries)
+      expect(entry.trustManifests[0]?.contributor).toBe('did:web:example.org');
   });
 
   it('answers 404, not an error, for a name from Object.prototype', async () => {
@@ -205,8 +207,20 @@ describe('the MCP server and the versioned list', () => {
   it('serves the server card', async () => {
     const card = (await (await get('/.well-known/mcp/server-card.json')).json()) as {
       remotes: { url: string }[];
+      icons: { src: string }[];
     };
     expect(card.remotes[0]?.url).toBe('https://example.org/mcp');
+    expect(card.icons[0]?.src).toBe('https://example.org/icon-512.png');
+  });
+
+  it('serves the page of the MCP server to a browser and 405 to a client', async () => {
+    const page = await worker.fetch(
+      new Request('https://example.org/mcp', { headers: { accept: 'text/html' } }),
+      env,
+    );
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain('get_release_manifest');
+    expect((await worker.fetch(new Request('https://example.org/mcp'), env)).status).toBe(405);
   });
 });
 

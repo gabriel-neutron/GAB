@@ -10,7 +10,7 @@ import { AI_CRAWLERS } from '@gab/release/ai-policy';
 import { MAIN_PAGES } from '@gab/release/llms-txt';
 import { robotsTxt, sitemapFiles } from '@gab/release/site-crawl';
 
-import { handle as handleMcp, serverCard } from './mcp.ts';
+import { handle as handleMcp, mcpPage, serverCard } from './mcp.ts';
 
 import {
   APP_SEGMENTS,
@@ -175,7 +175,11 @@ const LINKS = (site: string): string =>
     `<${site}docs>; rel="service-doc"`,
   ].join(', ');
 
+const MCP_DESCRIPTION =
+  'The read-only MCP server of the GAB dataset: its address, its tools and how to connect.';
+
 const pageAddresses = (site: string): string[] => [
+  `${site}mcp`,
   ...MAIN_PAGES.map(([folder]) => (folder === '' ? site : `${site}${folder}/`)),
   ...Object.keys(STATIC_PAGES)
     .filter((one) => !isAppPath(`/${one}`))
@@ -214,6 +218,10 @@ const generated = async (
       return json(openApi(site, await r()), 'application/openapi+json');
     case '.well-known/mcp/server-card.json':
       return json(serverCard(site, await r()));
+    case 'mcp':
+      return staticPage(site, 'mcp', 'MCP server', MCP_DESCRIPTION, mcpPage(site));
+    case 'mcp.md':
+      return markdown(mcpPage(site), { canonical: `${site}mcp`, date: (await r()).date });
     case '.well-known/api-catalog':
       return json(
         {
@@ -229,7 +237,11 @@ const generated = async (
         'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
       );
     case '.well-known/ai-catalog.json':
-    case '.well-known/ard.json':
+    case '.well-known/ard.json': {
+      // The publisher manifest names the domain and the public source. It carries no signature.
+      const trustManifests = [
+        { contributor: `did:web:${new URL(site).host}`, identity: { repository: REPOSITORY_URL } },
+      ];
       return json({
         specVersion: '1.0',
         host: { displayName: 'GAB dataset', identifier: `did:web:${new URL(site).host}` },
@@ -240,27 +252,32 @@ const generated = async (
             description: 'Entities, relations and claims with their sources.',
             type: 'application/ld+json',
             url: `${site}release/dataset.jsonld`,
+            trustManifests,
           },
           {
             identifier: `urn:air:${new URL(site).host}:api:files`,
             displayName: 'Open files of the release (OpenAPI)',
             type: 'application/openapi+json',
             url: `${site}openapi.json`,
+            trustManifests,
           },
           {
             identifier: `urn:air:${new URL(site).host}:mcp:gab`,
             displayName: 'GAB dataset MCP server (read only)',
             type: 'application/mcp-server-card+json',
             url: `${site}.well-known/mcp/server-card.json`,
+            trustManifests,
           },
           {
             identifier: `urn:air:${new URL(site).host}:skills:gab`,
             displayName: 'Agent skills',
             type: 'application/json',
             url: `${site}.well-known/agent-skills/index.json`,
+            trustManifests,
           },
         ],
       });
+    }
     case '.well-known/agent-skills/index.json':
       return json({
         $schema: SCHEMA,
@@ -375,6 +392,13 @@ const dynamic = async (
   const isMcp = url.pathname === '/mcp';
   const isFiles = url.pathname === '/api/v1/files';
   if (!isMcp && !isFiles) return null;
+  // A browser that opens /mcp gets the page of the server, not the 405 answer for MCP clients.
+  if (
+    isMcp &&
+    request.method === 'GET' &&
+    (request.headers.get('accept') ?? '').includes('text/html')
+  )
+    return null;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   // The interface is open and holds no key. A limit for each address keeps one client from
   // using all of it. The limit is generous, because an agent pages through the list.
