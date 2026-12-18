@@ -1,15 +1,36 @@
 import type { DecisionMode } from './read/model';
 
 // The origin of a rule decision is "rule <name> v<version>", and the inputs of the rule may follow.
-const RULE_NAMES: readonly string[] = ['impossible', 'doubt', 'strong_sources', 'weak_sources'];
+const RULE_NAMES: readonly string[] = [
+  'impossible',
+  'doubt',
+  'strong_sources',
+  'self_report',
+  'own_release',
+  'own_website',
+  'weak_sources',
+];
 
 const ruleOf = (origin: string | null): string | null => {
   const [kind, name, tag] = (origin ?? '').split(' ');
   const version = tag?.startsWith('v') ? Number(tag.slice(1)) : Number.NaN;
   if (kind !== 'rule' || name === undefined || !RULE_NAMES.includes(name)) return null;
-  return Number.isInteger(version)
-    ? `the rule ${name.replaceAll('_', ' ')}, version ${version}`
-    : null;
+  if (!Number.isInteger(version)) return null;
+  // The rules self_report and own_release say that the company reported the fact itself, and the
+  // rule own_website says who confirmed the website that the company stated.
+  const confirmer = /\(confirmed by ([^;]+);/u.exec(origin ?? '')?.[1] ?? 'a second author';
+  const holder = (origin ?? '').includes('; direct holder;')
+    ? 'direct holder named by the company, '
+    : '';
+  const said =
+    name === 'self_report'
+      ? ' (reported by the company itself)'
+      : name === 'own_release'
+        ? ` (${holder}reported by the company itself)`
+        : name === 'own_website'
+          ? ` (website stated by the company and confirmed by ${confirmer})`
+          : '';
+  return `the rule ${name.replaceAll('_', ' ')}${said}, version ${version}`;
 };
 
 /** The origin that the record keeps for a decision of an AI reviewer. */

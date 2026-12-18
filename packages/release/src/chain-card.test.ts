@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import { chainView } from './chain-card.ts';
-import { ACCEPTED_STRIKE, SITE, STRIKE } from './event-fixture.ts';
+import { ACCEPTED_STRIKE, SITE, STRIKE, UNSEEN_STRIKE } from './event-fixture.ts';
 import { FIXTURE_RELEASE } from './fixture-release.ts';
 
 const VESSEL = '0a1f0000-0000-4000-8000-000000000001';
@@ -82,6 +82,13 @@ test('a card gives each strike at the site with its days and the documents that 
       reportedBy: ['A report of news'],
       label: 'Accepted by rule strong_sources v2 — no person read it',
       inReview: false,
+    },
+    {
+      id: UNSEEN_STRIKE,
+      days: '2026-01-10',
+      reportedBy: ['A report of news'],
+      label: 'Proposed — not checked',
+      inReview: true,
     },
     {
       id: STRIKE,

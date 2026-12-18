@@ -55,8 +55,8 @@ describe('the references of the notes', () => {
       const cite = citeText(note.text);
       expect(cite.length + 2).toBeLessThanOrEqual(MAX_CITE);
       expect(cite.split('; ').length).toBeLessThanOrEqual(5);
-      // Only the source lines of figures 1 and 4 are longer than one line: a figure names its sources.
-      if (cite === '') expect(['10', '25']).toContain(note.id);
+      // Only the source lines of figures 1 and 4 and of table 1 are longer than one line.
+      if (cite === '') expect(['10', '25', '168']).toContain(note.id);
     }
     expect(locatorsOf([{ text: '@eu-833-2014, Annex IV' }]).get('eu-833-2014')).toEqual([
       'Annex IV',
@@ -69,8 +69,7 @@ describe('the references of the notes', () => {
     const numbers = shortNoteNumbers(notes);
     expect([...numbers.values()]).toEqual([...numbers.values()].map((_, index) => index + 1));
     // The caveats and counting rules of the first draft stay as short notes.
-    for (const id of ['17', '49', '69', '77', '89', '94', '124'])
-      expect(numbers.has(id)).toBe(true);
+    for (const id of ['17', '49', '69', '77', '89', '94']) expect(numbers.has(id)).toBe(true);
   });
 
   it('are in the notes that the pages show', () => {

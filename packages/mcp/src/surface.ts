@@ -26,6 +26,7 @@ export const RESEARCH_TOOLS = {
   find_document: READ_RECORD,
   document_text: READ_RECORD,
   find_line: READ_RECORD,
+  search_passages: READ_RECORD,
   file_schema_sample: READ_RECORD,
   job_status: READ_RECORD,
   // The reads of the review page. The queue, the groups, the decided acts and the leads.
@@ -193,6 +194,13 @@ export const RESEARCH_TOOLS = {
     idempotentHint: false,
     openWorldHint: false,
   },
+  // Each call writes one more record.
+  record_nothing_found: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
   // The door returns the act that waits, so a retry writes nothing twice.
   propose: {
     readOnlyHint: false,
@@ -214,4 +222,6 @@ export const RESEARCH_TOOLS = {
   rename_entity: DECIDE,
   remove_source: DECIDE,
   retitle_document: DECIDE,
+  retype_entity: DECIDE,
+  declare_issuer_report: DECIDE,
 } as const satisfies Record<ToolName, ToolAnnotations>;

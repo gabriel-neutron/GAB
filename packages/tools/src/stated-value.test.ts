@@ -1,5 +1,5 @@
 // The check of a value in its cited passage. Another form of the same value passes. A different
-// value, or a form with two readings, marks the item as disputed: a wrong pass is never allowed.
+// value marks the item as disputed. A form with two readings passes for each of its two readings.
 
 import { writeRequest } from '@gab/proposal/request';
 import { expect, test } from 'vitest';
@@ -14,7 +14,7 @@ import {
   withCodedJurisdiction,
   withoutCallDay,
 } from './stated-value.ts';
-import { assetKindRefusal } from './propose.ts';
+import { assetKindRefusal, designationStatusRefusal } from './propose.ts';
 
 const relationFrom = (validFrom: string) =>
   writeRequest.parse({
@@ -89,15 +89,18 @@ test.each([
   ['A tanker of 12,5 dwt.', 12.5],
   ['A tanker of 1000 dwt.', 1000],
   ['A tanker of 41200 dwt.', '41 200'],
+  // One comma or one point before three digits has two readings, and each one passes.
+  ['A tanker of 1,000 dwt.', 1000],
+  ['A tanker of 1.000 dwt.', 1000],
+  ['A tanker of 1,000 dwt.', 1],
+  ['A tanker of 1.000 dwt.', 1],
 ])('the passage %j states the number %s', (passage, value) => {
   expect(unstatedValues(entityWith('tanker', value), [passage])).toStrictEqual([]);
 });
 
 test.each([
-  ['A tanker of 1,000 dwt.', 1000],
-  ['A tanker of 1.000 dwt.', 1000],
-  ['A tanker of 1,000 dwt.', 1],
-  ['A tanker of 1.000 dwt.', 1],
+  ['A tanker of 1,000 dwt.', 10],
+  ['A tanker of 1,000 dwt.', 1.1],
   ['A tanker of 1000 dwt.', 100],
   ['A tanker of 1000 dwt.', '100'],
   ['A tanker of 1 000 dwt.', '100'],
@@ -959,6 +962,34 @@ test('propose refuses an asset kind that is not a word of the closed list', () =
   expect(assetKindRefusal(company)).toBe('only a facility or a port has an asset_kind');
 });
 
+test('the status of a designation is a word of a closed list, and a list line never states it', () => {
+  const status = (attrs: Record<string, { v: unknown }>, targetKind = 'relation') =>
+    writeRequest.parse({
+      op: 'update_attrs',
+      targetKind,
+      targetId: '0a1f0000-0000-4000-8000-000000000001',
+      attrs,
+    });
+  const line = '51280,"LNG BETA SHIPPING PTE LTD",-0- ,"RUSSIA-EO14024",-0- ';
+  const inForce = status({ designation_status: { v: 'in_force' }, list_entry_id: { v: '51280' } });
+  expect(unstatedValues(inForce, [line])).toStrictEqual([]);
+  expect(designationStatusRefusal(inForce)).toBeNull();
+  // The identifier of the entry stays a value that the line must state.
+  const other = status({ designation_status: { v: 'in_force' }, list_entry_id: { v: '51281' } });
+  expect(unstatedValues(other, [line])).toHaveLength(1);
+  expect(designationStatusRefusal(status({ designation_status: { v: 'delisted' } }))).toBe(
+    'designation_status is one of: in_force, removed, annulled',
+  );
+  expect(designationStatusRefusal(status({ list_entry_id: { v: 51280 } }))).toMatch(/as a text/u);
+  expect(designationStatusRefusal(status({ list_entry_id: { v: 'Rosneft' } }))).toMatch(
+    /^list_entry_id is the identifier/u,
+  );
+  expect(designationStatusRefusal(status({ designation_status: { v: 'removed' } }, 'entity'))).toBe(
+    'only a designated_by relation has designation_status or list_entry_id',
+  );
+  expect(designationStatusRefusal(status({ share_pct: { v: 50 } }))).toBeNull();
+});
+
 test.each([
   ['Yesterday a drone hit the plant.', '2025-02-23'],
   ['Tonight a drone hit the plant.', '2025-02-24'],
@@ -1012,6 +1043,15 @@ test.each([
   [1234.5, `Доход составил 1${String.fromCodePoint(0xa0)}234,5 млрд рублей.`],
   [1234.5, `Доход составил 1${String.fromCodePoint(0x202f)}234,5 млрд рублей.`],
   [1234567, 'Revenue: 1 234 567 roubles.'],
+  // Rows of a table: a note number, then columns that a single space parts.
+  [17703, 'Revenues 5 17,703 14,649'],
+  [2700, 'Adjusted EBITDA 1,053 1,682 (35) 2,700'],
+  [525550, 'Выручка 2.1, 5.3 525 550 485 923'],
+  [485923, 'Выручка 2.1, 5.3 525 550 485 923'],
+  [443357, 'Выручка 4 443 357 357 801'],
+  [357801, `Выручка 4${String.fromCodePoint(0xa0)}443${String.fromCodePoint(0xa0)}357 357 801`],
+  [1445593, 'Revenue 1 445 593'],
+  [1.234, 'The index was 1,234.'],
 ])('the passage states the figure %d', (value, passage) => {
   expect(unstatedValues(figureOf(value), [passage])).toStrictEqual([]);
 });
@@ -1019,8 +1059,15 @@ test.each([
 test.each([
   [46.82, 'Средняя цена нефти Urals составила 46,28 долл. США за баррель.'],
   [1234.5, 'Доход составил 1234 млрд рублей.'],
-  // A comma before three digits has two readings, so it states no value.
-  [1.234, 'The index was 1,234.'],
+  // A comma before three digits has two readings, and another value is neither of them.
+  [12.34, 'The index was 1,234.'],
+  [1000, 'A tanker of 1 000 000 dwt.'],
+  // A column starts at a group of three digits after a note number, never inside a number.
+  [200_000, 'Revenue 1 200 000 000 000'],
+  [200, 'Revenue 1 200 000 000 000'],
+  [443, 'Выручка 4 443 357 357 801'],
+  [357_357, 'Выручка 4 443 357 357 801'],
+  [4443, 'Выручка 4 443 357 357 801'],
 ])('the passage does not state the figure %d', (value, passage) => {
   expect(unstatedValues(figureOf(value), [passage])).toStrictEqual([{ name: 'value', value }]);
 });

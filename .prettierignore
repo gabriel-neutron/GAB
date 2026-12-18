@@ -24,14 +24,11 @@ packages/text/fixtures/ofac-recent-action-body-date.html
 # The release code writes the fixture of the release, and a test compares each byte.
 packages/site/fixtures
 
-# Natural Earth basemap: one minified line of generated coordinates, too large to format sensibly.
-tools/figures/data/basemap.json
-
-# The design system reference. It is a copy of the published artifact, kept byte for byte.
-design
-
 # A fixture of a source file keeps its bytes: 1.10 must stay 1.10.
 packages/tools/fixtures
 
 # The pages of the print design of the report: the markup of the design, kept as it is.
 tools/report-pdf/pages
+
+# One row a line: a new run of the collection replaces the rows.
+packages/worker/src/release/chain-coverage.json

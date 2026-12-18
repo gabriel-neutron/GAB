@@ -18,7 +18,7 @@ editing from the scope. We use `maplibre-gl` directly, with no wrapper (ADR 0004
 
 The plan is a quiet vector map: water, land, coast, country and region borders, and the names of
 countries, cities and seas. It has no road, rail, building, relief or point-of-interest layer
-(`design/system/components/MapCanvas/README.md`). The application must work with no configuration.
+(`docs/design.md`, MapCanvas). The application must work with no configuration.
 Thus the plan reads a hosted tile address from configuration first. When there is no address, it
 uses the free OpenFreeMap tiles (OpenMapTiles schema, no key). The names use Geist glyph files that
 the application serves itself (`tools/map-glyphs`).

@@ -253,6 +253,10 @@ test.each([
   [64.21, 'Импорт 2023 64,21 долл.'],
   [1234.5, 'Доход 1 234,5 млрд'],
   [1234.5, 'Revenue 1,234 or 1234,5'],
+  [1332.5, 'Revenue RUB 1,332.5bn'],
+  [1234567.5, 'Доход 1.234.567,5 руб'],
+  [1445593, 'Revenue 1,445,593 million'],
+  [1445593, 'Выручка 1.445.593 млн'],
 ])('a promotion accepts the value %d in %j', async (value, excerpt) => {
   expect(await promotion(value, `📈 ${excerpt}.`, excerpt)).toBe('promoted');
 });
@@ -261,6 +265,11 @@ test.each([
   [53, 'Доля 53,5 %'],
   [1234, 'Код 12 34'],
   [234.5, 'Revenue 1.234,5'],
+  [332.5, 'Revenue RUB 1,332.5bn'],
+  [1.445, 'Revenue 1,445,593 million'],
+  [1, 'Server 192.168.100.1'],
+  [123456, 'Code 0,123,456'],
+  [100.2, 'Codes 100,200,300,45'],
 ])('a promotion refuses the value %d in %j', async (value, excerpt) => {
   expect(await promotion(value, `📈 ${excerpt}.`, excerpt)).toBe('observation_value_stated');
 });
@@ -282,4 +291,35 @@ test('the public read does not see a figure act whose document has no open licen
     return { read: await readAs('gabriel_read'), app: await readAs('gabriel_app') };
   });
   expect(seen).toStrictEqual({ read: 0, app: 1 });
+});
+
+test('an AI reviewer removes an accepted figure: its row leaves the record, and the ledger keeps the act', async () => {
+  const seen = await rolledBack('superuser', async (ask) => {
+    await page(ask);
+    const act = await proposalOf(ask, figure(71.03));
+    await datedBack(ask, act.proposalId);
+    await ask("SELECT public.promote_unit($1::uuid, 'a test')", [act.proposalId]);
+    const before = figures.parse(await ask(FIGURES, [act.proposalId])).length;
+    const removed = await as(ask, 'gabriel_research', () =>
+      ask(
+        "SELECT public.ai_remove_act($1::uuid, $2::jsonb, 'The page gives another figure.') AS said",
+        [
+          act.proposalId,
+          JSON.stringify({ document: DOC, text_extractor: EXTRACTOR, page: 1, start: 0, end: 22 }),
+        ],
+      ),
+    );
+    return {
+      before,
+      removed,
+      after: figures.parse(await ask(FIGURES, [act.proposalId])).length,
+      ledger: await ask('SELECT act_id::text AS act FROM public.removed_act WHERE act_id = $1', [
+        act.proposalId,
+      ]),
+    };
+  });
+  expect(seen.before).toBe(1);
+  expect(seen.removed).toMatchObject([{ said: { name: 'figure urals_price 2024-03' } }]);
+  expect(seen.after).toBe(0);
+  expect(seen.ledger).toHaveLength(1);
 });

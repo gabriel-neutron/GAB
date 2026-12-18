@@ -158,6 +158,26 @@
       "sha256": "69dceef0003eca0a0afc2b2d3c63858e2bc2905a08d60625c599dc13cebcfd69"
     },
     {
+      "path": "event-images.csv",
+      "bytes": 2254,
+      "sha256": "4b94599924eb997bc19eeead5b45f878beb691d9e0caa2c6fef4bfb11a073f85"
+    },
+    {
+      "path": "register-searches.csv",
+      "bytes": 1732,
+      "sha256": "35177afd6f2bf3fd0689f7e844b880d580c19aab7f2019bbe2de7e064650040c"
+    },
+    {
+      "path": "chain-coverage.csv",
+      "bytes": 1815,
+      "sha256": "47810dec96da9a74f49f6e3ca51385258161d96e685abddd335dcb40f8c20d65"
+    },
+    {
+      "path": "hidden-owners.csv",
+      "bytes": 1910,
+      "sha256": "c8242b33a004893c85cd6957aa0d79ce7b38f8ec9f6e1df1ea9a0f0559332b13"
+    },
+    {
       "path": "credits.md",
       "bytes": 2453,
       "sha256": "77b4ab1c3f40a8d18cd41a58b8ef7a1724406d2e05907fbe5efd8cb99619e7c3"
@@ -182,5 +202,6 @@
       "bytes": 4200,
       "sha256": "85eba9a873ee2c39fa8a9bcf5a83996e096d5fcbc79ea747c28d547f46d6944c"
     }
-  ]
+  ],
+  "images": []
 }

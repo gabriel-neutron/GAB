@@ -21,6 +21,7 @@
     "./csv": "./src/csv.ts",
     "./disclaimer-blocks": "./src/disclaimer-blocks.ts",
     "./event-fixture": "./src/event-fixture.ts",
+    "./event-images": "./src/event-images.ts",
     "./event-lane": "./src/event-lane.ts",
     "./file-words": "./src/file-words.ts",
     "./llms-txt": "./src/llms-txt.ts",

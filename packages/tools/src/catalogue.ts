@@ -35,15 +35,19 @@ import { readLeads } from './read-leads.ts';
 import { readPage } from './read-page.ts';
 import { readUnit } from './read-unit.ts';
 import { readWaiting } from './read-waiting.ts';
+import { recordNothingFound } from './record-nothing-found.ts';
 import { rejectRelation } from './reject-relation.ts';
 import { removeAct } from './remove-act.ts';
 import { removeSource } from './remove-source.ts';
 import { removeValue } from './remove-value.ts';
 import { renameEntity } from './rename-entity.ts';
 import { retitleDocument } from './retitle-document.ts';
+import { retypeEntity } from './retype-entity.ts';
+import { declareIssuerReport } from './declare-issuer-report.ts';
 import { rejectUnit } from './reject-unit.ts';
 import { sanctionsMatch } from './sanctions-match.ts';
 import { searchGraph } from './search-graph.ts';
+import { searchPassages } from './search-passages.ts';
 import { sentinel2Pairs } from './sentinel2-pairs.ts';
 import { siteImage } from './site-image.ts';
 import { startLead } from './start-lead.ts';
@@ -59,6 +63,7 @@ import { wikidataIds } from './wikidata-ids.ts';
 /** Every tool that is built, once. A surface adapts a part of this list and holds no logic. */
 export const CATALOGUE = [
   searchGraph,
+  searchPassages,
   readEntity,
   neighbourhood,
   listVocabulary,
@@ -103,6 +108,7 @@ export const CATALOGUE = [
   enqueueExtract,
   enqueueMapping,
   startLead,
+  recordNothingFound,
   propose,
   promoteUnit,
   rejectUnit,
@@ -115,6 +121,8 @@ export const CATALOGUE = [
   renameEntity,
   removeSource,
   retitleDocument,
+  retypeEntity,
+  declareIssuerReport,
 ] as const;
 
 export type ToolName = (typeof CATALOGUE)[number]['name'];

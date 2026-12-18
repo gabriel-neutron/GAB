@@ -2088,6 +2088,7 @@ $$;
 --   leaves the row sources, unless another act of the relation that stands still cites it, and
 --   the relation keeps a source. The removal of a removed source puts the document back. A change
 --   of the type is refused: the operator decides it.
+-- - a figure (`create_observation`): its row leaves the record, and the copy keeps the row.
 -- Each other act is refused: a merge is undone by the operator, and an entity leaves through a
 -- join or a delete. The removal locks the removed act. Two removals of one act thus wait for each
 -- other, and the unique index refuses the second one. The answer is the copy of what the removal
@@ -2144,16 +2145,32 @@ BEGIN
         AND r.payload ?| ARRAY['valid_to', 'valid_from', 'add_source', 'remove_source'] THEN
     v_kind := 'relation';
     v_id := r.target_id;
+  ELSIF r.op = 'create_observation' THEN
+    -- A figure is neither an entity nor a relation: the removal has no target.
+    v_kind := NULL;
+    v_id := NULL;
   ELSE
     RAISE EXCEPTION 'the act % is a % act, and only a new relation, a change of the values, a '
-                    'change of the name of an entity, or a start, an end or a source of a '
-                    'relation is removed', p_act, r.op
+                    'change of the name of an entity, a start, an end or a source of a '
+                    'relation, or a figure is removed', p_act, r.op
       USING CONSTRAINT = 'remove_kind', HINT = 'actId';
   END IF;
   IF (p_target_kind, p_target) IS DISTINCT FROM (v_kind, v_id) THEN
     RAISE EXCEPTION 'the removal targets % %, and the act % wrote % %', p_target_kind, p_target,
                     p_act, v_kind, v_id
       USING CONSTRAINT = 'remove_target', HINT = 'actId';
+  END IF;
+
+  -- A FIGURE: its one row names the act that made it, and it leaves the record.
+  IF r.op = 'create_observation' THEN
+    SELECT to_jsonb(o) INTO v_row FROM public.observation o WHERE o.mapping_id = r.id FOR UPDATE;
+    IF v_row IS NULL THEN
+      RAISE EXCEPTION 'the figure of the act % is not in the record, and nothing is left to remove',
+                      p_act
+        USING CONSTRAINT = 'target_exists', HINT = 'actId';
+    END IF;
+    DELETE FROM public.observation WHERE mapping_id = r.id;
+    RETURN v_row;
   END IF;
 
   IF r.op = 'create_relation' THEN
@@ -2767,8 +2784,9 @@ BEGIN
     -- decimal part after a point or a comma. No digit and no letter touches a number. Each number
     -- gives its readings: the comma is a decimal mark, and one mark before exactly three digits
     -- can also join groups. A reading that is equal to the value, as a number, states it.
-    -- shortcut: a number with two marks ("1.234,5", "1,234.5") states no value, so such a figure
-    -- is refused; add the form when a page needs it.
+    -- A number with two kinds of marks ("1,234.5", "1.234,5") has one reading: the last mark is the
+    -- decimal mark, and the other marks join groups of three digits. Two or more of the same mark
+    -- ("1,445,593") join groups only.
     -- The span counts code points, as substr does (packages/tools/src/excerpt.ts).
     SELECT substr(t.text, v_cite.start + 1, v_cite."end" - v_cite.start) INTO v_span
       FROM public.document_text t
@@ -2779,11 +2797,23 @@ BEGIN
          SELECT 1
            FROM regexp_matches(coalesce(v_span, ''),
                   '(?<![[:alnum:]])(?<![0-9][.,])([-' || chr(8722) || ']?(?:[0-9]{1,3}(?:'
-                  || v_space || '[0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?)(?![0-9])(?![.,][0-9])',
+                  || v_space || '[0-9]{3})+|[1-9][0-9]{0,2}(?:,[0-9]{3})+(?=[.][0-9])'
+                  || '|[1-9][0-9]{0,2}(?:[.][0-9]{3})+(?=,[0-9])|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,}'
+                  || '|[1-9][0-9]{0,2}(?:[.][0-9]{3}){2,}|[0-9]+)(?:[.,][0-9]+)?)(?![0-9])(?![.,][0-9])',
                   'g') AS m(token),
                 LATERAL (SELECT replace(regexp_replace(m.token[1], v_space, '', 'g'),
                                         chr(8722), '-') AS plain) AS n,
-                LATERAL (SELECT replace(n.plain, ',', '.') AS reading
+                LATERAL (SELECT CASE
+                                  WHEN n.plain ~ '^-?[0-9]{1,3}(,[0-9]{3})+[.][0-9]+$'
+                                    OR n.plain ~ '^-?[0-9]{1,3}(,[0-9]{3}){2,}$'
+                                    THEN replace(n.plain, ',', '')
+                                  WHEN n.plain ~ '^-?[0-9]{1,3}([.][0-9]{3}){2,}$'
+                                    THEN replace(n.plain, '.', '')
+                                  WHEN n.plain ~ '^-?[0-9]{1,3}([.][0-9]{3})+,[0-9]+$'
+                                    THEN replace(replace(n.plain, '.', ''), ',', '.')
+                                  -- Any other token with two marks, as an IP address, has no reading.
+                                  WHEN n.plain ~ '[.,].*[.,]' THEN NULL
+                                  ELSE replace(n.plain, ',', '.') END AS reading
                          UNION ALL
                          SELECT regexp_replace(n.plain, '[.,]', '')
                           WHERE n.plain ~ '^-?[0-9]+[.,][0-9]{3}$') AS r
@@ -3360,6 +3390,8 @@ BEGIN
          decided_as = 'relation', reject_reason = p_reason, reject_note = v_note,
          decision_origin = p_origin, decision_reason = p_why
    WHERE id = p_id;
+  -- The rest of the unit can be clean now, so it does not wait for a new act.
+  PERFORM public.run_rules(ARRAY[p.unit_id]);
 END $$;
 
 -- THE REJECTION OF ONE RELATION OF A UNIT, BY THE OPERATOR. Only the operator role holds it.
@@ -3728,11 +3760,15 @@ BEGIN
   v_id := CASE WHEN r.op = 'create_relation' THEN r.id
                WHEN r.target_kind = 'entity' THEN public.joined_entity(r.target_id)
                ELSE r.target_id END;
-  v_name := coalesce(public.element_name(v_id), v_id::text);
-  -- An act with no target cannot be removed, and the removal refuses it with its reason.
+  v_name := CASE WHEN r.op = 'create_observation'
+                 THEN 'figure ' || (r.payload->>'measure') || ' ' || (r.payload->>'period')
+                 ELSE coalesce(public.element_name(v_id), v_id::text) END;
+  -- A figure has no target. Another act with no target cannot be removed, and the removal refuses
+  -- it with its reason.
   v_act := public.propose_change('remove_act', '{}'::jsonb, ARRAY[p_citation->>'document'],
-                                 coalesce(v_kind, 'entity'), coalesce(v_id, p_act),
-                                 ARRAY[p_act]);
+             CASE WHEN r.op = 'create_observation' THEN NULL ELSE coalesce(v_kind, 'entity') END,
+             CASE WHEN r.op = 'create_observation' THEN NULL ELSE coalesce(v_id, p_act) END,
+             ARRAY[p_act]);
   PERFORM public.put_review_citation(v_act, p_citation);
   PERFORM public.apply_proposal_as(v_act, 'an AI reviewer, through the MCP server', NULL,
                                    'decided by an AI reviewer', v_why);
@@ -3971,6 +4007,69 @@ EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_excepti
                 WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
                 WHEN v_rule = 'rename_keep_as' THEN 'keepAs'
                 WHEN v_rule IN ('rename_label', 'rename_twin') THEN 'label'
+                ELSE 'entityId' END;
+END $$;
+
+-- AN ENTITY TAKES ITS CORRECT TYPE, such as a company that a source called a bank. One act, the
+-- change of the type (update_entity), whose copy keeps the type before. The change of a type
+-- gives the row its own sources, so the door gives the row back each document that it held
+-- before. The type is a type of the vocabulary that is not retired. A name that another entity
+-- of the new type holds is refused: that is a join. A wrong correction is corrected the same way.
+CREATE OR REPLACE FUNCTION ai_retype_entity(p_entity uuid, p_type text, p_citation jsonb,
+                                            p_why text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_why    text;
+  v_row    public.entities%ROWTYPE;
+  v_act    uuid;
+  v_text   text;
+  v_rule   text;
+  v_code   text;
+BEGIN
+  v_why := public.review_why(p_why);
+  PERFORM public.check_review_citation(p_citation);
+  IF NOT EXISTS (SELECT 1 FROM public.entity_type t WHERE t.key = p_type AND NOT t.retired)
+     OR p_type = 'unknown' THEN
+    RAISE EXCEPTION 'the type "%" is no type of the vocabulary that an entity can take', p_type
+      USING CONSTRAINT = 'retype_type';
+  END IF;
+  SELECT * INTO v_row FROM public.entities e WHERE e.id = public.joined_entity(p_entity)
+     FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'the entity % is not in the graph', p_entity
+      USING CONSTRAINT = 'target_exists';
+  END IF;
+  IF v_row.type = p_type THEN
+    RAISE EXCEPTION 'the entity has this type already: %', p_type USING CONSTRAINT = 'retype_type';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.entities o
+              WHERE o.id <> v_row.id AND o.type = p_type
+                AND public.name_key(o.label) = public.name_key(v_row.label)) THEN
+    RAISE EXCEPTION 'another % of the record has the name "%": join the two entities with '
+                    'join_entities after the change of the type', p_type, v_row.label
+      USING CONSTRAINT = 'rename_twin';
+  END IF;
+  v_act := public.propose_change('update_entity', jsonb_build_object('type', p_type),
+                                 ARRAY[p_citation->>'document'], 'entity', v_row.id);
+  PERFORM public.put_review_citation(v_act, p_citation);
+  PERFORM public.apply_proposal_as(v_act, 'an AI reviewer, through the MCP server', NULL,
+                                   'decided by an AI reviewer', v_why);
+  UPDATE public.entities e
+     SET sources = v_row.sources || ARRAY(SELECT x.d FROM unnest(e.sources) AS x(d)
+                                           WHERE NOT x.d = ANY (v_row.sources))
+   WHERE e.id = v_row.id;
+  RETURN jsonb_build_object('retype', v_act, 'entity', v_row.id, 'name', v_row.label,
+                            'before', v_row.type, 'after', p_type);
+EXCEPTION WHEN raise_exception OR integrity_constraint_violation OR data_exception
+            OR insufficient_privilege THEN
+  GET STACKED DIAGNOSTICS v_text = MESSAGE_TEXT, v_rule = CONSTRAINT_NAME,
+                          v_code = RETURNED_SQLSTATE;
+  RAISE EXCEPTION USING MESSAGE = v_text, ERRCODE = v_code, CONSTRAINT = v_rule,
+    HINT = CASE WHEN v_rule = 'review_reason' THEN 'why'
+                WHEN v_rule = 'review_passage' OR v_code = '23503' THEN 'passage'
+                WHEN v_rule = 'retype_type' THEN 'type'
                 ELSE 'entityId' END;
 END $$;
 
@@ -4948,6 +5047,100 @@ BEGIN
   END IF;
   INSERT INTO public.jobs (kind, lead, lead_by)
   VALUES ('research_lead', btrim(p_lead, E' \t\n\r\f\v'), session_user)
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+
+-- THE ONLY WAY INTO search_record (ADR 0040). An item must fit the entity: an operator is searched
+-- for a located asset, a parent for a party, and a downstream link for a field or a pipeline
+-- segment. Each document must hold a text, because a search reads the text. The author is the
+-- role of the connection.
+--
+-- A SEARCH OF A REGISTER (#1570) states its four values together: the case, the register, the day
+-- of the search and the query. It is a search for the parent of a party, and its documents hold
+-- the stored answer of the register. THE LIST OF THE REGISTERS IS HERE: a new register is one more
+-- key of the list below and of the tool, and no migration. `other` is a register that the list
+-- does not hold, and its note names it, so a count by register stays exact.
+DROP FUNCTION IF EXISTS record_nothing_found(uuid,text,text[],text);
+CREATE OR REPLACE FUNCTION record_nothing_found(
+  p_entity uuid, p_item text, p_documents text[], p_note text,
+  p_case text DEFAULT NULL, p_register text DEFAULT NULL, p_searched_on date DEFAULT NULL,
+  p_query text DEFAULT NULL)
+RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_type    text;
+  v_kind    text;
+  v_located boolean;
+  v_unread  text;
+  v_id      uuid;
+BEGIN
+  SELECT e.type, e.attrs #>> '{asset_kind,v}', e.geom IS NOT NULL
+    INTO v_type, v_kind, v_located
+    FROM public.entities e WHERE e.id = p_entity;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'entity % does not exist', p_entity USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF NOT coalesce(
+       CASE p_item
+         WHEN 'operator' THEN
+           v_located AND v_type NOT IN ('military_unit', 'company', 'bank', 'person', 'state_body')
+         WHEN 'parent' THEN v_type IN ('company', 'bank', 'person', 'state_body')
+         WHEN 'downstream' THEN v_kind IN ('field', 'pipeline_segment')
+       END, false) THEN
+    RAISE EXCEPTION 'the item % does not fit entity %: operator is for a located asset, parent for a company, a bank, a person or a state body, downstream for a field or a pipeline segment',
+      coalesce(p_item, 'nothing'), p_entity
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF coalesce(cardinality(p_documents), 0) = 0 THEN
+    RAISE EXCEPTION 'a record names the documents that were read'
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  IF num_nonnulls(p_case, p_register, p_searched_on, p_query) > 0 THEN
+    IF p_register IS NULL THEN
+      RAISE EXCEPTION 'a search of a register names the register'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_case IS NULL OR p_searched_on IS NULL
+       OR coalesce(btrim(p_query, E' \t\n\r\f\v'), '') = '' THEN
+      RAISE EXCEPTION 'a search of a register states its case, the day of the search and the query'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_case NOT IN ('not_published', 'no_record') THEN
+      RAISE EXCEPTION 'the case % is not one of not_published, no_record', p_case
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_register NOT IN ('ru_egrul', 'uk_psc', 'hk_companies_registry', 'other') THEN
+      RAISE EXCEPTION 'the register % is not in the list: ru_egrul, uk_psc, hk_companies_registry, other',
+        p_register USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_register = 'other' AND coalesce(btrim(p_note, E' \t\n\r\f\v'), '') = '' THEN
+      RAISE EXCEPTION 'the note names a register that the list does not hold'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    IF p_item IS DISTINCT FROM 'parent' THEN
+      RAISE EXCEPTION 'a search of a register is a search for the parent of a party'
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    -- One day of margin: the caller can be one day ahead of the UTC day of the database.
+    IF p_searched_on > (now() AT TIME ZONE 'UTC')::date + 1 THEN
+      RAISE EXCEPTION 'the day of the search % is in the future', p_searched_on
+        USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+  END IF;
+  SELECT coalesce(d, 'nothing') INTO v_unread
+    FROM unnest(p_documents) AS d
+   WHERE NOT EXISTS (SELECT 1 FROM public.document_text t WHERE t.document_id = d)
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'document % holds no stored text, so no search read it', v_unread
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  INSERT INTO public.search_record (entity_id, item, documents, note, author,
+                                    register_case, register, searched_on, query)
+  VALUES (p_entity, p_item, p_documents, nullif(btrim(p_note, E' \t\n\r\f\v'), ''), session_user,
+          p_case, p_register, p_searched_on, btrim(p_query, E' \t\n\r\f\v'))
   RETURNING id INTO v_id;
   RETURN v_id;
 END $$;
@@ -5962,6 +6155,13 @@ $$;
 --                   (see unit_reference_dataset). It needs no second source and no second check;
 --   strong_sources  no fault stops the unit, and each fact is strong (see fact_is_strong). A fact
 --                   with no passed second check never passes, a research fact included;
+--   self_report     no fault stops the unit, and each fact is strong or reported by the company
+--                   itself in a dated report (see fact_self_report);
+--   own_release     no fault stops the unit, and each fact is strong or a direct holder, the
+--                   revenue or the net income of the company in its dated release (see
+--                   fact_own_release);
+--   own_website     no fault stops the unit, and each fact is strong or the website that the
+--                   company states and one independent author confirms (see fact_own_website);
 --   weak_sources    every other unit. It waits.
 --
 -- The function reads and writes nothing. NULL when the unit has no act that waits.
@@ -6016,6 +6216,10 @@ DECLARE
   v_single text;
   v_pair   text;
   v_other  text;
+  v_strong  boolean;
+  v_self    boolean;
+  v_release boolean;
+  v_website boolean;
 BEGIN
   IF p_faults IS NULL THEN
     RETURN NULL;
@@ -6034,14 +6238,37 @@ BEGIN
   SELECT c.settings->>'single', c.settings->>'pair', c.settings->>'other'
     INTO v_single, v_pair, v_other
     FROM public.rule_config c WHERE c.rule = 'strong_sources';
-  IF NOT EXISTS (
-       SELECT 1 FROM public.proposals a
-        WHERE a.unit_id = p_unit AND a.status = 'pending'
-          AND NOT (a.claim_key IS NOT NULL AND a.originator IS NOT NULL AND NOT a.dissent
-                   AND EXISTS (SELECT 1 FROM public.act_check k
-                                WHERE k.proposal_id = a.id AND k.passed)
-                   AND public.fact_is_strong(a.claim_key, v_single, v_pair, v_other))) THEN
+  -- Each act is strong, or else each act is strong or reported by the company itself in a report,
+  -- or in a release, or else each act is strong or the own website of the company. Each test runs
+  -- only for an act that the tests before it did not pass.
+  SELECT coalesce(bool_and(s.state = 'strong'), true),
+         coalesce(bool_and(s.state IN ('strong', 'self')), true),
+         coalesce(bool_and(s.state IN ('strong', 'release')), true),
+         coalesce(bool_and(s.state IN ('strong', 'website')), true)
+    INTO v_strong, v_self, v_release, v_website
+    FROM (SELECT CASE
+                   WHEN NOT (a.claim_key IS NOT NULL AND a.originator IS NOT NULL AND NOT a.dissent
+                             AND EXISTS (SELECT 1 FROM public.act_check k
+                                          WHERE k.proposal_id = a.id AND k.passed)) THEN 'none'
+                   WHEN public.fact_is_strong(a.claim_key, v_single, v_pair, v_other) THEN 'strong'
+                   WHEN public.fact_self_report(a.claim_key) IS NOT NULL THEN 'self'
+                   WHEN public.fact_own_release(a.claim_key) IS NOT NULL THEN 'release'
+                   WHEN public.fact_own_website(a.claim_key) IS NOT NULL THEN 'website'
+                   ELSE 'none'
+                 END AS state
+            FROM public.proposals a
+           WHERE a.unit_id = p_unit AND a.status = 'pending') AS s;
+  IF v_strong THEN
     RETURN 'strong_sources';
+  END IF;
+  IF v_self THEN
+    RETURN 'self_report';
+  END IF;
+  IF v_release THEN
+    RETURN 'own_release';
+  END IF;
+  IF v_website THEN
+    RETURN 'own_website';
   END IF;
   RETURN 'weak_sources';
 END $$;
@@ -6131,6 +6358,17 @@ BEGIN
                 AND public.letter_of(p.originator) <= v_single) THEN
     v_need := v_need || '. A source author ' || v_single || ' has no site yet, so it cannot count '
               || 'alone: run pnpm worker reference-set sites <file>';
+  END IF;
+  -- A list counts alone only for its own record.
+  IF EXISTS (SELECT 1 FROM public.proposals a
+               JOIN public.proposals p ON p.claim_key = a.claim_key AND p.status <> 'rejected'
+                                      AND p.originator IS NOT NULL
+               JOIN public.author w ON w.id = public.author_of(p.originator)
+              WHERE a.unit_id = p_unit AND a.status = 'pending'
+                AND w.own_record_only AND public.letter_of(p.originator) <= v_single
+                AND NOT public.own_record_act(p.id)) THEN
+    v_need := v_need || '. A list counts alone only for its own record (a listing, a designation, '
+              || 'identity data), and not for a claim about another party';
   END IF;
   RETURN CASE WHEN v_conflict IS NULL THEN v_need ELSE v_conflict || '; ' || v_need END;
 END $$;
@@ -7273,6 +7511,87 @@ BEGIN
   RETURN v_count;
 END $$;
 
+-- THE VECTORS OF THE PASSAGES OF A DOCUMENT (migration 0106). The door replaces all the rows of
+-- one document, so a newer text set leaves no vector of an older one. The lock makes two runs of
+-- the index command on one document follow each other. The foreign key refuses a page that the
+-- text set does not hold.
+CREATE OR REPLACE FUNCTION put_document_vectors(p_document text, p_extractor text, p_chunks jsonb)
+RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_count int;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  DELETE FROM public.document_words WHERE document_id = p_document::doc_id;
+  DELETE FROM public.document_vector WHERE document_id = p_document::doc_id;
+  INSERT INTO public.document_vector (document_id, extractor, page, start, embedding)
+  SELECT p_document::doc_id, p_extractor, (e.c->>'page')::int, (e.c->>'start')::int,
+         (e.c->>'embedding')::halfvec
+    FROM jsonb_array_elements(p_chunks) AS e(c);
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END $$;
+
+-- THE WORDS OF THE PASSAGES OF A DOCUMENT (migration 0109). The door gives the full-text form to
+-- up to p_limit windows of the document that document_vector holds and document_words does not, so
+-- the two tables hold the same passages. A caller repeats it until it answers 0. A statement of a
+-- very large document would otherwise pass the time limit of the role. A window is p_window
+-- characters of the page from its start. The lock is the one of the vectors, and a new set of
+-- vectors removes the words of the document, so no word row outlives its window.
+DROP FUNCTION IF EXISTS put_document_words(text, text, int);
+CREATE OR REPLACE FUNCTION put_document_words(
+  p_document text, p_extractor text, p_window int, p_limit int)
+RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_count int;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('document_vector ' || p_document, 0));
+  INSERT INTO public.document_words (document_id, extractor, page, start, words)
+  SELECT v.document_id, v.extractor, v.page, v.start,
+         to_tsvector('russian', substr(t.text, v.start + 1, p_window))
+    FROM public.document_vector v
+    JOIN public.document_text t
+      ON t.document_id = v.document_id AND t.extractor = v.extractor AND t.page = v.page
+   WHERE v.document_id = p_document::doc_id AND v.extractor = p_extractor
+     AND NOT EXISTS (SELECT 1 FROM public.document_words w
+                      WHERE w.document_id = v.document_id AND w.extractor = v.extractor
+                        AND w.page = v.page AND w.start = v.start)
+   ORDER BY v.page, v.start
+   LIMIT p_limit;
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END $$;
+
+-- THE IMAGE OF ONE SIDE OF A STRIKE (migration 0107). The door writes the row of an image, or
+-- the row of a miss when p_document is null, and replaces the row of a run before. An image needs
+-- its stored document, and the event must be an event.
+CREATE OR REPLACE FUNCTION put_event_image(
+  p_event uuid, p_side text, p_document text, p_scene text, p_day date, p_cloud real,
+  p_attribution text, p_tried text)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.entities WHERE id = p_event AND type = 'event') THEN
+    RAISE EXCEPTION 'put_event_image: % is not an event of the record', p_event
+      USING ERRCODE = '22023';
+  END IF;
+  IF (p_document IS NULL) = (p_tried IS NULL) THEN
+    RAISE EXCEPTION 'put_event_image: give a document or a tried text, and not both'
+      USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO public.event_image AS i
+         (event_id, side, document_id, scene_id, scene_day, cloud, attribution, tried)
+  VALUES (p_event, p_side, p_document, p_scene, p_day, p_cloud, p_attribution, p_tried)
+  ON CONFLICT (event_id, side) DO UPDATE
+     SET document_id = excluded.document_id, scene_id = excluded.scene_id,
+         scene_day = excluded.scene_day, cloud = excluded.cloud,
+         attribution = excluded.attribution, tried = excluded.tried, updated_at = now();
+END $$;
+
 -- PU1, THE ADDRESS OF A KNOWN UPLOAD. The same bytes are stored once, so a second upload of a file
 -- reaches the row of the first one. An older upload can have no address, and the address makes
 -- it a public document. This door gives the address to such a row, and it never changes an
@@ -7810,6 +8129,14 @@ BEGIN
      AND to_jsonb(NEW) - 'sites' = to_jsonb(OLD) - 'sites' THEN
     RETURN NEW;
   END IF;
+  -- The mark "own record only" narrows what a lone source counts for, so it is set
+  -- once and never taken back.
+  IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'author'
+     AND to_jsonb(OLD) -> 'own_record_only' = 'false'::jsonb
+     AND to_jsonb(NEW) -> 'own_record_only' = 'true'::jsonb
+     AND to_jsonb(NEW) - 'own_record_only' = to_jsonb(OLD) - 'own_record_only' THEN
+    RETURN NEW;
+  END IF;
   -- The newest check of a research act that waits replaces its old check (store_act_check). The
   -- check of a decided act is frozen.
   IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'act_check'
@@ -8016,6 +8343,37 @@ BEGIN
   RETURN 'filled';
 END $$;
 
+-- THE DOOR OF THE OPERATOR THAT MARKS A REFERENCE AUTHOR "OWN RECORD ONLY". A lone
+-- source of such an author counts alone only for its own record (own_record_act). The mark only
+-- narrows what counts alone, so it is set once and never taken back. It answers what it found:
+--   set         the author holds the mark now;
+--   same        the author held the mark already;
+--   not_in_set  the name is no author of the reference set.
+-- The mark can stop a lone source, so the units of the author go through the rules.
+CREATE OR REPLACE FUNCTION store_reference_scope(p_name text)
+RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_key text := public.name_key(coalesce(p_name, ''));
+  v_id uuid;
+  v_held boolean;
+BEGIN
+  PERFORM public.lock_name(v_key);
+  SELECT a.id, a.own_record_only INTO v_id, v_held
+    FROM public.name_row(v_key) n JOIN public.author a ON a.id = n.author_id
+   WHERE a.reference_set;
+  IF v_id IS NULL THEN
+    RETURN 'not_in_set';
+  END IF;
+  IF v_held THEN
+    RETURN 'same';
+  END IF;
+  UPDATE public.author SET own_record_only = true WHERE id = v_id;
+  PERFORM public.run_rules(public.units_of_author(v_id));
+  RETURN 'set';
+END $$;
+
 -- WHY A NAME CAN JOIN NO AUTHOR, or NULL when it can. A name that holds two authors ("OFAC;
 -- Reuters", "Reuters, Tass") is no name of one author. A generic name (a country, or a role with
 -- no body, such as "the secretary of state") names no author that a reader can find. Such a name
@@ -8162,14 +8520,14 @@ BEGIN
 END $$;
 
 -- THE REFERENCE SET, for the operator to read before the approval. Each author comes with its
--- letter, its reason, its sites and the state of its approval.
+-- letter, its reason, its sites, the mark "own record only" and the state of its approval.
 DROP FUNCTION IF EXISTS reference_set();
 CREATE OR REPLACE FUNCTION reference_set()
 RETURNS TABLE (name_key text, letter char(1), reason text, controller text, party boolean,
-               sites text[], approved boolean)
+               sites text[], own_record_only boolean, approved boolean)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
-  SELECT a.name_key, a.letter, a.reason, a.controller, a.party, a.sites,
+  SELECT a.name_key, a.letter, a.reason, a.controller, a.party, a.sites, a.own_record_only,
          EXISTS (SELECT 1 FROM public.reference_approval r WHERE r.author_id = a.id)
     FROM public.author a
    WHERE a.reference_set
@@ -8837,6 +9195,76 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
                            WHERE c.claim_id = p.id AND c.transcription IS NOT NULL))
 $$;
 
+-- THE TYPES OF A RELATION THAT A LIST STATES AS ITS OWN RECORD: the listing, the restriction,
+-- the exemption and the act that issued it.
+CREATE OR REPLACE FUNCTION own_record_types() RETURNS text[]
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
+  SELECT ARRAY['designated_by', 'restricted_by', 'exempted_by', 'issued_by']
+$$;
+
+-- THE TYPE OF THE RELATION THAT AN ACT TARGETS: a relation of the record, or a new relation that
+-- waits. A change of the type gives the new type. NULL when the act targets no relation.
+CREATE OR REPLACE FUNCTION act_relation_type(p_act uuid) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE WHEN p.op = 'create_relation' THEN p.payload->>'type'
+              WHEN p.target_kind = 'relation'
+                THEN coalesce(p.payload->>'type',
+                              (SELECT r.type FROM public.relations r WHERE r.id = p.target_id),
+                              (SELECT q.payload->>'type' FROM public.proposals q
+                                WHERE q.id = p.target_id AND q.op = 'create_relation'))
+         END
+    FROM public.proposals p WHERE p.id = p_act
+$$;
+
+-- THE ENTITY OF AN END OF A RELATION, as text: the entity that stays after a join, or the text
+-- of an end that is no uuid. An end that names a new entity that waits gives the act.
+CREATE OR REPLACE FUNCTION end_entity(p_end text) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE WHEN pg_input_is_valid(p_end, 'uuid') THEN public.joined_entity(p_end::uuid)::text
+              ELSE p_end END
+$$;
+
+-- IS AN ACT A CLAIM OF THE OWN RECORD OF A LIST? A relation, or a change of a relation, of one
+-- of the types of own_record_types is the listing. An entity, its name, type, place and values
+-- are the identity data of a listed party or of the act that lists it: an end of a listing in
+-- the record, or of a new listing in the same unit. Every other act, such as "X owns Y" in a
+-- statement of reasons, or the values of a parent that the list does not name, is a claim about
+-- another party. No role holds this step.
+CREATE OR REPLACE FUNCTION own_record_act(p_act uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce(
+           public.act_relation_type(p.id) = ANY (public.own_record_types())
+           OR ((p.op IN ('create_entity', 'update_entity')
+                OR (p.op = 'update_attrs' AND p.target_kind = 'entity'))
+               -- A join moves the relations of the record to the entity that stays.
+               AND (EXISTS (SELECT 1 FROM public.relations r
+                             WHERE r.type = ANY (public.own_record_types())
+                               AND y.uid IN (r.src_id, r.dst_id))
+                    OR EXISTS (SELECT 1 FROM public.proposals q
+                                WHERE q.unit_id = p.unit_id AND q.op = 'create_relation'
+                                  AND q.payload->>'type' = ANY (public.own_record_types())
+                                  AND x.id IN (public.end_entity(q.payload->>'src_id'),
+                                               public.end_entity(q.payload->>'dst_id'))))),
+           false)
+    FROM public.proposals p
+    CROSS JOIN LATERAL (SELECT public.end_entity(CASE WHEN p.op = 'create_entity' THEN p.id::text
+                                                      ELSE p.target_id::text END) AS id) x
+    CROSS JOIN LATERAL (SELECT CASE WHEN pg_input_is_valid(x.id, 'uuid') THEN x.id::uuid END
+                                 AS uid) y
+   WHERE p.id = p_act
+$$;
+
+-- IS A DOCUMENT A CONSOLIDATED EU TEXT? EUR-Lex gives a consolidated text a CELEX number that
+-- starts with 0, and an ELI address that ends with the date of the version. The Publications
+-- Office prints the CELEX number in the title of the page that it stores. A consolidated text is
+-- a copy with no legal value, so it is no lone source. External constraint: the forms of the
+-- addresses and the titles of EUR-Lex and of the Publications Office on 16 December 2026.
+CREATE OR REPLACE FUNCTION eu_consolidated_text(p_uri text, p_title text) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
+  SELECT coalesce(p_uri, '') || ' ' || coalesce(p_title, '')
+           ~* '(celex(:|%3a|/|=| )\s*0[0-9]{4}[a-z])|(/eli/[a-z_]+/[0-9]{4}/[0-9]+/[0-9]{4}-[0-9]{2}-[0-9]{2})'
+$$;
+
 -- DOES A FACT HAVE ENOUGH SOURCE? Its sources are its support (fact_support). The fact needs one
 -- source with a letter as good as "single" and a known author, on a site of that author, or two
 -- citations that code proves independent (citations_independent), one with a letter as good as
@@ -8850,6 +9278,9 @@ $$;
 -- act, so a single citation of a copy on another site makes the act no lone source. An upload
 -- gives the address where the file comes from. An upload that held its address before the address
 -- rule (migration 0066) can hold a purchase page, so it is on no site.
+--
+-- AN AUTHOR MARKED "OWN RECORD ONLY" COUNTS ALONE ONLY FOR ITS OWN RECORD, and a
+-- consolidated EU text is no lone source: it is a copy with no legal value.
 CREATE OR REPLACE FUNCTION fact_is_strong(p_claim_key text, p_single text, p_pair text,
                                           p_other text)
 RETURNS boolean
@@ -8862,15 +9293,520 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
   )
   SELECT EXISTS (SELECT 1 FROM support s JOIN public.author a ON a.id = s.author
                   WHERE s.letter <= p_single
+                    AND (NOT a.own_record_only OR public.own_record_act(s.id))
                     AND NOT EXISTS (SELECT 1 FROM public.citation c
                                       JOIN public.documents d ON d.id = c.doc_id
                                      WHERE c.claim_id = s.id
                                        AND (d.uri_before_pu1
-                                            OR NOT public.on_site_of(d.uri, a.sites))))
+                                            OR NOT public.on_site_of(d.uri, a.sites)
+                                            OR public.eu_consolidated_text(d.uri, d.title))))
          OR EXISTS (SELECT 1 FROM cited one JOIN cited two ON one.id <> two.id
                      WHERE one.letter <= p_pair AND two.letter <= p_other
                        AND public.citations_independent(one.id, two.id))
 $$;
+
+-- ==================================================================== THE RULE SELF_REPORT ==
+-- A DATED STATUTORY OR IFRS REPORT OF A COMPANY ABOUT ITSELF COUNTS ALONE. A model
+-- decides none of the three tests. The company and the kind of the report are a declaration
+-- that the door checks (declare_issuer_report). "About itself" is a test of the act against the
+-- declared company. The age is the date of the declaration against the day of the rule.
+
+-- IS A DOCUMENT A PRESS RELEASE OR A NEWS PAGE? Its address is under a press or news path of a
+-- site, or its title says press release. The rules of the company reports read this one test.
+-- External constraint: the paths of the press pages of company sites, as the document types read
+-- them.
+CREATE OR REPLACE FUNCTION press_page(p_uri text, p_title text) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
+  SELECT coalesce(p_uri, '') ~* '/(press|press-?releases?|presscorner|press-?cent(er|re)|media-?cent(er|re)|news|novosti)(/|$|\?)'
+         OR coalesce(p_title, '') ~* '(press release|пресс-релиз)'
+$$;
+
+-- WHY A DOCUMENT CANNOT BE A REPORT OF A COMPANY, or NULL when it can. The company is an entity
+-- of the record, of the type company or bank. The document is on a website of the company that
+-- the record holds, so a copy on another host has no link to the issuer. A press release, a
+-- press article, a news page, a post and a page of another kind are no report. A results release
+-- or an investor page of the company (the kind release) can be a press release or a news page of
+-- the company: the kind lifts only that refusal (ADR 0044). The door and the rules read this one
+-- function. No role holds this step. External constraint: the paths of the press pages of company
+-- sites (press_page).
+DROP FUNCTION IF EXISTS issuer_report_fault(text, uuid);
+CREATE OR REPLACE FUNCTION issuer_report_fault(p_document text, p_issuer uuid,
+                                               p_kind text DEFAULT NULL) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE
+    WHEN d.id IS NULL THEN 'the document is not in the record'
+    WHEN e.id IS NULL THEN 'the company is no entity of the record'
+    WHEN e.type NOT IN ('company', 'bank') THEN 'the entity is a ' || e.type
+                                                 || ', and a report is the report of a company'
+    WHEN d.doc_type NOT IN ('report', 'company_publication', 'other')
+         AND NOT (p_kind = 'release' AND d.doc_type = 'press_release')
+      THEN 'the document is a ' || replace(d.doc_type, '_', ' ') || ', and not a report'
+    WHEN public.press_page(d.uri, d.title) AND p_kind IS DISTINCT FROM 'release'
+      THEN 'the document is a press release or a news page, and not a report'
+    WHEN d.uri_before_pu1 OR NOT EXISTS (
+           SELECT 1
+             FROM jsonb_array_elements_text(
+                    CASE jsonb_typeof(e.attrs->'website'->'v')
+                      WHEN 'array' THEN e.attrs->'website'->'v'
+                      WHEN 'string' THEN jsonb_build_array(e.attrs->'website'->'v')
+                      ELSE '[]'::jsonb END) AS w(site)
+            CROSS JOIN LATERAL (SELECT CASE WHEN w.site ~* '^[a-z][a-z0-9+.-]*://' THEN w.site
+                                            ELSE 'https://' || w.site END AS url) u
+            -- A website with a path, such as a page of a company on a shared disclosure host,
+            -- covers only the addresses under that path. A website with no path covers its host.
+            WHERE CASE WHEN regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://[^/?#]*/?', '', 'i') = ''
+                       THEN coalesce(public.on_site_of(d.uri, ARRAY[public.uri_host(u.url)]), false)
+                       -- The prefix ends at a mark, so "id=9" does not cover "id=93".
+                       ELSE lower(regexp_replace(d.uri, '^[a-z][a-z0-9+.-]*://(www\.)?', '', 'i'))
+                              ~ ('^' || regexp_replace(
+                                   rtrim(lower(regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://(www\.)?', '',
+                                                              'i')), '/'),
+                                   '([.^$*+?()\[\]{}|\\])', '\\\1', 'g')
+                                 || '([/?&#]|$)')
+                  END)
+      THEN 'the document is not on a website of the company that the record holds'
+  END
+    FROM (SELECT 1) AS one
+    LEFT JOIN public.documents d ON d.id = p_document::doc_id
+    LEFT JOIN public.entities e ON e.id = public.joined_entity(p_issuer)
+$$;
+
+-- THE TYPES OF A RELATION THAT A COMPANY REPORTS ABOUT ITSELF, with the company as the target:
+-- its holders (a holder owns or controls the company) and its board (a person acts for the
+-- company). A stake that the company holds in another company is not in the rule: the operator
+-- approved the own holders, the own board and the own amounts only.
+CREATE OR REPLACE FUNCTION self_report_types() RETURNS text[]
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
+  SELECT ARRAY['owns', 'controls', 'acts_for']
+$$;
+
+-- IS AN ACT ABOUT THE COMPANY ITSELF? A value, a name or a figure of the company; a relation of a
+-- type of self_report_types to the company, or a change of such a relation; a new entity with
+-- only a type and a name that a new relation of such a type in the same unit links to the
+-- company, as a new holder or a new member of the board. The values of that entity are facts
+-- about another party. The unit passes as a whole, so the relation must pass too.
+-- No role holds this step.
+CREATE OR REPLACE FUNCTION act_about_issuer(p_act uuid, p_issuer uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  WITH ends AS (
+    SELECT p.payload->>'src_id' AS src, p.payload->>'dst_id' AS dst
+      FROM public.proposals p WHERE p.id = p_act AND p.op = 'create_relation'
+    UNION ALL
+    SELECT r.src_id::text, r.dst_id::text
+      FROM public.proposals p JOIN public.relations r ON r.id = p.target_id
+     WHERE p.id = p_act AND p.target_kind = 'relation'
+    UNION ALL
+    SELECT q.payload->>'src_id', q.payload->>'dst_id'
+      FROM public.proposals p JOIN public.proposals q ON q.id = p.target_id
+                                                      AND q.op = 'create_relation'
+     WHERE p.id = p_act AND p.target_kind = 'relation'
+  ), issuer AS (
+    SELECT public.joined_entity(p_issuer)::text AS id
+  )
+  SELECT coalesce((
+    SELECT CASE
+      WHEN p.op IN ('update_attrs', 'update_entity') AND p.target_kind = 'entity'
+        THEN public.joined_entity(p.target_id)::text = i.id
+      WHEN p.op = 'create_observation'
+        THEN p.payload->>'subject_id' IS NOT NULL
+             AND public.joined_entity((p.payload->>'subject_id')::uuid)::text = i.id
+      WHEN p.op = 'create_entity'
+        -- An empty `attrs` object or a key with a null value is no value: the propose tool sends them.
+        THEN NOT EXISTS (SELECT 1 FROM jsonb_each(p.payload - 'type' - 'label' - 'sources') AS k
+                          WHERE k.value NOT IN ('null'::jsonb, '{}'::jsonb))
+             AND EXISTS (SELECT 1 FROM public.proposals q
+                      WHERE q.status = 'pending' AND q.op = 'create_relation'
+                        AND q.unit_id = p.unit_id
+                        AND q.payload->>'type' = ANY (public.self_report_types())
+                        AND q.payload->>'src_id' = p.id::text
+                        AND public.end_entity(q.payload->>'dst_id') = i.id)
+      ELSE public.act_relation_type(p.id) = ANY (public.self_report_types())
+           AND EXISTS (SELECT 1 FROM ends x WHERE public.end_entity(x.dst) = i.id)
+    END
+      FROM public.proposals p, issuer i WHERE p.id = p_act), false)
+$$;
+
+-- THE DATE OF THE REPORT THAT MAKES ONE ACT A SELF REPORT, or NULL. Each citation of the act
+-- states the fact and cites a declared statutory or IFRS report of one company, dated on or after the given day,
+-- and the act is about that company. With two reports, the older date counts. No role holds this
+-- step.
+CREATE OR REPLACE FUNCTION act_self_report(p_act uuid, p_since date) RETURNS date
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE
+    WHEN count(*) > 0
+         AND bool_and(r.document_id IS NOT NULL AND r.kind IN ('statutory', 'ifrs')
+                      AND r.report_date >= p_since
+                      AND c.modality IN ('enacts', 'asserts')
+                      AND public.issuer_report_fault(c.doc_id, r.issuer_id, r.kind) IS NULL)
+         AND count(DISTINCT public.joined_entity(r.issuer_id)) = 1
+         AND public.act_about_issuer(p_act, (array_agg(r.issuer_id))[1])
+    THEN min(r.report_date) END
+    FROM public.citation c
+    LEFT JOIN public.issuer_report r ON r.document_id = c.doc_id
+   WHERE c.claim_id = p_act
+$$;
+
+-- IS A FACT REPORTED BY THE COMPANY ITSELF? The date of the report when one source of the fact
+-- (fact_support) is a self report of an author with a letter as good as the setting, and the
+-- report is not older than the months of the setting on the day of the rule. NULL otherwise. No
+-- role holds this step.
+CREATE OR REPLACE FUNCTION fact_self_report(p_claim_key text) RETURNS date
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT max(public.act_self_report(s.act,
+               (current_date - make_interval(months => (c.settings->>'months')::int))::date))
+    FROM public.fact_support(p_claim_key) s
+    JOIN public.rule_config c ON c.rule = 'self_report'
+   WHERE s.author IS NOT NULL AND s.letter <= c.settings->>'letter'
+$$;
+
+-- =================================================================== THE RULE OWN_RELEASE ==
+-- A DATED RESULTS RELEASE OR INVESTOR PAGE OF A COMPANY COUNTS ALONE FOR A SMALL SET OF FACTS
+-- (ADR 0044): the direct holders of the company, and its revenue and net income as IFRS or RAS
+-- line items. A reviewer declares the page with the kind release, and the door checks that the
+-- passage gives the "as of" date. The board, a stake of the company in another company and any
+-- other figure do not pass by this rule.
+
+-- IS A FIGURE THE REVENUE OR THE NET INCOME OF A COMPANY AS AN IFRS OR RAS LINE ITEM? The method
+-- names the standard. An adjusted, normalized, underlying, pro forma, non-IFRS or management
+-- figure, a figure before a standard applies, a figure that excludes a part of a standard, and
+-- EBITDA are no line item. External constraint: the words of the standards in English and
+-- Russian.
+CREATE OR REPLACE FUNCTION release_figure(p_payload jsonb) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
+  SELECT coalesce(
+           p_payload->>'measure' IN ('revenue', 'net_income', 'net_profit')
+           AND lower(p_payload->>'method') ~ '(^|[^a-zа-яё])(ifrs|ras|мсфо|рсбу)([^a-zа-яё]|$)'
+           AND lower(p_payload->>'measure' || ' ' || (p_payload->>'method'))
+               !~ ('(adjust|normali[sz]|underlying|pro[^a-z]?forma|ebitda'
+                   || '|non[^a-z]?(ifrs|ras|gaap)|pre[^a-z]?ifrs|management'
+                   || '|(excl[a-z]*|before|без[^а-яё]+уч[её]т[а-яё]*|до[^а-яё]+применени[а-яё]*)'
+                   || '[^a-zа-яё]+(ifrs|мсфо)'
+                   || '|скорр|нормализ|не[^а-яё]?по[^а-яё]?(мсфо|рсбу)|управленческ)'),
+           false)
+$$;
+
+-- DOES ONE ACT FIT THE RULE OWN_RELEASE for a company and a release of a date? The act is a
+-- holder that owns or controls the company, or a new holder with only a type and a name that such
+-- a relation in the same unit links to the company, or the revenue or the net income of the
+-- company (release_figure). A declared statutory or IFRS report of the company of the same date
+-- or later wins, so the release does not count. A later declared document of the company that
+-- gives another value of the same figure blocks it. No role holds this step.
+CREATE OR REPLACE FUNCTION release_act_fits(p_act uuid, p_issuer uuid, p_date date) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce((
+    SELECT public.act_about_issuer(p.id, p_issuer)
+           AND CASE
+                 WHEN p.op = 'create_observation' THEN public.release_figure(p.payload)
+                 WHEN p.op = 'create_entity'
+                   THEN EXISTS (SELECT 1 FROM public.proposals q
+                                 WHERE q.status = 'pending' AND q.op = 'create_relation'
+                                   AND q.unit_id = p.unit_id
+                                   AND q.payload->>'type' IN ('owns', 'controls')
+                                   AND q.payload->>'src_id' = p.id::text
+                                   AND public.end_entity(q.payload->>'dst_id')
+                                       = public.joined_entity(p_issuer)::text)
+                 ELSE coalesce(public.act_relation_type(p.id) IN ('owns', 'controls'), false)
+               END
+           AND NOT EXISTS (SELECT 1 FROM public.issuer_report a
+                            WHERE public.joined_entity(a.issuer_id) = public.joined_entity(p_issuer)
+                              AND a.kind IN ('statutory', 'ifrs') AND a.report_date >= p_date)
+           AND NOT (p.op = 'create_observation' AND EXISTS (
+                 SELECT 1 FROM public.proposals q
+                   JOIN public.citation c ON c.claim_id = q.id
+                   JOIN public.issuer_report a ON a.document_id = c.doc_id
+                  WHERE q.op = 'create_observation' AND q.status <> 'rejected' AND q.id <> p.id
+                    AND q.payload->>'measure' = p.payload->>'measure'
+                    AND q.payload->>'period' = p.payload->>'period'
+                    AND public.joined_entity((q.payload->>'subject_id')::uuid)
+                        = public.joined_entity(p_issuer)
+                    AND (q.payload->'value', q.payload->>'unit')
+                        IS DISTINCT FROM (p.payload->'value', p.payload->>'unit')
+                    AND public.joined_entity(a.issuer_id) = public.joined_entity(p_issuer)
+                    AND a.report_date > p_date))
+      FROM public.proposals p WHERE p.id = p_act), false)
+$$;
+
+-- THE DATE OF THE RELEASE THAT MAKES ONE ACT FIT THE RULE OWN_RELEASE, or NULL. Each citation of
+-- the act states the fact and cites a declared release of one company, dated on or after the
+-- given day, and the act fits the rule (release_act_fits). With two releases, the older date
+-- counts. No role holds this step.
+CREATE OR REPLACE FUNCTION act_own_release(p_act uuid, p_since date) RETURNS date
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE
+    WHEN count(*) > 0
+         AND bool_and(r.document_id IS NOT NULL AND r.kind = 'release'
+                      AND r.report_date >= p_since
+                      AND c.modality IN ('enacts', 'asserts')
+                      AND public.issuer_report_fault(c.doc_id, r.issuer_id, r.kind) IS NULL)
+         AND count(DISTINCT public.joined_entity(r.issuer_id)) = 1
+         AND public.release_act_fits(p_act, (array_agg(r.issuer_id))[1], min(r.report_date))
+    THEN min(r.report_date) END
+    FROM public.citation c
+    LEFT JOIN public.issuer_report r ON r.document_id = c.doc_id
+   WHERE c.claim_id = p_act
+$$;
+
+-- IS A FACT IN A RELEASE OF THE COMPANY ITSELF? The date of the release when one source of the
+-- fact (fact_support) fits the rule, with an author as good as the letter of the setting, and the
+-- release is not older than the months of the setting on the day of the rule. NULL otherwise. No
+-- role holds this step.
+CREATE OR REPLACE FUNCTION fact_own_release(p_claim_key text) RETURNS date
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT max(public.act_own_release(s.act,
+               (current_date - make_interval(months => (c.settings->>'months')::int))::date))
+    FROM public.fact_support(p_claim_key) s
+    JOIN public.rule_config c ON c.rule = 'own_release'
+   WHERE s.author IS NOT NULL AND s.letter <= c.settings->>'letter'
+$$;
+
+-- =================================================================== THE RULE OWN_WEBSITE ==
+-- THE COMPANY STATES ITS OWN WEBSITE, AND ONE INDEPENDENT AUTHOR CONFIRMS IT (ADR 0043). The rule
+-- decides only the website of the company itself. A model decides none of the tests: the author
+-- is a name of the company, the report is on the host, the second author is independent, and the
+-- excerpt of the second author names the host. When code is not sure, the fact stays open.
+
+-- THE HOST OF A WEBSITE VALUE, or NULL. The value is one text with a host and no path: a page of
+-- a company on a shared host is no own website.
+CREATE OR REPLACE FUNCTION website_host(p_value jsonb) RETURNS text
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT CASE WHEN jsonb_typeof(p_value) = 'string'
+                   AND regexp_replace(u.url, '^[a-z][a-z0-9+.-]*://[^/?#]*/?', '', 'i') = ''
+              THEN nullif(public.uri_host(u.url), '') END
+    FROM (SELECT CASE WHEN p_value #>> '{}' ~* '^[a-z][a-z0-9+.-]*://' THEN p_value #>> '{}'
+                      ELSE 'https://' || (p_value #>> '{}') END AS url) u
+$$;
+
+-- IS A HOST A SHARED DISCLOSURE HOST? Such a host publishes the filings of many companies, so it
+-- is the website of no company, and its publisher is the author of its pages. External
+-- constraint: the disclosure hosts of Russia (e-disclosure.ru is a site of Interfax), on
+-- 17 December 2026.
+CREATE OR REPLACE FUNCTION shared_disclosure_host(p_uri text) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT public.on_site_of(p_uri, ARRAY['e-disclosure.ru', 'disclosure.skrin.ru', 'disclosure.ru'])
+$$;
+
+-- IS A DOCUMENT AN ANNUAL, STATUTORY OR IFRS REPORT? Its type is a report, or it is a company
+-- publication or a page of no type whose address or title names such a report. A press release
+-- or a news page is no report (press_page). External constraint: the words of the titles of the
+-- reports of companies in English and Russian.
+CREATE OR REPLACE FUNCTION company_report_page(p_doc_type text, p_uri text, p_title text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT NOT public.press_page(p_uri, p_title)
+         AND (p_doc_type = 'report'
+              OR (p_doc_type IN ('company_publication', 'other')
+                  AND lower(coalesce(p_uri, '') || ' ' || coalesce(p_title, ''))
+                      ~ '(annual[ _-]?(report|review)|financial[ _-]?statements|ifrs|msfo|мсфо|годово[а-яё]*[ _-]+отч[её]т|бухгалтерск[а-яё]*[ _-]+отч[её]тност|statutory)'))
+$$;
+
+-- IS AN AUTHOR A NAME OF AN ENTITY? One name of the author is the name, an alias or a former name
+-- of the entity. A name that waits for the decision of the operator does not count.
+CREATE OR REPLACE FUNCTION author_is_entity(p_author uuid, p_entity uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM public.entities e
+     CROSS JOIN LATERAL (
+       SELECT e.label AS name
+       UNION ALL
+       SELECT x FROM unnest(ARRAY['aliases', 'former_names']) AS k
+        CROSS JOIN LATERAL jsonb_array_elements_text(
+          CASE jsonb_typeof(e.attrs->k->'v') WHEN 'array' THEN e.attrs->k->'v'
+                                             WHEN 'string' THEN jsonb_build_array(e.attrs->k->'v')
+                                             ELSE '[]'::jsonb END) AS x) n
+     CROSS JOIN LATERAL public.name_row(public.name_key(n.name)) r
+     WHERE e.id = public.joined_entity(p_entity) AND r.author_id = p_author AND NOT r.waits)
+$$;
+
+-- DOES THE EXCERPT OF A CITATION NAME A HOST? The host, or the host after "www.", is a word of
+-- the excerpt. On a press page, a web address or the target of a link does not count, because it
+-- is a link and not the words of the author. A host with a path names a page, and not the
+-- website, so it does not count. An issuer card or a register entry on a disclosure host or on
+-- moex.com gives the website only as a link, so there a web address in the excerpt counts when
+-- its host, after "www." is dropped, is the host, and its path does not matter. A press page or a
+-- report on such a host is no card. A mark of the sentence at the end of the address is no part
+-- of it. An excerpt that code cannot read names nothing.
+CREATE OR REPLACE FUNCTION citation_names_host(p_citation uuid, p_host text) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT coalesce((
+    SELECT regexp_replace(x.excerpt,
+                          '(\]\([^)]*\)|<[^>]*>|[a-z][a-z0-9+.-]*://[^[:space:]]*)', ' ', 'g')
+           ~ ('(^|[^a-z0-9.@/-])(www\.)?'
+              || regexp_replace(lower(p_host), '([.^$*+?()\[\]{}|\\-])', '\\\1', 'g')
+              || '(?![a-z0-9@/?#-]|\.[a-z0-9])')
+           OR ((public.shared_disclosure_host(d.uri) OR public.on_site_of(d.uri, ARRAY['moex.com']))
+               AND NOT public.press_page(d.uri, d.title)
+               AND NOT public.company_report_page(d.doc_type, d.uri, d.title)
+               AND EXISTS (SELECT 1
+                             FROM regexp_matches(x.excerpt,
+                                                 '[a-z][a-z0-9+.-]*://[^[:space:]()<>"\]\[]+',
+                                                 'g') AS m
+                            WHERE public.uri_host(rtrim(m[1], '.,;:!?''')) = lower(p_host)))
+      FROM public.citation c
+      JOIN public.documents d ON d.id = c.doc_id
+      LEFT JOIN public.document_text t ON t.document_id = c.doc_id
+                                      AND t.extractor = c.text_extractor AND t.page = c.page
+     CROSS JOIN LATERAL (SELECT lower(coalesce(c.transcription,
+                                               substr(t.text, c.start + 1, c."end" - c.start)))
+                                  AS excerpt) x
+     WHERE c.id = p_citation AND p_host <> ''), false)
+$$;
+
+-- THE HOST OF THE WEBSITE THAT ONE ACT STATES WITH THE COMPANY AS ITS AUTHOR, or NULL. The act
+-- gives the website, and only the website, of a company or a bank of the record. The author of
+-- the act is a name of that company. Each citation of the act states the fact and cites an annual,
+-- statutory or IFRS report on that host, and the host is no shared disclosure host. No role holds
+-- this step.
+CREATE OR REPLACE FUNCTION act_own_website(p_act uuid) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  SELECT h.host
+    FROM public.proposals p
+    JOIN public.entities e ON e.id = public.joined_entity(p.target_id)
+    CROSS JOIN LATERAL (SELECT public.website_host(p.payload->'attrs'->'website'->'v') AS host) h
+   WHERE p.id = p_act AND p.op = 'update_attrs' AND p.target_kind = 'entity'
+     AND e.type IN ('company', 'bank')
+     AND (SELECT array_agg(k) FROM jsonb_object_keys(p.payload->'attrs') AS k) = ARRAY['website']
+     AND h.host IS NOT NULL
+     AND NOT public.shared_disclosure_host('https://' || h.host)
+     AND public.author_is_entity(public.author_of(p.originator), e.id)
+     AND EXISTS (SELECT 1 FROM public.citation c WHERE c.claim_id = p.id)
+     AND NOT EXISTS (SELECT 1 FROM public.citation c
+                       JOIN public.documents d ON d.id = c.doc_id
+                      WHERE c.claim_id = p.id
+                        AND (c.modality NOT IN ('enacts', 'asserts')
+                             OR d.uri_before_pu1
+                             OR NOT public.on_site_of(d.uri, ARRAY[h.host])
+                             OR NOT public.company_report_page(d.doc_type, d.uri, d.title)))
+$$;
+
+-- WHO CONFIRMS THE WEBSITE THAT THE COMPANY STATES? The name of the author of the second source,
+-- or NULL. One source of the fact (fact_support) is an act of the company itself
+-- (act_own_website). Another source of the fact has an author with a letter as good as the
+-- setting, which is no name of the company. One citation of it is independent of a citation of
+-- the company (citations_independent), and its excerpt names the host (citation_names_host). With two
+-- such authors, the first name in the order of the alphabet counts. The name is the name that
+-- the act gives, with no mark that the origin of a decision reads. No role holds this step.
+CREATE OR REPLACE FUNCTION fact_own_website(p_claim_key text) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+  WITH support AS (
+    SELECT s.act, s.author, s.letter FROM public.fact_support(p_claim_key) s
+     WHERE s.author IS NOT NULL
+  ), own AS (
+    SELECT s.act, s.author, h.host, public.joined_entity(p.target_id) AS entity
+      FROM support s
+      JOIN public.proposals p ON p.id = s.act
+     CROSS JOIN LATERAL (SELECT public.act_own_website(s.act) AS host) h
+     WHERE h.host IS NOT NULL
+  )
+  SELECT min(left(btrim(regexp_replace(q.originator, '[;()[:space:]]+', ' ', 'g')), 120))
+    FROM own o
+    JOIN public.citation oc ON oc.claim_id = o.act
+    JOIN support t ON t.act <> o.act AND t.author <> o.author
+    JOIN public.rule_config cfg ON cfg.rule = 'own_website'
+    JOIN public.proposals q ON q.id = t.act
+    JOIN public.citation tc ON tc.claim_id = t.act AND tc.modality IN ('enacts', 'asserts')
+   WHERE t.letter <= cfg.settings->>'letter'
+     AND NOT public.author_is_entity(t.author, o.entity)
+     AND public.citation_names_host(tc.id, o.host)
+     AND public.citations_independent(oc.id, tc.id)
+$$;
+
+-- THE DECLARATION THAT A STORED DOCUMENT IS A DATED STATUTORY OR IFRS REPORT OF ONE COMPANY.
+-- The operator and the research AI hold it: a reviewer reads the report and names the
+-- company, the kind, the date of the report and the passage that gives the date. The door checks
+-- what code can check: the company and the document (issuer_report_fault), a date that is not in
+-- the future and not after the retrieval, and a passage of the document that holds the year of
+-- the date. A declaration is written once: the same declaration again changes nothing and
+-- answers false, and another one is refused. The units that cite the document go through the
+-- rules. A refusal names its field.
+CREATE OR REPLACE FUNCTION declare_issuer_report(p_document text, p_issuer uuid, p_kind text,
+                                                 p_report_date date, p_citation jsonb)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_fault text;
+  v_held  public.issuer_report%ROWTYPE;
+  v_got   date;
+BEGIN
+  PERFORM public.check_review_citation(p_citation);
+  IF p_citation->>'document' IS DISTINCT FROM p_document THEN
+    RAISE EXCEPTION 'the passage is a passage of the declared document'
+      USING CONSTRAINT = 'review_passage', HINT = 'passage';
+  END IF;
+  IF p_kind IS NULL OR p_kind NOT IN ('statutory', 'ifrs', 'release') THEN
+    RAISE EXCEPTION 'the kind of the report is statutory, ifrs or release'
+      USING CONSTRAINT = 'issuer_report_kind', HINT = 'kind';
+  END IF;
+  v_fault := public.issuer_report_fault(p_document, p_issuer, p_kind);
+  IF v_fault IS NOT NULL THEN
+    RAISE EXCEPTION '%', v_fault USING CONSTRAINT = 'issuer_report_fault',
+      HINT = CASE WHEN v_fault LIKE 'the document%' THEN 'documentId' ELSE 'issuerId' END;
+  END IF;
+  SELECT d.retrieved_at INTO v_got FROM public.documents d WHERE d.id = p_document::doc_id;
+  IF p_report_date IS NULL OR p_report_date > current_date OR p_report_date > v_got
+     OR p_report_date < DATE '1990-01-01' THEN
+    RAISE EXCEPTION 'the date of the report is a past day, on or before the retrieval of the '
+                    'document'
+      USING CONSTRAINT = 'issuer_report_date', HINT = 'reportDate';
+  END IF;
+  IF NOT to_char(p_report_date, 'YYYY') = ANY (coalesce(public.passage_words(
+           p_document, p_citation->>'text_extractor', (p_citation->>'page')::int,
+           (p_citation->>'start')::int, (p_citation->>'end')::int), '{}')) THEN
+    RAISE EXCEPTION 'the passage does not hold the year % of the date of the report',
+                    to_char(p_report_date, 'YYYY')
+      USING CONSTRAINT = 'review_passage', HINT = 'passage';
+  END IF;
+  -- A release gives the "as of" date in its own words, so the passage writes the whole date in
+  -- one known form: 01.11.2025, 2025-11-01, 1 November 2025, November 1 2025 or 1 ноября 2025.
+  -- The day of the retrieval never counts. External constraint: the names of the months in
+  -- English and Russian.
+  IF p_kind = 'release' AND NOT coalesce((
+       SELECT lower(substr(t.text, (p_citation->>'start')::int + 1,
+                           (p_citation->>'end')::int - (p_citation->>'start')::int))
+              ~ ('(^|[^0-9])0?' || f.d || '[./]0?' || f.m || '[./]' || f.y || '([^0-9]|$)'
+                 || '|(^|[^0-9])' || f.y || '-0?' || f.m || '-0?' || f.d || '([^0-9]|$)'
+                 || '|(^|[^0-9])0?' || f.d || '(st|nd|rd|th)?[[:space:]]+(' || f.en || '|'
+                 || left(f.en, 3) || '|' || f.ru || ')[^[:space:]]*[[:space:]]+' || f.y
+                 || '|(' || f.en || '|' || left(f.en, 3) || ')[a-z.]*[[:space:]]+0?' || f.d
+                 || '(st|nd|rd|th)?,?[[:space:]]+' || f.y)
+         FROM public.document_text t,
+              (SELECT to_char(p_report_date, 'FMDD') AS d, to_char(p_report_date, 'FMMM') AS m,
+                      to_char(p_report_date, 'YYYY') AS y,
+                      lower(to_char(p_report_date, 'FMMonth')) AS en,
+                      (ARRAY['январ', 'феврал', 'март', 'апрел', 'ма[яй]', 'июн', 'июл',
+                             'август', 'сентябр', 'октябр', 'ноябр', 'декабр'])
+                        [extract(month FROM p_report_date)::int] AS ru) f
+        WHERE t.document_id = p_document AND t.extractor = p_citation->>'text_extractor'
+          AND t.page = (p_citation->>'page')::int), false) THEN
+    RAISE EXCEPTION 'the passage of a release does not write its "as of" date % in a known form',
+                    p_report_date
+      USING CONSTRAINT = 'review_passage', HINT = 'passage';
+  END IF;
+  SELECT * INTO v_held FROM public.issuer_report r WHERE r.document_id = p_document FOR UPDATE;
+  IF FOUND THEN
+    IF (public.joined_entity(v_held.issuer_id), v_held.kind, v_held.report_date)
+       IS DISTINCT FROM (public.joined_entity(p_issuer), p_kind, p_report_date) THEN
+      RAISE EXCEPTION 'the document is declared already as the % report of % on %, and a '
+                      'declaration is written once', v_held.kind, v_held.issuer_id,
+                      v_held.report_date
+        USING CONSTRAINT = 'issuer_report_once', HINT = 'documentId';
+    END IF;
+    RETURN false;
+  END IF;
+  INSERT INTO public.issuer_report (document_id, issuer_id, kind, report_date, text_extractor,
+                                    page, span_start, span_end)
+  VALUES (p_document, public.joined_entity(p_issuer), p_kind, p_report_date,
+          p_citation->>'text_extractor', (p_citation->>'page')::int,
+          (p_citation->>'start')::int, (p_citation->>'end')::int);
+  PERFORM public.run_rules(ARRAY(
+    SELECT DISTINCT q.unit_id FROM public.proposals q
+     WHERE q.status = 'pending'
+       AND q.claim_key IN (SELECT a.claim_key FROM public.proposals a
+                             JOIN public.citation c ON c.claim_id = a.id
+                            WHERE c.doc_id = p_document::doc_id)));
+  RETURN true;
+END $$;
 
 -- THE UNITS THAT A JOB CAN FREE. The end of a deepening search, or the end of the extraction of a
 -- page that a search stored, lets the rule judge the unit of that search again. The list is empty
@@ -9010,7 +9946,8 @@ BEGIN
     PERFORM public.start_deepening(p_unit);
     RETURN NULL;
   END IF;
-  IF v_rule NOT IN ('impossible', 'reference_dataset', 'strong_sources', 'weak_sources') THEN
+  IF v_rule NOT IN ('impossible', 'reference_dataset', 'strong_sources', 'self_report',
+                    'own_release', 'own_website', 'weak_sources') THEN
     RETURN NULL;
   END IF;
   SELECT 'rule ' || c.rule || ' v' || c.version INTO v_by
@@ -9020,6 +9957,39 @@ BEGIN
             FROM public.proposals a
            WHERE a.unit_id = p_unit AND a.status = 'pending' AND a.claim_key IS NOT NULL) AS d;
   v_origin := v_by || ' (fact digits: ' || coalesce(v_digits, 'no fact') || ')';
+  -- S4: the public text says "reported by the company itself", with the date of the report. With
+  -- two reports, the older date counts.
+  IF v_rule = 'self_report' THEN
+    SELECT v_by || ' (report of ' || min(public.fact_self_report(a.claim_key))::text
+           || '; fact digits: ' || coalesce(v_digits, 'no fact') || ')'
+      INTO v_origin
+      FROM public.proposals a
+     WHERE a.unit_id = p_unit AND a.status = 'pending' AND a.claim_key IS NOT NULL;
+  END IF;
+  -- S4: the public text says "reported by the company itself", with the date of the release, and
+  -- "direct holder named by the company" when the unit holds a holder. With two releases, the
+  -- older date counts.
+  IF v_rule = 'own_release' THEN
+    SELECT v_by || ' (release of '
+           || coalesce(min(public.fact_own_release(a.claim_key))::text, 'no date')
+           || CASE WHEN bool_or(coalesce(public.act_relation_type(a.id) IN ('owns', 'controls'),
+                                         false))
+                   THEN '; direct holder' ELSE '' END
+           || '; fact digits: ' || coalesce(v_digits, 'no fact') || ')'
+      INTO v_origin
+      FROM public.proposals a
+     WHERE a.unit_id = p_unit AND a.status = 'pending' AND a.claim_key IS NOT NULL;
+  END IF;
+  -- S4: the public text says "website stated by the company and confirmed by" the second author.
+  -- With two authors, the first name in the order of the alphabet counts.
+  IF v_rule = 'own_website' THEN
+    SELECT v_by || ' (confirmed by '
+           || coalesce(min(public.fact_own_website(a.claim_key)), 'a second author')
+           || '; fact digits: ' || coalesce(v_digits, 'no fact') || ')'
+      INTO v_origin
+      FROM public.proposals a
+     WHERE a.unit_id = p_unit AND a.status = 'pending' AND a.claim_key IS NOT NULL;
+  END IF;
   -- S4: a fact of a reference dataset shows that GAB did not check it, so the origin names the
   -- dataset and the approval, and holds no digit.
   IF v_rule = 'reference_dataset' THEN

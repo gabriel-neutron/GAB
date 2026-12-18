@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 import type { RawObject } from '@gab/store';
 import { XLSX_MIME } from '@gab/text/xlsx';
@@ -6,6 +6,7 @@ import { workbookOf } from '@gab/text/xlsx-fixture';
 import { geojsonArchiveOf } from '@gab/text/archive-fixture';
 import { ZIP_MIME } from '@gab/text/geojson';
 import { bytesSource } from '@gab/text/zip';
+import { readTablePage, tableOf } from '@gab/tools/table';
 import { Pool, type PoolClient } from 'pg';
 import { afterAll, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -17,8 +18,11 @@ import type { MapperConfig } from '../reader-config.ts';
 import { completionOf, depsOf, routerOf, READER, type StubRouter } from '../runner-fixture.ts';
 import { openRunner, type Step } from '../runner.ts';
 import { approveReferenceDataset, parseApproval } from '../reference-dataset-command.ts';
+import { nameKey } from '../name-key.ts';
+import { storeNameTable } from '../name-table-command.ts';
 import { makeTextSet } from '../text-set.ts';
 import { dryJoin } from './dry-join.ts';
+import { nameTableOf } from './link.ts';
 import { makeLoader } from './loader.ts';
 
 // A workbook in the shape of a tracker of oil and gas fields, built in memory. It is a fixture and
@@ -1975,7 +1979,7 @@ test('a field links to the owners and the operator that the name table gives, an
     await held.ask('SELECT public.put_document_text($1, $2::jsonb, $3)', [
       NAMES_DOC,
       JSON.stringify([table]),
-      'text-1',
+      'csv-1',
     ]);
 
     const fields = {
@@ -2112,5 +2116,25 @@ test('a field links to the owners and the operator that the name table gives, an
       { key: 'production_unit_gas_2023', v: 'Million m3/y' },
       { key: 'production_unit_oil_2022', v: 'Million bbl/y' },
     ]);
+
+    // A new edition of the name table is a new text set of the same document, and the read of the
+    // loader takes it: the name that was open is a candidate now.
+    const edition = (entity: string): string =>
+      table.replace(
+        'Mystery Holder,owner,ouvert,,,,,',
+        `Mystery Holder,owner,candidat-dossier,,${entity},,,confirmé`,
+      );
+    await expect(
+      held.asApp(() => storeNameTable(asQueryable(held), NAMES_DOC, edition(randomUUID()))),
+    ).rejects.toThrow('no company of the record');
+    const made = await held.asApp(() =>
+      storeNameTable(asQueryable(held), NAMES_DOC, edition(rosneftegaz)),
+    );
+    expect(made).toMatchObject({ rows: 7, counts: { sure: 2, candidate: 3, new: 1, open: 1 } });
+    const newest = await readTablePage(asQueryable(held), NAMES_DOC, null);
+    expect(newest.textSet).toBe(made.name);
+    expect(
+      nameTableOf(tableOf(newest.text, newest.format)).get(nameKey('Mystery Holder')),
+    ).toStrictEqual({ kind: 'candidate', entity: rosneftegaz, confirmed: true });
   });
 });

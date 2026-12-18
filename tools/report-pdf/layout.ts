@@ -302,8 +302,11 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
   rehome();
   const faults: string[] = [];
 
+  // A block with `data-keep` is the title or the head of a table: it stays with the row after it.
   const keepNext = (el: Element): boolean =>
-    isHeading(el) || (el.tagName === 'FIGURE' && getComputedStyle(el).float !== 'none');
+    isHeading(el) ||
+    (el as HTMLElement).dataset['keep'] !== undefined ||
+    (el.tagName === 'FIGURE' && getComputedStyle(el).float !== 'none');
 
   // The head and the tail of a paragraph, cut at the start of a line. The two halves of one cut
   // carry the same number.
@@ -358,6 +361,21 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
       for (const top of [body, nextBody]) {
         const [a, b] = Array.from(top.children) as HTMLElement[];
         if (a && b && a.tagName === 'FIGURE' && keepNext(a) && isHeading(b)) b.style.clear = 'none';
+      }
+      // A page that starts in a table gets the head row of the table again.
+      const top = nextBody.firstElementChild as HTMLElement | null;
+      const below = top?.nextElementSibling as HTMLElement | null;
+      const head = document.querySelector<HTMLElement>('[data-head]:not([data-head-copy])');
+      if (
+        top &&
+        head &&
+        top.dataset['head'] === undefined &&
+        (top.dataset['row'] !== undefined ||
+          (top.dataset['keep'] !== undefined && below?.dataset['row'] !== undefined))
+      ) {
+        const copy = head.cloneNode(true) as HTMLElement;
+        copy.dataset['headCopy'] = '';
+        nextBody.prepend(copy);
       }
       rehome();
     };
@@ -537,6 +555,11 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
         starts -= 1;
       }
     }
+    // The copies of the head row of a table go away: the new pages get their own.
+    for (let j = first; j < end; j += 1)
+      bodyOf(columnAt(j))
+        .querySelectorAll('[data-head-copy]')
+        .forEach((copy) => copy.remove());
     const host = bodyOf(columnAt(first));
     // On the first page too, a paragraph with no stop goes on in the next paragraph, before a figure.
     for (const el of Array.from(host.children)) {
@@ -684,6 +707,9 @@ export function layout({ linkLabel, links }: LayoutInput): LayoutResult {
       const paragraphs = Array.from(bodyOf(previous).children).filter((el) => el.tagName === 'P');
       const moved = paragraphs[paragraphs.length - 1] as HTMLElement | undefined;
       if (!moved) break;
+      // A paragraph above a table stays above it: the rows of the table do not go down with it.
+      const below = moved.nextElementSibling as HTMLElement | null;
+      if (below?.dataset['keep'] !== undefined || below?.dataset['row'] !== undefined) break;
       const worst = Math.max(holeOf(previous), holeOf(column));
       const origin = moved.nextElementSibling;
       const target = bodyOf(column);

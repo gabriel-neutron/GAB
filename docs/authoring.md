@@ -6,7 +6,7 @@ Read this before you write or change a file under `docs/`, `README.md` or `CLAUD
 
 | Document | Owner | Rule |
 |---|---|---|
-| `prd.md`, `decisions.md` | The operator | They hold the purpose, the uses and the product rules. Change them only when the operator asks for it in the session. A hook asks the operator before each write. |
+| `decisions.md` | The operator | It holds the product rules. Change it only when the operator asks for it in the session. A hook asks the operator before each write. |
 | Every other document | The agent | Change it with no approval, in the same pull request as the code it describes. |
 
 ## A document tells why and gives the general view
@@ -43,7 +43,7 @@ variables that the reader must type.
   decides it. If the choice is costly to reverse, the agent writes the reason in an ADR. The agent
   continues, and asks no question.
 - **A product choice:** what the app does, what is public, what counts as evidence, the scope. Ask
-  the operator. The answer goes into `prd.md` or `decisions.md`.
+  the operator. The answer goes into `decisions.md`.
 
 ## ADRs
 

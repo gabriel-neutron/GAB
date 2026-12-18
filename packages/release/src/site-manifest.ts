@@ -2,6 +2,7 @@ import { day } from '@gab/proposal/day';
 import { z } from 'zod';
 
 import { coverageShape, geolocationCoverageShape, natoCoverageShape } from './coverage.ts';
+import { IMAGE_PATH } from './event-images.ts';
 
 const counts = z.object({
   added: z.number().int(),
@@ -56,6 +57,17 @@ export const siteManifestShape = z.object({
       sha256: z.string().regex(/^[0-9a-f]{64}$/u),
     }),
   ),
+  // The images of the strikes, apart from the files: a page reads each file of the list, and it
+  // loads an image only where it shows one. A release before the images has no member.
+  images: z
+    .array(
+      z.object({
+        path: z.string().regex(IMAGE_PATH),
+        bytes: z.number().int().nonnegative(),
+        sha256: z.string().regex(/^[0-9a-f]{64}$/u),
+      }),
+    )
+    .optional(),
 });
 
 /** The file manifest of a release: its version, its day, the parameter of the NATO pair, the

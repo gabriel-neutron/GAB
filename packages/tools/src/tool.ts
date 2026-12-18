@@ -110,6 +110,8 @@ export type CheckVerdict =
 /** What a tool needs beyond the database: the object store, the web, the clock and the resolver. */
 export interface Reach {
   readonly store?: { put(object: RawObject): Promise<string> };
+  /** The embedding model of search_passages. The default is the Ollama service of this PC. */
+  readonly embed?: (texts: readonly string[]) => Promise<number[][]>;
   readonly web?: Web;
   readonly now: () => Date;
   /** Waits this many milliseconds. The default is a timer. A test gives a wait that ends at once. */

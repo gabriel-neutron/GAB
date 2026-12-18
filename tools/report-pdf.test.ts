@@ -11,7 +11,6 @@ import {
   recordOf,
   STAMP,
   stampOf,
-  withEntityLinks,
   withReferences,
 } from './report-pdf.ts';
 import { citeText, entries, noteText } from '../src/features/report/bibliography.ts';
@@ -61,9 +60,9 @@ describe('report PDF', () => {
       [
         ...readFileSync(file, 'utf8')
           .replace(/<sup[^>]*>.*?<\/sup>/g, '')
-          // A block of text, or the text of a note at the foot of the page.
+          // A block of text, the text of a note at the foot of the page, or a cell of a table.
           .matchAll(
-            /<(p|h2|h3|figcaption)\b[^>]*>(.*?)<\/\1>|<span style="overflow-wrap: anywhere">(.*?)<\/span><\/div>/gs,
+            /<(p|h2|h3|figcaption)\b[^>]*>(.*?)<\/\1>|<span (?:style="overflow-wrap: anywhere"|data-cell)>(.*?)<\/span>/gs,
           ),
       ]
         .map((block) =>
@@ -108,20 +107,15 @@ describe('report PDF', () => {
     expect(html).not.toContain('{{bibliography}}');
   });
 
-  it('links the first mention of an entity in a paragraph, the longest words first', () => {
-    const entities = [
-      { label: 'VTB Shanghai', href: 'https://site.test/entity/2' },
-      { label: 'VTB', href: 'https://site.test/entity/1' },
-    ];
-    const page =
-      '<h2>VTB</h2><figure><p>VTB</p></figure><p>At VTB Shanghai and VTB, then VTB.</p><p>XVTB <a href="#x">VTB</a></p>';
-    const linked = withEntityLinks(page, entities);
-    // A heading, a figure and a link stay as they are; a second mention has no link.
-    expect(linked).toContain('<h2>VTB</h2><figure><p>VTB</p></figure>');
-    expect(linked).toMatch(
-      /<p>At <a href="https:\/\/site\.test\/entity\/2"[^>]*>VTB Shanghai<\/a> and <a href="https:\/\/site\.test\/entity\/1"[^>]*>VTB<\/a>, then VTB\.<\/p>/,
-    );
-    expect(linked).toContain('<p>XVTB <a href="#x">VTB</a></p>');
+  it('prints no link to the site of the database, no command and no file path of the project', async () => {
+    const { en } = await copies((file) => import(/* @vite-ignore */ file));
+    const html = htmlOf('en', en).replace(/src="data:[^"]*"/g, '');
+    expect(html).not.toMatch(/\/entity\//);
+    // The bibliography gives the address and the file name of a source: the test reads the rest.
+    const text = html
+      .replace(/<p id="ref-[\s\S]*?<\/p>/g, '')
+      .replace(/<style>[\s\S]*?<\/style>|<[^>]+>/g, ' ');
+    expect(text.match(/pnpm|\btools\/|[\w-]+\.(?:ts|tsx|csv|json)\b/g) ?? []).toEqual([]);
   });
 
   it('moves the reference before the punctuation of the call, and drops the call of a figure note', () => {

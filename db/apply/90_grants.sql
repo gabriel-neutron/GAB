@@ -61,6 +61,20 @@ GRANT SELECT (id, op, target_kind, target_id, payload, src, names, prior_value, 
 GRANT SELECT ON document_text TO gabriel_app, gabriel_agent, gabriel_research;
 REVOKE ALL ON FUNCTION newest_text_extractor(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION newest_text_extractor(text) TO gabriel_app, gabriel_agent, gabriel_research;
+-- The vectors of the passages are derived from this private text, so the same three roles read
+-- them. One door writes them, and the worker holds it.
+GRANT SELECT ON document_vector TO gabriel_app, gabriel_agent, gabriel_research;
+REVOKE ALL ON FUNCTION put_document_vectors(text,text,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_document_vectors(text,text,jsonb) TO gabriel_agent;
+-- The words of the passages are derived from the same private text, so the same rules apply.
+GRANT SELECT ON document_words TO gabriel_app, gabriel_agent, gabriel_research;
+REVOKE ALL ON FUNCTION put_document_words(text,text,int,int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_document_words(text,text,int,int) TO gabriel_agent;
+-- The images of a strike: one door writes them, and the worker holds it. The release reads them
+-- as gabriel_app, and the worker reads them back in its tests.
+GRANT SELECT ON event_image TO gabriel_app, gabriel_agent;
+REVOKE ALL ON FUNCTION put_event_image(uuid,text,text,text,date,real,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION put_event_image(uuid,text,text,text,date,real,text,text) TO gabriel_agent;
 -- The dry join of a mapping reads the text set that the mapping job read.
 GRANT EXECUTE ON FUNCTION mapping_text_set(uuid) TO gabriel_agent;
 -- The load finds an entity by the name rule of the record, and the index on name_key serves it.
@@ -131,6 +145,7 @@ REVOKE ALL ON FUNCTION ai_remove_act(uuid,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_join_entities(uuid,uuid,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_remove_value(uuid,text,jsonb,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_rename_entity(uuid,text,text,jsonb,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ai_retype_entity(uuid,text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_remove_source(uuid,text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ai_retitle_document(text,text,jsonb,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION change_document_title(text,text,text,text,text,text,jsonb) FROM PUBLIC;
@@ -162,6 +177,7 @@ REVOKE ALL ON FUNCTION complete_job(uuid,int,int,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION refused_parts_said(int,text)   FROM PUBLIC;
 REVOKE ALL ON FUNCTION start_lead(text)            FROM PUBLIC;
 REVOKE ALL ON FUNCTION record_lead_document(uuid,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION record_nothing_found(uuid,text,text[],text,text,text,date,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION lead_jobs()                 FROM PUBLIC;
 REVOKE ALL ON FUNCTION runner_settings()           FROM PUBLIC;
 REVOKE ALL ON FUNCTION set_entity_layout(jsonb)    FROM PUBLIC;
@@ -174,6 +190,7 @@ REVOKE ALL ON FUNCTION store_author_letter(text,text,text,text,text[],text,boole
 REVOKE ALL ON FUNCTION store_reference_author(text,text,text,text,text[],text,boolean,text[])
   FROM PUBLIC;
 REVOKE ALL ON FUNCTION store_reference_sites(text,text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION store_reference_scope(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION join_author_name(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION name_joins_no_author(text,boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION name_row(text)              FROM PUBLIC;
@@ -219,6 +236,29 @@ REVOKE ALL ON FUNCTION store_act_check(uuid,text,text,text,text,text,text) FROM 
 REVOKE ALL ON FUNCTION value_target(text,text,uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fact_digit(text)            FROM PUBLIC, gabriel_app;
 REVOKE ALL ON FUNCTION fact_support(text)          FROM PUBLIC;
+REVOKE ALL ON FUNCTION own_record_types()          FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_relation_type(uuid)      FROM PUBLIC;
+REVOKE ALL ON FUNCTION own_record_act(uuid)         FROM PUBLIC;
+REVOKE ALL ON FUNCTION eu_consolidated_text(text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION issuer_report_fault(text,uuid,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION self_report_types()          FROM PUBLIC;
+REVOKE ALL ON FUNCTION end_entity(text)             FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_about_issuer(uuid,uuid)  FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_self_report(uuid,date)   FROM PUBLIC;
+REVOKE ALL ON FUNCTION fact_self_report(text)       FROM PUBLIC;
+REVOKE ALL ON FUNCTION press_page(text,text)        FROM PUBLIC;
+REVOKE ALL ON FUNCTION release_figure(jsonb)        FROM PUBLIC;
+REVOKE ALL ON FUNCTION release_act_fits(uuid,uuid,date) FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_own_release(uuid,date)   FROM PUBLIC;
+REVOKE ALL ON FUNCTION fact_own_release(text)       FROM PUBLIC;
+REVOKE ALL ON FUNCTION website_host(jsonb)          FROM PUBLIC;
+REVOKE ALL ON FUNCTION shared_disclosure_host(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION company_report_page(text,text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION author_is_entity(uuid,uuid)  FROM PUBLIC;
+REVOKE ALL ON FUNCTION citation_names_host(uuid,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION act_own_website(uuid)        FROM PUBLIC;
+REVOKE ALL ON FUNCTION fact_own_website(text)       FROM PUBLIC;
+REVOKE ALL ON FUNCTION declare_issuer_report(text,uuid,text,date,jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fact_is_strong(text,text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION units_of_author(uuid)       FROM PUBLIC;
 REVOKE ALL ON FUNCTION unit_rule(uuid)             FROM PUBLIC, gabriel_app;
@@ -321,6 +361,9 @@ GRANT EXECUTE ON FUNCTION ai_join_entities(uuid,uuid,jsonb,text) TO gabriel_rese
 -- THE CORRECTIONS OF AN AI REVIEWER (ADR 0038): a value of a list, a name, a source, a title.
 GRANT EXECUTE ON FUNCTION ai_remove_value(uuid,text,jsonb,jsonb,text) TO gabriel_research;
 GRANT EXECUTE ON FUNCTION ai_rename_entity(uuid,text,text,jsonb,text) TO gabriel_research;
+GRANT EXECUTE ON FUNCTION ai_retype_entity(uuid,text,jsonb,text) TO gabriel_research;
+GRANT EXECUTE ON FUNCTION declare_issuer_report(text,uuid,text,date,jsonb)
+  TO gabriel_research, gabriel_app;
 GRANT EXECUTE ON FUNCTION ai_remove_source(uuid,text,jsonb,text) TO gabriel_research;
 GRANT EXECUTE ON FUNCTION ai_retitle_document(text,text,jsonb,text) TO gabriel_research;
 -- The act of the operator, proposed and promoted in one transaction. A machine role holds no
@@ -382,6 +425,10 @@ GRANT EXECUTE ON FUNCTION start_lead(text)         TO gabriel_app, gabriel_resea
 GRANT EXECUTE ON FUNCTION record_lead_document(uuid,text) TO gabriel_agent;
 GRANT EXECUTE ON FUNCTION lead_jobs()              TO gabriel_app, gabriel_research;
 
+-- A SEARCH THAT FOUND NOTHING IS RECORDED BY THE RESEARCH AI OR THE OPERATOR (ADR 0040).
+GRANT EXECUTE ON FUNCTION record_nothing_found(uuid,text,text[],text,text,text,date,text)
+  TO gabriel_app, gabriel_research;
+
 -- THE QUEUE OF THE REVIEW IS gabriel_app AND gabriel_research. It holds the cited passages, the
 -- reason of each dispute and the reason and the note of each rejection. The operator reads them in
 -- the review page, and the research AI reads them as an AI reviewer. The worker does not, because
@@ -413,6 +460,7 @@ GRANT EXECUTE ON FUNCTION join_author_name(text,text) TO gabriel_agent;
 GRANT EXECUTE ON FUNCTION store_reference_author(text,text,text,text,text[],text,boolean,text[])
   TO gabriel_app;
 GRANT EXECUTE ON FUNCTION store_reference_sites(text,text[]) TO gabriel_app;
+GRANT EXECUTE ON FUNCTION store_reference_scope(text) TO gabriel_app;
 -- THE OPERATOR APPROVES THE REFERENCE SET, AND THE WORKER CANNOT. The worker reads the context of
 -- one name (the known authors and the approved set) and gives C to F through the door above. No
 -- grant here lets the worker role give a letter A or B, or approve a set.
@@ -514,6 +562,8 @@ GRANT SELECT ON api.entity, api.entity_alias, api.relation, api.proposal, api.do
   TO gabriel_app, gabriel_agent, gabriel_research;
 GRANT EXECUTE ON FUNCTION api.neighbourhood(uuid,int)
   TO gabriel_app, gabriel_agent, gabriel_research;
+-- The records of a search that found nothing (ADR 0040).
+GRANT SELECT ON api.search_record TO gabriel_app, gabriel_research;
 
 -- An api view is auto-updatable and runs with the rights of ITS OWNER. Measured: a role holding
 -- nothing on public.entities inserted a row through an ordinary api view. A probe built on a

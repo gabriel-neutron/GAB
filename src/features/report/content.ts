@@ -64,9 +64,19 @@ export const secondMedia = {
 // The parts of the report, in the order of the French publication (October 2026).
 // Text marks: [[node_id|text]] is a reference to a node of nodes-data.ts; [^id] is a note of the part.
 export interface ReportBlock {
-  kind: 'p' | 'h3' | 'li' | 'figure';
+  kind: 'p' | 'h3' | 'li' | 'figure' | 'table';
   text: string;
   figure?: { number: number; title: string; unit?: string; period?: string; sources: string };
+  table?: ReportTable;
+}
+/** A table of the text. A row has one cell for each column of the head, and a group has a title
+ * row above its rows. The text of its block is the number, the title and the note. */
+export interface ReportTable {
+  number: number;
+  title: string;
+  head: string[];
+  groups: { title: string; rows: string[][] }[];
+  note: string;
 }
 export interface ReportPart {
   source: string;
@@ -93,7 +103,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: '**The result.** Sanctions make the war more costly for Russia, but they do not cut its money or its goods: trade moves to partners that do not apply the sanctions, and to a parallel market of tankers, payment relays and companies with no documented owner.',
+        text: '**The result.** Sanctions make the war more costly for Russia, but they do not cut its money or its goods: trade moves to partners that do not apply the sanctions, and to a parallel market of tankers and payment relays.',
       },
       {
         kind: 'p',
@@ -109,7 +119,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Oil price:** From August 2023 to October 2025, Urals, the main Russian export crude, sold $10 to $16 below Brent, the North Sea reference crude, each month; since November 2025, after OFAC, the US Treasury sanctions office, designated Rosneft and Lukoil, it has sold $19 to $27 below.',
+        text: '**Oil price:** From December 2023 to October 2025, Urals, the main Russian export crude, sold $10 to $16 below Brent, the North Sea reference crude, each month; since November 2025, after OFAC, the US Treasury sanctions office, designated Rosneft and Lukoil, it has sold $19 to $27 below[^131].',
       },
       {
         kind: 'li',
@@ -117,7 +127,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Currency:** The rouble was the currency of payment of 53% of Russian exports in 2025, against 14% in 2021[^4], and, according to the Russian government, the rouble and the yuan settle almost all payments with China.',
+        text: '**Currency:** The rouble was the currency of payment of 53% of Russian exports in 2025, against 14% in 2021[^4], and, according to a Russian deputy finance minister, the rouble and the yuan settle almost all payments with China.',
       },
       {
         kind: 'li',
@@ -129,13 +139,13 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** According to the sanctions lists and, for part of them, to Ukrainian military intelligence (GUR), a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels with no ultimate owner (the person or state at the top of the chain) named in the data of this report.',
+        text: '**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups to Vladimir Putin.',
       },
     ],
     notes: [
       {
         id: '1',
-        text: "authors' calculations based on @bruegel-tracker, fig. 2",
+        text: "authors' calculations based on @bruegel-tracker, fig. 2; @comtrade | India: crude oil (HS 2709), as India reports it",
       },
       {
         id: '2',
@@ -147,11 +157,15 @@ export const parts: ReportPart[] = [
       },
       {
         id: '4',
-        text: '@cbr-currency',
+        text: '@cbr-currency, sheet Exports annually; @tass-yuan',
       },
       {
         id: '5',
         text: "authors' calculations based on @comtrade",
+      },
+      {
+        id: '131',
+        text: "authors' calculations based on @wb-pink-sheet; @mined-urals",
       },
     ],
   },
@@ -175,7 +189,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis.',
+        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it links the groups of the three layers to the State and names the heads that the sanctions lists tie to the Kremlin (section 5).',
       },
     ],
     notes: [
@@ -264,7 +278,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The authors chose 2024-2026 because new sanctions[^11] closed most of the routes used in 2022-2023: the report looks at the routes that still work.',
+        text: 'The authors chose 2024-2026 because, from October 2023, new sanctions[^11] hit the ships and firms that carried Russian oil above the price cap: the report looks at the routes used after this change.',
       },
       {
         kind: 'p',
@@ -292,7 +306,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'In the data release, 12 of the 637 entities under watch no longer have an open designation. A semi-automated verification system checks the facts: automatic rules, AI reviewers, fixed checks of each excerpt and checks by the authors. Annex A describes the collection, the checks and the count.',
+        text: 'In the data release, 12 of the 637 entities under watch no longer have an open designation. The authors checked by hand each fact that this report cites against its source. A semi-automated verification system checks the facts of the wider database: automatic rules, AI reviewers and fixed checks of each excerpt. Some data of the database, which the report does not cite, have no check by hand. Annex A describes the collection, the checks and the count.',
       },
     ],
     notes: [
@@ -322,7 +336,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "From 2022, the EU almost closed its market to Russian oil, with an embargo on crude carried by sea, then on oil products[^15]. It also cut its purchases of Russian gas, then decided in January 2026 to stop them in stages[^16]. By contrast, Asia took over (figure 3): China became Russia's first customer, and India bought twenty times as much Russian crude by weight in 2025 as in 2021[^17]. Two reasons explain this shift[^18]:",
+        text: "From 2022, the EU almost closed its market to Russian oil, with an embargo on crude carried by sea, then on oil products[^15]. It also cut its purchases of Russian gas, then decided in January 2026 to stop them in stages[^16]. By contrast, Asia took over (figure 3): China became Russia's first customer, and India bought twenty times as much Russian crude by weight in 2025 as in 2021[^17]. Two reasons keep these buyers, according to Kpler[^18]:",
       },
       {
         kind: 'li',
@@ -330,11 +344,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Politics:** China and India do not apply the sanctions, and their leaders do not want to look as if they yield to the United States.',
+        text: '**Politics:** China and India do not let Western sanctions set their energy choices, and their leaders do not want to seem to yield to the United States.',
       },
       {
         kind: 'p',
-        text: 'Russian gas is also shifting to Asia. In 2025, for the first time, Gazprom sent more pipeline gas to China than to Europe[^19]. But China holds the stronger hand. It is the only possible buyer for the Yamal gas that Europe no longer takes, and it is in no rush to sign the deal for the new Power of Siberia 2 pipeline, because it does not want to rely on a single supplier.',
+        text: 'Russian gas is also shifting to Asia. In 2025, for the first time, Gazprom sent more pipeline gas to China than to Europe beyond its neighbours, Turkey included[^19]. But China holds the stronger hand. It is the only possible buyer for the Yamal gas that Europe no longer takes, and it is in no rush to sign the deal for the new Power of Siberia 2 pipeline, because it does not want to rely on a single supplier.',
       },
       {
         kind: 'p',
@@ -374,7 +388,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26]. Sanctions still push its price down, well beyond the quality gap[^27]. From August 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30]. The report sees a probable effect of this designation, but the series shows only a coincidence of dates.',
+        text: 'Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26]. Sanctions still push its price down, well beyond the quality gap[^27]. From December 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30]. The report sees a probable effect of this designation, but the series shows only a coincidence of dates.',
       },
       {
         kind: 'p',
@@ -386,11 +400,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Russia taxes its oil on the market price of Urals at its export ports, and since 2025 no floor linked to Brent has limited that price[^33]. A bigger discount therefore cuts what the state, which pays for the war, draws from each barrel: a 10% discount on sales to China alone costs the Russian Treasury about $3 billion a year[^34].',
+        text: 'Russia taxes its oil on market prices at its export ports: since 2026, on a mix of 78% Urals and 22% ESPO, with no floor linked to Brent[^33]. A bigger discount therefore cuts what the state, which pays for the war, draws from each barrel: a 10% discount on sales to China alone costs the Russian Treasury about $3 billion a year[^34].',
       },
       {
         kind: 'p',
-        text: 'The share of oil and gas in federal revenue falls (figure 5) for two reasons. The first is a real decline in that revenue. In current roubles, it fell by about a quarter from 2024 to 2025, mostly because of a lower oil price, then fell again from January to September 2026[^35]. This time, according to the Ministry of Finance, the fall comes from a lower average dollar exchange rate (a strong rouble) and from a rise in the "damper", a payment from the state to oil companies that increases with world fuel prices[^36].',
+        text: 'The share of oil and gas in federal revenue falls (figure 5) for two reasons. The first is a real decline in that revenue. In current roubles, it fell by about a quarter from 2024 to 2025 (in January–September 2025, mostly because of a lower oil price, according to the Ministry of Finance), then fell again from January to September 2026[^35]. This time, according to the Ministry of Finance, the fall comes from a lower average dollar exchange rate (a strong rouble) and from a rise in the "damper", a payment from the state to oil companies that increases with world fuel prices[^36].',
       },
       {
         kind: 'figure',
@@ -464,7 +478,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '26',
-        text: '@kse-rot-feb26, p. 3',
+        text: '@kse-rot-feb26, p. 3; @ust-jy1795 | the cap restricts only coalition services',
       },
       {
         id: '27',
@@ -500,7 +514,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '35',
-        text: '@minfin-annual, line 1.1 "Нефтегазовые доходы" [Oil and gas revenue]; @minfin-2025-09, p. 1',
+        text: '@minfin-annual, line 1.1 "Нефтегазовые доходы" [Oil and gas revenue]; @minfin-2025-09, p. 1; @minfin-2026-09, p. 1',
       },
       {
         id: '36',
@@ -571,13 +585,13 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'figure',
-        text: 'Figure 7: Russian oil exported by sea, January 2026. Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026), based on Kpler[^48].',
+        text: 'Figure 7: Russian oil exported by sea, January 2026. Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026)[^48].',
         figure: {
           number: 7,
           title: 'Russian oil exported by sea',
           period: 'January 2026',
           sources:
-            'Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026), based on Kpler[^48].',
+            'Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026)[^48].',
         },
       },
       {
@@ -617,7 +631,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '41',
-        text: '@asop, p. 1; @portnews; @nmtp-2017, pp. 7–8; @nmtp-2020, p. 1; @kse-rot-feb26, p. 3',
+        text: "authors' calculations based on @asop-2021; @asop, 2025 release; @portnews; @nmtp-2017, pp. 7–8; @nmtp-2020, p. 1 | Three ports: 305.0 Mt in 2021, 362.4 Mt in 2025.",
       },
       {
         id: '42',
@@ -637,7 +651,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '46',
-        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014 | Rule: the tankers with a dated designation in the stored lists, and their AIS port calls in the Global Fishing Watch data after the first dated designation.",
+        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014-cons-2026, Annex XLII | Rule: the tankers with a dated designation in the stored lists, and their AIS port calls in the Global Fishing Watch data after the first dated designation.",
       },
       {
         id: '47',
@@ -649,7 +663,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '49',
-        text: "authors' calculations based on @ofac-sdn; @eu-833-2014 | Rule: the first dated designation of each regime for each tanker of the fleet data. Of the 198 tankers that both the EU and OFAC designate, OFAC is first for 168 (84.8%) and the EU for 30, with no designation on the same day. For 394 of these 396 first designations, one stored act, notice or press release that the fleet data cite gives both the IMO number and the date. For the other 2, the press release gives the date and the vessel name, and the stored OFAC list gives the IMO number for that name (53 documents). Data: a record scan of 30 October 2026, LNG tankers included.",
+        text: "authors' calculations based on @ofac-sdn; @eu-833-2014-cons-2026, Annex XLII | Rule: the first dated designation of each regime for each tanker of the fleet data. Of the 198 tankers that both the EU and OFAC designate, OFAC is first for 168 (84.8%) and the EU for 30, with no designation on the same day. For 394 of these 396 first designations, one stored act, notice or press release that the fleet data cite gives both the IMO number and the date. For the other 2, the press release gives the date and the vessel name, and the stored OFAC list gives the IMO number for that name (53 documents). Data: a record scan of 30 October 2026, LNG tankers included.",
       },
       {
         id: '130',
@@ -657,11 +671,11 @@ export const parts: ReportPart[] = [
       },
       {
         id: '50',
-        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014",
+        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014-cons-2026, Annex XLII",
       },
       {
         id: '51',
-        text: "authors' calculations based on @gur-fleet | Replay with tools/gur-owner-change.ts in the project repository.",
+        text: "authors' calculations based on @gur-fleet | Rule: the count takes the stored ship pages that give both a designation date and the start date of the current owner or manager. A change counts when the start date is after the earliest designation date; the same day or the same month does not count.",
       },
       {
         id: '52',
@@ -701,7 +715,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "With China, the shift goes further. At the end of 2023, the yuan settled as large a share of all Russian export revenue as the rouble (35.8% and 35.7% in December)[^58], and, according to the Russian government, the rouble and the yuan settle almost all payments between the two countries[^59]. This choice protects the trade from sanctions, but it ties Russia to a partner that accounts for about 40% of its trade, while Russia accounts for only a few per cent of Chinese trade[^60]. On the report's hypothesis, China can therefore set its terms.",
+        text: "With China, the shift goes further. At the end of 2023, the yuan settled as large a share of all Russian export revenue as the rouble (35.8% and 35.7% in December)[^58], and, according to a deputy finance minister, the rouble and the yuan settle almost all payments between the two countries[^59]. This choice protects the trade from sanctions, but it ties Russia to a partner that accounts for about 40% of its trade, while Russia accounts for only a few per cent of Chinese trade[^60]. On the report's hypothesis, China can therefore set its terms.",
       },
       {
         kind: 'h3',
@@ -709,7 +723,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'A payment in yuan is still exposed to US sanctions, because the bank that settles it still needs the dollar for the rest of its business. US Executive Order 14114 of December 2023 exposes to sanctions any foreign bank that helps the Russian military-industrial base, and from June 2024 any significant transaction with [[N-M002|VTB]] or [[N-M008|Sberbank]][^61]. Banks in third countries therefore withdrew. According to Vedomosti, the Chinese bank that served as the main channel for Russian importers cut its ties with them in February 2024[^62], Turkish and Emirati banks returned transfers or closed accounts[^63], and in August 2024, according to a US congressional commission and to a source close to the Russian government quoted by Reuters, Chinese banks cancelled or paused Russian payments en masse[^64]. Payments moved to other relays, and the sanctions followed:',
+        text: 'A payment in yuan is still exposed to US sanctions, because the bank that settles it still needs the dollar for the rest of its business. A US Executive Order of 22 December 2023 exposes to sanctions any foreign bank that helps the Russian military-industrial base, and from June 2024 any significant transaction with [[N-M002|VTB]] or [[N-M008|Sberbank]][^61]. Banks in third countries therefore withdrew. According to the Russian business newspaper Vedomosti, the Chinese bank that served as the main channel for Russian importers cut its ties with them in February 2024[^62], Turkish and Emirati banks returned transfers or closed accounts[^63], and in August 2024, according to a US congressional commission and to a source close to the Russian government quoted by Reuters, Chinese banks cancelled or paused Russian payments en masse[^64]. Payments moved to other relays, and the sanctions followed:',
       },
       {
         kind: 'li',
@@ -717,11 +731,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Small Chinese border banks (Heihe, Suifenhe):** According to Reuters, a handful of small banks near the border took over from the large banks. The EU listed two of them, Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank, in 2025 and removed them in 2026[^69].',
+        text: '**Small Chinese border banks:** According to Reuters, a handful of small banks near the border, which it does not name, took over from the large banks. Separately, the EU listed Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank in 2025 and removed them in 2026[^69].',
       },
       {
         kind: 'li',
-        text: '**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. Kyrgyzstan then concentrated rouble payments in two banks in which the state holds a stake, [[N-M026|Capital Bank]] and [[N-M025|Keremet Bank]][^71]. The EU targeted both banks in 2026, after two other Kyrgyz banks[^72].',
+        text: "**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In spring 2024, most Kazakh banks and all Armenian banks but VTB's subsidiary dropped the Russian Mir card; the Armenian ones cited the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed rouble operations through two banks he calls state-owned, [[N-M025|Keremet Bank]] and [[N-M026|Capital Bank]][^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].",
       },
       {
         kind: 'li',
@@ -737,7 +751,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'According to the European Council on Foreign Relations, the United Arab Emirates welcomes Russian capital and companies without applying Western sanctions. Their banks limit some payments with Russia for fear of US sanctions, but no measure by the Emirati state against Russia is known[^77].',
+        text: 'According to the European Council on Foreign Relations, the United Arab Emirates applies only UN sanctions and welcomes Russian capital and companies; according to The Moscow Times, its banks limit some payments with Russia for fear of US sanctions[^77].',
       },
       {
         kind: 'p',
@@ -819,7 +833,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '71',
-        text: '@24kg-ruble; @timesca-president; @akchabar-keremet; @24kg-capital',
+        text: '@timesca-president; @akchabar-keremet; @24kg-ruble; @24kg-capital',
       },
       {
         id: '72',
@@ -843,7 +857,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '77',
-        text: '@ecfr-uae; @ifi-aug-2026; @mt-uae-banks | The Moscow Times supports only the last sentence of the paragraph, on the limits on payments by Emirati banks.',
+        text: '@ecfr-uae; @mt-uae-banks | The Moscow Times supports only the part on Emirati banks.',
       },
       {
         id: '78',
@@ -871,15 +885,15 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Since 2022, the coalition no longer sells to Russia either its military technologies or its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].',
+        text: 'The coalition no longer sells to Russia its military technologies or, since 2022, its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].',
       },
       {
         kind: 'p',
-        text: 'China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Targeting China therefore hits production.',
+        text: 'China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Sanctions and export controls on Chinese producers would therefore affect production.',
       },
       {
         kind: 'p',
-        text: 'Hong Kong is a platform. It takes a rising share of Russian imports of processors and integrated circuits, in place of the coalition, which may signal re-exported Western chips[^83]. Hong Kong applies only the sanctions decided by the UN Security Council, which do not target Russia: EU and US sanctions are not part of its law, although US export controls still follow goods of US origin. A company there can hide its owner and be created or dissolved quickly, so Hong Kong suits shell companies, which have no real activity of their own[^84]. Targeting Hong Kong therefore hits the transit and the payment.',
+        text: 'Hong Kong is a platform. It takes a rising share of Russian imports of processors and integrated circuits, in place of the coalition, which may signal re-exported Western chips[^83]. Hong Kong applies only the sanctions decided by the UN Security Council, which do not target Russia: EU and US sanctions are not part of its law, although US export controls still follow goods of US origin. According to a US congressional commission, little public data on company owners in Hong Kong eases the use of shell companies, which have no real activity of their own[^84]. Sanctions on intermediaries in Hong Kong can therefore affect the transit and the payment.',
       },
       {
         kind: 'figure',
@@ -906,7 +920,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Russia's neighbours can also serve as a route. Armenia, Kazakhstan and Kyrgyzstan form a customs union with it[^88]. Kazakhstan and Kyrgyzstan have sold it far more CHP goods since 2021; Armenia's sales peaked in 2022 and fell below their 2021 level in 2025[^89]. To learn which goods end up in weapons, investigators take apart Russian weapons that have fallen in Ukraine and record the brand and date of each component[^90]. Most parts with a date of manufacture were made between 2014 and 2021, but investigators also find parts made after the invasion, such as twelve components of two Geran-2 attack drones, reported in 2023: purchases continue despite the controls[^91]. They go through intermediaries, such as [[N-F097|Pixel Devices]] in Hong Kong, which, according to OFAC, shipped at least $210 million of electronics to Russia from April 2022, and which the EU lists among the entities that support Russia's defence and security sector[^92]. Sanctions lists name many intermediaries and few makers of the parts[^93].",
+        text: "Russia's neighbours can also serve as a route. Armenia, Belarus, Kazakhstan and Kyrgyzstan share a customs union with it[^88]. Kazakhstan and Kyrgyzstan have sold it far more CHP goods since 2021; Armenia's sales peaked in 2022 and fell below their 2021 level in 2025[^89]. To learn which goods end up in weapons, investigators take apart Russian weapons that have fallen in Ukraine and record the brand and date of each component[^90]. Most parts with a date of manufacture were made between 2014 and 2021, but investigators also find parts made after the invasion, such as twelve components of two Geran-2 attack drones, reported in 2023: purchases continue despite the controls[^91]. These purchases go through intermediaries. One on the sanctions lists is [[N-F097|Pixel Devices]] in Hong Kong: according to OFAC, it shipped at least $210 million of electronics to Russia from April 2022, and the EU lists it among the entities that support Russia's defence and security sector[^92]. These sources do not link it to the drone components above. Sanctions lists name many intermediaries and some part makers[^93].",
       },
       {
         kind: 'p',
@@ -916,7 +930,7 @@ export const parts: ReportPart[] = [
     notes: [
       {
         id: '80',
-        text: '@eu-833-2014, Arts. 2 and 4; @ec-chp-list',
+        text: '@eu-833-2014-cons-2026, Arts. 2, 2a and 4; @ec-chp-list',
       },
       {
         id: '81',
@@ -948,7 +962,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '88',
-        text: '@kse-chp-q1, p. 7',
+        text: '@eaeu-members; @kse-chp-q1, p. 7',
       },
       {
         id: '89',
@@ -982,209 +996,139 @@ export const parts: ReportPart[] = [
     title: 'Who owns what',
     nodeIds: [
       'N-P026',
-      'N-M001',
-      'N-P034',
-      'N-P025',
-      'N-P052',
-      'N-P053',
+      'N-O001',
+      'N-O002',
       'N-O003',
+      'N-O004',
       'N-O005',
+      'N-O006',
+      'N-O007',
+      'N-O008',
+      'N-O009',
       'N-O010',
+      'N-O011',
+      'N-O012',
+      'N-O013',
+      'N-O014',
       'N-O015',
       'N-O016',
       'N-O017',
+      'N-O018',
       'N-O019',
+      'N-O020',
+      'N-O021',
+      'N-O022',
       'N-O023',
       'N-O024',
-      'N-O032',
-      'N-O029',
+      'N-O025',
+      'N-O026',
       'N-O027',
+      'N-O028',
+      'N-O029',
       'N-O030',
       'N-O031',
+      'N-O032',
       'N-O033',
       'N-O034',
+      'N-O035',
+      'N-O036',
       'N-O037',
       'N-O038',
       'N-O039',
-      'N-O021',
-      'N-O049',
-      'N-O044',
+      'N-O040',
       'N-O041',
       'N-O042',
+      'N-O043',
+      'N-O044',
+      'N-O045',
+      'N-O046',
+      'N-O047',
+      'N-O048',
+      'N-O049',
+      'N-O050',
+      'N-O051',
+      'N-O052',
+      'N-O054',
+      'N-O055',
+      'N-O056',
+      'N-O057',
+      'N-O058',
+      'N-O059',
+      'N-O060',
+      'N-O061',
+      'N-O075',
+      'N-O076',
+      'N-O077',
+      'N-O078',
+      'N-O079',
+      'N-O080',
+      'N-O081',
+      'N-O082',
+      'N-O083',
+      'N-O084',
+      'N-O085',
+      'N-O086',
+      'N-O087',
+      'N-O088',
+      'N-O089',
+      'N-O090',
+      'N-O091',
+      'N-O092',
+      'N-O093',
+      'N-O094',
     ],
     blocks: [
       {
         kind: 'p',
-        text: 'A sanction does not hit only the companies it names. In the United States, a company owned 50% or more, in aggregate (all designated owners added together), by designated persons is blocked as well: its assets are frozen and US persons may not deal with it[^95]. The EU applies a test of 50% or more, in aggregate. The United Kingdom applies a test of more than 50% that adds control, and it does not simply add up the holdings of several designated persons[^96]. The report therefore traces each chain of shares up to the state, a person, or a company with no documented ultimate owner (figure 12).',
-      },
-      {
-        kind: 'h3',
-        text: 'The state and its holdings',
-      },
-      {
-        kind: 'p',
-        text: 'According to company disclosures of 2018 to 2024, the state holds the large companies through a few holding companies. A public holding that it owns outright is the first shareholder of [[N-P026|Rosneft]]. Together with the Federal Agency for State Property Management ([[N-O003|Rosimushchestvo]]), it gives the state close to half of [[N-O005|Gazprom]][^97]. Gazprom in turn owns almost all of [[N-O010|Gazprom Neft]][^98] and is a main shareholder of [[N-M001|Gazprombank]][^99]. The state also holds all the voting rights of [[N-P034|Transneft]], which owns the holding of the port of Novorossiysk[^100]. A designation of any of them therefore reaches its subsidiaries owned 50% or more.',
+        text: 'A sanction can reach further than the companies that a list names. In the United States, an entity that blocked persons own 50% or more, in aggregate, is itself blocked; the rule counts ownership[^95]. The EU guidance sets the same threshold and also counts control[^96]. The United Kingdom asks for more than 50% of the shares or of the voting rights, or for control[^97]. The status of the owners of the companies of the three layers thus sets how far a designation reaches (figure 12).',
       },
       {
         kind: 'figure',
-        text: 'Figure 12: Who owns oil, gas and the fleet. OFAC (2026); Regulation (EU) No 269/2014 (2026); FCDO (2026); Rosneft (2021); Gazprom (2024); Gazprombank (2022); TASS (2024)[^101]. Shares: the documents of Rosneft, Gazprom, Gazprombank and TASS above, not the data release.',
+        text: "Figure 12: The Russian State and the groups of the three layers. Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A dark mark is an entity on at least one sanctions list (United States, EU or United Kingdom) in the record; a pale mark is on none by name. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         figure: {
           number: 12,
-          title: 'Who owns oil, gas and the fleet',
+          title: 'The Russian State and the groups of the three layers',
           sources:
-            'OFAC (2026); Regulation (EU) No 269/2014 (2026); FCDO (2026); Rosneft (2021); Gazprom (2024); Gazprombank (2022); TASS (2024)[^101]. Shares: the documents of Rosneft, Gazprom, Gazprombank and TASS above, not the data release.',
+            "Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A dark mark is an entity on at least one sanctions list (United States, EU or United Kingdom) in the record; a pale mark is on none by name. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         },
       },
+      { kind: 'h3', text: 'The State at the top of the chain' },
       {
-        kind: 'h3',
-        text: 'The fleet',
+        kind: 'p',
+        text: 'The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to full ownership (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].',
+      },
+      { kind: 'h3', text: 'Heads close to the Kremlin' },
+      {
+        kind: 'p',
+        text: 'The sanctions lists also tie several heads of these groups to Vladimir Putin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].',
       },
       {
         kind: 'p',
-        text: '[[N-P025|Sovcomflot]], the state shipowner, had its tankers managed by [[N-O015|SUN Ship Management]], which OFAC designated in 2023[^102]. Later, according to the US Treasury, Sovcomflot transferred the management of its tankers to [[N-O017|Stream Ship Management]] (section 2.5)[^104] and to [[N-O019|Citrine Marine]], which, according to its EU listing, manages tankers previously managed by the Sovcomflot group[^105]. No source that we found names the ultimate owner of these two companies: the chain starts at the state and stops at an unknown owner.',
-      },
-      {
-        kind: 'h3',
-        text: "The president's associates",
-      },
-      {
-        kind: 'p',
-        text: 'After 2000, keeping a large company meant staying out of politics. According to NPR, in 2000 [[N-O024|Vladimir Putin]] received 21 of the richest men in Russia at the Kremlin and offered them a deal: they could keep their assets if they bent to his authority[^106]. Mikhail Khodorkovsky was arrested in October 2003. In December 2004 the main production subsidiary of his oil group, Yukos, was sold at auction to a little-known company that [[N-P026|Rosneft]] bought four days later[^107].',
-      },
-      {
-        kind: 'p',
-        text: "Loyalty, by contrast, opens public contracts. According to the BBC, Concord, the company of Yevgeny Prigozhin, won the Kremlin's catering contracts[^109]. According to the US Treasury, which designated the Internet Research Agency in 2018, he funded the operations of that agency; according to Reuters, in 2022 he admitted that he had founded the Wagner group in 2014[^110].",
-      },
-      {
-        kind: 'p',
-        text: 'Outside the state, the large private shareholders form a circle that the designation texts link to the president. [[N-O023|Gennady Timchenko]], a long-time acquaintance of [[N-O024|Vladimir Putin]], holds, with [[N-O032|Leonid Mikhelson]], the majority stakes in a large petrochemical group and is a shareholder of [[N-O029|Bank Rossiya]][^113]. [[N-O030|Yuri Kovalchuk]], another long-time acquaintance of the president, held more than a third of Bank Rossiya in 2013 and controls the insurer [[N-O031|SOGAZ]][^115].',
-      },
-      {
-        kind: 'p',
-        text: 'State companies are run by associates who do not own them. The EU states in its reasons for listing that [[N-O037|Igor Sechin]] ([[N-P026|Rosneft]]) is a personal friend of the president and that [[N-O038|Nikolay Tokarev]] ([[N-P034|Transneft]]) served with him in the KGB[^117]; according to the US Treasury, [[N-O039|Sergei Chemezov]] ([[N-O021|Rostec]]) has known him since the 1980s in East Germany[^118]. According to Tatiana Stanovaya of the Carnegie Endowment, most of these friends and former colleagues were handed large state assets to manage, which made them "state oligarchs"[^119].',
-      },
-      {
-        kind: 'p',
-        text: "State banks follow the same rule. As the EU listing and a Kremlin decree state, the head of VEB.RF is appointed by the head of state and takes his instructions directly from him; since a presidential decree of 2023, VTB also manages in trust the state's 100% stake in the United Shipbuilding Corporation, as Interfax reported[^120]. The chain of shares stops at the state, but the chain of management leads to the same circle, and the 50% rule follows shares, not these appointments.",
-      },
-      {
-        kind: 'h3',
-        text: 'Unknown owners',
-      },
-      {
-        kind: 'p',
-        text: 'Among the intermediaries, in the private fleet and in some large private companies, the chain stops at an unknown owner:',
-      },
-      {
-        kind: 'li',
-        text: '**Oil trading:** In December 2023, the US Treasury stated that little-known traders with opaque ownership had carried, since the price cap, up to half of Russian oil exports[^122]. The Council of the EU thus names the company [[N-O049|Nord Axis]] as an associated entity in the network of the oil-trading group 2Rivers; the sources that we read do not name the ultimate owner of Nord Axis[^123].',
-      },
-      {
-        kind: 'li',
-        text: '**Vessels:** According to the sanctions lists and, for part of them, to GUR, a party to the conflict, sixteen shipowners or managers each own or operate at least six designated vessels, with no ultimate owner named in the data of this report[^124].',
-      },
-      {
-        kind: 'p',
-        text: 'The report hypothesises that this opacity protects these companies: the 50% rules cover a company owned through a chain of shares, but nobody can apply them without knowing that chain[^126].',
+        text: 'A post, a board seat or a listing is not a finding of control or of fault, and many links of the record have no share (section 6.1). In the United States, a designation reaches the companies that a designated party owns, not those that its people run[^95].',
       },
     ],
     notes: [
-      {
-        id: '95',
-        text: '@ofac-guidance-2014; @ofac-faq-401',
-      },
+      { id: '95', text: '@ofac-guidance-2014; @ofac-faq-401' },
       {
         id: '96',
-        text: '@eu-council-best-practices, points 63–64; @hmt-ofsi-guidance, section 4',
+        text: '@eu-council-best-practices, points 63–65 | The EU Best Practices are guidance of the Council, in the version of 3 July 2024: they are not a legal act.',
       },
       {
         id: '97',
-        text: '@rosneft-shareholders, p. 1; @gazprom-equity, p. 1',
+        text: '@uk-si-2019-855, regulation 7; @hmt-ofsi-guidance, section 4 | The guidance adds the holdings when a joint arrangement links the designated persons or when one controls the rights of the other.',
       },
       {
         id: '98',
-        text: '@tass-gazpromneft, p. 1',
+        text: '@rosneft-shareholders, p. 1; @gazprom-equity, p. 1; @transneft-company, p. 1; @interfax-sovcomflot-2026; @vtb-capital-structure | Rosneft: 1 July 2021. Gazprom: 38.37% for the Federal Agency for State Property Management, 10.97% for Rosneftegaz and 0.89% for Rosgazifikatsiya on 31 December 2024; the sum is ours. Transneft: 100% of the voting shares. Sovcomflot: 82.8% on 24 November 2026. VTB Bank: 74.45% of the ordinary shares on 29 April 2026.',
       },
       {
         id: '99',
-        text: '@gazprombank-shareholders, p. 1',
+        text: '@ru-decree-167-2020; @rosatom-law-2007, art. 3; @frank-sberbank-2026 | The decree and the law name Rostec and Rosatom as state corporations. According to Frank Media, the government holds 50% plus one share of Sberbank on 8 June 2026.',
       },
-      {
-        id: '100',
-        text: '@transneft-company, p. 1; @vedomosti-nmtp, p. 1',
-      },
-      {
-        id: '101',
-        text: '@rosneft-shareholders; @gazprom-equity; @gazprombank-shareholders; @tass-gazpromneft',
-      },
-      {
-        id: '102',
-        text: '@ust-jy2008, p. 1',
-      },
-      {
-        id: '104',
-        text: '@ust-jy2777, Annex 2',
-      },
-      {
-        id: '105',
-        text: '@eu-269-2014-cons, Annex I, entry 685 "Citrine Marine SPC"',
-      },
-      {
-        id: '106',
-        text: '@bbc-yukos-timeline; @npr-oligarchy',
-      },
-      {
-        id: '107',
-        text: '@bbc-yukos-grab; @bbc-yukos-timeline',
-      },
-      {
-        id: '109',
-        text: '@bbc-prigozhin',
-      },
-      {
-        id: '110',
-        text: '@ust-sm0312; @reuters-wagner-link',
-      },
-      {
-        id: '113',
-        text: '@eu-269-2014-cons, Annex I, entries 694 "Gennady Nikolayevich TIMCHENKO" and 731 "Dmitry Vladimirovich KONOV"',
-      },
-      {
-        id: '115',
-        text: '@eu-269-2014-cons, Annex I, entries 94 "Yuriy Valentinovich KOVALCHUK" and 1381 "Stepan Kirillovich KOVALCHUK"',
-      },
-      {
-        id: '117',
-        text: '@eu-269-2014-cons, Annex I, entries 671 "Igor Ivanovich SECHIN" and 672 "Nikolay Petrovich TOKAREV"',
-      },
-      {
-        id: '118',
-        text: '@ust-jl2369, p. 1',
-      },
-      {
-        id: '119',
-        text: '@carnegie-elites',
-      },
-      {
-        id: '120',
-        text: '@eu-269-2014-cons, Annex I, part Entities, entries 55 "VEB.RF" and 63 "JSC United Shipbuilding Corporation"; @kremlin-veb-2018; @interfax-usc-vtb',
-      },
-      {
-        id: '122',
-        text: '@ust-jy2008, p. 1, section "Under-the-radar traders of Russian oil"',
-      },
-      {
-        id: '123',
-        text: '@eu-2025-1476, Annex, entries 625 "2Rivers DMCC" and 626 "2Rivers PTE Ltd", p. 25; @uk-list, entry RUS2541',
-      },
-      {
-        id: '124',
-        text: "authors' calculations based on @ofac-sdn; @uk-list; @eu-833-2014; @gur-fleet | The companies that own or operate at least six designated vessels, and whose owner the release does not name. Count on the data release data-2026-11-30.1: 21 companies have an owns or operates relation to at least six vessels with a designation; 5 of them have an owner or a parent company in the release, which leaves 16.",
-      },
-      {
-        id: '126',
-        text: '@ofac-guidance-2014; @ofac-faq-401',
-      },
+      { id: '100', text: '@eu-269-2014-cons-nov, Annex I, persons, entry 731' },
+      { id: '101', text: '@eu-269-2014-cons-nov, Annex I, persons, entry 671' },
+      { id: '102', text: '@uk-list-xml, entries RUS0268 and RUS0088' },
+      { id: '103', text: '@ru-decree-167-2020; @ru-decree-829-2026' },
     ],
   },
   {
@@ -1199,7 +1143,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report does not measure the effect of sanctions: where no source establishes a causal link, that link remains a hypothesis. Four more limits apply:',
+        text: 'The report does not measure the effect of sanctions: where no source establishes a causal link, that link remains a hypothesis. Five more limits apply:',
       },
       {
         kind: 'li',
@@ -1215,11 +1159,15 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
+        text: '**Ownership:** Many links of the record have no share, and some shares of figure 12 date from 2021. A share of an earlier year is not a share of 2026.',
+      },
+      {
+        kind: 'li',
         text: "**The fleet:** Changes of owner and manager come from the GUR, a party to the conflict. It gives the vessel's current owner or manager and the date it took up the role, but rarely the first change after designation[^128]. The Global Fishing Watch registry shows the loss of the AIS identity tied to the IMO number. This remains a lead: the report does not measure it, and the database has archived that registry only since 28 October 2026.",
       },
       {
         kind: 'p',
-        text: 'Rules and AI agents, not a person, check each fact of the database (Annex A). So each fact must be checked at its source before anyone uses it for a designation.',
+        text: 'The authors checked by hand each fact that this report cites against its source. In the wider database, rules and AI agents check the facts, and some data have no check by hand (Annex A). So a fact of the database that the report does not cite must be checked at its source before anyone uses it for a designation.',
       },
       {
         kind: 'h3',
@@ -1235,7 +1183,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: "**Document payments and components:** Link the companies of the database to payments and components, with amounts, to learn what volume passes through Kyrgyz banks and [[N-M037|A7]]'s sub-agents.",
+        text: "**Document payments and components:** Link the relevant companies to payments and components, with amounts, to learn what volume passes through Kyrgyz banks and [[N-M037|A7]]'s sub-agents.",
+      },
+      {
+        kind: 'li',
+        text: '**Complete the ownership map:** Search the registers that the collection did not reach, to give a dated share to each link between a group and its companies.',
       },
     ],
     notes: [
@@ -1261,11 +1213,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Russia adapts in two ways. It relies on a parallel market on the margins of Western sanctions: tankers outside the coalition, managers based in third countries, payment agents and short-lived shell companies. And, legally, it turns to partners that do not apply the sanctions: China and India buy its oil, and China sells it most of the priority goods for weapons. These partners pay less for its oil and charge more for their goods, because Russia has few other choices. According to the report's hypothesis, part of the cost of sanctions for Russia thus becomes a gain for its new partners.",
+        text: "Russia adapts in two ways. It relies on a parallel market on the margins of Western sanctions: tankers outside the coalition, managers based in third countries and payment agents. And, legally, it turns to partners that do not apply the sanctions: China and India buy its oil, and China sells it most of the priority goods for weapons. These partners pay less for its oil and charge more for their goods, because Russia has few other choices. According to the report's hypothesis, part of the cost of sanctions for Russia thus becomes a gain for its new partners.",
       },
       {
         kind: 'p',
-        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target.",
+        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The State sits at the top of the largest groups of the three layers, and the sanctions lists tie several of their heads to the Kremlin (section 5): under the ownership rules of the United States and the EU, a designation of a group reaches the companies that it owns at 50% or more. A general recommendation follows: publish, for each designated group, the companies that it owns at that threshold, so that a check of the lists does not stop at the names that they give.",
       },
       {
         kind: 'p',
@@ -1280,13 +1232,10 @@ export const parts: ReportPart[] = [
     title: 'Index',
     nodeIds: [],
     blocks: [
-      {
-        kind: 'h3',
-        text: 'The database',
-      },
+      { kind: 'h3', text: 'The database' },
       {
         kind: 'p',
-        text: 'The report rests on a database of entities (such as companies, vessels, sites, ports, banks, persons, legal acts) and of the relations between them. Each fact in the database points to an archived document, with the page and the excerpt that establish it. On 30 November 2026, the date of the snapshot, the database holds 7,164 entities in its public data release (data-2026-11-30.1). The count of entities under watch runs on this release. A legal act or an event cannot be under watch, so the count tests 6,662 entities.',
+        text: 'The report rests on a database of entities (such as companies, vessels, sites, ports, banks, persons, legal acts) and of the relations between them. Each fact in the database points to an archived document, with the page and the excerpt that establish it. On 30 November 2026, the date of the snapshot, the database holds 7,164 entities in its public data release (data-2026-11-30.1). The count of entities under watch runs on this release. The database and its website are an independent project of the authors: they are not part of this publication, and the funder of the report did not review them. A legal act or an event cannot be under watch, so the count tests 6,662 entities.',
       },
       {
         kind: 'p',
@@ -1296,10 +1245,7 @@ export const parts: ReportPart[] = [
         kind: 'p',
         text: 'The store keeps each document as received, under its SHA-256 hash, which is also its document id. The database records the address and the date of retrieval, with no time of day. The raw files are in a private store. The accounts of the application can add a file there but cannot delete it. The store keeps no older version of a file. They are not published, and no web archive copy is recorded.',
       },
-      {
-        kind: 'h3',
-        text: 'Source rules',
-      },
+      { kind: 'h3', text: 'Source rules' },
       {
         kind: 'li',
         text: 'A designation is cited from the official line of the OFAC list, of the UK list or of the EU act.',
@@ -1324,10 +1270,7 @@ export const parts: ReportPart[] = [
         kind: 'li',
         text: 'Each source has a level set from its terms of use, which were read. A source whose terms forbid reuse stays internal: a fact can cite it, but its data are not republished.',
       },
-      {
-        kind: 'h3',
-        text: 'Selecting the entities under watch',
-      },
+      { kind: 'h3', text: 'Selecting the entities under watch' },
       {
         kind: 'p',
         text: 'The three conditions of the Method section apply in the same way to all entities in the database:',
@@ -1350,23 +1293,22 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The period runs from 1 January 2024 to 31 December 2026. The count of entities under watch is 637. It is the result of the script tools/critical-nodes-replay.ts on the data release data-2026-11-30.1. The command pnpm critical:replay downloads that release, checks its SHA-256 and gives the same count. An entity that the release does not hold is not counted. A date that the release gives as a claim of a relation is a date of that relation. A designation with no date takes the date of its act. Russia is the target of the sanctions, so it is not a third country. For 572 of the 637 entities under watch, each condition rests on a document of an official issuer (ADMIRALTY letter A). The script derives the layer of each entity under watch from its member entities, because the release gives no layer: Pay 413, Finance 7, Fight 217. The count changes with the rule: 1,323 entities if Russia counts as a third country, 574 with no country of a counterparty. An earlier count of 493 (450 entities of the record and 43 of a first list) and the figure of 416 cannot be rebuilt, because their query was not kept. In the data release, a port call carries no date (the dated calls of figure 8 come from the Global Fishing Watch file), so most entities under watch are active only by a dated designation. Figures 8 and 9 and the tanker counts of sections 2.5 and 2.6 use a record scan of 30 October 2026, LNG tankers included, and AIS port calls to 26 October 2026. These counts differ from the counts of the data release, because the scan has an earlier cut date and because the release does not count LNG tankers as tankers.',
+        text: 'The period runs from 1 January 2024 to 31 December 2026. The count of entities under watch is 637. It is the result of one fixed calculation on the data release data-2026-11-30.1. The calculation first checks the SHA-256 hash of the release, then applies the three conditions to each entity. A second run on the same release gives the same count. An entity that the release does not hold is not counted. A date that the release gives as a claim of a relation is a date of that relation. A designation with no date takes the date of its act. Russia is the target of the sanctions, so it is not a third country. For 572 of the 637 entities under watch, each condition rests on a document of an official issuer (ADMIRALTY letter A). The calculation derives the layer of each entity under watch from its member entities, because the release gives no layer: Pay 413, Finance 7, Fight 217. The count changes with the rule: 1,323 entities if Russia counts as a third country, 574 with no country of a counterparty. An earlier count of 493 (450 entities of the record and 43 of a first list) and the figure of 416 cannot be rebuilt, because their query was not kept. In the data release, a port call carries no date (the dated calls of figure 8 come from the Global Fishing Watch file), so most entities under watch are active only by a dated designation. Figures 8 and 9 and the tanker counts of sections 2.5 and 2.6 use a record scan of 30 October 2026, LNG tankers included, and AIS port calls to 26 October 2026. These counts differ from the counts of the data release, because the scan has an earlier cut date and because the release does not count LNG tankers as tankers.',
       },
-      {
-        kind: 'h3',
-        text: 'Checking facts and text',
-      },
+      { kind: 'h3', text: 'Naming parties' },
       {
         kind: 'p',
-        text: "The authors read and reviewed the whole report. The facts of the database go through a semi-automated verification system. AI agents collect and archive the sources, then propose each fact with the excerpt of its source. Fixed checks in code test that each excerpt appears in the archived source. A fact needs more than one independent source when the level of its source asks for it. Independent AI reviewers, with a fresh context, decide each fact in doubt; they did not propose it. A failed check does not block the acceptance of a fact, and other facts still wait for a check or a better source. For each fact that the report cites, a fixed check tests that the stored excerpt holds its value, both ends of its relation or the identifier that the text names; each failure goes back to the authors. A fact that comes only from a state body of one party to the conflict (Russia or Ukraine) carries a mark of that origin. The few facts entered by hand carry a label. The counts, shares and medians are the authors' calculations, which no review agent validates one by one. Agents distinct from the writer reviewed each part of the text and its sources. The authors did not check each fact of the database against its source.",
+        text: 'The authors name a party when a document proves who the party is and the fact stated. The proof is an official list or act, a company statement, a company register, a court document or the press. A natural person has the name of the official list, and only when the designation is in force on the date of publication. A fact that only the UK Sanctions List gives is a statement of the UK government. A post or a board seat is not a holding.',
       },
+      { kind: 'h3', text: 'Checking facts and text' },
       {
-        kind: 'h3',
-        text: 'Ethics, security and independence',
+        kind: 'p',
+        text: "The authors read and reviewed the whole report. The facts of the database go through a semi-automated verification system. AI agents collect and archive the sources, then propose each fact with the excerpt of its source. Fixed checks in code test that each excerpt appears in the archived source. A fact needs more than one independent source when the level of its source asks for it. Independent AI reviewers, with a fresh context, decide each fact in doubt; they did not propose it. In the wider database, a failed check does not block the acceptance of a fact, and other facts still wait for a check or a better source. For each fact that the report cites, a fixed check tests that the stored excerpt holds its value, both ends of its relation or the identifier that the text names. Each fact that the report cites was checked and validated: a fact with a failed or pending check is not in the report. A fact that comes only from a state body of one party to the conflict (Russia or Ukraine) carries a mark of that origin. The few facts entered by hand carry a label. The counts, shares and medians are the authors' calculations, which no review agent validates one by one. Agents distinct from the writer reviewed each part of the text and its sources. The authors checked by hand each fact that the report cites against its source. In the wider database, some data have no check by hand.",
       },
+      { kind: 'h3', text: 'Ethics, security and independence' },
       {
         kind: 'li',
-        text: '**Persons:** A natural person appears in the data release only when a sanctions act designates that person. No personal address, telephone number or e-mail is collected. Extracts of company registers and court files name legal persons only.',
+        text: '**Persons:** The report and the database name a natural person when a document proves who the person is and the fact stated: an official list, a register, a company statement or a court document. No personal address, telephone number or e-mail is collected.',
       },
       {
         kind: 'li',
@@ -1378,19 +1320,14 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Independence:** The authors are solely responsible for the content and conclusions presented. Claims of the GUR remain attributed to it.',
+        text: '**Independence:** The authors are solely responsible for the content and conclusions presented. The database and its website are an independent project of the authors: they are not part of this publication, and the funder of the report did not review them. Claims of the GUR remain attributed to it.',
       },
       {
         kind: 'li',
         text: '**Licence:** This report is under CC BY 4.0, except figure 8 (CC BY-NC 4.0): name the authors, link the licence and mark each change.',
       },
     ],
-    notes: [
-      {
-        id: '129',
-        text: '@uk-mod-jdp, paras 3.39–3.40 and table 3.1',
-      },
-    ],
+    notes: [{ id: '129', text: '@uk-mod-jdp, paras 3.39–3.40 and table 3.1' }],
   },
 ];
 
@@ -1870,27 +1807,12 @@ export const figureTexts = {
     '12': {
       panels: [],
       note: '',
-      labels: {
-        'État, holdings et sociétés d’État': 'State, holdings and state companies',
-        'Président, cercle et actionnaires privés': 'President, circle and private shareholders',
-        'Sociétés et actionnaires étrangers': 'Companies and foreign shareholders',
-        'Intermédiaires et propriétaires inconnus': 'Intermediaries and unknown owners',
-        'État russe': 'Russian State',
-        'propriétaire non nommé': 'owner not named',
-        'possède ou exploite les navires de {n} armateurs ou gestionnaires :':
-          'owns or operates the vessels of {n} shipowners or managers, according to the sanctions lists and, for part of them, GUR, a party to the conflict:',
-        'État et sociétés d’État': 'State and state companies',
-        personnes: 'persons',
-        sociétés: 'companies',
-        'actionnaire étranger': 'foreign shareholder',
-        intermédiaire: 'intermediary',
-        'propriétaire inconnu': 'unknown owner',
-        'possède, contrôle ou gère': 'owns, controls or manages',
-        'lien personnel ou de direction': 'personal or management link',
-        'fait proposé, en attente de validation': 'proposed fact, awaiting validation',
-        gère: 'manages',
-        reprise: 'takeover',
-      },
+      labels: {},
+    },
+    '13': {
+      panels: [],
+      note: '',
+      labels: {},
     },
   },
   dataLabels: {
@@ -1900,128 +1822,6 @@ export const figureTexts = {
     'Pavillon changé après la désignation': 'Flag changed after designation',
     'Pavillon étranger, escales continues': 'Foreign flag, calls continue',
     'Pavillon étranger, sortie du suivi': 'Foreign flag, left the tracking',
-    'État russe (gouvernement)': 'Russian State (government)',
-    État: 'State',
-    'société d’État': 'state company',
-    'société d’État (flotte)': 'state company (fleet)',
-    'société d’État (armement)': 'state company (arms)',
-    'banque d’État': 'state bank',
-    'holding d’État': 'state holding',
-    'holding privée': 'private holding',
-    'banque privée': 'private bank',
-    'société privée': 'private company',
-    'société de négoce': 'trading company',
-    société: 'company',
-    'actionnaire étranger': 'foreign shareholder',
-    intermédiaire: 'intermediary',
-    'propriétaire inconnu': 'unknown owner',
-    'armateur ou gestionnaire': 'shipowner or manager',
-    assureur: 'insurer',
-    projet: 'project',
-    'raffineur (Inde)': 'refiner (India)',
-    cercle: 'circle',
-    dirigeant: 'executive',
-    famille: 'family',
-    'famille (désignée)': 'family (designated)',
-    'président (désigné)': 'president (designated)',
-    privé: 'private',
-    possède: 'owns',
-    'possède (actionnaire)': 'owns (shareholder)',
-    'possède (premier actionnaire)': 'owns (largest shareholder)',
-    'possède (part achetée à Trafigura)': 'owns (stake bought from Trafigura)',
-    'possède (jusqu’au 11 janvier 2023)': 'owns (until 11 January 2023)',
-    'possède ou exploite': 'owns or operates',
-    'possède ou exploite (selon le GUR, partie à la guerre)':
-      'owns or operates (according to GUR, a party to the conflict)',
-    'possède ou exploite (en partie selon le GUR, partie à la guerre)':
-      'owns or operates (partly according to GUR, a party to the conflict)',
-    contrôle: 'controls',
-    'contrôle (filiale)': 'controls (subsidiary)',
-    'contrôle (société du groupe)': 'controls (group company)',
-    gère: 'manages',
-    'gère des pétroliers autrefois gérés par le groupe':
-      'manages tankers formerly managed by the group',
-    'reçoit la gestion de pétroliers du groupe': 'receives the management of tankers of the group',
-    proche: 'close associate',
-    fille: 'daughter',
-    'mariage (février 2013)': 'marriage (February 2013)',
-    dirige: 'heads',
-    cofondateur: 'co-founder',
-    'lié à': 'linked to',
-    'même réseau': 'same network',
-    '100 % des actions avec droit de vote': '100% of the voting shares',
-    '50 % (52,32 % des droits de vote, ministère des Finances)':
-      '50% (52.32% of the voting rights, Ministry of Finance)',
-    'majorité, non chiffrée par la source': 'majority, not quantified by the source',
-    'non chiffré': 'not quantified',
-    '100 %': '100%',
-    '40,40 %': '40.40%',
-    '10,97 %': '10.97%',
-    '38,37 %': '38.37%',
-    '19,75 %': '19.75%',
-    '18,46 %': '18.46%',
-    '9,60 %': '9.60%',
-    '95,68 %': '95.68%',
-    '27,99 %': '27.99%',
-    '21,90 %': '21.90%',
-    '8,03 %': '8.03%',
-    '4,79 %': '4.79%',
-    '49,13 %': '49.13%',
-    '49,8 %': '49.8%',
-    '60 %': '60%',
-    '10 %': '10%',
-    '25 % + 1 action': '25% + 1 share',
-    '75 % moins une action': '75% minus one share',
-    'actionnaire unique': 'sole shareholder',
-    'grand actionnaire, non chiffré': 'major shareholder, not quantified',
-    'majorité, avec L. Mikhelson': 'majority, with L. Mikhelson',
-    'majorité, avec G. Timtchenko': 'majority, with G. Timchenko',
-    'actionnaire, non chiffré': 'shareholder, not quantified',
-    'environ 38 % en 2013': 'about 38% in 2013',
-    '14,39 % en direct (2022)': '14.39% direct (2022)',
-    'dont 17 % supplémentaires achetés à G. Timtchenko (part totale non chiffrée)':
-      'of which a further 17% bought from G. Timchenko (total stake not quantified)',
-    'structure jamais publiée en entier': 'structure never published in full',
-    '12 navires': '12 vessels',
-    '10 navires': '10 vessels',
-    '9 navires': '9 vessels',
-    '8 navires': '8 vessels',
-    '7 navires': '7 vessels',
-    '6 navires': '6 vessels',
-    'fait du record': 'fact of the record',
-    'fait du record ; part proposée (cette session)':
-      'fact of the record; stake proposed (this session)',
-    'proposé (autre session)': 'proposed (other session)',
-    'proposé (cette session)': 'proposed (this session)',
-    'proposé (cette session) (part de 17 % : document stocké, non proposé)':
-      'proposed (this session) (17% stake: document stored, not proposed)',
-    validé: 'validated',
-    'document stocké, non proposé (pas un fait du record : aucun propriétaire à nommer)':
-      'document stored, not proposed (not a fact of the record: no owner to name)',
-    'propriétaire non publié': 'owner not published',
-    'propriétaire non nommé': 'owner not named',
-    Rosimouchtchestvo: 'Rosimushchestvo',
-    'Gazfond (fonds de pension)': 'Gazfond (pension fund)',
-    Kalachnikov: 'Kalashnikov',
-    '54 sociétés de négoce': '54 trading companies',
-    'Hara Capital (actionnaire de Tendril depuis le 11 janvier 2023)':
-      'Hara Capital (shareholder of Tendril since 11 January 2023)',
-    'Alan LOUCHNIKOV (via TKH-Invest)': 'Alan Lushnikov (via TKH-Invest)',
-    'Guennadi TIMTCHENKO': 'Gennady Timchenko',
-    'Vladimir POUTINE': 'Vladimir Putin',
-    'Iouri KOVALTCHOUK': 'Yuri Kovalchuk',
-    'Leonid MIKHELSON': 'Leonid Mikhelson',
-    'Kirill CHAMALOV': 'Kirill Shamalov',
-    'Katerina TIKHONOVA': 'Katerina Tikhonova',
-    'Arkadi ROTENBERG': 'Arkady Rotenberg',
-    'Igor SETCHINE': 'Igor Sechin',
-    'Nikolaï TOKAREV': 'Nikolai Tokarev',
-    'Sergueï TCHEMEZOV': 'Sergei Chemezov',
-    'Andreï KOSTINE': 'Andrei Kostin',
-    'Vladimir BOGDANOV': 'Vladimir Bogdanov',
-    'Ahmed KERIMOV': 'Ahmed Kerimov',
-    'Talat SAFAROV': 'Talat Safarov',
-    'Tahir GARAYEV': 'Tahir Garayev',
   },
 };
 
@@ -2046,6 +1846,7 @@ export const ui = {
     sources: 'Sources',
     pending: 'The chart of this figure comes in a later version of the page.',
   },
+  table: { name: 'Table' },
   node: {
     open: 'Open the record',
     relations: 'Relations',
@@ -2137,9 +1938,9 @@ export const ui = {
         },
         {
           credit:
-            '"Pair of Flintlock Pistols of Empress Catherine the Great (1729–1796)", Johan Adolph Grecke, 1786. The Metropolitan Museum of Art, Open Access, CC0',
-          href: 'https://www.metmuseum.org/art/collection/search/24927',
-          file: 'met-24927-flintlock-pistols',
+            '"Watch, with a portrait of Alexander II, czar of Russia (r. 1855–81)", unknown maker, ca. 1860–70. The Metropolitan Museum of Art, Open Access, CC0',
+          href: 'https://www.metmuseum.org/art/collection/search/207364',
+          file: 'met-207364-alexander-ii-watch',
         },
         {
           credit:
@@ -2198,7 +1999,7 @@ export const openingUi = {
       { words: '', note: '4' },
       { words: '', note: '5' },
       { words: '', note: '2' },
-      { words: 'sixteen', note: '' },
+      { words: 'eight large groups', note: '' },
     ],
   },
   introduction: {
@@ -2212,8 +2013,6 @@ export const methodUi = {
     label: 'Layers',
     open: 'Open the entities of the page data',
     conditions: 'Three conditions of an entity under watch',
-    // The arrows show the argument of the report; no edge of the data backs them.
-    schematic: 'Schematic of the argument of the report, not a measured relation.',
   },
   timeline: {
     label: 'Sanctions, 2014-2026',
@@ -2250,7 +2049,7 @@ export const payUi = {
         text: 'Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26].',
       },
       {
-        text: 'From August 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30].',
+        text: 'From December 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30].',
       },
     ],
     // The slider under the chart: a line that the reader moves. It is not a cap and not a model.
@@ -2379,7 +2178,7 @@ export const financeUi = {
 } as const;
 
 export const fightUi = {
-  image: import.meta.env.BASE_URL + 'report-media/met-24927-flintlock-pistols.jpg',
+  image: import.meta.env.BASE_URL + 'report-media/met-207364-alexander-ii-watch.jpg',
   suppliers: {
     a: 'a. By reporting country',
     b: 'b. Nine third countries',
@@ -2473,25 +2272,42 @@ export const fightUi = {
     sources: 'RUSI, CAR, IISS; US and Ukrainian authorities; press[^91][^93].',
   },
 } as const;
-// The words of the ownership part and of its figure 12.
+// The words of the ownership part and of its figure 12. A share is the label under the name of its
+// group: its sources and its date are in the note of the figure.
 export const ownershipUi = {
   image: import.meta.env.BASE_URL + 'report-media/met-202506-chess-set.jpg',
-  figure: {
-    legend: 'Legend',
-    links: 'links',
-    more: 'Show {n} more',
-    fewer: 'Show fewer',
-    fullScreen: 'Full screen',
-    exitFullScreen: 'Exit full screen',
-    table: 'All the links of figure 12, as a table',
-    rows: '{n} rows',
-    columns: {
-      owner: 'Owner',
-      relation: 'Relation',
-      share: 'Share',
-      owned: 'Owned',
-      state: 'State',
+  state: {
+    centre: ['Russian', 'State'],
+    shares: {
+      Rosneft: '40.4 % (2021)',
+      Gazprom: '50.2 %',
+      Transneft: '100 %',
+      Sovcomflot: '82.8 %',
+      Rostec: 'state corp.',
+      Rosatom: 'state corp.',
+      Sberbank: '50 % + 1 share',
+      VTB: '74.5 %',
+      'Central Bank': '',
     },
+    kinds: {
+      company: 'Subsidiaries, companies',
+      field: 'Oil and gas fields',
+      bank: 'Banks',
+      vessel: 'Vessels',
+      pipeline: 'Pipelines',
+      refinery: 'Refineries, LNG plant',
+      site: 'Other sites',
+      terminal: 'Export terminals',
+    },
+    listed: ['Dark: on at least one sanctions list', '(United States, EU or United Kingdom)'],
+    unlisted: [
+      'Pale: on no list by name. A sanction can',
+      'still reach it if a listed owner holds',
+      '50 % or more of it.',
+    ],
+    table: 'The entities linked to each group, by kind, as a table',
+    group: 'Group',
+    share: 'Share of the State',
   },
 } as const;
 

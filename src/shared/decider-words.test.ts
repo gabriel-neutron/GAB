@@ -12,6 +12,37 @@ it('names the rule and its version when a rule decided, and says accepted or rej
   );
 });
 
+it('says that the company reported the fact itself when the rule self_report accepted it', () => {
+  const origin = 'rule self_report v1 (report of 2025-12-31; fact digits: 3)';
+  expect(deciderWords('rule', origin, 'accepted')).toBe(
+    'accepted by the rule self report (reported by the company itself), version 1',
+  );
+});
+
+it('says who confirmed the website that the company stated when the rule own_website accepted it', () => {
+  const origin = 'rule own_website v1 (confirmed by Moscow Exchange; fact digits: 1)';
+  expect(deciderWords('rule', origin, 'accepted')).toBe(
+    'accepted by the rule own website (website stated by the company and confirmed by Moscow ' +
+      'Exchange), version 1',
+  );
+  expect(deciderWords('rule', 'rule own_website v1', 'accepted')).toBe(
+    'accepted by the rule own website (website stated by the company and confirmed by a second ' +
+      'author), version 1',
+  );
+});
+
+it('says that the company named a direct holder when the rule own_release accepted it', () => {
+  const holder = 'rule own_release v1 (release of 2025-11-01; direct holder; fact digits: 3)';
+  expect(deciderWords('rule', holder, 'accepted')).toBe(
+    'accepted by the rule own release (direct holder named by the company, reported by the ' +
+      'company itself), version 1',
+  );
+  const figure = 'rule own_release v1 (release of 2025-11-01; fact digits: 3)';
+  expect(deciderWords('rule', figure, 'accepted')).toBe(
+    'accepted by the rule own release (reported by the company itself), version 1',
+  );
+});
+
 it('names the reference dataset when a row of a dataset that the operator approved was accepted', () => {
   expect(deciderWords('rule', 'reference dataset GEM, approved by the operator', 'accepted')).toBe(
     'accepted from the reference dataset GEM, approved by the operator, not checked by GAB',

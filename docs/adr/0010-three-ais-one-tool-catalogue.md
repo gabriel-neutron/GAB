@@ -155,7 +155,8 @@ doubt.
 ## The model transport
 
 - **Every model call goes to OpenRouter, with one paid key.** No other service takes a model call,
-  and no local gateway runs. The code reads one variable, `OPENROUTER_API_KEY`.
+  and no local gateway runs. The code reads one variable, `OPENROUTER_API_KEY`. ADR 0041 gives
+  the one exception: the embedding model.
 - **A maintained library makes the calls.** The Vercel AI SDK, with its OpenAI-compatible
   provider, replaces a custom client. Both are free and under the Apache 2.0 licence, and the
   versions are pinned exactly. One small adapter holds the rules of the project: the token budget

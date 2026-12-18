@@ -73,13 +73,12 @@ research/.claude/worktrees/
 .claude/agents/motion-reviewer.md
 .claude/skills/motion/
 
-# Output of the figure tool
-figures-out/
-
 # Local output of the taste skill
 .taste-skill/
 
 # Skills that an agent installs for one operator (the lock file records them)
 .agents/
 skills-lock.json
-node-audit-out/
+
+# The files of a run of pnpm part5:counts
+part5-counts-out/

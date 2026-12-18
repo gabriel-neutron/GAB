@@ -1,4 +1,4 @@
-// The shape of each entity type, from `design/system/components/EntityGlyph`. Each shape is
+// The shape of each entity type, from `docs/design.md` (EntityGlyph). Each shape is
 // drawn in a 14 by 14 box centred on 0,0. The canvas program and the legend read this one table.
 
 export interface Glyph {

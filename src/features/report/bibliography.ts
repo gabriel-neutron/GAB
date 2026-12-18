@@ -23,6 +23,8 @@ export interface Entry {
   readonly url: string;
   /** Words after the title: the kind of source, the publisher, a licence. */
   readonly detail?: string;
+  /** The day the authors last read a source that has no stored copy. */
+  readonly accessed?: string;
   /** Parts of the addresses of the stored documents of this source, when they differ from `url`. */
   readonly stored?: readonly string[];
 }
@@ -73,14 +75,6 @@ const listed: readonly Entry[] = [
     'Council Regulation (EU) No 269/2014 of 17 March 2014 concerning restrictive measures in respect of actions undermining or threatening the territorial integrity, sovereignty and independence of Ukraine',
     '2014, March 17',
     '4295095e',
-  ),
-  eu(
-    'eu-269-2014-cons',
-    '02014R0269-20260928',
-    'Reg. (EU) No 269/2014, consolidated 28.09.2026',
-    'Council Regulation (EU) No 269/2014, consolidated text of 28 September 2026',
-    '2026, September 28',
-    '11208c18',
   ),
   eu(
     'eu-833-2014',
@@ -163,14 +157,6 @@ const listed: readonly Entry[] = [
     'Council Regulation (EU) 2025/395 of 24 February 2025 amending Regulation (EU) No 833/2014',
     '2025, February 24',
     '6cb19759',
-  ),
-  eu(
-    'eu-2025-1476',
-    '32025R1476',
-    'Impl. Reg. (EU) 2025/1476',
-    'Council Implementing Regulation (EU) 2025/1476 of 18 July 2025 implementing Regulation (EU) No 269/2014',
-    '2025, July 18',
-    '92d7d609',
   ),
   eu(
     'eu-2025-1494',
@@ -320,14 +306,23 @@ const listed: readonly Entry[] = [
     title: 'UK financial sanctions general guidance',
     url: 'https://www.gov.uk/government/publications/financial-sanctions-general-guidance/uk-financial-sanctions-general-guidance',
   },
+  {
+    key: 'uk-si-2019-855',
+    group: 'law',
+    cite: 'United Kingdom, 2019',
+    issuer: 'United Kingdom',
+    date: '2019, April 10',
+    title: 'The Russia (Sanctions) (EU Exit) Regulations 2019 (SI 2019/855)',
+    url: 'https://www.legislation.gov.uk/uksi/2019/855/regulation/7',
+    detail: 'Revised version, as read on 12 December 2026',
+    accessed: '2026-12-18',
+  },
   treasury(
     'ust-jl0688',
     'jl0688',
     '2016, December 20',
     "Treasury Sanctions Individuals and Entities In Connection with Russia's Occupation of Crimea and the Conflict in Ukraine",
   ),
-  treasury('ust-jl2369', 'jl2369', '2014, April 28', 'Press release jl2369'),
-  treasury('ust-sm0312', 'sm0312', '2018', 'Press release sm0312'),
   treasury('ust-jy0608', 'jy0608', '2022', 'Press release jy0608'),
   treasury('ust-jy0705', 'jy0705', '2022', 'Press release jy0705'),
   treasury(
@@ -335,12 +330,6 @@ const listed: readonly Entry[] = [
     'jy1795',
     '2023, October 12',
     "Treasury Sanctions Entities for Transporting Oil Sold Above the Coalition Price Cap to Restrict Russia's War Machine",
-  ),
-  treasury(
-    'ust-jy2008',
-    'jy2008',
-    '2023, December 20',
-    'Treasury Tightens the Price Cap with New Sanctions and Updated Guidance',
   ),
   treasury('ust-jy2011', 'jy2011', '2023, December 22', 'Press release jy2011'),
   treasury(
@@ -387,15 +376,6 @@ const listed: readonly Entry[] = [
     title: 'Tax Code of the Russian Federation',
     url: 'https://base.garant.ru/10900200/189ee55699895a58d35d70784cf7bcb9/',
     detail: 'Garant',
-  },
-  {
-    key: 'kremlin-veb-2018',
-    group: 'law',
-    cite: 'President of Russia, 2018',
-    issuer: 'President of Russia',
-    date: '2018, May 24',
-    title: 'Executive order on the chairman of VEB',
-    url: 'http://en.kremlin.ru/events/president/news/57542',
   },
   {
     key: 'hk-lcq2-2019',
@@ -640,6 +620,16 @@ const listed: readonly Entry[] = [
     stored: ['gateway.api.globalfishingwatch.org/'],
   },
   {
+    key: 'asop-2021',
+    group: 'data',
+    cite: 'ASOP, 2022',
+    issuer: 'Association of Commercial Sea Ports of Russia (ASOP)',
+    date: '2022, January 17',
+    title:
+      'Грузооборот морских портов России за 12 месяцев 2021 г. [Cargo turnover of the seaports of Russia for 12 months of 2021]',
+    url: 'https://www.morport.com/rus/news/gruzooborot-morskih-portov-rossii-za-12-mesyacev-2021-g',
+  },
+  {
     key: 'asop',
     group: 'data',
     cite: 'ASOP, 2022–2026',
@@ -719,7 +709,7 @@ const listed: readonly Entry[] = [
     date: '2026, February 18',
     title: 'January 2026 — Monthly analysis of Russian fossil fuel exports and sanctions',
     url: 'https://energyandcleanair.org/january-2026-monthly-analysis-of-russian-fossil-fuel-exports-and-sanctions/',
-    detail: 'Centre for Research on Energy and Clean Air, based on Kpler',
+    detail: 'Centre for Research on Energy and Clean Air',
     stored: ['energyandcleanair.org/'],
   },
   {
@@ -771,15 +761,6 @@ const listed: readonly Entry[] = [
     detail: 'European Council on Foreign Relations',
   },
   {
-    key: 'ifi-aug-2026',
-    group: 'institutes',
-    cite: 'Institute for Financial Integrity, 2026',
-    issuer: 'Institute for Financial Integrity',
-    date: '2026',
-    title: 'August monthly sanctions and export controls report',
-    url: 'https://finintegrity.org/?p=11370',
-  },
-  {
     key: 'elliptic-a7a5',
     group: 'institutes',
     cite: 'Elliptic, 2026',
@@ -787,6 +768,17 @@ const listed: readonly Entry[] = [
     date: '2026, July 29',
     title: 'The fall of A7A5',
     url: 'https://www.elliptic.co/insights/the-fall-of-a7a5-how-sanctions-strangled-the-ruble-stablecoin/',
+  },
+  {
+    key: 'eaeu-members',
+    group: 'law',
+    cite: 'Eurasian Economic Union, n.d.',
+    issuer: 'Eurasian Economic Union',
+    date: 'n.d.',
+    title: 'About the Union: Member-States',
+    url: 'https://www.eaeunion.org/?lang=en',
+    detail: 'Official website',
+    accessed: '2026-12-18',
   },
   {
     key: 'kse-chp-q1',
@@ -868,16 +860,6 @@ const listed: readonly Entry[] = [
     url: 'https://storymaps.arcgis.com/stories/d3be20c31acd4112b0aecece5b2a283c',
   },
   {
-    key: 'carnegie-elites',
-    group: 'institutes',
-    cite: 'Stanovaya, 2020',
-    issuer: 'Stanovaya, T.',
-    date: '2020, February 11',
-    title: 'Unconsolidated: The five Russian elites shaping Putin’s transition',
-    url: 'https://carnegieendowment.org/russia-eurasia/posts/2020/02/unconsolidated-the-five-russian-elites-shaping-putins-transition',
-    detail: 'Carnegie Endowment for International Peace',
-  },
-  {
     key: 'bell-middlemen',
     group: 'institutes',
     cite: 'Prokopenko & Kolyandr, 2024',
@@ -928,15 +910,6 @@ const listed: readonly Entry[] = [
     title:
       'Russian govt gives cautious 2026 gas production forecast of 688.4 bcm despite strong start to year',
     url: 'https://interfax.com/newsroom/top-stories/117527/',
-  },
-  {
-    key: 'interfax-usc-vtb',
-    group: 'press',
-    cite: 'Interfax, 2023',
-    issuer: 'Interfax',
-    date: '2023, October 9',
-    title: 'Putin signs decree granting VTB 100% of shares in United Shipbuilding Corporation',
-    url: 'https://interfax.com/newsroom/top-stories/95257/',
   },
   {
     key: 'interfax-mir-kz',
@@ -1004,15 +977,6 @@ const listed: readonly Entry[] = [
     date: '2026, October 23',
     title: 'National currencies account for nearly 100% of Russia-China settlements',
     url: 'https://tass.com/economy/2206739',
-  },
-  {
-    key: 'tass-gazpromneft',
-    group: 'press',
-    cite: 'TASS, 2024',
-    issuer: 'TASS',
-    date: '2024',
-    title: 'Gazprom Neft to pay out record 2023 dividends',
-    url: 'https://tass.com/economy/1810035',
   },
   {
     key: 'mt-chinese-bank',
@@ -1134,63 +1098,6 @@ const listed: readonly Entry[] = [
       'Минфин продал контрольный пакет «Керемет Банка» люксембургской компании [The Ministry of Finance sold a controlling stake of Keremet Bank to a Luxembourg company]',
     url: 'https://www.akchabar.kg/article/elektronnie-dengi-igvepnpgkpdmhynm/minfin-prodal-kontrolnij-paket-keremet-banka-lyuksemburgskoj-kompanii-dgdjjrdvmdbzapbe',
   },
-  {
-    key: 'vedomosti-nmtp',
-    group: 'press',
-    cite: 'Vedomosti, 2018',
-    issuer: 'Vedomosti',
-    date: '2018, October 9',
-    title:
-      '«Транснефть» консолидировала 62% акций НМТП [Transneft consolidates 62% of NMTP shares]',
-    url: 'https://www.vedomosti.ru/business/news/2018/10/09/783225-transneft',
-  },
-  {
-    key: 'bbc-yukos-timeline',
-    group: 'press',
-    cite: 'BBC News, 2005',
-    issuer: 'BBC News',
-    date: '2005, May 31',
-    title: 'Timeline: The rise and fall of Yukos',
-    url: 'http://news.bbc.co.uk/2/hi/business/4041551.stm',
-  },
-  {
-    key: 'bbc-yukos-grab',
-    group: 'press',
-    cite: 'BBC News, 2004',
-    issuer: 'BBC News',
-    date: '2004, December 23',
-    title: 'Putin backs state grab for Yukos',
-    url: 'http://news.bbc.co.uk/2/hi/business/4120339.stm',
-  },
-  {
-    key: 'npr-oligarchy',
-    group: 'press',
-    cite: 'NPR Planet Money, 2022',
-    issuer: 'NPR Planet Money',
-    date: '2022, March 29',
-    title: 'How Putin conquered Russia’s oligarchy',
-    url: 'https://www.kpbs.org/news/international/2022/03/29/how-putin-conquered-russias-oligarchy',
-    detail: 'KPBS Public Media',
-  },
-  {
-    key: 'bbc-prigozhin',
-    group: 'press',
-    cite: 'Shevchenko, 2023',
-    issuer: 'Shevchenko, V.',
-    date: '2023, June 25',
-    title: "Yevgeny Prigozhin: From Putin's chef to rebel in chief",
-    url: 'https://www.bbc.com/news/world-europe-64976080',
-    detail: 'BBC News',
-  },
-  {
-    key: 'reuters-wagner-link',
-    group: 'press',
-    cite: 'Reuters, 2022',
-    issuer: 'Reuters',
-    date: '2022, September 26',
-    title: 'Russia’s Prigozhin admits link to Wagner mercenaries for first time',
-    url: 'https://www.reuters.com/world/europe/russias-prigozhin-admits-link-wagner-mercenaries-first-time-2022-09-26/',
-  },
   // Ukrainian military intelligence.
   {
     key: 'gur-fleet',
@@ -1213,6 +1120,29 @@ const listed: readonly Entry[] = [
     detail: 'A party to the conflict',
     stored: ['war-sanctions.gur.gov.ua/en/components'],
   },
+  // The second ownership test of section 5: the list files, the acts, the share documents and
+  // the proofs of the state of a company.
+  {
+    key: 'uk-list-xml',
+    group: 'law',
+    cite: 'UK Sanctions List XML, 2026',
+    issuer: 'Foreign, Commonwealth and Development Office (FCDO)',
+    date: '2026, December 14',
+    title: 'UK Sanctions List (UK-Sanctions-List.xml)',
+    url: 'https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml',
+    detail: 'Official list, data file',
+  },
+  {
+    key: 'eu-269-2014-cons-nov',
+    group: 'law',
+    cite: 'Reg. (EU) No 269/2014, consolidated 16.11.2026',
+    issuer: 'Publications Office of the European Union, EUR-Lex',
+    date: '2026, November 16',
+    title:
+      'Council Regulation (EU) No 269/2014, consolidated text of 16 November 2026 (CELEX 02014R0269-20261116)',
+    url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116',
+    detail: 'Consolidated version',
+  },
   // Other sources: companies, a doctrine, a working dataset.
   {
     key: 'rosneft-shareholders',
@@ -1222,6 +1152,82 @@ const listed: readonly Entry[] = [
     date: '2021',
     title: 'Shareholder structure',
     url: 'https://www.rosneft.com/Investors/Equity/Shareholder_structure/',
+  },
+  {
+    key: 'uk-mod-jdp',
+    group: 'other',
+    cite: 'UK Ministry of Defence, 2023',
+    issuer: 'Ministry of Defence (United Kingdom)',
+    date: '2023',
+    title:
+      'JDP 2-00 Intelligence, Counter-intelligence and Security Support to Joint Operations (4th ed.)',
+    url: 'https://assets.publishing.service.gov.uk/media/653a4b0780884d0013f71bb0/JDP_2_00_Ed_4_web.pdf',
+  },
+  // The sources of part 5.
+  {
+    key: 'ru-decree-167-2020',
+    group: 'law',
+    cite: 'President of the Russian Federation, 2020',
+    issuer: 'President of the Russian Federation',
+    date: '2020, March 7',
+    title: 'Decree No. 167 on the members of the supervisory board of the State Corporation Rostec',
+    url: 'https://npalib.ru/2020/03/07/ukaz-167-id116929/',
+    detail: 'Presidential decree, in Russian',
+    accessed: '2026-12-18',
+  },
+  {
+    key: 'ru-decree-829-2026',
+    group: 'law',
+    cite: 'President of the Russian Federation, 2026',
+    issuer: 'President of the Russian Federation',
+    date: '2026, November 6',
+    title: 'Decree No. 829 amending Decree No. 167 of 7 March 2020',
+    url: 'https://npalib.ru/2026/11/06/ukaz-829-id633005/',
+    detail: 'Presidential decree, in Russian',
+    accessed: '2026-12-18',
+  },
+  {
+    key: 'rosatom-law-2007',
+    group: 'law',
+    cite: 'Russian Federation, 2007',
+    issuer: 'Russian Federation',
+    date: '2007, December 1',
+    title: 'Federal Law No. 317-FZ on the State Atomic Energy Corporation Rosatom',
+    url: 'http://kremlin.ru/acts/bank/26621',
+    detail: 'Federal law, in Russian, as amended',
+    accessed: '2026-12-18',
+  },
+  {
+    key: 'interfax-sovcomflot-2026',
+    group: 'press',
+    cite: 'Interfax, 2026c',
+    issuer: 'Interfax',
+    date: '2026, November 24',
+    title: 'Sovcomflot expects positive IFRS results for 2026',
+    url: 'https://www.interfax.ru/russia/1130892',
+    detail: 'In Russian',
+    accessed: '2026-12-18',
+  },
+  {
+    key: 'frank-sberbank-2026',
+    group: 'press',
+    cite: 'Frank Media, 2026',
+    issuer: 'Frank Media',
+    date: '2026, June 8',
+    title: 'The supervisory board of Sberbank will not change',
+    url: 'https://frankmedia.ru/284895',
+    detail: 'In Russian',
+    accessed: '2026-12-18',
+  },
+  {
+    key: 'vtb-capital-structure',
+    group: 'other',
+    cite: 'VTB Bank, 2026',
+    issuer: 'VTB Bank',
+    date: '2026',
+    title: 'Structure of the share capital: ordinary shares',
+    url: 'https://www.vtb.ru/media-files/vtb.ru/sitepages/ir/shares/listings/prilozhenie_2_structura_kapitala_2x.webp',
+    detail: 'Picture on the investor page, in Russian, stored on 30 October 2026',
   },
   {
     key: 'gazprom-equity',
@@ -1236,18 +1242,6 @@ const listed: readonly Entry[] = [
     stored: ['gazprom.com/investors/stock/structure'],
   },
   {
-    key: 'gazprombank-shareholders',
-    group: 'other',
-    cite: 'Gazprombank, 2022',
-    issuer: 'Gazprombank',
-    date: '2022',
-    title: '[Gazprombank shareholders]',
-    url: 'https://www.gazprombank.ru/about/shareholders/',
-    detail:
-      'Archived copy: https://web.archive.org/web/20220613220804/https://www.gazprombank.ru/about/shareholders/',
-    stored: ['gazprombank.ru/about/shareholders'],
-  },
-  {
     key: 'transneft-company',
     group: 'other',
     cite: 'Transneft, 2022',
@@ -1258,16 +1252,7 @@ const listed: readonly Entry[] = [
     detail:
       'Archived copy: https://web.archive.org/web/20220113152812/https://en.transneft.ru/about/',
     stored: ['en.transneft.ru/about'],
-  },
-  {
-    key: 'uk-mod-jdp',
-    group: 'other',
-    cite: 'UK Ministry of Defence, 2023',
-    issuer: 'Ministry of Defence (United Kingdom)',
-    date: '2023',
-    title:
-      'JDP 2-00 Intelligence, Counter-intelligence and Security Support to Joint Operations (4th ed.)',
-    url: 'https://assets.publishing.service.gov.uk/media/653a4b0780884d0013f71bb0/JDP_2_00_Ed_4_web.pdf',
+    accessed: '2026-12-18',
   },
 ];
 
@@ -1390,7 +1375,7 @@ const piecesOf = (text: string): { lead: string; key: string; locator: string }[
 
 /** The items of the reference in the text, each with the key of its first entry: the entries of
  * one author go in one item, and only a page stays as a pinpoint. A calculation of the authors
- * cites its sources in the same way (Annex A.4 says that the counts are calculations of the
+ * cites its sources in the same way (Annex A.5 says that the counts are calculations of the
  * authors). No item when the reference is longer than one line: only the source line of a figure
  * is that long. */
 export function citeParts(text: string): readonly { label: string; key: string }[] {

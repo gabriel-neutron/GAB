@@ -140,6 +140,106 @@ const COMTRADE_FLOW: Readonly<Record<string, { measure: string; method: string }
   M: { measure: 'imports', method: 'imports reported by the importer' },
 };
 
+const GEM_HOST = 'globalenergymonitor.org';
+const GEM_FIELDS_PATH = '/projects/global-oil-gas-extraction-tracker/';
+// The approved table of the names that the tracker writes for an operator or an owner.
+const GEM_NAMES = 'doc_acdc23fa547f';
+
+const GEM_FIELDS_HEADER = [
+  'Unit ID',
+  'Unit Name',
+  'Unit name local script',
+  'Fuel type',
+  'Country/Area',
+  'Subnational unit',
+  'Production Type',
+  'Status',
+  'Status detail',
+  'Status year',
+  'Discovery year',
+  'FID Year',
+  'Production start year',
+  'Operator',
+  'Owner(s)',
+  'Parent(s)',
+  'Government unit ID',
+  'Wiki URL (project)',
+  'Wiki URL (field)',
+  'Name Other',
+  'Latitude',
+  'Longitude',
+  'Location accuracy',
+  'Onshore/Offshore',
+  'Field outline (WKT)',
+  'Basin',
+  'Block(s)',
+];
+
+const text = (column: string) => ({ column, cast: { type: 'text' } }) as const;
+const year = (column: string) => ({ column, cast: { type: 'number', scale: 1 } }) as const;
+
+// The rows are the rows of the first accepted mapping of the tracker. The relations are new: the
+// tracker names the operator and the owners of each field, and the name table finds each company.
+const GEM_FIELDS: MappingDraft = {
+  table: 'gem_extraction_fields_with_parties_and_groups',
+  modality: 'asserts',
+  publisher: 'Global Energy Monitor',
+  rows: {
+    entity_type: 'facility',
+    label: 'Unit Name',
+    lookup: [{ key: 'gem_unit_id', column: 'Unit ID' }],
+    constants: { asset_kind: 'field' },
+    geom: { lat: 'Latitude', lon: 'Longitude' },
+    attrs: {
+      gem_unit_id: { column: 'Unit ID', cast: { type: 'identifier' } },
+      name_cyrillic: text('Unit name local script'),
+      fuel_type: text('Fuel type'),
+      country: text('Country/Area'),
+      subnational_unit: text('Subnational unit'),
+      production_type: text('Production Type'),
+      status: text('Status'),
+      status_detail: text('Status detail'),
+      status_year: year('Status year'),
+      discovery_year: year('Discovery year'),
+      fid_year: year('FID Year'),
+      production_start_year: year('Production start year'),
+      operator: text('Operator'),
+      government_unit_id: text('Government unit ID'),
+      source_url: text('Wiki URL (project)'),
+      name_other: text('Name Other'),
+      position_precision: text('Location accuracy'),
+      onshore_offshore: text('Onshore/Offshore'),
+      basin: text('Basin'),
+      blocks: { column: 'Block(s)', cast: { type: 'list', separator: ';' } },
+    },
+  },
+  relations: [
+    ...(
+      [
+        ['operates', 'Operator'],
+        ['owns', 'Owner(s)'],
+      ] as const
+    ).map(([type, column]) => ({
+      type,
+      row_is: 'dst' as const,
+      other: { key: 'label' as const, column },
+      other_type: 'company',
+      names: { separator: ';', table: GEM_NAMES },
+    })),
+    // The tracker gives the last parent of the owner and its share of the field through each
+    // company between them. Only a share of 100 percent states a fact about the owner itself: the
+    // owner is in the group of that parent. A smaller share names no direct holder.
+    {
+      type: 'subordinate_to',
+      row_is: 'src',
+      row_from: { column: 'Owner(s)' },
+      other: { key: 'label', column: 'Parent(s)' },
+      other_type: 'company',
+      names: { separator: ';', table: GEM_NAMES, whole: true },
+    },
+  ],
+};
+
 const same = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((name, at) => name === b[at]);
 
@@ -167,6 +267,10 @@ export const recipeOf = (
   } catch {
     return undefined;
   }
+  if (url.hostname === GEM_HOST)
+    return url.pathname === GEM_FIELDS_PATH && same(header, GEM_FIELDS_HEADER)
+      ? GEM_FIELDS
+      : undefined;
   if (url.hostname === EUROSTAT_HOST) {
     const dataset = url.pathname.startsWith(EUROSTAT_DATA)
       ? url.pathname.slice(EUROSTAT_DATA.length).split('/')[0]

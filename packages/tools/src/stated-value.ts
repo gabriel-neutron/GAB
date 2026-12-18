@@ -1,3 +1,4 @@
+import { DESIGNATION_STATUS_KEY } from '@gab/proposal/designation-status';
 import type { WriteRequest } from '@gab/proposal/request';
 
 import { endBeforeEntryIntoForce } from './entry-into-force.ts';
@@ -259,10 +260,11 @@ const FIRST_GROUP = /^[1-9]\d{0,2}$/u;
 const isGrouping = (groups: readonly string[]): boolean =>
   FIRST_GROUP.test(groups[0] ?? '') && groups.slice(1).every((group) => /^\d{3}$/u.test(group));
 
-// Origin: decided. A written number has one reading, or none. "1,234" is a thousand and more in
-// English and a little more than one in French, and "1.000" is a thousand in German and one in
-// English. Such a number states no value, so the item is disputed and the operator reads the
-// page. Two different marks, or one mark that comes back, give one reading.
+// Origin: decided. A written number has one reading, two, or none. "1,234" is a thousand and more
+// in English and a little more than one in French, and "1.000" is a thousand in German and one in
+// English. Such a number gives its two readings, and a value passes only when it is one of them:
+// the second model then checks the value against the page. Two different marks, or one mark that
+// comes back, give one reading.
 const readingsOf = (written: string): number[] => {
   const plain = written.replace(/[\s'\u00A0\u202F]/gu, '');
   const marks = plain.replace(/[^,.]/gu, '');
@@ -277,7 +279,8 @@ const readingsOf = (written: string): number[] => {
     const groups = whole.split(other);
     return isGrouping(groups) ? [Number(`${groups.join('')}.${fraction}`)] : [];
   }
-  if (fraction.length === 3 && FIRST_GROUP.test(whole)) return [];
+  if (fraction.length === 3 && FIRST_GROUP.test(whole))
+    return [Number(`${whole}${fraction}`), Number(`${whole}.${fraction}`)];
   return [Number(`${whole}.${fraction}`)].filter(Number.isFinite);
 };
 
@@ -286,8 +289,28 @@ const readingsOf = (written: string): number[] => {
 // line breaks never join.
 const joinPassages = (passages: readonly string[]): string => passages.join('\n\n');
 
+// A row of a table can hold a note number and two columns that a single space parts: "4 443 357
+// 357 801" is the note 4, then 443 357 and 357 801. So a run of groups that spaces part also gives
+// the two halves of each cut into two columns of two groups or more. A column starts with a group
+// of three digits and no zero first. The cut skips a first group of another form (a note number
+// such as "4" or "5.3"), or it keeps a first group of three digits ("525 550 485 923"). So "1 200 000" and
+// "1 200 000 000 000" never state 200 000, and "1 000 000" never states 1 000.
+// shortcut: a cut into two columns is not sure: "25 431 878 612 000" gives 612 000, and
+// "123 456 789 012" gives 123 456 and 789 012; the second model reads the page and disputes it. Read the columns when this shows.
+const SPACE = /[\s'\u00A0\u202F]/u;
+const COLUMN_START = /^[1-9]\d{2}$/u;
+const writtenReadings = (written: string): number[] => {
+  const groups = written.split(SPACE);
+  const start = COLUMN_START.test(groups[0] ?? '') ? 0 : 1;
+  const runs = [written];
+  for (let cut = start + 2; cut <= groups.length - 2; cut += 1)
+    if (COLUMN_START.test(groups[start] ?? '') && COLUMN_START.test(groups[cut] ?? ''))
+      runs.push(groups.slice(start, cut).join(' '), groups.slice(cut).join(' '));
+  return runs.flatMap(readingsOf);
+};
+
 const numbersIn = (text: string): number[] =>
-  [...text.matchAll(NUMBER)].flatMap(([written]) => readingsOf(written));
+  [...text.matchAll(NUMBER)].flatMap(([written]) => writtenReadings(written));
 
 // A minus sign that stands after no letter and no digit, or a word that says minus, makes the
 // number after it negative. "3-5" is a range, and "ID-5" is a name: neither one states -5.
@@ -298,7 +321,7 @@ const SIGNED = new RegExp(
 
 const negativesIn = (text: string): number[] =>
   [...text.matchAll(SIGNED)].flatMap(([, written = '']) =>
-    readingsOf(written).map((reading) => -reading),
+    writtenReadings(written).map((reading) => -reading),
   );
 
 const sameNumber = (left: number, right: number): boolean =>
@@ -404,13 +427,16 @@ const WORDS_OF_A_LIST: readonly string[] = [EVENT_KIND, EVENT_PRECISION];
 // The kind of an asset is a word of the closed list ASSET_KINDS too ("refinery", "lng_plant"),
 // and propose refuses another word. A page writes "oil refinery" or "НПЗ", never the word.
 const ASSET_KIND = 'asset_kind';
+// The status of a designation is a word of a closed list too, and propose refuses another word. A
+// list line states the entry, never the word "in_force".
+const WORDS_OF_PROPOSE: readonly string[] = [ASSET_KIND, DESIGNATION_STATUS_KEY];
 
 const attributeValues = (
   attrs: Readonly<Record<string, { readonly v: unknown }>> | undefined,
   skipped: readonly string[] = [],
 ): ActValue[] =>
   Object.entries(attrs ?? {})
-    .filter(([key]) => key !== ASSET_KIND && !skipped.includes(key))
+    .filter(([key]) => !WORDS_OF_PROPOSE.includes(key) && !skipped.includes(key))
     .flatMap(([key, held]) =>
       (Array.isArray(held.v) ? held.v : [held.v])
         .filter(

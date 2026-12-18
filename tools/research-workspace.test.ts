@@ -32,10 +32,11 @@ const claudeFile = z.object({ mcpServers: z.record(z.string(), server) });
 
 const SERVER_SCRIPT = path.join(ROOT, 'packages', 'mcp', 'src', 'main.ts');
 
-test('the Claude Code file names the GAB server and no other', () => {
+// The research reads the web only through sharp-search (CLAUDE.md).
+test('the Claude Code file names the GAB server and the web search server, and no other', () => {
   const { mcpServers } = claudeFile.parse(JSON.parse(read('research', '.mcp.json')));
 
-  expect(Object.keys(mcpServers)).toEqual(['gab']);
+  expect(Object.keys(mcpServers)).toEqual(['gab', 'sharp-search']);
 });
 
 // A client starts the server in the folder of its file. The server reads research/.env by itself,

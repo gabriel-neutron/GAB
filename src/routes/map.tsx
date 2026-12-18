@@ -1,12 +1,17 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RelationSidebar, Sidebar } from '@/features/detail/sidebar';
 import { readDossier, readRelation } from '@/features/detail/dossier';
 import type { MapHandle } from '@/features/map/adapter';
 import { MapPage } from '@/features/map/map-page';
+import { StrikePopUp } from '@/features/map/strike-pop-up';
 import { SelectionPanel } from '@/shared/selection-panel';
 import { UnplacedNotice } from '@/features/detail/unplaced-notice';
 import { loadCorpus } from '@/shared/read/corpus';
+import { loadReleaseOrNull } from '@/shared/read/release-record';
+
+// The types that a strike can happen at.
+const SITE_TYPES: ReadonlySet<string> = new Set(['facility', 'port']);
 import { loadEntityTypes } from '@/shared/read/vocabulary';
 import { patchMapWorkspace } from '@/features/map/workspace';
 
@@ -173,12 +178,39 @@ function MapRoute() {
       <UnplacedNotice words={unplaced} />
     );
 
+  // The release is read at the first selection of a site only, because the map itself does not
+  // need it. A read that fails gives its fault as a value, so the pop-up states it and the map stays.
+  // shortcut: this reads the whole release for the image rows of one site; add a light read of
+  // event-images.csv and the claim shards if the first click on a site is slow.
+  const site = dossier !== null && SITE_TYPES.has(dossier.type);
+  const release = useMemo(
+    () =>
+      site
+        ? loadReleaseOrNull().catch((cause: unknown) =>
+            cause instanceof Error ? cause : new Error('The release cannot be read.'),
+          )
+        : null,
+    [site],
+  );
+  // The pop-up closes for one selection. A new selection, or the same site again after a
+  // deselection, opens it again.
+  const [closedFor, setClosedFor] = useState<string | null>(null);
+  const closePopUp = useCallback(() => setClosedFor(entity), [entity]);
+  if (entity === '' && closedFor !== null) setClosedFor(null);
+
   // The row states a height. A flex row of automatic height grows to the tallest item, so
   // `overflow-y-auto` on the sidebar gives no scroll and the window scrolls both panes together.
   // `h-full` and not a calculation: the root layout gives `<main>` the rest of the height.
   return (
     <div className="flex h-full overflow-hidden">
-      <div className="min-h-0 min-w-0 flex-1">{canvas}</div>
+      <div className="relative min-h-0 min-w-0 flex-1">
+        {canvas}
+        {release === null || dossier?.drawnOnMap !== true || closedFor === entity ? null : (
+          <Suspense fallback={null}>
+            <StrikePopUp key={entity} siteId={entity} read={release} onClose={closePopUp} />
+          </Suspense>
+        )}
+      </div>
       <SelectionPanel
         shown={card === null ? null : `${entity}:${relation}`}
         onClose={close}

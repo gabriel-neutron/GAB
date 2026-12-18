@@ -678,7 +678,7 @@ export const makeLoader = (options: LoaderOptions): RunnerAgent => {
       }
       for (const relation of only === undefined ? mapping.relations : [only]) {
         const text = cell(relation.other.column);
-        if (text === '') continue;
+        if (text === '' || relation.row_from !== undefined) continue;
         const farType = relation.other_type ?? rows.entity_type;
         const far: (string | null)[] = [];
         if (relation.names !== undefined) {
@@ -888,6 +888,23 @@ export const makeLoader = (options: LoaderOptions): RunnerAgent => {
         }
         const { days } = dated;
         const farType = relation.other_type ?? rows.entity_type;
+        // A relation between two parties of the row: the row end is the one party that another
+        // column names. The cell of the other end links only as the mapping says.
+        let rowEnd = rowId;
+        if (relation.row_from !== undefined && relation.names !== undefined) {
+          const far = splitNames(otherText, relation.names.separator);
+          const near = splitNames(cell(relation.row_from.column), relation.names.separator);
+          if (near.length !== 1 || far.length !== 1) continue;
+          const [one] = (
+            await namedEnds(relation, near[0]?.name ?? '', farType, note, false, rowOwners)
+          ).ends;
+          if (one === undefined) continue;
+          rowEnd = one.id;
+        }
+        if (relation.names?.whole === true) {
+          const far = splitNames(otherText, relation.names.separator);
+          if (far.length !== 1 || far[0]?.share !== 100) continue;
+        }
         // The far ends of this relation: one entity for a plain cell, and one for each owner of a
         // cell that splits.
         const ends: { id: string; extra: Attrs }[] = [];
@@ -965,10 +982,13 @@ export const makeLoader = (options: LoaderOptions): RunnerAgent => {
           }
         }
         for (const end of ends) {
+          // A party is not subordinate to itself, and a whole share is not written as a share.
+          if (end.id === rowEnd) continue;
           const linkAttrs: Attrs = { ...linkCast.attrs, ...end.extra };
-          const [srcId, dstId] = relation.row_is === 'src' ? [rowId, end.id] : [end.id, rowId];
+          if (relation.names?.whole === true) delete linkAttrs['share_pct'];
+          const [srcId, dstId] = relation.row_is === 'src' ? [rowEnd, end.id] : [end.id, rowEnd];
           const linked =
-            found.kind === 'one'
+            found.kind === 'one' || relation.row_from !== undefined
               ? await linkedAttrs(context.db, relation.type, srcId, dstId, days)
               : null;
           if (linked !== null) {

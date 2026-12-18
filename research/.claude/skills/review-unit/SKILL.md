@@ -54,8 +54,8 @@ decide the unit.
   unit is closed. Read the waiting unit with `read_unit` first. The waiting unit stays in the
   queue for its reviewer.
 - `remove_act`: removes one accepted act that is wrong, with a cited passage and your reason. It
-  takes a new relation, a change of the values of an entity or of a relation, a rename, and a
-  start, an end or a source of a relation. A relation leaves the graph. Each value, name or date
+  takes a new relation, a change of the values of an entity or of a relation, a rename, a
+  start, an end or a source of a relation, and a figure. A relation or a figure leaves the record. Each value, name or date
   goes back to the value before the act. The act leaves each read, each export and each count,
   and the ledger keeps it with the removal.
 - `remove_value`: takes one wrong value out of a list of an entity (an alias, a former name, a
@@ -65,6 +65,21 @@ decide the unit.
   goes to former_names (the source says it is an old name) or to aliases (another spelling).
 - `remove_source`: takes one wrong source out of a relation. The relation keeps one source.
 - `retitle_document`: corrects a false title of a stored document. The passage writes the title.
+- `retype_entity`: gives an entity its correct type, for example a company that a source called a
+  bank. The passage shows the type.
+- `declare_issuer_report`: declares that a stored document is a dated statutory or IFRS report of
+  a company about itself. The rule self_report then accepts the facts of the company about itself
+  that the report states, while the report is at most 24 months old. The passage gives the date.
+  Never declare a press release, an article or a copy on another site.
+  A company with no website in the record cannot have a declared report. Propose the website
+  first: the rule own_website accepts it when the company states it in its own report on that
+  host, and one independent author C or better, such as the issuer page of the Moscow Exchange,
+  names the host in its own words.
+  The kind release declares a dated results release or investor page of the company on its
+  website. The passage gives the "as of" date of the page, with its day. The rule own_release then
+  accepts only the direct holders of the company and its revenue and net income as IFRS or RAS
+  line items: the measure revenue, net income or net profit, with a method that names IFRS
+  or RAS.
 - `join_entities`: joins two accepted entities of one thing, of one type, with a cited passage
   and your reason. The older entity stays and takes the values, the relations, the documents and
   the name of the newer one. The operator can undo the join.
@@ -95,6 +110,16 @@ decide the unit.
      act from its passage, which must name the provision.
      A new natural person with no `designated_by` relation is not a fact for the record: a
      `restricted_by` relation, a public filing or an article is not enough. Reject that unit.
+   - The status of a designation (`designation_status` and `list_entry_id` on a `designated_by`
+     relation): no passage writes the status word, so its dispute "no cited passage states
+     designation_status" is not a fault. `in_force` is supported when the passage is the line of
+     the entry in the official list file of the regime of the act, the line names the party of
+     the relation (its name, a former name, or an identifier that the record holds), and
+     `list_entry_id` is the identifier that the line writes. A name that differs in more than its
+     legal form or an abbreviation needs an identifier: read the party with `read_entity`. A line
+     of another regime or of another party does not support it. `removed` needs the act or the
+     notice of the authority that ends the listing. `annulled` needs the final decision of the
+     court. The absence of an entry from a list file supports no status.
    - A supply, agency or payment relation (`supplies_items_to`, `acts_for`, `transfers_funds_to`,
      `pays_for`, `settles_through`): the passage must state the act itself. These words give no
      such relation, and the fact stays `associated_with` or `designated_by`: "materially

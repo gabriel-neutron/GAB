@@ -101,15 +101,32 @@ const relation = z
       .strictObject({
         separator: z.string().min(1).max(3),
         table: z.string().min(1).max(200).describe('the document of the approved name table'),
+        whole: z
+          .boolean()
+          .optional()
+          .describe(
+            'the cell links only when it holds one name with a share of 100 percent, and the ' +
+              'link takes no share',
+          ),
       })
       .optional()
       .describe(
         'the cell of the other end holds names, each with an optional share in brackets. The ' +
           'approved name table gives the entity of each name',
       ),
+    row_from: z
+      .strictObject({ column })
+      .optional()
+      .describe(
+        'the row end is not the entity of the row: it is the one party that this column names, ' +
+          'found through the same name table',
+      ),
     valid_from: datedColumn.optional(),
     valid_to: datedColumn.optional(),
     attrs: relationAttrs.optional(),
+  })
+  .refine((held) => held.row_from === undefined || held.names !== undefined, {
+    message: 'a relation that takes its row end from a column reads names',
   })
   .refine((held) => held.names === undefined || held.split === undefined, {
     message: 'a relation reads its cell with split or with names, never with both',
