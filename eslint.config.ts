@@ -48,7 +48,7 @@ export default defineConfig(
 
   // The figure export script runs in Node and sends code to a browser page.
   {
-    files: ['tools/report/export-figures.mjs'],
+    files: ['tools/export-figures.mjs'],
     languageOptions: {
       globals: {
         process: 'readonly',
@@ -110,7 +110,7 @@ export default defineConfig(
         { type: 'contract', pattern: 'src/contract', partialMatch: false },
         { type: 'package', pattern: 'packages/*/src', capture: ['pkg'], partialMatch: false },
       ],
-      'boundaries/ignore': ['src/index.css', 'tools/probe.ts', 'tools/author-fixture.ts'],
+      'boundaries/ignore': ['src/index.css', 'tools/author-fixture.ts'],
       'import/resolver': { typescript: { alwaysTryTypes: true } },
     },
     rules: {
