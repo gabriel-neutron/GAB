@@ -701,6 +701,32 @@ const releaseAsset = async (target: URL, method: string): Promise<Response> => {
   return new Response(method === 'HEAD' ? null : asset.body, { headers });
 };
 
+// The host compresses no CSV or JSON file, and a release file is megabytes of text: 3.3 MB that
+// gzip makes 1.1 MB. The runtime compresses a body when the answer names its encoding.
+const TEXT_FILE = /\.(csv|json|geojson|jsonld|md|txt)$/u;
+// Vite puts a hash of the bytes in each name under /assets/, so a name never holds other bytes.
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+
+/** The answer for a file, compressed when it is text, and kept for one year when its name holds
+ * the hash of its bytes. */
+export const tuned = (request: Request, path: string, response: Response): Response => {
+  const hashed = path.startsWith('/assets/') && response.status === 200;
+  const squeeze =
+    TEXT_FILE.test(path) &&
+    response.status === 200 &&
+    !response.headers.has('content-encoding') &&
+    /\bgzip\b/u.test(request.headers.get('accept-encoding') ?? '');
+  if (!hashed && !squeeze) return response;
+  const out = new Response(response.body, response);
+  if (hashed) out.headers.set('cache-control', IMMUTABLE);
+  if (squeeze) {
+    out.headers.set('content-encoding', 'gzip');
+    out.headers.delete('content-length');
+    out.headers.append('vary', 'Accept-Encoding');
+  }
+  return out;
+};
+
 const answer = async (request: Request, env: Env): Promise<Response> => {
   const url = new URL(request.url);
   const site = `${url.origin}/`;
@@ -716,11 +742,12 @@ const answer = async (request: Request, env: Env): Promise<Response> => {
 
   const response = await env.ASSETS.fetch(request);
   const large = largeFile(url.pathname, response);
-  if (large !== null) return releaseAsset(large, request.method);
+  if (large !== null)
+    return tuned(request, url.pathname, await releaseAsset(large, request.method));
   const type = response.headers.get('content-type') ?? '';
   // A file with a name returns itself. An address that is no file and no page returns the shell
   // of the application, which the worker turns into a true 404.
-  if (!type.includes('text/html')) return response;
+  if (!type.includes('text/html')) return tuned(request, url.pathname, response);
   if (!isAppPath(url.pathname)) return notFound(request, url.pathname);
 
   const html = await response.text();
