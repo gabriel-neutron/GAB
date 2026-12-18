@@ -6,7 +6,6 @@
   "exports": {
     "./ingest": "./src/ingest.ts",
     "./lead": "./src/lead/lead.ts",
-    "./report-claims": "./src/report-claims.ts",
     "./runner": "./src/runner.ts",
     "./runner-fixture": "./src/runner-fixture.ts"
   },
