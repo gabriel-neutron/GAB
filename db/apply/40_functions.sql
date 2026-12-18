@@ -9091,8 +9091,8 @@ $$;
 --
 -- Departure from ADR 0012: the check gates the digit before the rule 5, because a fact that no
 -- check passed has no digit. A fact whose only check disputes it shows no digit, and its act is
--- disputed in the review queue already. The table fact_mark stores the digit, and its triggers
--- write it again after each change of an input. A change of this rule needs a migration that
+-- disputed in the review queue already. The table fact_mark stores the digit, and the refresher
+-- writes it again after each change of an input. A change of this rule needs a migration that
 -- writes each stored digit again (migration 0113).
 CREATE OR REPLACE FUNCTION fact_digit(p_claim_key text) RETURNS smallint
 LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -10381,8 +10381,8 @@ $$;
 -- pair of its fact (fact_mark): the digit of the fact (fact_digit) and the best letter among the
 -- known authors of its support (fact_support), which is the list that the rules read. The two
 -- marks are judged apart, and the table only puts them side by side. A claim with no digit, or
--- with no known author in its support, has no row. The release only reads the stored value, so it
--- takes no time to judge each fact again (#1609).
+-- with no known author in its support, has no row. The release empties the queue of facts to
+-- judge again first, and then only reads the stored value (#1609).
 CREATE FUNCTION nato_pair(p_acts uuid[])
 RETURNS TABLE (act uuid, letter char(1), digit smallint)
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -10394,7 +10394,8 @@ $$;
 
 -- THE STORED NATO PAIR FOLLOWS EACH CHANGE OF ITS INPUTS. After each statement that changes a
 -- table that fact_digit or fact_support reads, this trigger finds the facts that the changed rows
--- touch, and writes their pair again (refresh_fact_mark, migration 0113). The inputs are:
+-- touch, and adds them to the queue of facts to judge again (fact_mark_stale, migration 0113). It
+-- takes no lock and judges nothing, so a write stays fast. The inputs are:
 --   proposals             the acts of the fact; and a pending act gives a conflict (digit 4) to
 --                         each fact with an act of the same value target;
 --   act_check, citation   the acts that they name;
@@ -10489,9 +10490,9 @@ BEGIN
     IF TG_OP <> 'DELETE' THEN v_part := ARRAY(SELECT n.key FROM new_rows n); END IF;
     IF TG_OP <> 'INSERT' THEN v_part := coalesce(v_part, '{}') || ARRAY(SELECT o.key FROM old_rows o); END IF;
     IF 'independence_shared_run_words' = ANY (v_part) THEN
-      PERFORM public.refresh_fact_mark(ARRAY(
-        SELECT DISTINCT p.claim_key FROM public.proposals p
-         WHERE p.claim_key IS NOT NULL AND p.originator IS NOT NULL AND p.status <> 'rejected'));
+      INSERT INTO public.fact_mark_stale (claim_key)
+      SELECT DISTINCT p.claim_key FROM public.proposals p
+       WHERE p.claim_key IS NOT NULL AND p.originator IS NOT NULL AND p.status <> 'rejected';
     END IF;
     RETURN NULL;
   END CASE;
@@ -10503,9 +10504,8 @@ BEGIN
     || ARRAY(SELECT p.claim_key FROM public.proposals p WHERE p.id = ANY (v_ids))
     || ARRAY(SELECT p.claim_key FROM public.proposals p
               WHERE p.originator IS NOT NULL AND public.name_key(p.originator) = ANY (v_names));
-  IF cardinality(v_keys) > 0 THEN
-    PERFORM public.refresh_fact_mark(v_keys);
-  END IF;
+  INSERT INTO public.fact_mark_stale (claim_key)
+  SELECT DISTINCT k FROM unnest(v_keys) AS k WHERE k IS NOT NULL;
   RETURN NULL;
 END $$;
 

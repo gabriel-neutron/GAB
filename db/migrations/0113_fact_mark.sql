@@ -5,16 +5,18 @@
 -- NATO pair of each claim again: the digit (fact_digit) and the best letter of the support
 -- (fact_support). On the record this one statement ran for more than 25 minutes.
 --
--- The table holds the pair of each fact that has a full pair. The function below writes the pair
--- of the facts that it gets again, from the same two functions. The triggers of the re-runnable
--- files call it after each statement that changes an input of the pair, so the stored pair never
--- goes stale. A change of fact_digit or fact_support is a change of the rule: it needs a new
--- migration that calls refresh_fact_mark for each claim key (ADR 0003).
+-- The table fact_mark holds the pair of each fact that has a full pair. After each statement that
+-- changes an input of the pair, a trigger of the re-runnable files adds the touched facts to the
+-- queue fact_mark_stale, and takes no lock. The worker empties the queue each minute, and the
+-- release empties it before it reads (refresh_stale_fact_marks). The refresher runs in its own
+-- transaction after the writers commit, so it reads only committed acts, and a fact that changes
+-- while it runs stays in the queue for the next turn. A change of fact_digit or fact_support is a
+-- change of the rule: it needs a new migration that writes each pair again (ADR 0003).
 --
 -- The file writes the pair of each claim key of the record one time. On the record this takes
 -- about as long as one release before this file. The new indexes lock the writes of the acts and
--- the citations until the file ends, and the triggers come only with the re-runnable files. So
--- stop the worker and each writer before this file, and start them after `pnpm db:apply`.
+-- the citations until the file ends. So stop the worker and each writer before this file, and
+-- start them after `pnpm db:apply`.
 -- =============================================================================================
 
 SET LOCAL ROLE gabriel_owner;
@@ -25,6 +27,13 @@ CREATE TABLE fact_mark (
   digit      smallint NOT NULL CONSTRAINT fact_mark_digit CHECK (digit BETWEEN 1 AND 6)
 );
 
+-- A fact can be in the queue more than once: a writer only appends, so two writers never wait
+-- for each other here.
+CREATE TABLE fact_mark_stale (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  claim_key  text NOT NULL
+);
+
 -- The triggers find the facts of a changed input with these indexes: the acts of an author name,
 -- the acts that change the attributes of one element, and the citations of a document.
 CREATE INDEX proposals_originator_key_idx ON proposals (name_key(originator))
@@ -33,59 +42,58 @@ CREATE INDEX proposals_attrs_target_idx ON proposals (target_id) WHERE op = 'upd
 CREATE INDEX citation_doc_idx ON citation (doc_id);
 
 -- THE PAIR OF EACH FACT IN p_keys, WRITTEN AGAIN. A fact with no digit, or with no known author in
--- its support, has no row. The function changes only a row whose pair changes: a row that it locks
--- for no change makes two writers of near facts wait for each other, and then they can deadlock.
--- plpgsql reads fact_digit and fact_support only when it runs, because the re-runnable files
--- create them after the ordered files. No role holds this step.
---
--- ONE WRITER AT A TIME FOR EACH FACT. A transaction does not see the uncommitted acts of another
--- one. Without a lock, two writers that each add a citation to one fact each store the digit of
--- their own citation, and the digit of the two together is never stored. So the function locks
--- each fact until its transaction ends, and only then reads the inputs, in a new statement that
--- sees each committed act (READ COMMITTED). The keys are locked in order, so two writers of one
--- set wait in turn and do not deadlock. A large set takes one lock for all facts, because the table of locks is
--- small; each small set holds that lock shared.
+-- its support, has no row. Only a row whose pair changes is written. plpgsql reads fact_digit and
+-- fact_support only when it runs, because the re-runnable files create them after the ordered
+-- files. No role holds this step.
 CREATE FUNCTION refresh_fact_mark(p_keys text[]) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
-DECLARE
-  v_keys text[] := ARRAY(SELECT DISTINCT u FROM unnest(p_keys) AS u WHERE u IS NOT NULL ORDER BY u);
-  v_key  text;
 BEGIN
-  IF cardinality(v_keys) > 200 THEN
-    PERFORM pg_advisory_xact_lock(hashtextextended('fact_mark', 0));
-  ELSE
-    PERFORM pg_advisory_xact_lock_shared(hashtextextended('fact_mark', 0));
-    FOREACH v_key IN ARRAY v_keys LOOP
-      PERFORM pg_advisory_xact_lock(hashtextextended('fact_mark:' || v_key, 0));
-    END LOOP;
-  END IF;
-  CREATE TEMP TABLE IF NOT EXISTS fact_mark_new
-    (claim_key text PRIMARY KEY, letter char(1), digit smallint) ON COMMIT DROP;
-  TRUNCATE fact_mark_new;
-  -- OFFSET 0 holds the planner from a call of fact_digit for each column that reads it.
-  INSERT INTO fact_mark_new (claim_key, letter, digit)
-  SELECT j.claim_key, j.letter, j.digit
-    FROM (SELECT k.claim_key, public.fact_digit(k.claim_key) AS digit,
-                 (SELECT min(s.letter) FROM public.fact_support(k.claim_key) s
-                   WHERE s.author IS NOT NULL) AS letter
-            FROM unnest(v_keys) AS k(claim_key)
-           OFFSET 0) j;
-  DELETE FROM public.fact_mark m
-   USING fact_mark_new n
-   WHERE n.claim_key = m.claim_key AND (n.digit IS NULL OR n.letter IS NULL);
-  UPDATE public.fact_mark m SET letter = n.letter, digit = n.digit
-    FROM fact_mark_new n
-   WHERE n.claim_key = m.claim_key AND n.digit IS NOT NULL AND n.letter IS NOT NULL
-     AND (m.letter, m.digit) IS DISTINCT FROM (n.letter, n.digit);
+  -- MATERIALIZED: each fact is judged once, and each part of the statement reads that one answer.
+  WITH judged AS MATERIALIZED (
+    SELECT k.claim_key, public.fact_digit(k.claim_key) AS digit,
+           (SELECT min(s.letter) FROM public.fact_support(k.claim_key) s
+             WHERE s.author IS NOT NULL) AS letter
+      FROM (SELECT DISTINCT u AS claim_key FROM unnest(p_keys) AS u WHERE u IS NOT NULL) k
+  ), gone AS (
+    DELETE FROM public.fact_mark m USING judged j
+     WHERE j.claim_key = m.claim_key AND (j.digit IS NULL OR j.letter IS NULL)
+  ), moved AS (
+    UPDATE public.fact_mark m SET letter = j.letter, digit = j.digit
+      FROM judged j
+     WHERE j.claim_key = m.claim_key AND j.digit IS NOT NULL AND j.letter IS NOT NULL
+       AND (m.letter, m.digit) IS DISTINCT FROM (j.letter, j.digit)
+  )
   INSERT INTO public.fact_mark (claim_key, letter, digit)
-  SELECT n.claim_key, n.letter, n.digit FROM fact_mark_new n
-   WHERE n.digit IS NOT NULL AND n.letter IS NOT NULL
-     AND NOT EXISTS (SELECT 1 FROM public.fact_mark m WHERE m.claim_key = n.claim_key)
-   ORDER BY n.claim_key
-  ON CONFLICT (claim_key) DO UPDATE SET letter = EXCLUDED.letter, digit = EXCLUDED.digit;
+  SELECT j.claim_key, j.letter, j.digit FROM judged j
+   WHERE j.digit IS NOT NULL AND j.letter IS NOT NULL
+  ON CONFLICT (claim_key) DO NOTHING;
 END $$;
 
+-- THE QUEUE, EMPTIED: the pair of at most p_limit queued facts is written again, and the function
+-- gives the number of queue rows that it took. One refresher runs at a time: a slow refresher must
+-- not write an older pair over the pair of a newer one. Call it alone in its transaction, under
+-- READ COMMITTED, so its lock is the first lock of the transaction and its read sees each
+-- committed act. A queue row that a writer has not committed yet stays for the next call.
+CREATE FUNCTION refresh_stale_fact_marks(p_limit int DEFAULT 5000) RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_ids  bigint[];
+  v_keys text[];
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('fact_mark_stale', 0));
+  SELECT array_agg(q.id), array_agg(q.claim_key) INTO v_ids, v_keys
+    FROM (SELECT s.id, s.claim_key FROM public.fact_mark_stale s ORDER BY s.id LIMIT p_limit) q;
+  IF v_ids IS NULL THEN
+    RETURN 0;
+  END IF;
+  PERFORM public.refresh_fact_mark(v_keys);
+  DELETE FROM public.fact_mark_stale s WHERE s.id = ANY (v_ids);
+  RETURN cardinality(v_ids);
+END $$;
+
+REVOKE ALL ON FUNCTION refresh_stale_fact_marks(int) FROM PUBLIC;
 REVOKE ALL ON FUNCTION refresh_fact_mark(text[]) FROM PUBLIC;
 
 -- An empty database has no fact_digit yet, and no fact.

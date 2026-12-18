@@ -24,9 +24,18 @@ const STALE = `
   (SELECT 'stored' AS side, * FROM (SELECT * FROM held EXCEPT SELECT * FROM want) b)
   ORDER BY claim_key, side`;
 
-/** Each fact whose stored pair differs from the pair of now, on both sides. Empty when none. */
-export const staleMarks = async (ask: Ask): Promise<readonly unknown[]> =>
-  z.array(z.object({ side: z.string(), claim_key: z.string() }).loose()).parse(await ask(STALE));
+/** Judges again each queued fact, as the worker and the release do. */
+export const drainMarks = (ask: Ask): Promise<readonly unknown[]> =>
+  ask('SELECT public.refresh_stale_fact_marks(1000000)');
+
+/** Each fact whose stored pair differs from the pair of now after the queue is empty, on both
+ * sides. Empty when none. */
+export const staleMarks = async (ask: Ask): Promise<readonly unknown[]> => {
+  await drainMarks(ask);
+  return z
+    .array(z.object({ side: z.string(), claim_key: z.string() }).loose())
+    .parse(await ask(STALE));
+};
 
 /** A rollback that also proves, at the end of the case, that no stored pair is stale. A case that
  * ends in a failed transaction reads nothing more. */

@@ -40,3 +40,16 @@ export const readNatoPairs = async (
     }),
   );
 };
+
+/** Empties the queue of facts whose stored pair must be judged again, and gives the number of
+ * queue rows that it took. Each call of the database function is its own statement, so call this
+ * outside a transaction: each turn then sees each act that a writer committed. */
+export const drainFactMarks = async (db: Queryable): Promise<number> => {
+  let taken = 0;
+  for (;;) {
+    const { rows } = await db.query('SELECT public.refresh_stale_fact_marks() AS taken');
+    const turn = z.array(z.object({ taken: z.number() })).parse(rows)[0]?.taken ?? 0;
+    if (turn === 0) return taken;
+    taken += turn;
+  }
+};

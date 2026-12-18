@@ -1388,6 +1388,8 @@ const pairTheImo = async (ask: Ask, imoAct: string) => {
      VALUES ($1, 'a-checker', 'openai', 'anthropic', 'supported')`,
     [imoAct],
   );
+  // The release command judges again each queued pair before its snapshot; writeRelease does not.
+  await ask('SELECT public.refresh_stale_fact_marks(1000000)');
 };
 
 test('a release shows the NATO pair only when its manifest asks for it', async () => {

@@ -105,6 +105,7 @@ test('the role matrix of the doors', async () => {
       "public.record_nothing_found": "app research",
       "public.record_research_check": "checker",
       "public.reference_set": "app",
+      "public.refresh_stale_fact_marks": "agent app",
       "public.refuse_name_candidate": "app",
       "public.reject_relation": "app",
       "public.reject_unit": "app",
