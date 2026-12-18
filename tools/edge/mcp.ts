@@ -4,7 +4,7 @@
 
 import { z } from 'zod';
 
-import { LICENCE_URL, type Release } from './pages.ts';
+import { LICENCE_URL, type Release, REPOSITORY_URL } from './pages.ts';
 
 const PROTOCOL = '2025-06-18';
 const PAGE = 5;
@@ -232,7 +232,26 @@ export const serverCard = (site: string, release: Release): object => ({
     'Read only access to the manifest, the files and the citations of the GAB dataset: sourced claims about sanctions, trade and shipping.',
   version: release.version,
   websiteUrl: site,
+  icons: [{ src: `${site}icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] }],
   remotes: [{ type: 'streamable-http', url: `${site}mcp` }],
   capabilities: { tools: { listChanged: false } },
   authentication: { required: false },
 });
+
+/** The page of the MCP server at `/mcp` for a browser, so a search for the server finds its page. */
+export const mcpPage = (site: string): string =>
+  [
+    '# GAB dataset MCP server',
+    '',
+    `The GAB dataset MCP server is a read-only remote MCP server (Streamable HTTP) at ${site}mcp. It needs no key and no sign-in.`,
+    '',
+    '## Connect',
+    '',
+    `- Endpoint: \`POST ${site}mcp\` with a JSON-RPC message.`,
+    `- Server card: ${site}.well-known/mcp/server-card.json`,
+    `- Plugin manifest and source code: ${REPOSITORY_URL}`,
+    '',
+    '## Tools',
+    '',
+    ...Object.entries(TOOLS).map(([name, tool]) => `- \`${name}\`: ${tool.description}`),
+  ].join('\n');

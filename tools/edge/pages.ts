@@ -204,12 +204,12 @@ export const STATIC_PAGES: Readonly<
       ].join('\n'),
   },
   docs: {
-    title: 'Documentation',
+    title: 'API documentation',
     description:
       'Documentation of the open files of the GAB dataset: the files, their columns and how to read them.',
     markdown: (site, r) =>
       [
-        '# GAB dataset documentation',
+        '# GAB dataset API documentation',
         '',
         'The GAB dataset is a release: a dated folder of open files that any client reads with a plain GET request. A small read-only interface lists the files and an MCP server gives the manifest, the file addresses and a citation text. No key, no sign-in and no rate plan is needed.',
         '',
