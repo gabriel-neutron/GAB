@@ -12,17 +12,15 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { REPORT_RELEASE } from './critical-nodes-replay.ts';
 import { layout, type LayoutInput } from './report-pdf/layout.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../public/report');
 export const STAMP = join(FOLDER, 'stamp.json');
 /** The data release that the report names: the public record that a reader can load and count.
- * The delivered report counts on this release, so it stays fixed when the site deploys a newer one
+ * It is the release of the count script, and it stays fixed when the site deploys a newer one
  * (tools/data-release.ts). */
-export const recordOf = (): { tag: string; sha256: string } => ({
-  tag: 'data-2026-11-30.1',
-  sha256: 'b0a3704c39cb00c5e787fd108a6849962bddffcad3fa2aa74f176c712c081dd9',
-});
+export const recordOf = (): { tag: string; sha256: string } => ({ ...REPORT_RELEASE });
 export const LANGS = ['en'] as const;
 export const pdfOf = (lang: string): string => join(FOLDER, `gab-report-${lang}.pdf`);
 const TEMPLATES = resolve(import.meta.dirname, 'report-pdf');
