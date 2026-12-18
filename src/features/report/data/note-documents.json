@@ -4823,63 +4823,15 @@
     },
     {
       "id": "100",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        }
-      ]
+      "documents": []
     },
     {
       "id": "103",
       "documents": []
     },
     {
-      "id": "106",
-      "documents": []
-    },
-    {
       "id": "101",
-      "documents": [
-        {
-          "id": "doc_1c76ad0f2be1",
-          "type": "other",
-          "retrievedAt": "2026-10-24",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_af591c81e658",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-25",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        },
-        {
-          "id": "doc_2d0c196e5240",
-          "type": "company_publication",
-          "retrievedAt": "2026-10-09",
-          "url": "https://www.rosneft.com/Investors/Equity/Shareholder_structure/",
-          "match": "exact"
-        }
-      ]
+      "documents": []
     },
     {
       "id": "102",
@@ -5094,14 +5046,6 @@
     },
     {
       "id": "99",
-      "documents": []
-    },
-    {
-      "id": "104",
-      "documents": []
-    },
-    {
-      "id": "105",
       "documents": []
     }
   ]

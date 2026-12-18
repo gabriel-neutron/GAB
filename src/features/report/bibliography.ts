@@ -1149,12 +1149,6 @@ const listed: readonly Entry[] = [
     url: 'https://assets.publishing.service.gov.uk/media/653a4b0780884d0013f71bb0/JDP_2_00_Ed_4_web.pdf',
   },
   // The sources of part 5.
-  treasury(
-    'ust-sm0338',
-    'sm0338',
-    '2018, April 6',
-    'Treasury Designates Russian Oligarchs, Officials, and Entities in Response to Worldwide Malign Activity',
-  ),
   {
     key: 'ru-decree-167-2020',
     group: 'law',
@@ -1214,25 +1208,6 @@ const listed: readonly Entry[] = [
     title: 'Structure of the share capital: ordinary shares',
     url: 'https://www.vtb.ru/media-files/vtb.ru/sitepages/ir/shares/listings/prilozhenie_2_structura_kapitala_2x.webp',
     detail: 'Picture on the investor page, in Russian, stored on 30 October 2026',
-  },
-  {
-    key: 'gleif-qh-oil',
-    group: 'data',
-    cite: 'GLEIF, 2026b',
-    issuer: 'Global Legal Entity Identifier Foundation (GLEIF)',
-    date: '2026',
-    title: 'LEI record 254900W06VWDI7411J60, direct parent relationship',
-    url: 'https://api.gleif.org/api/v1/lei-records/254900W06VWDI7411J60/direct-parent-relationship',
-    detail: 'Register of legal entity identifiers',
-  },
-  {
-    key: 'interfax-novatek-2022',
-    group: 'press',
-    cite: 'Interfax, 2022a',
-    issuer: 'Interfax',
-    date: '2022, April 21',
-    title: 'One third of Novatek board changed, Mikhelson reelected chairman for further 5 years',
-    url: 'https://interfax.com/newsroom/top-stories/78474/',
   },
   {
     key: 'gazprom-equity',
