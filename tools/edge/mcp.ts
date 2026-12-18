@@ -26,6 +26,7 @@ interface Tool {
   readonly description: string;
   readonly input: z.ZodType;
   readonly schema: object;
+  readonly output: object;
   readonly run: (args: never, context: Context) => unknown;
 }
 
@@ -70,6 +71,16 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
       'Returns the version and the date of the current GAB dataset release, the address of its manifest and the licence. Use it first, to know which snapshot you read.',
     input: z.object({}).strict(),
     schema: object({}),
+    output: object(
+      {
+        version: { type: 'string' },
+        date: { type: 'string', description: 'The date of the release.' },
+        manifest: { type: 'string', format: 'uri' },
+        licence: { type: 'string', format: 'uri' },
+        files: { type: 'integer', description: 'The number of files in the release.' },
+      },
+      ['version', 'date', 'manifest', 'licence', 'files'],
+    ),
     run: (_args, { site, release }) => ({
       version: release.version,
       date: release.date,
@@ -87,6 +98,19 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
       limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Files per page.' },
       cursor: { type: 'string', description: 'The nextCursor of the previous reply.' },
     }),
+    output: object(
+      {
+        files: {
+          type: 'array',
+          items: object({ file: { type: 'string' }, url: { type: 'string', format: 'uri' } }, [
+            'file',
+            'url',
+          ]),
+        },
+        nextCursor: { type: ['string', 'null'], description: 'The cursor of the next page.' },
+      },
+      ['files', 'nextCursor'],
+    ),
     run: (args: z.infer<typeof listInput>, { site, release }) => {
       const from = Number(args.cursor ?? '0');
       const size = args.limit ?? PAGE;
@@ -108,6 +132,10 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
       { file: { type: 'string', description: 'A name from list_release_files, as entities.csv.' } },
       ['file'],
     ),
+    output: object(
+      { url: { type: 'string', format: 'uri' }, manifest: { type: 'string', format: 'uri' } },
+      ['url', 'manifest'],
+    ),
     run: (args: z.infer<typeof fileInput>, { site, release }) => {
       if (!release.files.includes(args.file))
         throw new ToolFault(`No file named ${args.file}. Call list_release_files for the names.`);
@@ -125,6 +153,14 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
         identifier: { type: 'string', description: 'The identifier of the claim or the entity.' },
       },
       ['kind'],
+    ),
+    output: object(
+      {
+        address: { type: 'string', format: 'uri' },
+        citation: { type: 'string', description: 'The text to quote.' },
+        note: { type: 'string' },
+      },
+      ['address', 'citation', 'note'],
     ),
     run: (args: z.infer<typeof citeInput>, { site, release }) => {
       if (args.kind !== 'dataset' && args.identifier === undefined)
@@ -181,6 +217,16 @@ const callTool = (
   }
 };
 
+const toolList = (): object[] =>
+  Object.entries(TOOLS).map(([name, tool]) => ({
+    name,
+    title: tool.title,
+    description: tool.description,
+    inputSchema: tool.schema,
+    outputSchema: tool.output,
+    annotations: { title: tool.title, ...READ_ONLY },
+  }));
+
 /** The answer to one JSON-RPC message, or null for a notification (the caller sends 202). */
 export const handle = (message: unknown, context: Context): object | null => {
   const parsed = requestShape.safeParse(message);
@@ -194,20 +240,12 @@ export const handle = (message: unknown, context: Context): object | null => {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'gab-dataset', title: 'GAB dataset', version: context.release.version },
         instructions:
-          'Read only. Start with get_release_manifest, then list_release_files. No sign-in is needed.',
+          'Read-only access to the GAB dataset: sourced claims about sanctions, trade and shipping, as open files. No sign-in is needed. Start with get_release_manifest to know the release. Then call list_release_files to find a file, get_file_url to get its address and checksum source, and cite to quote the dataset, a claim or an entity.',
       });
     case 'ping':
       return reply(id, {});
     case 'tools/list':
-      return reply(id, {
-        tools: Object.entries(TOOLS).map(([name, tool]) => ({
-          name,
-          title: tool.title,
-          description: tool.description,
-          inputSchema: tool.schema,
-          annotations: { title: tool.title, ...READ_ONLY },
-        })),
-      });
+      return reply(id, { tools: toolList() });
     case 'tools/call': {
       const name = typeof params?.['name'] === 'string' ? params['name'] : '';
       const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
@@ -235,6 +273,7 @@ export const serverCard = (site: string, release: Release): object => ({
   icons: [{ src: `${site}icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] }],
   remotes: [{ type: 'streamable-http', url: `${site}mcp` }],
   capabilities: { tools: { listChanged: false } },
+  tools: toolList(),
   authentication: { required: false },
 });
 
