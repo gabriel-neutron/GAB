@@ -645,7 +645,14 @@ const SECURITY_HEADERS = {
 /** Adds the security headers to an answer, and the noindex header of a staging build. The host
  * adds that header to its own files only, so the worker copies it to each answer it makes. */
 const guarded = async (response: Response, env: Env, origin: string): Promise<Response> => {
-  const out = new Response(response.body, response);
+  // An answer that the worker made can take headers as it is, and so keeps its `encodeBody`. An
+  // answer of the host has fixed headers, and is copied.
+  let out = response;
+  try {
+    out.headers.set('x-content-type-options', SECURITY_HEADERS['x-content-type-options']);
+  } catch {
+    out = new Response(response.body, response);
+  }
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     if (!out.headers.has(name)) out.headers.set(name, value);
   }
@@ -704,27 +711,40 @@ const releaseAsset = async (target: URL, method: string): Promise<Response> => {
 // The host compresses no CSV or JSON file, and a release file is megabytes of text: 3.3 MB that
 // gzip makes 1.1 MB. The runtime compresses a body when the answer names its encoding.
 const TEXT_FILE = /\.(csv|json|geojson|jsonld|md|txt)$/u;
-// Vite puts a hash of the bytes in each name under /assets/, so a name never holds other bytes.
+// Vite puts a hash of the bytes in each name under /assets/, so such a name never holds other bytes.
+const HASHED = /^\/assets\/.+-[\w-]{8}\.\w+$/u;
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 /** The answer for a file, compressed when it is text, and kept for one year when its name holds
  * the hash of its bytes. */
 export const tuned = (request: Request, path: string, response: Response): Response => {
-  const hashed = path.startsWith('/assets/') && response.status === 200;
+  const hashed = HASHED.test(path) && response.status === 200;
+  const text = TEXT_FILE.test(path);
   const squeeze =
-    TEXT_FILE.test(path) &&
+    text &&
     response.status === 200 &&
+    response.body !== null &&
+    request.method === 'GET' &&
     !response.headers.has('content-encoding') &&
     /\bgzip\b/u.test(request.headers.get('accept-encoding') ?? '');
-  if (!hashed && !squeeze) return response;
-  const out = new Response(response.body, response);
-  if (hashed) out.headers.set('cache-control', IMMUTABLE);
-  if (squeeze) {
-    out.headers.set('content-encoding', 'gzip');
-    out.headers.delete('content-length');
-    out.headers.append('vary', 'Accept-Encoding');
-  }
-  return out;
+  if (!hashed && !text) return response;
+  const headers = new Headers(response.headers);
+  if (hashed) headers.set('cache-control', IMMUTABLE);
+  // A cache must not give the gzip answer to a client that takes none, or the reverse.
+  if (text) headers.append('vary', 'Accept-Encoding');
+  if (!squeeze) return new Response(response.body, { status: response.status, headers });
+  headers.set('content-encoding', 'gzip');
+  headers.delete('content-length');
+  // The bytes change, so the tag of the plain bytes is weak here (RFC 9110, 8.8.3).
+  const tag = headers.get('etag');
+  if (tag !== null && !tag.startsWith('W/')) headers.set('etag', `W/${tag}`);
+  // The worker compresses the bytes itself, and `manual` tells the runtime that they are compressed
+  // already, so nothing depends on what the runtime does with the header.
+  return new Response(response.body.pipeThrough(new CompressionStream('gzip')), {
+    status: 200,
+    headers,
+    encodeBody: 'manual',
+  } as ResponseInit);
 };
 
 const answer = async (request: Request, env: Env): Promise<Response> => {

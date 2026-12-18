@@ -424,16 +424,38 @@ describe('tuned', () => {
     headers: { 'accept-encoding': 'gzip, br' },
   });
 
-  it('compresses a release CSV for a client that takes gzip', () => {
+  it('compresses a release CSV for a client that takes gzip, and the bytes decode', async () => {
     const out = tuned(asking, '/release/relations.csv', file('text/csv'));
     expect(out.headers.get('content-encoding')).toBe('gzip');
     expect(out.headers.get('content-length')).toBeNull();
+    expect(out.headers.get('vary')).toContain('Accept-Encoding');
+    const plain = out.body?.pipeThrough(new DecompressionStream('gzip'));
+    expect(await new Response(plain).text()).toBe('a,b\n');
+  });
+
+  it('sends a HEAD answer with no encoding', () => {
+    const head = new Request('https://example.org/', {
+      method: 'HEAD',
+      headers: { 'accept-encoding': 'gzip' },
+    });
+    const out = tuned(
+      head,
+      '/release/relations.csv',
+      new Response(null, { headers: { 'content-length': '4' } }),
+    );
+    expect(out.headers.get('content-encoding')).toBeNull();
+    expect(out.headers.get('content-length')).toBe('4');
   });
 
   it('keeps a hashed asset for one year and leaves it as the host sent it', () => {
-    const out = tuned(asking, '/assets/graph-abc.js', file('text/javascript'));
+    const out = tuned(asking, '/assets/graph-CWdN-9Ix.js', file('text/javascript'));
     expect(out.headers.get('cache-control')).toContain('immutable');
     expect(out.headers.get('content-encoding')).toBeNull();
+  });
+
+  it('keeps a file under /assets/ with no hash in its name for no year', () => {
+    const out = tuned(asking, '/assets/logo.svg', file('image/svg+xml'));
+    expect(out.headers.get('cache-control')).toBeNull();
   });
 
   it('sends a CSV as it is to a client that takes no gzip', () => {

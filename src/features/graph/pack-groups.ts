@@ -15,6 +15,8 @@ const median = (values: number[]): number => {
 /** Moves each connected group of `places` (x then y of each node) apart, in place, around the
  * point 0. `ends` holds the two node indexes of each link. */
 export function packGroups(places: Float64Array, ends: Uint32Array, count: number): void {
+  // A place that is not a number would spread to every group, so the answer stays as it is.
+  if (!places.every(Number.isFinite)) return;
   const parent = Int32Array.from({ length: count }, (_, index) => index);
   const root = (node: number): number => {
     let at = node;
@@ -37,7 +39,7 @@ export function packGroups(places: Float64Array, ends: Uint32Array, count: numbe
     if (held === undefined) groups.set(key, [node]);
     else held.push(node);
   }
-  const largest = Math.max(...[...groups.values()].map((nodes) => nodes.length));
+  const largest = [...groups.values()].reduce((most, nodes) => Math.max(most, nodes.length), 0);
   // One group that holds most nodes reads best alone in the middle, with the small groups around
   // it, as the forces leave them. Rows would draw the large group small in its own row.
   const parts =
@@ -93,8 +95,17 @@ export function packGroups(places: Float64Array, ends: Uint32Array, count: numbe
     cursorX += cell;
     rowHeight = Math.max(rowHeight, cell);
   }
-  const midX = (Math.min(...centres.map((c) => c.x)) + Math.max(...centres.map((c) => c.x))) / 2;
-  const midY = (Math.min(...centres.map((c) => c.y)) + Math.max(...centres.map((c) => c.y))) / 2;
+  const span = (pick: (c: { x: number; y: number }) => number): number => {
+    let low = Infinity;
+    let high = -Infinity;
+    for (const c of centres) {
+      low = Math.min(low, pick(c));
+      high = Math.max(high, pick(c));
+    }
+    return (low + high) / 2;
+  };
+  const midX = span((c) => c.x);
+  const midY = span((c) => c.y);
   shapes.forEach((shape, index) => {
     const centre = centres[index] ?? { x: 0, y: 0 };
     const scale = scaleOf(shape);
