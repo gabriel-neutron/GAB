@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { Queryable } from '../queryable.ts';
+import { inOneSnapshot } from './snapshot.ts';
 
 /** The text that a claim with no full pair shows in each file of a release, never an empty value. */
 export const NOT_RATED = 'not rated';
@@ -51,5 +52,24 @@ export const drainFactMarks = async (db: Queryable): Promise<number> => {
     const turn = z.array(z.object({ taken: z.number() })).parse(rows)[0]?.taken ?? 0;
     if (turn === 0) return taken;
     taken += turn;
+  }
+};
+
+// Origin of the number: decided, not calibrated. A write must land in the short gap between the
+// drain and the snapshot to cost one more turn.
+const SNAPSHOT_TRIES = 3;
+
+/** Runs the work in one read-only snapshot with current NATO pairs: it empties the queue first,
+ * and when a write changes a pair before the snapshot opens, `nato_pair` refuses the read, and
+ * the work runs again after a new drain. */
+export const inCurrentSnapshot = async <T>(db: Queryable, work: () => Promise<T>): Promise<T> => {
+  for (let tries = 1; ; tries += 1) {
+    await drainFactMarks(db);
+    try {
+      return await inOneSnapshot(db, work);
+    } catch (fault) {
+      const late = fault instanceof Error && 'code' in fault && fault.code === '40001';
+      if (!late || tries >= SNAPSHOT_TRIES) throw fault;
+    }
   }
 };

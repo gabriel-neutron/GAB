@@ -30,7 +30,8 @@ after the first publication.
   only committed data, and a fact that changes during a turn stays in the queue.
 - The cost: a change of the rule of the digit or of the support needs a migration that writes each
   stored pair again. Between a write and the next turn of the refresher, the stored pair can be
-  late, and only the release must be current.
+  late. A read of a pair whose fact waits in the queue stops, so a release never shows a late
+  pair: it empties the queue and reads again.
 
 ### Only the operator role reads it
 

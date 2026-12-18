@@ -33,6 +33,8 @@ CREATE TABLE fact_mark_stale (
   id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   claim_key  text NOT NULL
 );
+-- The read of a pair looks for its facts in the queue.
+CREATE INDEX fact_mark_stale_key_idx ON fact_mark_stale (claim_key);
 
 -- The triggers find the facts of a changed input with these indexes: the acts of an author name,
 -- the acts that change the attributes of one element, and the citations of a document.

@@ -1218,6 +1218,7 @@ test('a release writes the changelog since the previous release folder', async (
     const app = held.as('gabriel_app');
     const MERGE = `SELECT * FROM public.merge_entities('a test', $1::uuid, $2::uuid)`;
     await mergeDoor(app, MERGE, [SECOND, UNDONE]);
+    await held.ask('SELECT public.refresh_stale_fact_marks(1000000)');
     await writeRelease(app, { ...MANIFEST, showNatoPair: true }, first);
 
     // Between the two releases: the merge is undone, the old star merges into the second

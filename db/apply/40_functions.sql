@@ -10382,15 +10382,25 @@ $$;
 -- known authors of its support (fact_support), which is the list that the rules read. The two
 -- marks are judged apart, and the table only puts them side by side. A claim with no digit, or
 -- with no known author in its support, has no row. The release empties the queue of facts to
--- judge again first, and then only reads the stored value (#1609).
+-- judge again first, and then only reads the stored value (#1609). A fact that is in the queue
+-- in the snapshot of the read has a late pair, so the read stops with a serialization failure,
+-- and the caller empties the queue and reads again.
 CREATE FUNCTION nato_pair(p_acts uuid[])
 RETURNS TABLE (act uuid, letter char(1), digit smallint)
-LANGUAGE sql STABLE SECURITY DEFINER
+LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.proposals p
+               JOIN public.fact_mark_stale s ON s.claim_key = p.claim_key
+              WHERE p.id = ANY (p_acts)) THEN
+    RAISE EXCEPTION 'a write changed a NATO pair after the queue was emptied: read again'
+      USING ERRCODE = 'serialization_failure';
+  END IF;
+  RETURN QUERY
   SELECT p.id, m.letter, m.digit
     FROM public.proposals p JOIN public.fact_mark m ON m.claim_key = p.claim_key
-   WHERE p.id = ANY (p_acts)
-$$;
+   WHERE p.id = ANY (p_acts);
+END $$;
 
 -- THE STORED NATO PAIR FOLLOWS EACH CHANGE OF ITS INPUTS. After each statement that changes a
 -- table that fact_digit or fact_support reads, this trigger finds the facts that the changed rows

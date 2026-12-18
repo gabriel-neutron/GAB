@@ -203,12 +203,25 @@ test('a write only queues its fact, and the pair changes when the queue is empti
           one.claimKey,
         ]),
       )[0]?.n;
-    const before = pairShape.parse(
-      await ask('SELECT act, letter, digit::int AS digit FROM public.nato_pair($1::uuid[])', [
-        [one.act],
-      ]),
-    );
-    return { queued, before: before.length, after: await pairOf(ask, one.act) };
+    return { queued, after: await pairOf(ask, one.act) };
   });
-  expect(read).toStrictEqual({ queued: 1, before: 0, after: 'D3' });
+  expect(read).toStrictEqual({ queued: 1, after: 'D3' });
+});
+
+test('a read of a pair whose fact waits in the queue stops, so a release never shows a late pair', async () => {
+  const code = await rolledBack('superuser', async (ask) => {
+    await rate(ask, 'Author Two', 'D');
+    const one = await cited(ask, { author: 'Author Two', label: label(), ...ONE });
+    await check(ask, one);
+    await ask('SAVEPOINT late');
+    const said = await as(ask, 'gabriel_app', () =>
+      ask('SELECT * FROM public.nato_pair($1::uuid[])', [[one.act]]),
+    ).then(
+      () => 'read',
+      (fault: unknown) => z.object({ code: z.string() }).parse(fault).code,
+    );
+    await ask('ROLLBACK TO SAVEPOINT late');
+    return said;
+  });
+  expect(code).toBe('40001');
 });

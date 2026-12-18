@@ -10,11 +10,11 @@ import type { SubCommand } from '../command.ts';
 import { CreditFault } from './credits.ts';
 import { CriticalNodesSheetFault } from './critical-nodes-sheet.ts';
 import { EventImageFault } from './event-images.ts';
-import { drainFactMarks } from './nato-pair.ts';
+import { inCurrentSnapshot } from './nato-pair.ts';
 import { PreviousReleaseFault } from './previous-release.ts';
 import { ReleaseFolderExists, writeRelease } from './release.ts';
 import { readReleaseManifest, ReleaseManifestFault } from './release-manifest.ts';
-import { inOneSnapshot, statementTimeout } from './snapshot.ts';
+import { statementTimeout } from './snapshot.ts';
 import { VolumeTableFault } from './volume-table.ts';
 
 const USAGE =
@@ -83,9 +83,7 @@ export const releaseCommand: SubCommand = async (args) => {
     // A stopped command drops its connection, and the server then ends the statement it runs. Else
     // the statement runs on to its end, and a new release shares the machine with it.
     await client.query(`SET client_connection_check_interval = '5s'`);
-    // The snapshot below writes nothing, so the stored NATO pairs are made current before it.
-    await drainFactMarks(client);
-    const written = await inOneSnapshot(client, () =>
+    const written = await inCurrentSnapshot(client, () =>
       writeRelease(client, manifest, flags.out, flags.previous, (key) =>
         readObject((store ??= openReadStore()), key),
       ),

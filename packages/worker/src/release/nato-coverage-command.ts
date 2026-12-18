@@ -1,10 +1,10 @@
 import { Client } from 'pg';
 
 import { appAddress } from '../address.ts';
-import { drainFactMarks } from './nato-pair.ts';
+import { inCurrentSnapshot } from './nato-pair.ts';
 import type { SubCommand } from '../command.ts';
 import { natoCoverageReport } from './nato-coverage.ts';
-import { inOneSnapshot, statementTimeout } from './snapshot.ts';
+import { statementTimeout } from './snapshot.ts';
 
 const USAGE = 'Usage: pnpm worker nato-coverage';
 
@@ -25,8 +25,7 @@ export const natoCoverageCommand: SubCommand = async (args) => {
   await client.connect();
   try {
     await client.query(`SET statement_timeout = '${statementTimeout(COVERAGE_TIMEOUT)}'`);
-    await drainFactMarks(client);
-    const lines = await inOneSnapshot(client, () => natoCoverageReport(client));
+    const lines = await inCurrentSnapshot(client, () => natoCoverageReport(client));
     for (const line of lines) console.log(line);
     return 0;
   } finally {
