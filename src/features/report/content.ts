@@ -119,7 +119,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Oil price:** From August 2023 to October 2025, Urals, the main Russian export crude, sold $10 to $16 below Brent, the North Sea reference crude, each month; since November 2025, after OFAC, the US Treasury sanctions office, designated Rosneft and Lukoil, it has sold $19 to $27 below.',
+        text: '**Oil price:** From December 2023 to October 2025, Urals, the main Russian export crude, sold $10 to $16 below Brent, the North Sea reference crude, each month; since November 2025, after OFAC, the US Treasury sanctions office, designated Rosneft and Lukoil, it has sold $19 to $27 below[^131].',
       },
       {
         kind: 'li',
@@ -127,7 +127,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Currency:** The rouble was the currency of payment of 53% of Russian exports in 2025, against 14% in 2021[^4], and, according to the Russian government, the rouble and the yuan settle almost all payments with China.',
+        text: '**Currency:** The rouble was the currency of payment of 53% of Russian exports in 2025, against 14% in 2021[^4], and, according to a Russian deputy finance minister, the rouble and the yuan settle almost all payments with China.',
       },
       {
         kind: 'li',
@@ -145,7 +145,7 @@ export const parts: ReportPart[] = [
     notes: [
       {
         id: '1',
-        text: "authors' calculations based on @bruegel-tracker, fig. 2",
+        text: "authors' calculations based on @bruegel-tracker, fig. 2; @comtrade | India: crude oil (HS 2709), as India reports it",
       },
       {
         id: '2',
@@ -157,11 +157,15 @@ export const parts: ReportPart[] = [
       },
       {
         id: '4',
-        text: '@cbr-currency',
+        text: '@cbr-currency, sheet Exports annually; @tass-yuan',
       },
       {
         id: '5',
         text: "authors' calculations based on @comtrade",
+      },
+      {
+        id: '131',
+        text: "authors' calculations based on @wb-pink-sheet; @mined-urals",
       },
     ],
   },
@@ -274,7 +278,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The authors chose 2024-2026 because new sanctions[^11] closed most of the routes used in 2022-2023: the report looks at the routes that still work.',
+        text: 'The authors chose 2024-2026 because, from October 2023, new sanctions[^11] hit the ships and firms that carried Russian oil above the price cap: the report looks at the routes used after this change.',
       },
       {
         kind: 'p',
@@ -332,7 +336,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "From 2022, the EU almost closed its market to Russian oil, with an embargo on crude carried by sea, then on oil products[^15]. It also cut its purchases of Russian gas, then decided in January 2026 to stop them in stages[^16]. By contrast, Asia took over (figure 3): China became Russia's first customer, and India bought twenty times as much Russian crude by weight in 2025 as in 2021[^17]. Two reasons explain this shift[^18]:",
+        text: "From 2022, the EU almost closed its market to Russian oil, with an embargo on crude carried by sea, then on oil products[^15]. It also cut its purchases of Russian gas, then decided in January 2026 to stop them in stages[^16]. By contrast, Asia took over (figure 3): China became Russia's first customer, and India bought twenty times as much Russian crude by weight in 2025 as in 2021[^17]. Two reasons keep these buyers, according to Kpler[^18]:",
       },
       {
         kind: 'li',
@@ -340,11 +344,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Politics:** China and India do not apply the sanctions, and their leaders do not want to look as if they yield to the United States.',
+        text: '**Politics:** China and India do not let Western sanctions set their energy choices, and their leaders do not want to seem to yield to the United States.',
       },
       {
         kind: 'p',
-        text: 'Russian gas is also shifting to Asia. In 2025, for the first time, Gazprom sent more pipeline gas to China than to Europe[^19]. But China holds the stronger hand. It is the only possible buyer for the Yamal gas that Europe no longer takes, and it is in no rush to sign the deal for the new Power of Siberia 2 pipeline, because it does not want to rely on a single supplier.',
+        text: 'Russian gas is also shifting to Asia. In 2025, for the first time, Gazprom sent more pipeline gas to China than to Europe beyond its neighbours, Turkey included[^19]. But China holds the stronger hand. It is the only possible buyer for the Yamal gas that Europe no longer takes, and it is in no rush to sign the deal for the new Power of Siberia 2 pipeline, because it does not want to rely on a single supplier.',
       },
       {
         kind: 'p',
@@ -384,7 +388,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26]. Sanctions still push its price down, well beyond the quality gap[^27]. From August 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30]. The report sees a probable effect of this designation, but the series shows only a coincidence of dates.',
+        text: 'Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26]. Sanctions still push its price down, well beyond the quality gap[^27]. From December 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30]. The report sees a probable effect of this designation, but the series shows only a coincidence of dates.',
       },
       {
         kind: 'p',
@@ -396,11 +400,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Russia taxes its oil on the market price of Urals at its export ports, and since 2025 no floor linked to Brent has limited that price[^33]. A bigger discount therefore cuts what the state, which pays for the war, draws from each barrel: a 10% discount on sales to China alone costs the Russian Treasury about $3 billion a year[^34].',
+        text: 'Russia taxes its oil on market prices at its export ports: since 2026, on a mix of 78% Urals and 22% ESPO, with no floor linked to Brent[^33]. A bigger discount therefore cuts what the state, which pays for the war, draws from each barrel: a 10% discount on sales to China alone costs the Russian Treasury about $3 billion a year[^34].',
       },
       {
         kind: 'p',
-        text: 'The share of oil and gas in federal revenue falls (figure 5) for two reasons. The first is a real decline in that revenue. In current roubles, it fell by about a quarter from 2024 to 2025, mostly because of a lower oil price, then fell again from January to September 2026[^35]. This time, according to the Ministry of Finance, the fall comes from a lower average dollar exchange rate (a strong rouble) and from a rise in the "damper", a payment from the state to oil companies that increases with world fuel prices[^36].',
+        text: 'The share of oil and gas in federal revenue falls (figure 5) for two reasons. The first is a real decline in that revenue. In current roubles, it fell by about a quarter from 2024 to 2025 (in January–September 2025, mostly because of a lower oil price, according to the Ministry of Finance), then fell again from January to September 2026[^35]. This time, according to the Ministry of Finance, the fall comes from a lower average dollar exchange rate (a strong rouble) and from a rise in the "damper", a payment from the state to oil companies that increases with world fuel prices[^36].',
       },
       {
         kind: 'figure',
@@ -474,7 +478,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '26',
-        text: '@kse-rot-feb26, p. 3',
+        text: '@kse-rot-feb26, p. 3; @ust-jy1795 | the cap restricts only coalition services',
       },
       {
         id: '27',
@@ -510,7 +514,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '35',
-        text: '@minfin-annual, line 1.1 "Нефтегазовые доходы" [Oil and gas revenue]; @minfin-2025-09, p. 1',
+        text: '@minfin-annual, line 1.1 "Нефтегазовые доходы" [Oil and gas revenue]; @minfin-2025-09, p. 1; @minfin-2026-09, p. 1',
       },
       {
         id: '36',
@@ -581,13 +585,13 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'figure',
-        text: 'Figure 7: Russian oil exported by sea, January 2026. Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026), based on Kpler[^48].',
+        text: 'Figure 7: Russian oil exported by sea, January 2026. Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026)[^48].',
         figure: {
           number: 7,
           title: 'Russian oil exported by sea',
           period: 'January 2026',
           sources:
-            'Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026), based on Kpler[^48].',
+            'Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026)[^48].',
         },
       },
       {
@@ -627,7 +631,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '41',
-        text: '@asop, p. 1; @portnews; @nmtp-2017, pp. 7–8; @nmtp-2020, p. 1; @kse-rot-feb26, p. 3',
+        text: "authors' calculations based on @asop-2021; @asop, 2025 release; @portnews; @nmtp-2017, pp. 7–8; @nmtp-2020, p. 1 | Three ports: 305.0 Mt in 2021, 362.4 Mt in 2025.",
       },
       {
         id: '42',
@@ -647,7 +651,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '46',
-        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014 | Rule: the tankers with a dated designation in the stored lists, and their AIS port calls in the Global Fishing Watch data after the first dated designation.",
+        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014-cons-2026, Annex XLII | Rule: the tankers with a dated designation in the stored lists, and their AIS port calls in the Global Fishing Watch data after the first dated designation.",
       },
       {
         id: '47',
@@ -659,7 +663,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '49',
-        text: "authors' calculations based on @ofac-sdn; @eu-833-2014 | Rule: the first dated designation of each regime for each tanker of the fleet data. Of the 198 tankers that both the EU and OFAC designate, OFAC is first for 168 (84.8%) and the EU for 30, with no designation on the same day. For 394 of these 396 first designations, one stored act, notice or press release that the fleet data cite gives both the IMO number and the date. For the other 2, the press release gives the date and the vessel name, and the stored OFAC list gives the IMO number for that name (53 documents). Data: a record scan of 30 October 2026, LNG tankers included.",
+        text: "authors' calculations based on @ofac-sdn; @eu-833-2014-cons-2026, Annex XLII | Rule: the first dated designation of each regime for each tanker of the fleet data. Of the 198 tankers that both the EU and OFAC designate, OFAC is first for 168 (84.8%) and the EU for 30, with no designation on the same day. For 394 of these 396 first designations, one stored act, notice or press release that the fleet data cite gives both the IMO number and the date. For the other 2, the press release gives the date and the vessel name, and the stored OFAC list gives the IMO number for that name (53 documents). Data: a record scan of 30 October 2026, LNG tankers included.",
       },
       {
         id: '130',
@@ -667,7 +671,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '50',
-        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014",
+        text: "authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014-cons-2026, Annex XLII",
       },
       {
         id: '51',
@@ -711,7 +715,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "With China, the shift goes further. At the end of 2023, the yuan settled as large a share of all Russian export revenue as the rouble (35.8% and 35.7% in December)[^58], and, according to the Russian government, the rouble and the yuan settle almost all payments between the two countries[^59]. This choice protects the trade from sanctions, but it ties Russia to a partner that accounts for about 40% of its trade, while Russia accounts for only a few per cent of Chinese trade[^60]. On the report's hypothesis, China can therefore set its terms.",
+        text: "With China, the shift goes further. At the end of 2023, the yuan settled as large a share of all Russian export revenue as the rouble (35.8% and 35.7% in December)[^58], and, according to a deputy finance minister, the rouble and the yuan settle almost all payments between the two countries[^59]. This choice protects the trade from sanctions, but it ties Russia to a partner that accounts for about 40% of its trade, while Russia accounts for only a few per cent of Chinese trade[^60]. On the report's hypothesis, China can therefore set its terms.",
       },
       {
         kind: 'h3',
@@ -719,7 +723,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'A payment in yuan is still exposed to US sanctions, because the bank that settles it still needs the dollar for the rest of its business. US Executive Order 14114 of December 2023 exposes to sanctions any foreign bank that helps the Russian military-industrial base, and from June 2024 any significant transaction with [[N-M002|VTB]] or [[N-M008|Sberbank]][^61]. Banks in third countries therefore withdrew. According to the Russian business newspaper Vedomosti, the Chinese bank that served as the main channel for Russian importers cut its ties with them in February 2024[^62], Turkish and Emirati banks returned transfers or closed accounts[^63], and in August 2024, according to a US congressional commission and to a source close to the Russian government quoted by Reuters, Chinese banks cancelled or paused Russian payments en masse[^64]. Payments moved to other relays, and the sanctions followed:',
+        text: 'A payment in yuan is still exposed to US sanctions, because the bank that settles it still needs the dollar for the rest of its business. A US Executive Order of 22 December 2023 exposes to sanctions any foreign bank that helps the Russian military-industrial base, and from June 2024 any significant transaction with [[N-M002|VTB]] or [[N-M008|Sberbank]][^61]. Banks in third countries therefore withdrew. According to the Russian business newspaper Vedomosti, the Chinese bank that served as the main channel for Russian importers cut its ties with them in February 2024[^62], Turkish and Emirati banks returned transfers or closed accounts[^63], and in August 2024, according to a US congressional commission and to a source close to the Russian government quoted by Reuters, Chinese banks cancelled or paused Russian payments en masse[^64]. Payments moved to other relays, and the sanctions followed:',
       },
       {
         kind: 'li',
@@ -731,7 +735,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed all rouble operations through two state-owned banks, [[N-M025|Keremet Bank]] and [[N-M026|Capital Bank]][^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].',
+        text: "**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In spring 2024, most Kazakh banks and all Armenian banks but VTB's subsidiary dropped the Russian Mir card; the Armenian ones cited the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed rouble operations through two banks he calls state-owned, [[N-M025|Keremet Bank]] and [[N-M026|Capital Bank]][^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].",
       },
       {
         kind: 'li',
@@ -747,7 +751,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'According to the European Council on Foreign Relations, the United Arab Emirates welcomes Russian capital and companies without applying Western sanctions. Their banks limit some payments with Russia for fear of US sanctions, but no measure by the Emirati state against Russia is known[^77].',
+        text: 'According to the European Council on Foreign Relations, the United Arab Emirates applies only UN sanctions and welcomes Russian capital and companies; according to The Moscow Times, its banks limit some payments with Russia for fear of US sanctions[^77].',
       },
       {
         kind: 'p',
@@ -829,7 +833,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '71',
-        text: '@24kg-ruble; @timesca-president; @akchabar-keremet; @24kg-capital',
+        text: '@timesca-president; @akchabar-keremet; @24kg-ruble; @24kg-capital',
       },
       {
         id: '72',
@@ -853,7 +857,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '77',
-        text: '@ecfr-uae; @ifi-aug-2026; @mt-uae-banks | The Moscow Times supports only the last sentence of the paragraph, on the limits on payments by Emirati banks.',
+        text: '@ecfr-uae; @mt-uae-banks | The Moscow Times supports only the part on Emirati banks.',
       },
       {
         id: '78',
@@ -881,7 +885,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Since 2022, the coalition no longer sells to Russia either its military technologies or its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].',
+        text: 'The coalition no longer sells to Russia its military technologies or, since 2022, its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].',
       },
       {
         kind: 'p',
@@ -916,7 +920,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Russia's neighbours can also serve as a route. Armenia, Kazakhstan and Kyrgyzstan form a customs union with it[^88]. Kazakhstan and Kyrgyzstan have sold it far more CHP goods since 2021; Armenia's sales peaked in 2022 and fell below their 2021 level in 2025[^89]. To learn which goods end up in weapons, investigators take apart Russian weapons that have fallen in Ukraine and record the brand and date of each component[^90]. Most parts with a date of manufacture were made between 2014 and 2021, but investigators also find parts made after the invasion, such as twelve components of two Geran-2 attack drones, reported in 2023: purchases continue despite the controls[^91]. These purchases go through intermediaries. One on the sanctions lists is [[N-F097|Pixel Devices]] in Hong Kong: according to OFAC, it shipped at least $210 million of electronics to Russia from April 2022, and the EU lists it among the entities that support Russia's defence and security sector[^92]. These sources do not link it to the drone components above. Sanctions lists name many intermediaries and few makers of the parts[^93].",
+        text: "Russia's neighbours can also serve as a route. Armenia, Belarus, Kazakhstan and Kyrgyzstan share a customs union with it[^88]. Kazakhstan and Kyrgyzstan have sold it far more CHP goods since 2021; Armenia's sales peaked in 2022 and fell below their 2021 level in 2025[^89]. To learn which goods end up in weapons, investigators take apart Russian weapons that have fallen in Ukraine and record the brand and date of each component[^90]. Most parts with a date of manufacture were made between 2014 and 2021, but investigators also find parts made after the invasion, such as twelve components of two Geran-2 attack drones, reported in 2023: purchases continue despite the controls[^91]. These purchases go through intermediaries. One on the sanctions lists is [[N-F097|Pixel Devices]] in Hong Kong: according to OFAC, it shipped at least $210 million of electronics to Russia from April 2022, and the EU lists it among the entities that support Russia's defence and security sector[^92]. These sources do not link it to the drone components above. Sanctions lists name many intermediaries and some part makers[^93].",
       },
       {
         kind: 'p',
@@ -926,7 +930,7 @@ export const parts: ReportPart[] = [
     notes: [
       {
         id: '80',
-        text: '@eu-833-2014, Arts. 2 and 4; @ec-chp-list',
+        text: '@eu-833-2014-cons-2026, Arts. 2, 2a and 4; @ec-chp-list',
       },
       {
         id: '81',
@@ -958,7 +962,7 @@ export const parts: ReportPart[] = [
       },
       {
         id: '88',
-        text: '@kse-chp-q1, p. 7',
+        text: '@eaeu-members; @kse-chp-q1, p. 7',
       },
       {
         id: '89',
@@ -2045,7 +2049,7 @@ export const payUi = {
         text: 'Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26].',
       },
       {
-        text: 'From August 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30].',
+        text: 'From December 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated [[N-P026|Rosneft]] and [[N-P030|Lukoil]][^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30].',
       },
     ],
     // The slider under the chart: a line that the reader moves. It is not a cap and not a model.

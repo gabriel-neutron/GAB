@@ -21,6 +21,7 @@ interface Entry {
   readonly title: string;
   readonly url: string;
   readonly detail?: string;
+  readonly accessed?: string;
 }
 interface Line {
   readonly id: string;
@@ -172,6 +173,8 @@ async function main(): Promise<void> {
         .map((one) => one.retrievedAt)
         .sort()
         .at(-1);
+      // A source with no stored copy gives the day the authors last read it, when it is known.
+      const read = accessed ?? entry.accessed;
       rows.push([
         call.id,
         marked ? 'yes' : '',
@@ -187,7 +190,7 @@ async function main(): Promise<void> {
         entry.title,
         entry.date,
         entry.url,
-        accessed ?? '',
+        read ?? '',
         stored.map((one) => `${one.id} ${one.retrievedAt} ${one.url}`).join(' | '),
       ]);
       readable.push(
@@ -197,6 +200,7 @@ async function main(): Promise<void> {
         readable.push(
           `  - Accessed ${accessed}. Stored copies: ${stored.map((one) => `${one.id} (${one.retrievedAt})`).join(', ')}`,
         );
+      else readable.push(`  - ${read === undefined ? '' : `Accessed ${read}. `}No stored copy.`);
     }
     readable.push('');
   }

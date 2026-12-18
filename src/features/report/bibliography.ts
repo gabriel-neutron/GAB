@@ -23,6 +23,8 @@ export interface Entry {
   readonly url: string;
   /** Words after the title: the kind of source, the publisher, a licence. */
   readonly detail?: string;
+  /** The day the authors last read a source that has no stored copy. */
+  readonly accessed?: string;
   /** Parts of the addresses of the stored documents of this source, when they differ from `url`. */
   readonly stored?: readonly string[];
 }
@@ -313,6 +315,7 @@ const listed: readonly Entry[] = [
     title: 'The Russia (Sanctions) (EU Exit) Regulations 2019 (SI 2019/855)',
     url: 'https://www.legislation.gov.uk/uksi/2019/855/regulation/7',
     detail: 'Revised version, as read on 12 December 2026',
+    accessed: '2026-12-18',
   },
   treasury(
     'ust-jl0688',
@@ -617,6 +620,16 @@ const listed: readonly Entry[] = [
     stored: ['gateway.api.globalfishingwatch.org/'],
   },
   {
+    key: 'asop-2021',
+    group: 'data',
+    cite: 'ASOP, 2022',
+    issuer: 'Association of Commercial Sea Ports of Russia (ASOP)',
+    date: '2022, January 17',
+    title:
+      'Грузооборот морских портов России за 12 месяцев 2021 г. [Cargo turnover of the seaports of Russia for 12 months of 2021]',
+    url: 'https://www.morport.com/rus/news/gruzooborot-morskih-portov-rossii-za-12-mesyacev-2021-g',
+  },
+  {
     key: 'asop',
     group: 'data',
     cite: 'ASOP, 2022–2026',
@@ -696,7 +709,7 @@ const listed: readonly Entry[] = [
     date: '2026, February 18',
     title: 'January 2026 — Monthly analysis of Russian fossil fuel exports and sanctions',
     url: 'https://energyandcleanair.org/january-2026-monthly-analysis-of-russian-fossil-fuel-exports-and-sanctions/',
-    detail: 'Centre for Research on Energy and Clean Air, based on Kpler',
+    detail: 'Centre for Research on Energy and Clean Air',
     stored: ['energyandcleanair.org/'],
   },
   {
@@ -748,15 +761,6 @@ const listed: readonly Entry[] = [
     detail: 'European Council on Foreign Relations',
   },
   {
-    key: 'ifi-aug-2026',
-    group: 'institutes',
-    cite: 'Institute for Financial Integrity, 2026',
-    issuer: 'Institute for Financial Integrity',
-    date: '2026',
-    title: 'August monthly sanctions and export controls report',
-    url: 'https://finintegrity.org/?p=11370',
-  },
-  {
     key: 'elliptic-a7a5',
     group: 'institutes',
     cite: 'Elliptic, 2026',
@@ -764,6 +768,17 @@ const listed: readonly Entry[] = [
     date: '2026, July 29',
     title: 'The fall of A7A5',
     url: 'https://www.elliptic.co/insights/the-fall-of-a7a5-how-sanctions-strangled-the-ruble-stablecoin/',
+  },
+  {
+    key: 'eaeu-members',
+    group: 'law',
+    cite: 'Eurasian Economic Union, n.d.',
+    issuer: 'Eurasian Economic Union',
+    date: 'n.d.',
+    title: 'About the Union: Member-States',
+    url: 'https://www.eaeunion.org/?lang=en',
+    detail: 'Official website',
+    accessed: '2026-12-18',
   },
   {
     key: 'kse-chp-q1',
@@ -1158,6 +1173,7 @@ const listed: readonly Entry[] = [
     title: 'Decree No. 167 on the members of the supervisory board of the State Corporation Rostec',
     url: 'https://npalib.ru/2020/03/07/ukaz-167-id116929/',
     detail: 'Presidential decree, in Russian',
+    accessed: '2026-12-18',
   },
   {
     key: 'ru-decree-829-2026',
@@ -1168,6 +1184,7 @@ const listed: readonly Entry[] = [
     title: 'Decree No. 829 amending Decree No. 167 of 7 March 2020',
     url: 'https://npalib.ru/2026/11/06/ukaz-829-id633005/',
     detail: 'Presidential decree, in Russian',
+    accessed: '2026-12-18',
   },
   {
     key: 'rosatom-law-2007',
@@ -1178,6 +1195,7 @@ const listed: readonly Entry[] = [
     title: 'Federal Law No. 317-FZ on the State Atomic Energy Corporation Rosatom',
     url: 'http://kremlin.ru/acts/bank/26621',
     detail: 'Federal law, in Russian, as amended',
+    accessed: '2026-12-18',
   },
   {
     key: 'interfax-sovcomflot-2026',
@@ -1188,6 +1206,7 @@ const listed: readonly Entry[] = [
     title: 'Sovcomflot expects positive IFRS results for 2026',
     url: 'https://www.interfax.ru/russia/1130892',
     detail: 'In Russian',
+    accessed: '2026-12-18',
   },
   {
     key: 'frank-sberbank-2026',
@@ -1198,6 +1217,7 @@ const listed: readonly Entry[] = [
     title: 'The supervisory board of Sberbank will not change',
     url: 'https://frankmedia.ru/284895',
     detail: 'In Russian',
+    accessed: '2026-12-18',
   },
   {
     key: 'vtb-capital-structure',
@@ -1232,6 +1252,7 @@ const listed: readonly Entry[] = [
     detail:
       'Archived copy: https://web.archive.org/web/20220113152812/https://en.transneft.ru/about/',
     stored: ['en.transneft.ru/about'],
+    accessed: '2026-12-18',
   },
 ];
 

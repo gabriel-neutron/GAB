@@ -5047,6 +5047,46 @@
     {
       "id": "99",
       "documents": []
+    },
+    {
+      "id": "131",
+      "documents": [
+        {
+          "id": "doc_0848bcab4566",
+          "type": "other",
+          "retrievedAt": "2026-10-09",
+          "url": "https://www.worldbank.org/en/research/commodity-markets",
+          "match": "exact"
+        },
+        {
+          "id": "doc_1c1230e38097",
+          "type": "other",
+          "retrievedAt": "2026-10-25",
+          "url": "https://www.nalog.gov.ru/rn77/news/activities_fts/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_1bf515b5f2f0",
+          "type": "other",
+          "retrievedAt": "2026-10-21",
+          "url": "https://www.nalog.gov.ru/rn77/news/activities_fts/16643613/",
+          "match": "exact"
+        },
+        {
+          "id": "doc_370d4c9ef9d0",
+          "type": "other",
+          "retrievedAt": "2026-10-22",
+          "url": "https://www.economy.gov.ru/material/departments/d12/konyunktura_mirovyh_tovarnyh_rynkov/o_srednem_urovne_cen_nefti_sorta_yurals_za_sentyabr_2026_goda.html",
+          "match": "exact"
+        },
+        {
+          "id": "doc_ea1c35082787",
+          "type": "other",
+          "retrievedAt": "2026-10-25",
+          "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+          "match": "manual"
+        }
+      ]
     }
   ]
 }

@@ -56,6 +56,7 @@ interface Entry {
   readonly title: string;
   readonly url: string;
   readonly detail?: string;
+  readonly accessed?: string;
 }
 interface Line {
   readonly id: string;
@@ -128,9 +129,10 @@ export async function copies(
           .sort((a, b) => a.retrievedAt.localeCompare(b.retrievedAt))
           .at(-1);
         const more = stored.length > 1 ? ` and ${String(stored.length - 1)} more` : '';
+        // A source with no stored copy still ends with a stop, or the layout joins it to the next entry.
         const record =
           latest === undefined
-            ? ''
+            ? ` <span style="${META}">${entry.accessed === undefined ? 'No stored copy' : `Accessed ${entry.accessed}; no stored copy`}.</span>`
             : // The id of the stored copy is a link to the address that it was retrieved from.
               ` <span style="${META}">Accessed ${latest.retrievedAt}; stored <a href="${escape(latest.url).replace(/"/g, '&quot;')}" style="color: inherit">${latest.id}</a>${more}.</span>`;
         const detail = entry.detail === undefined ? '' : ` ${escape(entry.detail)}.`;
