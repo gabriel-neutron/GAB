@@ -22,7 +22,7 @@
 
 - –**Fleet:** According to the KSE Institute of the Kyiv School of Economics, the tankers of the so-called "shadow fleet", tied to a country outside the coalition and with no Western insurance, carried 79% of the crude exported by sea in January 2026[^2]. Of 711 tankers with a dated designation, 318 called at a port at least once after it, and 22 of them called in the EU or the United Kingdom.
 
-- –**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups personally to Vladimir Putin.
+- –**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups to Vladimir Putin.
 
 
 [^1]: authors' calculations based on @bruegel-tracker, fig. 2
@@ -437,11 +437,11 @@ FIGURE: Figure 12: The Russian State and the groups of the three layers
 
 ### 5.1 The State at the top of the chain
 
-The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to the whole group (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].
+The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to full ownership (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].
 
 ### 5.2 Heads close to the Kremlin
 
-The sanctions lists also tie several heads of these groups personally to the Kremlin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].
+The sanctions lists also tie several heads of these groups to Vladimir Putin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].
 
 A post, a board seat or a listing is not a finding of control or of fault, and many links of the record have no share (section 6.1). In the United States, a designation reaches the companies that a designated party owns, not those that its people run[^95].
 
@@ -475,7 +475,7 @@ The report does not measure the effect of sanctions: where no source establishes
 
 - –**Mirror data:** Because Russia no longer publishes its trade by product, the report reads the declarations of its partners, which therefore cover only part of the trade. The United Arab Emirates reports no product-level data to UN Comtrade, the UN trade database; the last monthly data date from December 2023 for Vietnam, February 2024 for Kazakhstan and February 2025 for Thailand[^127].
 
-- –**Ownership:** Many links of the record have no share, and the share of the State in Rosneft dates from 2021. A share of an earlier year is not a share of 2026.
+- –**Ownership:** Many links of the record have no share, and some shares of figure 12 date from 2021. A share of an earlier year is not a share of 2026.
 
 - –**The fleet:** Changes of owner and manager come from the GUR, a party to the conflict. It gives the vessel's current owner or manager and the date it took up the role, but rarely the first change after designation[^128]. The Global Fishing Watch registry shows the loss of the AIS identity tied to the IMO number. This remains a lead: the report does not measure it, and the database has archived that registry only since 28 October 2026.
 

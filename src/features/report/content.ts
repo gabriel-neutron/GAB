@@ -139,7 +139,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups personally to Vladimir Putin.',
+        text: '**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups to Vladimir Putin.',
       },
     ],
     notes: [
@@ -1091,12 +1091,12 @@ export const parts: ReportPart[] = [
       { kind: 'h3', text: 'The State at the top of the chain' },
       {
         kind: 'p',
-        text: 'The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to the whole group (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].',
+        text: 'The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to full ownership (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].',
       },
       { kind: 'h3', text: 'Heads close to the Kremlin' },
       {
         kind: 'p',
-        text: 'The sanctions lists also tie several heads of these groups personally to the Kremlin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].',
+        text: 'The sanctions lists also tie several heads of these groups to Vladimir Putin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].',
       },
       {
         kind: 'p',
@@ -1155,7 +1155,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Ownership:** Many links of the record have no share, and the share of the State in Rosneft dates from 2021. A share of an earlier year is not a share of 2026.',
+        text: '**Ownership:** Many links of the record have no share, and some shares of figure 12 date from 2021. A share of an earlier year is not a share of 2026.',
       },
       {
         kind: 'li',
