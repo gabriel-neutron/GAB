@@ -12,11 +12,11 @@
 
 - –**Customers:** From 2021 to 2025, EU purchases from Russia fell by 84%[^1]; China became Russia's first customer, and India bought twenty times as much Russian crude by weight.
 
-- –**Oil price:** From August 2023 to October 2025, Urals, the main Russian export crude, sold $10 to $16 below Brent, the North Sea reference crude, each month; since November 2025, after OFAC, the US Treasury sanctions office, designated Rosneft and Lukoil, it has sold $19 to $27 below.
+- –**Oil price:** From December 2023 to October 2025, Urals, the main Russian export crude, sold $10 to $16 below Brent, the North Sea reference crude, each month; since November 2025, after OFAC, the US Treasury sanctions office, designated Rosneft and Lukoil, it has sold $19 to $27 below[^131].
 
 - –**Budget:** The share of oil and gas in federal revenue falls from 51% in 2014 to 18.5% in January–September 2026, partly because that revenue is shrinking[^3].
 
-- –**Currency:** The rouble was the currency of payment of 53% of Russian exports in 2025, against 14% in 2021[^4], and, according to the Russian government, the rouble and the yuan settle almost all payments with China.
+- –**Currency:** The rouble was the currency of payment of 53% of Russian exports in 2025, against 14% in 2021[^4], and, according to a Russian deputy finance minister, the rouble and the yuan settle almost all payments with China.
 
 - –**Components:** Of the priority goods for weapons that its partners declared as sold to Russia in 2025, China supplied 77% and Hong Kong 11%[^5], and parts made after the invasion turned up in Russian weapons in 2023.
 
@@ -25,15 +25,17 @@
 - –**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups to Vladimir Putin.
 
 
-[^1]: authors' calculations based on @bruegel-tracker, fig. 2
+[^1]: authors' calculations based on @bruegel-tracker, fig. 2; @comtrade | India: crude oil (HS 2709), as India reports it
 
 [^2]: @kse-rot-feb26, p. 3
 
 [^3]: authors' calculations based on @minfin-annual, lines 1, 1.1 and 1.2; @minfin-2026-09
 
-[^4]: @cbr-currency
+[^4]: @cbr-currency, sheet Exports annually; @tass-yuan
 
 [^5]: authors' calculations based on @comtrade
+
+[^131]: authors' calculations based on @wb-pink-sheet; @mined-urals
 
 FIGURE: Figure 1: Timeline of the main sanctions, 2014-2026
 
@@ -105,7 +107,7 @@ FIGURE: Figure 2: The three layers of the Russian war economy and their links
 
 These are the entities where sanctions apply but activity goes on with a third country: where circumvention may be at work, and where a new measure could have an effect.
 
-The authors chose 2024-2026 because new sanctions[^11] closed most of the routes used in 2022-2023: the report looks at the routes that still work.
+The authors chose 2024-2026 because, from October 2023, new sanctions[^11] hit the ships and firms that carried Russian oil above the price cap: the report looks at the routes used after this change.
 
 In the database, 637 entities are under watch: 413 in the pay layer, 7 in the finance layer and 217 in the fight layer. For 572 of the 637, each condition rests on an official document.
 
@@ -123,13 +125,13 @@ Oil and gas carry the Russian economy. In 2021, this rent was worth 15.5% of GDP
 
 ### 2.1 The buyers
 
-From 2022, the EU almost closed its market to Russian oil, with an embargo on crude carried by sea, then on oil products[^15]. It also cut its purchases of Russian gas, then decided in January 2026 to stop them in stages[^16]. By contrast, Asia took over (figure 3): China became Russia's first customer, and India bought twenty times as much Russian crude by weight in 2025 as in 2021[^17]. Two reasons explain this shift[^18]:
+From 2022, the EU almost closed its market to Russian oil, with an embargo on crude carried by sea, then on oil products[^15]. It also cut its purchases of Russian gas, then decided in January 2026 to stop them in stages[^16]. By contrast, Asia took over (figure 3): China became Russia's first customer, and India bought twenty times as much Russian crude by weight in 2025 as in 2021[^17]. Two reasons keep these buyers, according to Kpler[^18]:
 
 - –**Price:** With fewer buyers allowed to take it, and more risk for those who do, Russian crude must be sold at a discount, so it is cheaper for the buyers that stay;
 
-- –**Politics:** China and India do not apply the sanctions, and their leaders do not want to look as if they yield to the United States.
+- –**Politics:** China and India do not let Western sanctions set their energy choices, and their leaders do not want to seem to yield to the United States.
 
-Russian gas is also shifting to Asia. In 2025, for the first time, Gazprom sent more pipeline gas to China than to Europe[^19]. But China holds the stronger hand. It is the only possible buyer for the Yamal gas that Europe no longer takes, and it is in no rush to sign the deal for the new Power of Siberia 2 pipeline, because it does not want to rely on a single supplier.
+Russian gas is also shifting to Asia. In 2025, for the first time, Gazprom sent more pipeline gas to China than to Europe beyond its neighbours, Turkey included[^19]. But China holds the stronger hand. It is the only possible buyer for the Yamal gas that Europe no longer takes, and it is in no rush to sign the deal for the new Power of Siberia 2 pipeline, because it does not want to rely on a single supplier.
 
 In 2021, Gazprom sold 148.8 bcm (billion cubic metres) of pipeline gas to Europe, 26.7 bcm to Turkey and 10 bcm to China. In 2025, total Russian pipeline exports were about 115 bcm, and 38.8 bcm of that went to China. Over the same period, Russian gas production fell from 762.3 to 663 bcm. Gazprom's own output fell by 18%, from 514.8 bcm in 2021 to 420.1 bcm in 2024. In 2025, liquefied natural gas (LNG) exports also fell by 2.5%, to 31.3 million tonnes[^20].
 
@@ -165,7 +167,7 @@ FIGURE: Figure 4: Brent, Urals and the EU price cap, 2022-2026
 
 *Source:* Federal Tax Service of Russia (2024-2026); Ministry of Finance of Russia (2023); Ministry of Economic Development of Russia (2026); World Bank (2026); EU regulations (2022-2026)[^25].
 
-Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26]. Sanctions still push its price down, well beyond the quality gap[^27]. From August 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated Rosneft and Lukoil[^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30]. The report sees a probable effect of this designation, but the series shows only a coincidence of dates.
+Above the cap, Urals travels mostly on ships and with insurers outside the coalition. The cap does not bind them (section 2.5)[^26]. Sanctions still push its price down, well beyond the quality gap[^27]. From December 2023 to October 2025, Urals was worth $10 to $16 less than Brent in each month. Since November 2025, after OFAC designated Rosneft and Lukoil[^28] and several Indian refiners stopped buying[^29], it has been worth $19 to $27 less[^30]. The report sees a probable effect of this designation, but the series shows only a coincidence of dates.
 
 [^22]: @reuters-urals-2019
 
@@ -177,11 +179,11 @@ Refiners in India, China and Turkey keep buying through intermediaries, and the 
 
 ### 2.3 The budget
 
-Russia taxes its oil on the market price of Urals at its export ports, and since 2025 no floor linked to Brent has limited that price[^33]. A bigger discount therefore cuts what the state, which pays for the war, draws from each barrel: a 10% discount on sales to China alone costs the Russian Treasury about $3 billion a year[^34].
+Russia taxes its oil on market prices at its export ports: since 2026, on a mix of 78% Urals and 22% ESPO, with no floor linked to Brent[^33]. A bigger discount therefore cuts what the state, which pays for the war, draws from each barrel: a 10% discount on sales to China alone costs the Russian Treasury about $3 billion a year[^34].
 
-The share of oil and gas in federal revenue falls (figure 5) for two reasons. The first is a real decline in that revenue. In current roubles, it fell by about a quarter from 2024 to 2025, mostly because of a lower oil price, then fell again from January to September 2026[^35]. This time, according to the Ministry of Finance, the fall comes from a lower average dollar exchange rate (a strong rouble) and from a rise in the "damper", a payment from the state to oil companies that increases with world fuel prices[^36].
+The share of oil and gas in federal revenue falls (figure 5) for two reasons. The first is a real decline in that revenue. In current roubles, it fell by about a quarter from 2024 to 2025 (in January–September 2025, mostly because of a lower oil price, according to the Ministry of Finance), then fell again from January to September 2026[^35]. This time, according to the Ministry of Finance, the fall comes from a lower average dollar exchange rate (a strong rouble) and from a rise in the "damper", a payment from the state to oil companies that increases with world fuel prices[^36].
 
-[^26]: @kse-rot-feb26, p. 3
+[^26]: @kse-rot-feb26, p. 3; @ust-jy1795 | the cap restricts only coalition services
 
 [^27]: @kpler-rosneft
 
@@ -205,7 +207,7 @@ FIGURE: Figure 5: Oil, gas and defence in the federal budget, 2014-2026
 
 The rest of the economy also pays more: profit tax went from 20 to 25% in 2025, and VAT from 20 to 22% in 2026[^38]. This shift is deliberate: the budget guidelines of the Ministry of Finance for 2026-2028 present the VAT rise as one way to raise non-oil-and-gas revenue to 80% of federal revenue[^39]. The report's hypothesis is that an ever more expensive defence rests more and more on other taxes and on the deficit.
 
-[^35]: @minfin-annual, line 1.1 "Нефтегазовые доходы" [Oil and gas revenue]; @minfin-2025-09, p. 1
+[^35]: @minfin-annual, line 1.1 "Нефтегазовые доходы" [Oil and gas revenue]; @minfin-2025-09, p. 1; @minfin-2026-09, p. 1
 
 [^36]: @minfin-2026-09, p. 1 and table; @ng-damper
 
@@ -231,7 +233,7 @@ To leave ports closed to companies of the coalition, the crude needs ships that 
 
 [^40]: @ust-jy1795; @sp-kozmino
 
-[^41]: @asop, p. 1; @portnews; @nmtp-2017, pp. 7–8; @nmtp-2020, p. 1; @kse-rot-feb26, p. 3
+[^41]: authors' calculations based on @asop-2021; @asop, 2025 release; @portnews; @nmtp-2017, pp. 7–8; @nmtp-2020, p. 1 | Three ports: 305.0 Mt in 2021, 362.4 Mt in 2025.
 
 [^42]: @eu-2025-395, Annex XIV; @eu-2026-506, Annex XVI; @eu-2026-1848, Annex IX
 
@@ -253,11 +255,11 @@ Sanctions also target the ships themselves, by their International Maritime Orga
 
 FIGURE: Figure 7: Russian oil exported by sea, January 2026
 
-*Source:* Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026), based on Kpler[^48].
+*Source:* Dodonov et al. (2026). “Other countries” is a balance calculated by the authors. Shares: Raghunandan et al. (2026)[^48].
 
 The three sanctions regimes do not move at the same pace. When the EU and the United States designate the same ship, the United States does so first for 168 of the 198 tankers that both designate, more than eight cases out of ten (figure 9)[^49]. For tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days[^130].
 
-[^46]: authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014 | Rule: the tankers with a dated designation in the stored lists, and their AIS port calls in the Global Fishing Watch data after the first dated designation.
+[^46]: authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014-cons-2026, Annex XLII | Rule: the tankers with a dated designation in the stored lists, and their AIS port calls in the Global Fishing Watch data after the first dated designation.
 
 [^47]: @kse-rot-feb26, p. 2
 
@@ -269,11 +271,11 @@ FIGURE: Figure 8: Port calls of designated tankers after their designation
 
 A designated ship also often changes hands. On the archived pages of Ukrainian military intelligence (GUR), a party to the conflict, 427 of 757 ships that give both a designation date and an owner or manager date show an owner or manager that started after the designation[^51]. The report's hypothesis is that targeting the company that manages the tankers, and the country where it is based, would reach the fleet more surely than targeting each ship.
 
-[^49]: authors' calculations based on @ofac-sdn; @eu-833-2014 | Rule: the first dated designation of each regime for each tanker of the fleet data. Of the 198 tankers that both the EU and OFAC designate, OFAC is first for 168 (84.8%) and the EU for 30, with no designation on the same day. For 394 of these 396 first designations, one stored act, notice or press release that the fleet data cite gives both the IMO number and the date. For the other 2, the press release gives the date and the vessel name, and the stored OFAC list gives the IMO number for that name (53 documents). Data: a record scan of 30 October 2026, LNG tankers included.
+[^49]: authors' calculations based on @ofac-sdn; @eu-833-2014-cons-2026, Annex XLII | Rule: the first dated designation of each regime for each tanker of the fleet data. Of the 198 tankers that both the EU and OFAC designate, OFAC is first for 168 (84.8%) and the EU for 30, with no designation on the same day. For 394 of these 396 first designations, one stored act, notice or press release that the fleet data cite gives both the IMO number and the date. For the other 2, the press release gives the date and the vessel name, and the stored OFAC list gives the IMO number for that name (53 documents). Data: a record scan of 30 October 2026, LNG tankers included.
 
 [^130]: authors' calculations based on @ofac-sdn; @uk-list; @eu-833-2014-cons-2026 | Rule: for each tanker that at least two of the three regimes designate, the days from the first dated designation by one regime to the first dated designation by a second regime. Data: a record scan of 30 October 2026, LNG tankers included.
 
-[^50]: authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014
+[^50]: authors' calculations based on @gfw-port-visits; @ofac-sdn; @uk-list; @eu-833-2014-cons-2026, Annex XLII
 
 [^51]: authors' calculations based on @gur-fleet | Rule: the count takes the stored ship pages that give both a designation date and the start date of the current owner or manager. A change counts when the start date is after the earliest designation date; the same day or the same month does not count.
 
@@ -305,11 +307,11 @@ FIGURE: Figure 10: Settlement currency of Russian exports and imports, 2019-2025
 
 [^57]: @cbr-currency
 
-With China, the shift goes further. At the end of 2023, the yuan settled as large a share of all Russian export revenue as the rouble (35.8% and 35.7% in December)[^58], and, according to the Russian government, the rouble and the yuan settle almost all payments between the two countries[^59]. This choice protects the trade from sanctions, but it ties Russia to a partner that accounts for about 40% of its trade, while Russia accounts for only a few per cent of Chinese trade[^60]. On the report's hypothesis, China can therefore set its terms.
+With China, the shift goes further. At the end of 2023, the yuan settled as large a share of all Russian export revenue as the rouble (35.8% and 35.7% in December)[^58], and, according to a deputy finance minister, the rouble and the yuan settle almost all payments between the two countries[^59]. This choice protects the trade from sanctions, but it ties Russia to a partner that accounts for about 40% of its trade, while Russia accounts for only a few per cent of Chinese trade[^60]. On the report's hypothesis, China can therefore set its terms.
 
 ### 3.2 Payment relays
 
-A payment in yuan is still exposed to US sanctions, because the bank that settles it still needs the dollar for the rest of its business. US Executive Order 14114 of December 2023 exposes to sanctions any foreign bank that helps the Russian military-industrial base, and from June 2024 any significant transaction with VTB or Sberbank[^61]. Banks in third countries therefore withdrew. According to the Russian business newspaper Vedomosti, the Chinese bank that served as the main channel for Russian importers cut its ties with them in February 2024[^62], Turkish and Emirati banks returned transfers or closed accounts[^63], and in August 2024, according to a US congressional commission and to a source close to the Russian government quoted by Reuters, Chinese banks cancelled or paused Russian payments en masse[^64]. Payments moved to other relays, and the sanctions followed:
+A payment in yuan is still exposed to US sanctions, because the bank that settles it still needs the dollar for the rest of its business. A US Executive Order of 22 December 2023 exposes to sanctions any foreign bank that helps the Russian military-industrial base, and from June 2024 any significant transaction with VTB or Sberbank[^61]. Banks in third countries therefore withdrew. According to the Russian business newspaper Vedomosti, the Chinese bank that served as the main channel for Russian importers cut its ties with them in February 2024[^62], Turkish and Emirati banks returned transfers or closed accounts[^63], and in August 2024, according to a US congressional commission and to a source close to the Russian government quoted by Reuters, Chinese banks cancelled or paused Russian payments en masse[^64]. Payments moved to other relays, and the sanctions followed:
 
 - **Subsidiaries of Russian banks (China, India, Kazakhstan, Belarus):** The VTB branch in Shanghai became the main route for payments to China[^65]. From June 2024, the US Treasury included the VTB and Sberbank offices in China and India in their designations[^66]; the EU then banned transactions with VTB Shanghai and with the VTB subsidiaries in Kazakhstan and Belarus[^67], and then, in 2026, with Sberbank India and India VTB[^68].
 
@@ -333,7 +335,7 @@ A payment in yuan is still exposed to US sanctions, because the bank that settle
 
 - **Small Chinese border banks:** According to Reuters, a handful of small banks near the border, which it does not name, took over from the large banks. Separately, the EU listed Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank in 2025 and removed them in 2026[^69].
 
-- **Banks in Central Asia and Armenia (Kyrgyzstan, Kazakhstan, Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed all rouble operations through two state-owned banks, Keremet Bank and Capital Bank[^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].
+- **Banks in Central Asia and Armenia (Kyrgyzstan, Kazakhstan, Armenia):** In spring 2024, most Kazakh banks and all Armenian banks but VTB's subsidiary dropped the Russian Mir card; the Armenian ones cited the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed rouble operations through two banks he calls state-owned, Keremet Bank and Capital Bank[^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].
 
 - **Payment agents (Russia, China, Hong Kong, Kazakhstan):** They receive the importer's roubles and pay in its place; in 2024, their share of cross-border payments rose from under 20% to up to 80%, according to Vedomosti, quoted by The Bell[^73].
 
@@ -349,7 +351,7 @@ According to FinCEN, the US Treasury office against financial crime, A7, the bes
 
 [^70]: @rferl-armenia; @interfax-mir-kz
 
-[^71]: @24kg-ruble; @timesca-president; @akchabar-keremet; @24kg-capital
+[^71]: @timesca-president; @akchabar-keremet; @24kg-ruble; @24kg-capital
 
 [^72]: @eu-2025-2033, Annex XIV, p. 116; @eu-2026-506, Annex XV, Part B, p. 70; @timesca-eu
 
@@ -361,11 +363,11 @@ According to FinCEN, the US Treasury office against financial crime, A7, the bes
 
 [^76]: @ust-sb0225, p. 1; @elliptic-a7a5
 
-According to the European Council on Foreign Relations, the United Arab Emirates welcomes Russian capital and companies without applying Western sanctions. Their banks limit some payments with Russia for fear of US sanctions, but no measure by the Emirati state against Russia is known[^77].
+According to the European Council on Foreign Relations, the United Arab Emirates applies only UN sanctions and welcomes Russian capital and companies; according to The Moscow Times, its banks limit some payments with Russia for fear of US sanctions[^77].
 
 The report therefore hypothesises that each wave of designations does not close a channel, but pushes payments towards a smaller relay, further from the dollar. The dollar does not disappear, because the sub-agents of A7 still pay in dollars, yuan, dirhams and euros[^78]. The lever therefore remains the bank that keeps this access, and that bank can leave the channel: in 2026, the EU removed three Tajik banks from its list, because they took measures[^79].
 
-[^77]: @ecfr-uae; @ifi-aug-2026; @mt-uae-banks | The Moscow Times supports only the last sentence of the paragraph, on the limits on payments by Emirati banks.
+[^77]: @ecfr-uae; @mt-uae-banks | The Moscow Times supports only the part on Emirati banks.
 
 [^78]: @fincen-a7, p. 5
 
@@ -377,13 +379,13 @@ A Russian cruise missile or attack drone contains chips, sensors and engines tha
 
 ### 4.1 The suppliers
 
-Since 2022, the coalition no longer sells to Russia either its military technologies or its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].
+The coalition no longer sells to Russia its military technologies or, since 2022, its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].
 
 China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Sanctions and export controls on Chinese producers would therefore affect production.
 
 Hong Kong is a platform. It takes a rising share of Russian imports of processors and integrated circuits, in place of the coalition, which may signal re-exported Western chips[^83]. Hong Kong applies only the sanctions decided by the UN Security Council, which do not target Russia: EU and US sanctions are not part of its law, although US export controls still follow goods of US origin. According to a US congressional commission, little public data on company owners in Hong Kong eases the use of shell companies, which have no real activity of their own[^84]. Sanctions on intermediaries in Hong Kong can therefore affect the transit and the payment.
 
-[^80]: @eu-833-2014, Arts. 2 and 4; @ec-chp-list
+[^80]: @eu-833-2014-cons-2026, Arts. 2, 2a and 4; @ec-chp-list
 
 [^81]: @kse-chp-q1, pp. 1, 9
 
@@ -409,11 +411,11 @@ This change of suppliers has a price: from the spring of 2022, Russian imports b
 
 ### 4.3 The routes of the components
 
-Russia's neighbours can also serve as a route. Armenia, Kazakhstan and Kyrgyzstan form a customs union with it[^88]. Kazakhstan and Kyrgyzstan have sold it far more CHP goods since 2021; Armenia's sales peaked in 2022 and fell below their 2021 level in 2025[^89]. To learn which goods end up in weapons, investigators take apart Russian weapons that have fallen in Ukraine and record the brand and date of each component[^90]. Most parts with a date of manufacture were made between 2014 and 2021, but investigators also find parts made after the invasion, such as twelve components of two Geran-2 attack drones, reported in 2023: purchases continue despite the controls[^91]. These purchases go through intermediaries. One on the sanctions lists is Pixel Devices in Hong Kong: according to OFAC, it shipped at least $210 million of electronics to Russia from April 2022, and the EU lists it among the entities that support Russia's defence and security sector[^92]. These sources do not link it to the drone components above. Sanctions lists name many intermediaries and few makers of the parts[^93].
+Russia's neighbours can also serve as a route. Armenia, Belarus, Kazakhstan and Kyrgyzstan share a customs union with it[^88]. Kazakhstan and Kyrgyzstan have sold it far more CHP goods since 2021; Armenia's sales peaked in 2022 and fell below their 2021 level in 2025[^89]. To learn which goods end up in weapons, investigators take apart Russian weapons that have fallen in Ukraine and record the brand and date of each component[^90]. Most parts with a date of manufacture were made between 2014 and 2021, but investigators also find parts made after the invasion, such as twelve components of two Geran-2 attack drones, reported in 2023: purchases continue despite the controls[^91]. These purchases go through intermediaries. One on the sanctions lists is Pixel Devices in Hong Kong: according to OFAC, it shipped at least $210 million of electronics to Russia from April 2022, and the EU lists it among the entities that support Russia's defence and security sector[^92]. These sources do not link it to the drone components above. Sanctions lists name many intermediaries and some part makers[^93].
 
 Yet weapon debris gives a biased picture of where the parts come from. The public catalogue of the GUR, a party to the conflict, attributes a US-headquartered brand to two thirds of its components. Above all, the brand does not say where the part is made. From January to October 2023, by value, 61% of Russian imports of critical components of the brands found in weapons came from companies headquartered in the United States. Only 8% were produced there, against 35% in China[^94]. Tracing a part back along its chain, from factory to weapon, therefore takes shipment-level data, which this report does not have.
 
-[^88]: @kse-chp-q1, p. 7
+[^88]: @eaeu-members; @kse-chp-q1, p. 7
 
 [^89]: authors' calculations based on @comtrade | CHP goods exported to Russia, as each country reports them (figure 11, million USD), from 2021 to 2025: Kazakhstan 62.5 to 186.8, Kyrgyzstan 1.8 to 15.8, Armenia 5.3 to 3.3, with a peak of 94.6 in 2022.
 
