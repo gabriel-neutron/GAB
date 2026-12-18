@@ -7,8 +7,7 @@ How a skill uses the documentation of this project while it explores the code.
 - **`GLOSSARY.md`**, at the repository root: the glossary. The `domain-modeling` and
   `grill-with-docs` skills write it when a term is settled. If the file is absent, continue and
   report nothing.
-- **`docs/prd.md` and `docs/decisions.md`**: the purpose and the product rules. The operator owns
-  them.
+- **`docs/decisions.md`**: the product rules. The operator owns it.
 - **`docs/adr/`**: the build decisions. `ls docs/adr` lists them.
 
 ## Use the words of the glossary
@@ -20,5 +19,5 @@ the glossary defines.
 
 - **Your change disagrees with an ADR:** the agent owns the ADRs. Decide, update the ADR in the
   same pull request, and say so in the pull request.
-- **Your change disagrees with `prd.md` or `decisions.md`:** this is a product rule. Stop and ask
+- **Your change disagrees with `decisions.md`:** this is a product rule. Stop and ask
   the operator one short question.

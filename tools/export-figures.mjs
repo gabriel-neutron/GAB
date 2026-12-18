@@ -1,6 +1,6 @@
 // Save the still figures of the paper report as standalone SVG files, in the light (Bone) theme of the site.
 //
-//     node tools/report/export-figures.mjs [--png] OUT_DIR [NAME ...]   (the dev server must run: pnpm dev)
+//     node tools/export-figures.mjs [--png] OUT_DIR [NAME ...]   (the dev server must run: pnpm dev)
 //
 // Each figure is the React component of the web report in its print mode (route /report-figure). The
 // computed styles are written into each SVG element and the Geist fonts are embedded, so the file
@@ -16,7 +16,7 @@ const BASE = process.env.REPORT_BASE ?? 'http://localhost:5173';
 const args = process.argv.slice(2);
 const png = args.includes('--png');
 const [out, ...names] = args.filter((a) => a !== '--png');
-if (!out) throw new Error('usage: node tools/report/export-figures.mjs [--png] OUT_DIR [NAME ...]');
+if (!out) throw new Error('usage: node tools/export-figures.mjs [--png] OUT_DIR [NAME ...]');
 const figures = names.length ? names : ['prices'];
 const font = (pkg, file) =>
   readFileSync(join('node_modules', '@fontsource', pkg, 'files', file)).toString('base64');

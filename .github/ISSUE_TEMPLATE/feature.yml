@@ -13,4 +13,4 @@ body:
     id: proposal
     attributes:
       label: The proposal
-      description: How could Gabriel do it? Read the scope in docs/prd.md first.
+      description: How could Gabriel do it? Read the product rules in docs/decisions.md first.

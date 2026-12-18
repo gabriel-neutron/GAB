@@ -1,7 +1,7 @@
 // Builds the file of the addresses of the documents that the report nodes cite, from the record,
 // read only.
 //
-//   node tools/node-documents.ts   (with the variables of the record, as tools/node-audit.ts)
+//   node tools/node-documents.ts   (with the variables of the record)
 //
 // The report node files name each document by its id only. The report shows the origin of a
 // document of a party to the conflict, and the shared rule (@gab/release/party-origin) reads the

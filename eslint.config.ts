@@ -48,7 +48,7 @@ export default defineConfig(
 
   // The figure export script runs in Node and sends code to a browser page.
   {
-    files: ['tools/report/export-figures.mjs'],
+    files: ['tools/export-figures.mjs'],
     languageOptions: {
       globals: {
         process: 'readonly',

@@ -58,18 +58,10 @@ The search by meaning uses a free model that Ollama runs on this PC. No text lea
 |---|---|
 | Get the model, once | `ollama pull bge-m3` |
 | Build or complete the index | `pnpm worker index-text` |
-| Build it over a night, at a low load | `powershell -ExecutionPolicy Bypass -File tools/index-night.ps1` |
-| Check the search against known facts | `pnpm passages:sample` |
-| Test a full-text search of the passages, with no index | `pnpm passages:gate` |
 
 Ollama must run for a build and for a search. The worker also completes the index while it runs.
 Set `OLLAMA_URL` only when Ollama listens on another address. A change of the model needs an
 empty index and a new build.
-
-The night run writes `gab-index.log` in the temporary folder. It stops each Ollama that runs and
-starts its own, and it keeps the PC awake. Keep the lid open and the power plugged in, run
-no worker at the same time. It needs `nvidia-smi`: with no reading of the GPU temperature it sends
-no text. A start after a stop goes on where the first one ended.
 
 ## Every day
 
@@ -104,66 +96,6 @@ test database, `gabriel_test`, again.
 Nothing is bound to a public address. Each published port comes from a `GAB_*_PORT` variable in
 `.env`, and an absent variable gives the port in this table.
 
-## The AIS collector
-
-Digitraffic Marine keeps no archive, so a per-user Task Scheduler task pulls the AIS answers on a
-fixed schedule, with no model, and stores each answer as a document in the record. A line for each
-answer goes to a checkpoint file in a folder outside the repository. The task runs only while the
-operator is signed in, so a time with the PC off is lost and it is a gap with no reason.
-
-Run the task from a checkout that nothing changes, so a branch switch cannot stop it. The two paths
-are absolute: the folder of the checkpoint, and the environment file of the research workspace.
-
-| You want | Run, in that checkout |
-|---|---|
-| Add or change the task | `powershell -File tools/ais-collector-task.ps1 -Folder <folder> -EnvFile <file>` |
-| Read the checkpoint of the last 48 hours | `node tools/ais-collector.ts report <folder> 48` |
-
-## The completeness of the map points
-
-A read-only report gives, for each civil map point, what it needs to be complete, the information
-fields around it and the isolated civil groups (ADR 0040).
-
-| You want | Run, in the main checkout |
-|---|---|
-| The report, with its files in `map-completeness-out/` | `pnpm map:completeness` |
-
-## The ownership chains of the entities under watch
-
-A read-only measure gives, for each entity under watch of the report, the stop of each ownership
-chain, the count of each stop with the denominator, the steps with no source and what each share
-lacks (ADR 0040). The summary on the console holds counts only. The files hold identifiers of the
-record, and they stay on the machine.
-
-| You want | Run, in the main checkout |
-|---|---|
-| The measure, with its files in `chain-stops-out/` | `pnpm chains:stops` |
-| The same measure on the data release of the report, with no database | `node tools/chain-stops.ts --release` |
-| Each result of part 5 of the report from a release folder, with its files in `part5-counts-out/` | `pnpm part5:counts <folder>` |
-| The same results on the data release that the report names | `pnpm part5:counts` |
-| The same results with the entities under watch of the release that the report names, and the chains of a newer release folder | `pnpm part5:counts <folder> --set report` |
-| The data file of the figure of part 5, written again | add `--report-data src/features/report/data/chain-ends.csv` |
-
-## The status of the designations
-
-The record holds the status of each designation that the ownership test of the report uses, with
-the identifier of its entry in the official list. A read-only check reads the official list files
-of the United States, the United Kingdom and the EU again, and it lists each designation whose
-status changed after its last read. It also lists each designation that it cannot check: one with
-no status, one with no entry identifier, and one whose list file the run did not read. A list file
-shows that an entry is absent, and it does not show why: a person reads the act of the authority or
-the decision of the court, and proposes the new status. The exit code is 1 when a status changed, when
-the record holds a fault, or when the run did not read a list file. A designation with no entry
-identifier does not change the exit code.
-Run it on the date of publication of the report.
-
-| You want | Run, in the main checkout |
-|---|---|
-| The check of today, with its files in `designation-status-out/` | `pnpm designations:check` |
-| The check on a release folder, with no database | `pnpm designations:check --release <folder>` |
-| The check with saved list files (`sdn.csv`, `uk.csv`, `eu.csv`) | `pnpm designations:check --lists <folder>` |
-| The check of the intervals on another day | `pnpm designations:check --on <day>` |
-
 ## The setup check
 
 The operator connects once and then does nothing, so a silent missing item would look like a dead
@@ -175,79 +107,6 @@ missing. An item that only a person can do has the words "a person only". An uns
 | You want | Run |
 |---|---|
 | Read the setup | `node --env-file=<research environment file> tools/setup-check.ts <signed list file>` |
-
-## The supervisor tick
-
-The tenfold wave has no long-lived orchestrator, because a long-lived process can die and then a
-person must restart it. A per-user Task Scheduler task starts one short tick at logon and each 5
-minutes. The tick holds no model. It reads the ended workers, moves one ticket, starts one worker
-up to the cap, writes the status file, and sends a Windows notification while an alarm is open. It
-also starts one resume worker when the state file of the start session says "not closed" and has
-no change for 30 minutes.
-
-Only the tick writes state, and a state file stays read-only between ticks. Each change from
-outside, such as an operator answer or a new ticket, is a request file in the inbox of the state
-folder. The tick accepts it or refuses it. A worker gets no state: it prints a verdict, and the tick
-reads it.
-
-The state folder is outside the repository. It holds the settings file `supervisor.json`: the worker
-`command`, `args`, `workDir` and `env`, the `cap`, the `services`, and `waveStart` with `stateFile`,
-`prompt` and `liveMatch`. Run the task from a checkout that nothing changes.
-
-A service of the settings has a `name`, an `address` (`host:port`) and an optional `repair` (`command`,
-`args`, `workDir`). While a service does not answer, the tick starts no worker and starts its repair. A
-worker that fails because of the stop, or because of a failed DNS name or network, costs no attempt:
-the ticket holds and tries again. The alarm fires only if a service stays down or the same ticket holds
-again and again, because the first stop of a service needs no person. Put no secret in `env`: the tick
-copies it to a file of each worker.
-
-| You want | Run, in that checkout |
-|---|---|
-| Add or change the task | `powershell -File tools/supervisor-tick-task.ps1 -StateDir <folder>` |
-| Run one tick now | `powershell -File tools/supervisor-tick.ps1 -StateDir <folder>` |
-| Run the gate on the session stack of a worktree | `node tools/supervisor-gate.ts --out <new folder> --checkpoint <file of the collector>` |
-
-The host leases and the ceiling of the paid proxy are files in one folder (`packages/tools/src/host-lease.ts`). Set `GAB_STATE_DIR` to the state folder for the `gab` server and each worker, so each process reads the same state. The ledger stops each call to the proxy at the ceiling, and a stopped ticket gets a line in `blocked.md` in that folder. The proxy reads `BRIGHTDATA_API_KEY` and `BRIGHTDATA_ZONE`.
-
-The gate proves that the loop recovers with no person: one clean run and one run for each fault (the
-database, the `gab` server, DNS for the worker only, a bad token), each with real workers and real `gab`
-tools. It calls the model, so it is not part of the test suite. It refuses a checkout with no session
-stack, so a fault never reaches the record. A worker has only the test server as its `gab` server, and
-the gate fails if it calls a tool of that server other than its two reads. The gate does not check its
-`node` command for the wait. A research session can write to the record during the gate, so the summary
-lists each writer of that time.
-
-Each worker has one of six roles. `packages/mcp/src/roles.ts` holds the `gab` tools of each role, and the
-server lists and runs only those tools at the address `/mcp/<role>`. `packages/mcp/src/role-settings.ts`
-holds the built-in tools, the shell commands, the turn cap and the first words. Each closer ends with the
-fixed JSON of the tick: a reopen names its gaps, and a close has none. A role with a shell runs under the same
-Windows account as the record, so its allow list bounds it and no sandbox does.
-
-| You want | Run |
-|---|---|
-| Give the tick its roles, when the `gab` server runs this code | `node packages/mcp/src/install-roles.ts --state <folder> --gab <address> --checkout <folder> --second-check <ticket>=<issue>,...` |
-| Run the closing check of the roles on a session stack: each forbidden call, the CLI of each role, and a real fact closer on planted facts | `pnpm closer:gate --out <new folder>` |
-
-## The node audit
-
-The audit of the nodes, one by one, is in `vps/README.md` ("The node audit"). On the VPS it reads
-only the public data release. On the PC, record mode also reads the record and the raw store, read
-only: it checks that each cited document exists, that its stored bytes have its hash, that the excerpt
-is in the stored text at its page, and that a cited document has a level of the signed list. Each session refuses a write.
-The main stack must run, and `infra/.env` gives the credentials.
-
-| You want | Run, in the main checkout |
-|---|---|
-| The audit with the record | `pnpm node:audit --record` |
-| The same, report nodes only | `pnpm node:audit --record --only-report-nodes` |
-| Only the nodes that cite a document that the VPS could not read | `pnpm node:audit --record --local-check <the copy of local-check.txt>` |
-
-The results are in `node-audit-out/<release>-record/`. Each document is read from the store once, so
-the first nodes are slow and the later ones faster.
-
-To run the audit on the VPS with the newest data, the PC opens a read-only tunnel of the record for
-the time of the run: `pnpm record-tunnel:open` and `pnpm record-tunnel:close` (`vps/README.md`, "The
-record through the tunnel").
 
 ## The stack of a session
 

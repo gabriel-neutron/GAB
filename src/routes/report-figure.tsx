@@ -21,7 +21,7 @@ import { StateFigure } from '@/features/report/parts/ownership/state-figure';
 import { MethodDiagram } from '@/features/report/method-diagram';
 import '@/features/report/report.css';
 
-// The still figures of the paper report; tools/report/export-figures.mjs saves each one as SVG or PNG.
+// The still figures of the paper report; tools/export-figures.mjs saves each one as SVG or PNG.
 const figures = {
   prices: () => <PriceFigure print />,
   method: MethodDiagram,

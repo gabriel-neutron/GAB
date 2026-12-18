@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/utils';
 
-// The paths are those of `design/system/components/EntityGlyph`, in a 14px box centred on 0,0.
+// The paths are those of `docs/design.md` (EntityGlyph), in a 14px box centred on 0,0.
 const SHAPES = {
   vessel: 'M0,-6 L6,5 L-6,5Z',
   port: 'M-5.5,-5.5 H-2 V-2.5 H2 V-5.5 H5.5 V5.5 H-5.5Z',

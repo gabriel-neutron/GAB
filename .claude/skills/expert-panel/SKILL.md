@@ -15,7 +15,7 @@ A question is critical when the answer:
 - spends money or model credit outside the current task;
 - cannot be undone with git: a data loss, a public post, a message to a person, a merge into
   `main`;
-- changes a product rule that the operator owns (`docs/prd.md`, `docs/decisions.md`);
+- changes a product rule that the operator owns (`docs/decisions.md`);
 - or stays open after the panel: the experts do not agree after the last round.
 
 Each other question goes to the panel: a method, a source, a type of relation, a unit in doubt, a
