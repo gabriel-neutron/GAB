@@ -220,7 +220,11 @@ describe('the MCP server and the versioned list', () => {
     );
     expect(page.status).toBe(200);
     expect(await page.text()).toContain('get_release_manifest');
-    expect((await worker.fetch(new Request('https://example.org/mcp'), env)).status).toBe(405);
+    expect((await worker.fetch(new Request('https://example.org/mcp'), env)).status).toBe(200);
+    const client = new Request('https://example.org/mcp', {
+      headers: { accept: 'application/json, text/event-stream' },
+    });
+    expect((await worker.fetch(client, env)).status).toBe(405);
   });
 });
 

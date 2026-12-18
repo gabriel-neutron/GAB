@@ -238,10 +238,8 @@ const generated = async (
       );
     case '.well-known/ai-catalog.json':
     case '.well-known/ard.json': {
-      // The publisher manifest names the domain and the public source. It carries no signature.
-      const trustManifests = [
-        { contributor: `did:web:${new URL(site).host}`, identity: { repository: REPOSITORY_URL } },
-      ];
+      // The publisher manifest names the domain. It carries no signature.
+      const trustManifests = [{ contributor: `did:web:${new URL(site).host}` }];
       return json({
         specVersion: '1.0',
         host: { displayName: 'GAB dataset', identifier: `did:web:${new URL(site).host}` },
@@ -371,7 +369,8 @@ const CORS = {
 const failure = (status: number, code: string, error: string, hint: string): Response =>
   new Response(JSON.stringify({ error, code, hint }), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', ...CORS },
+    // `/mcp` answers a page or this error by the Accept header, so a cache must keep both.
+    headers: { 'content-type': 'application/json; charset=utf-8', vary: 'Accept', ...CORS },
   });
 
 const MAX_BODY = 64 * 1024;
@@ -392,11 +391,13 @@ const dynamic = async (
   const isMcp = url.pathname === '/mcp';
   const isFiles = url.pathname === '/api/v1/files';
   if (!isMcp && !isFiles) return null;
-  // A browser that opens /mcp gets the page of the server, not the 405 answer for MCP clients.
+  // A browser or a crawler that opens /mcp gets the page of the server. An MCP client asks for
+  // JSON or an event stream on GET, and gets the 405 answer.
+  const accept = request.headers.get('accept') ?? '';
   if (
     isMcp &&
-    request.method === 'GET' &&
-    (request.headers.get('accept') ?? '').includes('text/html')
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    !/application\/json|text\/event-stream/u.test(accept)
   )
     return null;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
