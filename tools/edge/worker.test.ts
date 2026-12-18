@@ -48,6 +48,13 @@ describe('the edge worker', () => {
     expect(await response.text()).toContain('# 404');
   });
 
+  it('answers HTML to an AI agent that asks for HTML, and markdown when it accepts any', async () => {
+    const asked = await get('/', { 'user-agent': 'Claude-User', accept: 'text/html' });
+    expect(asked.headers.get('content-type')).toContain('text/html');
+    const any = await get('/', { 'user-agent': 'Claude-User', accept: '*/*' });
+    expect(any.headers.get('content-type')).toContain('text/markdown');
+  });
+
   it('answers markdown for a page when the request asks for it', async () => {
     const response = await get('/', { accept: 'text/markdown' });
     expect(response.headers.get('content-type')).toContain('text/markdown');
@@ -202,6 +209,8 @@ describe('the MCP server and the versioned list', () => {
     const bad = await get('/api/v1/files?limit=0');
     expect(bad.status).toBe(400);
     expect(((await bad.json()) as { code: string }).code).toBe('invalid_parameter');
+    expect(bad.headers.get('content-type')).toContain('application/problem+json');
+    expect(bad.headers.get('ratelimit-policy')).toContain('q=120');
   });
 
   it('serves the server card', async () => {
@@ -225,6 +234,39 @@ describe('the MCP server and the versioned list', () => {
       headers: { accept: 'application/json, text/event-stream' },
     });
     expect((await worker.fetch(client, env)).status).toBe(405);
+  });
+});
+
+describe('the output schemas of the MCP tools', () => {
+  it('gives each tool result every member its outputSchema requires', async () => {
+    const call = async (method: string, params: object = {}): Promise<unknown> =>
+      (
+        (await (
+          await worker.fetch(
+            new Request('https://example.org/mcp', {
+              method: 'POST',
+              body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+            }),
+            env,
+          )
+        ).json()) as { result: unknown }
+      ).result;
+    const { tools } = (await call('tools/list')) as {
+      tools: { name: string; outputSchema: { required: string[] } }[];
+    };
+    const args: Record<string, object> = {
+      get_file_url: { file: 'entities.csv' },
+      cite: { kind: 'dataset' },
+    };
+    for (const tool of tools) {
+      const result = (await call('tools/call', {
+        name: tool.name,
+        arguments: args[tool.name] ?? {},
+      })) as { structuredContent?: Record<string, unknown> };
+      expect(Object.keys(result.structuredContent ?? {}).sort()).toEqual(
+        [...tool.outputSchema.required].sort(),
+      );
+    }
   });
 });
 

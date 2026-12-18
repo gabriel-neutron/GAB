@@ -24,7 +24,10 @@ const reply = (value: unknown): { content: { type: 'text'; text: string }[] } =>
 
 /** Registers the tools when the browser has a model context. */
 export const registerWebMcp = (): void => {
-  const context = (navigator as Navigator & { modelContext?: ModelContext }).modelContext;
+  // document.modelContext is the entry point now; navigator.modelContext is the old alias.
+  const context =
+    (document as Document & { modelContext?: ModelContext }).modelContext ??
+    (navigator as Navigator & { modelContext?: ModelContext }).modelContext;
   if (context === undefined) return;
   try {
     context.registerTool({
@@ -50,7 +53,13 @@ export const registerWebMcp = (): void => {
         'Opens a page of this site by its path, for example /nodes/ or /about/. The path must start with one slash.',
       inputSchema: {
         type: 'object',
-        properties: { path: { type: 'string', pattern: PATH.source } },
+        properties: {
+          path: {
+            type: 'string',
+            pattern: PATH.source,
+            description: 'The path of the page on this site, as /nodes/. It starts with one slash.',
+          },
+        },
         required: ['path'],
       },
       execute: (input) => {

@@ -227,7 +227,11 @@ export const STATIC_PAGES: Readonly<
         '',
         '## Errors',
         '',
-        'A missing file answers with the status 404 and a JSON body with the members `error` and `hint`.',
+        'A missing file answers with the status 404 and a JSON problem body (RFC 9457) with the members `error`, `code` and `hint`.',
+        '',
+        '## Source code',
+        '',
+        `The code of the site, the interface and the MCP server is at ${REPOSITORY_URL}, under the MIT licence.`,
         '',
         '## Licence',
         '',
@@ -501,7 +505,9 @@ export const openApi = (site: string, r: Release): object => ({
           },
           '400': {
             description: 'A parameter is not valid.',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+            content: {
+              'application/problem+json': { schema: { $ref: '#/components/schemas/Error' } },
+            },
           },
         },
       },
@@ -560,7 +566,9 @@ export const openApi = (site: string, r: Release): object => ({
           '200': { description: 'The file.', content: { '*/*': { schema: { type: 'string' } } } },
           '404': {
             description: 'No such file.',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+            content: {
+              'application/problem+json': { schema: { $ref: '#/components/schemas/Error' } },
+            },
           },
         },
       },
@@ -570,8 +578,12 @@ export const openApi = (site: string, r: Release): object => ({
     schemas: {
       Error: {
         type: 'object',
-        required: ['error', 'code', 'hint'],
+        required: ['type', 'title', 'status', 'error', 'code', 'hint'],
         properties: {
+          type: { type: 'string', description: 'The problem type (RFC 9457), as about:blank.' },
+          title: { type: 'string', description: 'The phrase of the HTTP status.' },
+          status: { type: 'integer', description: 'The HTTP status.' },
+          detail: { type: 'string', description: 'The same text as error.' },
           error: { type: 'string', description: 'What went wrong.' },
           code: { type: 'string', description: 'A stable code, as not_found.' },
           hint: { type: 'string', description: 'What to do next.' },
