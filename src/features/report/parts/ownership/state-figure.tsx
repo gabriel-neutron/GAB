@@ -52,7 +52,8 @@ const rect = (x0: number, y0: number, x1: number, y1: number): Point[] => [
 const path = (points: readonly Point[], x: number, y: number, k: number) =>
   `M${points.map(([a, b]) => `${(x + a * k).toFixed(1)},${(y + b * k).toFixed(1)}`).join(' L')} Z`;
 
-/** One mark, centred on (x, y). A filled circle or square is an entity on a sanctions list. */
+/** One mark, centred on (x, y). A circle or a square is filled for an entity on a sanctions list;
+ * the other shapes are always solid, and only the tone (dark or pale) shows the list. */
 export function Mark({
   x,
   y,
@@ -349,6 +350,8 @@ export function StateFigure() {
             </g>
           );
         })}
+        {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
+            move them if a kind is added. */}
         <line
           x1={560}
           y1={KEY_TOP + 20}
