@@ -328,7 +328,10 @@ const wantsMarkdown = (request: Request, shell: boolean): boolean => {
   if (markdownRank !== -1 && (htmlRank === -1 || markdownRank < htmlRank)) return true;
   // A known AI crawler gets markdown only for a page with no text of its own: a prerendered page
   // already holds its text for the crawler.
-  return shell && AI_AGENT.test(request.headers.get('user-agent') ?? '');
+  // An agent that asks for HTML by name gets HTML.
+  return (
+    shell && !accept.includes('text/html') && AI_AGENT.test(request.headers.get('user-agent') ?? '')
+  );
 };
 
 const isAppPath = (path: string): boolean => {
@@ -336,6 +339,18 @@ const isAppPath = (path: string): boolean => {
   const [first] = path.replace(/^\//u, '').split('/');
   return first !== undefined && APP_SEGMENTS.includes(first);
 };
+
+// An error body is an RFC 9457 problem. It keeps the members error, code and hint of docs.md.
+const PROBLEM = 'application/problem+json; charset=utf-8';
+const problem = (status: number, code: string, error: string, hint: string): object => ({
+  type: 'about:blank',
+  title: error,
+  status,
+  detail: hint,
+  error,
+  code,
+  hint,
+});
 
 const notFound = (request: Request, path: string): Response => {
   const hint = 'Start at /llms.txt for the pages and the files of the site.';
@@ -346,12 +361,12 @@ const notFound = (request: Request, path: string): Response => {
     accept.includes('application/json') || /\.\w+$/u.test(path) || path.startsWith('/api/');
   const shown = path.replace(/[`\s]/gu, '');
   const body = asJson
-    ? JSON.stringify({ error: `No page or file at ${shown}.`, code: 'not_found', hint })
+    ? JSON.stringify(problem(404, 'not_found', `No page or file at ${shown}.`, hint))
     : `# 404: not found\n\nNo page or file exists at \`${shown}\`. ${hint}\n\n[Markdown home page](/index.md)\n`;
   return new Response(body, {
     status: 404,
     headers: {
-      'content-type': asJson ? 'application/json' : 'text/markdown; charset=utf-8',
+      'content-type': asJson ? PROBLEM : 'text/markdown; charset=utf-8',
       vary: 'Accept',
       'x-content-type-options': 'nosniff',
     },
@@ -363,14 +378,17 @@ const CORS = {
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'content-type, accept, mcp-protocol-version',
   'x-content-type-options': 'nosniff',
+  // The limit of the binding RATE_LIMIT in wrangler.jsonc (draft RateLimit-Policy). Keep both equal.
+  'ratelimit-policy': '"ip";q=120;w=60',
+  'x-ratelimit-limit': '120',
 } as const;
 
 /** A JSON error with the one shape of the open interfaces: `error`, `code` and `hint`. */
 const failure = (status: number, code: string, error: string, hint: string): Response =>
-  new Response(JSON.stringify({ error, code, hint }), {
+  new Response(JSON.stringify(problem(status, code, error, hint)), {
     status,
     // `/mcp` answers a page or this error by the Accept header, so a cache must keep both.
-    headers: { 'content-type': 'application/json; charset=utf-8', vary: 'Accept', ...CORS },
+    headers: { 'content-type': PROBLEM, vary: 'Accept', ...CORS },
   });
 
 const MAX_BODY = 64 * 1024;
