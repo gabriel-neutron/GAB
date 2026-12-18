@@ -10,6 +10,10 @@
       "pipeline": 1,
       "site": 3,
       "lng": 1
+    },
+    "listed": {
+      "vessel": 9,
+      "company": 33
     }
   },
   {
@@ -23,6 +27,11 @@
       "bank": 5,
       "refinery": 1,
       "terminal": 1
+    },
+    "listed": {
+      "company": 24,
+      "field": 1,
+      "bank": 3
     }
   },
   {
@@ -32,7 +41,8 @@
       "pipeline": 27,
       "company": 20,
       "terminal": 2
-    }
+    },
+    "listed": {}
   },
   {
     "group": "Sovcomflot",
@@ -40,6 +50,10 @@
     "kinds": {
       "vessel": 27,
       "company": 21
+    },
+    "listed": {
+      "vessel": 26,
+      "company": 5
     }
   },
   {
@@ -49,6 +63,10 @@
       "bank": 2,
       "company": 82,
       "site": 2
+    },
+    "listed": {
+      "bank": 2,
+      "company": 61
     }
   },
   {
@@ -57,6 +75,9 @@
     "kinds": {
       "terminal": 1,
       "company": 18
+    },
+    "listed": {
+      "company": 16
     }
   },
   {
@@ -65,6 +86,10 @@
     "kinds": {
       "bank": 21,
       "company": 14
+    },
+    "listed": {
+      "bank": 3,
+      "company": 2
     }
   },
   {
@@ -73,6 +98,10 @@
     "kinds": {
       "bank": 11,
       "company": 14
+    },
+    "listed": {
+      "bank": 10,
+      "company": 10
     }
   },
   {
@@ -80,6 +109,10 @@
     "layer": "Finance",
     "kinds": {
       "company": 13,
+      "bank": 2
+    },
+    "listed": {
+      "company": 12,
       "bank": 2
     }
   }

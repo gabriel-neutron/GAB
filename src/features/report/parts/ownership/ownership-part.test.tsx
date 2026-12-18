@@ -36,4 +36,14 @@ describe('figure 12 of the ownership part', () => {
       expect(angles[i]?.[0]).toBeGreaterThan(angles[i - 1]?.[1] ?? 0);
     expect(angles.at(-1)?.[1]).toBeLessThan(2 * Math.PI);
   });
+
+  it('fills no more marks of a kind than the group has, 219 in all', () => {
+    let listed = 0;
+    for (const g of stateGroups)
+      for (const [kind, n] of Object.entries(g.listed)) {
+        expect(n).toBeLessThanOrEqual(g.kinds[kind as keyof typeof g.kinds] ?? 0);
+        listed += n;
+      }
+    expect(listed).toBe(219);
+  });
 });
