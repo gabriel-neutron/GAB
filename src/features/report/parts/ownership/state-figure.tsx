@@ -7,6 +7,8 @@ interface Group {
   readonly group: string;
   readonly layer: string;
   readonly kinds: Readonly<Partial<Record<Kind, number>>>;
+  /** How many entities of each kind are on at least one sanctions list (US, EU or UK). */
+  readonly listed: Readonly<Partial<Record<Kind, number>>>;
 }
 export const stateGroups = groups as readonly Group[];
 
@@ -50,33 +52,29 @@ const rect = (x0: number, y0: number, x1: number, y1: number): Point[] => [
 const path = (points: readonly Point[], x: number, y: number, k: number) =>
   `M${points.map(([a, b]) => `${(x + a * k).toFixed(1)},${(y + b * k).toFixed(1)}`).join(' L')} Z`;
 
-/** One mark, centred on (x, y). */
+/** One mark, centred on (x, y). A circle or a square is filled for an entity on a sanctions list;
+ * the other shapes are always solid, and only the tone (dark or pale) shows the list. */
 export function Mark({
   x,
   y,
   shape,
   size = 13.5,
+  filled = false,
 }: {
   readonly x: number;
   readonly y: number;
   readonly shape: Shape;
   readonly size?: number;
+  readonly filled?: boolean;
 }) {
+  const inside = filled ? 'fill-foreground stroke-foreground' : 'fill-background stroke-foreground';
   const k = size / 14;
   const p = (points: readonly Point[]) => (
     <path d={path(points, x, y, k)} className="fill-foreground" />
   );
   switch (shape) {
     case 'company':
-      return (
-        <circle
-          cx={x}
-          cy={y}
-          r={4.8 * k}
-          className="fill-background stroke-foreground"
-          strokeWidth={1.1}
-        />
-      );
+      return <circle cx={x} cy={y} r={4.8 * k} className={inside} strokeWidth={1.1} />;
     case 'site':
       return (
         <rect
@@ -84,7 +82,7 @@ export function Mark({
           y={y - 4.3 * k}
           width={8.6 * k}
           height={8.6 * k}
-          className="fill-background stroke-foreground"
+          className={inside}
           strokeWidth={1.1}
         />
       );
@@ -214,6 +212,9 @@ const MONO = 'font-mono';
 const RING = [70, 178] as const;
 const FIRST = 194;
 const STEP = 15;
+// The tone of an entity that is on no list.
+const PALE = 0.35;
+const KEY_TOP = H - 158;
 
 /** Figure 12: the Russian State at the centre, its nine groups in a ring with the State share under
  * each name, and one mark for each entity of the record that is linked to a group. The table under
@@ -233,7 +234,14 @@ export function StateFigure() {
           const [a1, a2] = angles[index] ?? [0, 0];
           const span = a2 - a1;
           const share = words.shares[g.group as keyof typeof words.shares];
-          const marks = ORDER.flatMap((kind) => Array<Kind>(g.kinds[kind] ?? 0).fill(kind));
+          // In each kind, the entities on a list come first.
+          const marks = ORDER.flatMap((kind) => {
+            const listed = g.listed[kind] ?? 0;
+            return Array.from({ length: g.kinds[kind] ?? 0 }, (_, i) => ({
+              kind,
+              listed: i < listed,
+            }));
+          });
           let cols = Math.max(1, Math.floor((span * (FIRST + 30)) / STEP));
           const rows = Math.ceil(marks.length / cols);
           cols = Math.ceil(marks.length / rows);
@@ -299,10 +307,14 @@ export function StateFigure() {
                 className="fill-background stroke-foreground"
                 strokeWidth={1}
               />
-              {marks.map((kind, j) => {
+              {marks.map(({ kind, listed }, j) => {
                 const c = Math.floor(j / rows);
                 const [x, y] = polar(FIRST + (j % rows) * STEP, a1 + ((c + 0.5) * span) / cols);
-                return <Mark key={j} x={x} y={y} shape={SHAPE[kind]} />;
+                return (
+                  <g key={j} opacity={listed ? 1 : PALE}>
+                    <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
+                  </g>
+                );
               })}
               {label}
             </g>
@@ -319,20 +331,51 @@ export function StateFigure() {
         </g>
         <line
           x1={40}
-          y1={H - 128}
+          y1={KEY_TOP}
           x2={W - 40}
-          y2={H - 128}
+          y2={KEY_TOP}
           className="stroke-foreground"
           strokeWidth={1}
         />
+        {/* Left: the kinds of entities. Right: what a filled and a pale mark mean. */}
         {LEGEND.map((shape, i) => {
-          const x = 40 + (i % 4) * 262;
-          const y = H - 78 + Math.floor(i / 4) * 34;
+          const x = 40 + Math.floor(i / 4) * 250;
+          const y = KEY_TOP + 40 + (i % 4) * 30;
           return (
             <g key={shape}>
               <Mark x={x + 9} y={y - 4} shape={shape} size={17} />
               <text x={x + 30} y={y} fontSize={13} className="fill-foreground">
                 {words.kinds[shape]}
+              </text>
+            </g>
+          );
+        })}
+        {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
+            move them if a kind is added. */}
+        <line
+          x1={560}
+          y1={KEY_TOP + 20}
+          x2={560}
+          y2={H - 20}
+          className="stroke-muted-foreground"
+          strokeWidth={0.6}
+        />
+        {[
+          { filled: true, lines: words.listed },
+          { filled: false, lines: words.unlisted },
+        ].map(({ filled, lines }, i) => {
+          const y = KEY_TOP + 40 + i * 60;
+          return (
+            <g key={String(filled)}>
+              <g opacity={filled ? 1 : PALE}>
+                <Mark x={589} y={y - 4} shape="company" size={17} filled={filled} />
+              </g>
+              <text fontSize={13} className="fill-foreground">
+                {lines.map((line, n) => (
+                  <tspan key={line} x={610} y={y + n * 18}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
             </g>
           );
@@ -349,6 +392,7 @@ export function StateFigure() {
                 {words.kinds[shape]}
               </th>
             ))}
+            <th scope="col">{words.listed.join(' ')}</th>
           </tr>
         </thead>
         <tbody>
@@ -361,6 +405,7 @@ export function StateFigure() {
                   {String((g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0))}
                 </td>
               ))}
+              <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
             </tr>
           ))}
         </tbody>

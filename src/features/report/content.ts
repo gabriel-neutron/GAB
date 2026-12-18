@@ -1080,12 +1080,12 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'figure',
-        text: "Figure 12: The Russian State and the groups of the three layers. Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
+        text: "Figure 12: The Russian State and the groups of the three layers. Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A dark mark is an entity on at least one sanctions list (United States, EU or United Kingdom) in the record; a pale mark is on none by name. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         figure: {
           number: 12,
           title: 'The Russian State and the groups of the three layers',
           sources:
-            "Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
+            "Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A dark mark is an entity on at least one sanctions list (United States, EU or United Kingdom) in the record; a pale mark is on none by name. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         },
       },
       { kind: 'h3', text: 'The State at the top of the chain' },
@@ -2295,6 +2295,12 @@ export const ownershipUi = {
       site: 'Other sites',
       terminal: 'Export terminals',
     },
+    listed: ['Dark: on at least one sanctions list', '(United States, EU or United Kingdom)'],
+    unlisted: [
+      'Pale: on no list by name. A sanction can',
+      'still reach it if a listed owner holds',
+      '50 % or more of it.',
+    ],
     table: 'The entities linked to each group, by kind, as a table',
     group: 'Group',
     share: 'Share of the State',
