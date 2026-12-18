@@ -16,8 +16,7 @@ export type Embed = (texts: readonly string[]) => Promise<number[][]>;
  * the model changes each vector: empty document_vector then and build the index again. */
 export const EMBEDDING_MODEL = 'bge-m3';
 
-// Origin of the numbers: decided, not calibrated. The known-link check (tools/passage-sample.ts)
-// measures their result.
+// Origin of the numbers: decided, not calibrated.
 export const WINDOW = 2000;
 const STEP = 1800;
 // A CSV or TSV table can hold millions of rows of numbers. The index holds its head only, and

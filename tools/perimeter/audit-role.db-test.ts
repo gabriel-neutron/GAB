@@ -1,7 +1,7 @@
 // The perimeter of gabriel_audit, the role of the node audit through the tunnel to the VPS
 // (migration 0099). The verdict of the panel of 2026-11-26: the role reads two views and nothing
 // else, it can call no function, it is a member of nothing, and it cannot log in until
-// tools/record-tunnel.ts opens the tunnel.
+// an operator gives it LOGIN.
 
 import { randomBytes } from 'node:crypto';
 
@@ -132,7 +132,7 @@ test('gabriel_audit is refused on a table of the record', async () => {
   });
 });
 
-// The login that tools/record-tunnel.ts opens: a session of the role starts read only, and a
+// A login of the role: a session of the role starts read only, and a
 // client that sets the session to write is still refused by the grants.
 test('a login of gabriel_audit starts read only and is refused on each write', async () => {
   const password = randomBytes(16).toString('hex');
