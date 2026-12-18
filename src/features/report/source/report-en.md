@@ -22,7 +22,7 @@
 
 - –**Fleet:** According to the KSE Institute of the Kyiv School of Economics, the tankers of the so-called "shadow fleet", tied to a country outside the coalition and with no Western insurance, carried 79% of the crude exported by sea in January 2026[^2]. Of 711 tankers with a dated designation, 318 called at a port at least once after it, and 22 of them called in the EU or the United Kingdom.
 
-- –**Owners:** The State holds eight groups at the centre of the three layers, from Rosneft to VTB Bank, directly or through holding companies. Private holders on the sanctions lists sit beside it, as in the gas producer Novatek.
+- –**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups to Vladimir Putin.
 
 
 [^1]: authors' calculations based on @bruegel-tracker, fig. 2
@@ -47,7 +47,7 @@ Yet the war goes on in 2026, and the Russian state pays for it. At constant pric
 
 Which entities (companies, infrastructure, ships, banks) make it possible to finance the war? Who owns them? How do they get around the sanctions?
 
-The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it links the groups of the three layers to the State and to their other holders, and it names each party for which a document proves the link (section 5).
+The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it links the groups of the three layers to the State and names the heads that the sanctions lists tie to the Kremlin (section 5).
 
 [^6]: @eu-269-2014, Annex I; @eu-833-2014, Arts. 2–5
 
@@ -115,7 +115,7 @@ In the database, 637 entities are under watch: 413 in the pay layer, 7 in the fi
 
 The authors built a database of more than 7,100 entities and of the relations between them. These facts come from the official sanctions lists, company registers and published investigations. Each one points to the archived document that establishes it. The ADMIRALTY scale rates each issuer with a letter, from A (official) to F (cannot be judged; Annex A.2).
 
-In the data release, 12 of the 637 entities under watch no longer have an open designation. A semi-automated verification system checks the facts of the wider database: automatic rules, AI reviewers and fixed checks of each excerpt. The authors did not check each fact of the database by hand. A person checked each adverse statement about a named party in this report against its original document. Annex A describes the collection, the checks and the count.
+In the data release, 12 of the 637 entities under watch no longer have an open designation. The authors checked by hand each fact that this report cites against its source. A semi-automated verification system checks the facts of the wider database: automatic rules, AI reviewers and fixed checks of each excerpt. Some data of the database, which the report does not cite, have no check by hand. Annex A describes the collection, the checks and the count.
 
 ## 2 Pay
 
@@ -331,9 +331,9 @@ A payment in yuan is still exposed to US sanctions, because the bank that settle
 
 [^66]: @ust-jy2404
 
-- **Small Chinese border banks (Heihe, Suifenhe):** According to Reuters, a handful of small banks near the border, which it does not name, took over from the large banks. Separately, the EU listed Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank in 2025 and removed them in 2026[^69].
+- **Small Chinese border banks:** According to Reuters, a handful of small banks near the border, which it does not name, took over from the large banks. Separately, the EU listed Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank in 2025 and removed them in 2026[^69].
 
-- **Banks in Central Asia and Armenia (Kyrgyzstan, Kazakhstan, Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then limited rouble operations to two state-owned banks, Keremet Bank and Capital Bank[^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].
+- **Banks in Central Asia and Armenia (Kyrgyzstan, Kazakhstan, Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed all rouble operations through two state-owned banks, Keremet Bank and Capital Bank[^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].
 
 - **Payment agents (Russia, China, Hong Kong, Kazakhstan):** They receive the importer's roubles and pay in its place; in 2024, their share of cross-border payments rose from under 20% to up to 80%, according to Vedomosti, quoted by The Bell[^73].
 
@@ -379,7 +379,7 @@ A Russian cruise missile or attack drone contains chips, sensors and engines tha
 
 Since 2022, the coalition no longer sells to Russia either its military technologies or its dual-use technologies[^80]. Those most useful to its weapons are gathered in a shared list called CHP (Common High Priority), such as integrated circuits or computer numerical control machine tools[^81].
 
-China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Measures against China therefore affect production.
+China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Sanctions and export controls on Chinese producers would therefore affect production.
 
 Hong Kong is a platform. It takes a rising share of Russian imports of processors and integrated circuits, in place of the coalition, which may signal re-exported Western chips[^83]. Hong Kong applies only the sanctions decided by the UN Security Council, which do not target Russia: EU and US sanctions are not part of its law, although US export controls still follow goods of US origin. According to a US congressional commission, little public data on company owners in Hong Kong eases the use of shell companies, which have no real activity of their own[^84]. Sanctions on intermediaries in Hong Kong can therefore affect the transit and the payment.
 
@@ -435,15 +435,13 @@ FIGURE: Figure 12: The Russian State and the groups of the three layers
 
 *Source:* Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.
 
-### 5.1 The State and the other holders
+### 5.1 The State at the top of the chain
 
-The State holds the largest groups of the three layers, directly or through holding companies. To pay, it holds Rosneft, Gazprom, Transneft and the shipowner Sovcomflot; to fight, Rostec and Rosatom, two state corporations with no shares; to finance, Sberbank and VTB Bank[^99]. Its share is not always a majority. In Rosneft, the holding company Rosneftegaz, which the UK government lists as owned by the State, held 40.4% in 2021[^100].
+The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to full ownership (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].
 
-Other holders sit beside the State. In 2021, Rosneft listed two foreign holders with more than a third of its shares together: BP Russian Investments and QH Oil Investments, a company of the Qatar Investment Authority. No source that the authors found states who holds these shares now[^101]. Private holders lead the gas producer Novatek: in the last data that it disclosed, in 2022, Leonid Mikhelson and Gennady Timchenko held close to half of it[^102]. According to the EU list, the two men also hold the majority stakes in the petrochemical group Sibur[^103].
+### 5.2 Heads close to the Kremlin
 
-### 5.2 Who runs the groups
-
-The sanctions lists and state acts name the heads of several groups. According to the EU list, Igor Sechin is the chief executive of Rosneft and Sergey Chemezov heads Rostec[^104]. In 2018, the US Treasury designated the heads of Gazprom, Gazprombank and VTB Bank, Alexey Miller, Andrey Akimov and Andrey Kostin, as officials of the Government of the Russian Federation; in 2026, the EU list gives Kostin the same post, and the UK government gives Akimov the same post[^105]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^106].
+The sanctions lists also tie several heads of these groups to Vladimir Putin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].
 
 A post, a board seat or a listing is not a finding of control or of fault, and many links of the record have no share (section 6.1). In the United States, a designation reaches the companies that a designated party owns, not those that its people run[^95].
 
@@ -457,19 +455,13 @@ A post, a board seat or a listing is not a finding of control or of fault, and m
 
 [^99]: @ru-decree-167-2020; @rosatom-law-2007, art. 3; @frank-sberbank-2026 | The decree and the law name Rostec and Rosatom as state corporations. According to Frank Media, the government holds 50% plus one share of Sberbank on 8 June 2026.
 
-[^100]: @rosneft-shareholders, p. 1; @uk-list-xml, entry RUS0273 (Igor Sechin)
+[^100]: @eu-269-2014-cons-nov, Annex I, persons, entry 731
 
-[^101]: @rosneft-shareholders, p. 1; @gleif-qh-oil | Rosneft lists 19.75% for BP Russian Investments and 18.46% for QH Oil Investments on 1 July 2021.
+[^101]: @eu-269-2014-cons-nov, Annex I, persons, entry 671
 
-[^102]: @interfax-novatek-2022 | 24.76% for Leonid Mikhelson and 23.49% for Gennady Timchenko.
+[^102]: @uk-list-xml, entries RUS0268 and RUS0088
 
-[^103]: @eu-269-2014-cons-nov, Annex I, persons, entry 731
-
-[^104]: @eu-269-2014-cons-nov, Annex I, persons, entries 118 and 671
-
-[^105]: @ust-sm0338; @eu-269-2014-cons-nov, Annex I, persons, entry 226; @uk-list-xml, entry RUS1122
-
-[^106]: @ru-decree-167-2020; @ru-decree-829-2026
+[^103]: @ru-decree-167-2020; @ru-decree-829-2026
 
 ## 6 Limitations
 
@@ -483,11 +475,11 @@ The report does not measure the effect of sanctions: where no source establishes
 
 - –**Mirror data:** Because Russia no longer publishes its trade by product, the report reads the declarations of its partners, which therefore cover only part of the trade. The United Arab Emirates reports no product-level data to UN Comtrade, the UN trade database; the last monthly data date from December 2023 for Vietnam, February 2024 for Kazakhstan and February 2025 for Thailand[^127].
 
-- –**Ownership:** Many links of the record have no share. The shares of the private holders of Novatek date from 2022, and no source that the authors found gives the holder of the Rosneft shares listed for BP after 2022. A share of an earlier year is not a share of 2026.
+- –**Ownership:** Many links of the record have no share, and some shares of figure 12 date from 2021. A share of an earlier year is not a share of 2026.
 
 - –**The fleet:** Changes of owner and manager come from the GUR, a party to the conflict. It gives the vessel's current owner or manager and the date it took up the role, but rarely the first change after designation[^128]. The Global Fishing Watch registry shows the loss of the AIS identity tied to the IMO number. This remains a lead: the report does not measure it, and the database has archived that registry only since 28 October 2026.
 
-Rules and AI agents check each fact of the wider database (Annex A). The authors did not check each fact of the database by hand. So each fact of the database must be checked at its source before anyone uses it for a designation. A person checked each adverse statement about a named party in this report against its original document.
+The authors checked by hand each fact that this report cites against its source. In the wider database, rules and AI agents check the facts, and some data have no check by hand (Annex A). So a fact of the database that the report does not cite must be checked at its source before anyone uses it for a designation.
 
 [^127]: @comtrade; @kse-chp-q1, p. 3
 
@@ -509,7 +501,7 @@ Sanctions weigh on the Russian economy, but they do not stop it: oil and gas rev
 
 Russia adapts in two ways. It relies on a parallel market on the margins of Western sanctions: tankers outside the coalition, managers based in third countries and payment agents. And, legally, it turns to partners that do not apply the sanctions: China and India buy its oil, and China sells it most of the priority goods for weapons. These partners pay less for its oil and charge more for their goods, because Russia has few other choices. According to the report's hypothesis, part of the cost of sanctions for Russia thus becomes a gain for its new partners.
 
-Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The State holds the largest groups of the three layers, and people on the sanctions lists run them or hold beside it (section 5): under the ownership rules of the United States and the EU, a designation of a group reaches the companies that it owns at 50% or more. A general recommendation follows: publish, for each designated group, the companies that it owns at that threshold, so that a check of the lists does not stop at the names that they give.
+Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The State sits at the top of the largest groups of the three layers, and the sanctions lists tie several of their heads to the Kremlin (section 5): under the ownership rules of the United States and the EU, a designation of a group reaches the companies that it owns at 50% or more. A general recommendation follows: publish, for each designated group, the companies that it owns at that threshold, so that a check of the lists does not stop at the names that they give.
 
 EU sanctions follow these channels step by step. They go up the chain: the product, then the means, then the source. The EU first targeted oil, through the embargo and the price cap, then the vessels that carry it, then the ports it leaves from. Each step answers the circumvention of the one before and arrives late; the report assumes that the parallel market re-forms faster than the lists grow.
 
@@ -559,7 +551,7 @@ The authors name a party when a document proves who the party is and the fact st
 
 ### A.5 Checking facts and text
 
-The authors read and reviewed the whole report. The facts of the database go through a semi-automated verification system. AI agents collect and archive the sources, then propose each fact with the excerpt of its source. Fixed checks in code test that each excerpt appears in the archived source. A fact needs more than one independent source when the level of its source asks for it. Independent AI reviewers, with a fresh context, decide each fact in doubt; they did not propose it. In the wider database, a failed check does not block the acceptance of a fact, and other facts still wait for a check or a better source. For each fact that the report cites, a fixed check tests that the stored excerpt holds its value, both ends of its relation or the identifier that the text names. Each fact that the report cites was checked and validated: a fact with a failed or pending check is not in the report. A fact that comes only from a state body of one party to the conflict (Russia or Ukraine) carries a mark of that origin. The few facts entered by hand carry a label. The counts, shares and medians are the authors' calculations, which no review agent validates one by one. Agents distinct from the writer reviewed each part of the text and its sources. The authors did not check each fact of the database by hand. A person checked each adverse statement about a named party in this report against its original document.
+The authors read and reviewed the whole report. The facts of the database go through a semi-automated verification system. AI agents collect and archive the sources, then propose each fact with the excerpt of its source. Fixed checks in code test that each excerpt appears in the archived source. A fact needs more than one independent source when the level of its source asks for it. Independent AI reviewers, with a fresh context, decide each fact in doubt; they did not propose it. In the wider database, a failed check does not block the acceptance of a fact, and other facts still wait for a check or a better source. For each fact that the report cites, a fixed check tests that the stored excerpt holds its value, both ends of its relation or the identifier that the text names. Each fact that the report cites was checked and validated: a fact with a failed or pending check is not in the report. A fact that comes only from a state body of one party to the conflict (Russia or Ukraine) carries a mark of that origin. The few facts entered by hand carry a label. The counts, shares and medians are the authors' calculations, which no review agent validates one by one. Agents distinct from the writer reviewed each part of the text and its sources. The authors checked by hand each fact that the report cites against its source. In the wider database, some data have no check by hand.
 
 ### A.6 Ethics, security and independence
 

@@ -139,7 +139,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Owners:** The State holds eight groups at the centre of the three layers, from Rosneft to VTB Bank, directly or through holding companies. Private holders on the sanctions lists sit beside it, as in the gas producer Novatek.',
+        text: '**Owners:** The State sits at the top of the three layers: it holds, alone or beside others, eight large groups, from Rosneft to VTB Bank, which hold the companies below them. The sanctions lists tie several heads of these groups to Vladimir Putin.',
       },
     ],
     notes: [
@@ -185,7 +185,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it links the groups of the three layers to the State and to their other holders, and it names each party for which a document proves the link (section 5).',
+        text: 'The report shows which routes stay open after each measure. Open sources rarely show circumvention itself, so it gives each mechanism as a claim of its source or as a hypothesis. On ownership, it links the groups of the three layers to the State and names the heads that the sanctions lists tie to the Kremlin (section 5).',
       },
     ],
     notes: [
@@ -302,7 +302,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'In the data release, 12 of the 637 entities under watch no longer have an open designation. A semi-automated verification system checks the facts of the wider database: automatic rules, AI reviewers and fixed checks of each excerpt. The authors did not check each fact of the database by hand. A person checked each adverse statement about a named party in this report against its original document. Annex A describes the collection, the checks and the count.',
+        text: 'In the data release, 12 of the 637 entities under watch no longer have an open designation. The authors checked by hand each fact that this report cites against its source. A semi-automated verification system checks the facts of the wider database: automatic rules, AI reviewers and fixed checks of each excerpt. Some data of the database, which the report does not cite, have no check by hand. Annex A describes the collection, the checks and the count.',
       },
     ],
     notes: [
@@ -727,11 +727,11 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Small Chinese border banks (Heihe, Suifenhe):** According to Reuters, a handful of small banks near the border, which it does not name, took over from the large banks. Separately, the EU listed Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank in 2025 and removed them in 2026[^69].',
+        text: '**Small Chinese border banks:** According to Reuters, a handful of small banks near the border, which it does not name, took over from the large banks. Separately, the EU listed Heihe Rural Commercial Bank and Suifenhe Rural Commercial Bank in 2025 and removed them in 2026[^69].',
       },
       {
         kind: 'li',
-        text: '**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then limited rouble operations to two state-owned banks, [[N-M025|Keremet Bank]] and [[N-M026|Capital Bank]][^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].',
+        text: '**Banks in Central Asia and Armenia (Kyrgyzstan, [[N-M004|Kazakhstan]], Armenia):** In 2024, Armenian and Kazakh banks stopped accepting the Russian Mir card, because of the risk of secondary sanctions (US sanctions on a foreign firm that deals with a designated party)[^70]. According to the Kyrgyz President, the government then routed all rouble operations through two state-owned banks, [[N-M025|Keremet Bank]] and [[N-M026|Capital Bank]][^71]. The EU listed two other Kyrgyz banks in October 2025, then these two in April 2026[^72].',
       },
       {
         kind: 'li',
@@ -885,7 +885,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Measures against China therefore affect production.',
+        text: 'China and Hong Kong take the place of the coalition (figure 11), but in two different roles. China is above all a producer: for most of the dual-use technologies it sells to Russia, its exports rise without its imports rising, and re-export affects only a dozen high-technology products[^82]. Sanctions and export controls on Chinese producers would therefore affect production.',
       },
       {
         kind: 'p',
@@ -1088,19 +1088,15 @@ export const parts: ReportPart[] = [
             "Authors' calculations based on the record of the report; company disclosures and press for the shares[^98]. One mark is one entity of the record that is linked to a group, at any depth: 625 marks. A sector shows how many entities the record links to a group, not the size of the group. The figure under each name is the share of the State: through Rosneftegaz for Rosneft, the sum of three state holders for Gazprom, the voting shares for Transneft and the ordinary shares for VTB. The Central Bank has no figure: no source of the report gives its legal form.",
         },
       },
-      { kind: 'h3', text: 'The State and the other holders' },
+      { kind: 'h3', text: 'The State at the top of the chain' },
       {
         kind: 'p',
-        text: 'The State holds the largest groups of the three layers, directly or through holding companies. To pay, it holds Rosneft, Gazprom, Transneft and the shipowner Sovcomflot; to fight, Rostec and Rosatom, two state corporations with no shares; to finance, Sberbank and VTB Bank[^99]. Its share is not always a majority. In Rosneft, the holding company Rosneftegaz, which the UK government lists as owned by the State, held 40.4% in 2021[^100].',
+        text: 'The State holds, alone or beside other shareholders, the largest groups of the three layers: Rosneft, Gazprom, Transneft and the shipowner Sovcomflot to pay; the state corporations Rostec and Rosatom to fight; Sberbank and VTB Bank to finance[^99]. Its share goes from a minority, held through holding companies, to full ownership (figure 12). Below these groups, the record links subsidiaries, fields, banks, vessels, pipelines and terminals to them, at any depth. Ownership in the three layers is thus a hierarchy, with the State at the top, the large groups below it and their companies at the base. Outside the State groups, private holders close to the Kremlin hold other large companies: according to the EU list, the majority stakes in the petrochemical group Sibur belong to Leonid Mikhelson and Gennady Timchenko, businessmen close to Vladimir Putin[^100].',
       },
+      { kind: 'h3', text: 'Heads close to the Kremlin' },
       {
         kind: 'p',
-        text: 'Other holders sit beside the State. In 2021, Rosneft listed two foreign holders with more than a third of its shares together: BP Russian Investments and QH Oil Investments, a company of the Qatar Investment Authority. No source that the authors found states who holds these shares now[^101]. Private holders lead the gas producer Novatek: in the last data that it disclosed, in 2022, Leonid Mikhelson and Gennady Timchenko held close to half of it[^102]. According to the EU list, the two men also hold the majority stakes in the petrochemical group Sibur[^103].',
-      },
-      { kind: 'h3', text: 'Who runs the groups' },
-      {
-        kind: 'p',
-        text: 'The sanctions lists and state acts name the heads of several groups. According to the EU list, Igor Sechin is the chief executive of Rosneft and Sergey Chemezov heads Rostec[^104]. In 2018, the US Treasury designated the heads of Gazprom, Gazprombank and VTB Bank, Alexey Miller, Andrey Akimov and Andrey Kostin, as officials of the Government of the Russian Federation; in 2026, the EU list gives Kostin the same post, and the UK government gives Akimov the same post[^105]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^106].',
+        text: 'The sanctions lists also tie several heads of these groups to Vladimir Putin. The EU describes Igor Sechin, the chief executive of Rosneft, as one of the closest advisers of Vladimir Putin and his personal friend[^101]. According to the UK government, Putin appointed Alexey Miller head of Gazprom in 2001, and Miller has close personal ties to him; Sergey Chemezov, who heads Rostec, is one of his known close associates[^102]. A presidential decree places the Minister of Finance, Anton Siluanov, on the supervisory board of Rostec, and a decree of November 2026 adds his title of Deputy Prime Minister[^103].',
       },
       {
         kind: 'p',
@@ -1125,22 +1121,10 @@ export const parts: ReportPart[] = [
         id: '99',
         text: '@ru-decree-167-2020; @rosatom-law-2007, art. 3; @frank-sberbank-2026 | The decree and the law name Rostec and Rosatom as state corporations. According to Frank Media, the government holds 50% plus one share of Sberbank on 8 June 2026.',
       },
-      { id: '100', text: '@rosneft-shareholders, p. 1; @uk-list-xml, entry RUS0273 (Igor Sechin)' },
-      {
-        id: '101',
-        text: '@rosneft-shareholders, p. 1; @gleif-qh-oil | Rosneft lists 19.75% for BP Russian Investments and 18.46% for QH Oil Investments on 1 July 2021.',
-      },
-      {
-        id: '102',
-        text: '@interfax-novatek-2022 | 24.76% for Leonid Mikhelson and 23.49% for Gennady Timchenko.',
-      },
-      { id: '103', text: '@eu-269-2014-cons-nov, Annex I, persons, entry 731' },
-      { id: '104', text: '@eu-269-2014-cons-nov, Annex I, persons, entries 118 and 671' },
-      {
-        id: '105',
-        text: '@ust-sm0338; @eu-269-2014-cons-nov, Annex I, persons, entry 226; @uk-list-xml, entry RUS1122',
-      },
-      { id: '106', text: '@ru-decree-167-2020; @ru-decree-829-2026' },
+      { id: '100', text: '@eu-269-2014-cons-nov, Annex I, persons, entry 731' },
+      { id: '101', text: '@eu-269-2014-cons-nov, Annex I, persons, entry 671' },
+      { id: '102', text: '@uk-list-xml, entries RUS0268 and RUS0088' },
+      { id: '103', text: '@ru-decree-167-2020; @ru-decree-829-2026' },
     ],
   },
   {
@@ -1171,7 +1155,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'li',
-        text: '**Ownership:** Many links of the record have no share. The shares of the private holders of Novatek date from 2022, and no source that the authors found gives the holder of the Rosneft shares listed for BP after 2022. A share of an earlier year is not a share of 2026.',
+        text: '**Ownership:** Many links of the record have no share, and some shares of figure 12 date from 2021. A share of an earlier year is not a share of 2026.',
       },
       {
         kind: 'li',
@@ -1179,7 +1163,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: 'Rules and AI agents check each fact of the wider database (Annex A). The authors did not check each fact of the database by hand. So each fact of the database must be checked at its source before anyone uses it for a designation. A person checked each adverse statement about a named party in this report against its original document.',
+        text: 'The authors checked by hand each fact that this report cites against its source. In the wider database, rules and AI agents check the facts, and some data have no check by hand (Annex A). So a fact of the database that the report does not cite must be checked at its source before anyone uses it for a designation.',
       },
       {
         kind: 'h3',
@@ -1229,7 +1213,7 @@ export const parts: ReportPart[] = [
       },
       {
         kind: 'p',
-        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The State holds the largest groups of the three layers, and people on the sanctions lists run them or hold beside it (section 5): under the ownership rules of the United States and the EU, a designation of a group reaches the companies that it owns at 50% or more. A general recommendation follows: publish, for each designated group, the companies that it owns at that threshold, so that a check of the lists does not stop at the names that they give.",
+        text: "Sanctions therefore work only in part, for three reasons. First, only the coalition applies them: Russia's main partners do not, and the UN Security Council has decided no sanctions against Russia (section 4.1), which holds a veto there. Second, the coalition does not act as one: for tankers on two or more of the three lists, the median gap from the first designation to the second is 87 days (section 2.6). Third, on the report's hypothesis, new measures are slower than the channels that they target. The State sits at the top of the largest groups of the three layers, and the sanctions lists tie several of their heads to the Kremlin (section 5): under the ownership rules of the United States and the EU, a designation of a group reaches the companies that it owns at 50% or more. A general recommendation follows: publish, for each designated group, the companies that it owns at that threshold, so that a check of the lists does not stop at the names that they give.",
       },
       {
         kind: 'p',
@@ -1315,7 +1299,7 @@ export const parts: ReportPart[] = [
       { kind: 'h3', text: 'Checking facts and text' },
       {
         kind: 'p',
-        text: "The authors read and reviewed the whole report. The facts of the database go through a semi-automated verification system. AI agents collect and archive the sources, then propose each fact with the excerpt of its source. Fixed checks in code test that each excerpt appears in the archived source. A fact needs more than one independent source when the level of its source asks for it. Independent AI reviewers, with a fresh context, decide each fact in doubt; they did not propose it. In the wider database, a failed check does not block the acceptance of a fact, and other facts still wait for a check or a better source. For each fact that the report cites, a fixed check tests that the stored excerpt holds its value, both ends of its relation or the identifier that the text names. Each fact that the report cites was checked and validated: a fact with a failed or pending check is not in the report. A fact that comes only from a state body of one party to the conflict (Russia or Ukraine) carries a mark of that origin. The few facts entered by hand carry a label. The counts, shares and medians are the authors' calculations, which no review agent validates one by one. Agents distinct from the writer reviewed each part of the text and its sources. The authors did not check each fact of the database by hand. A person checked each adverse statement about a named party in this report against its original document.",
+        text: "The authors read and reviewed the whole report. The facts of the database go through a semi-automated verification system. AI agents collect and archive the sources, then propose each fact with the excerpt of its source. Fixed checks in code test that each excerpt appears in the archived source. A fact needs more than one independent source when the level of its source asks for it. Independent AI reviewers, with a fresh context, decide each fact in doubt; they did not propose it. In the wider database, a failed check does not block the acceptance of a fact, and other facts still wait for a check or a better source. For each fact that the report cites, a fixed check tests that the stored excerpt holds its value, both ends of its relation or the identifier that the text names. Each fact that the report cites was checked and validated: a fact with a failed or pending check is not in the report. A fact that comes only from a state body of one party to the conflict (Russia or Ukraine) carries a mark of that origin. The few facts entered by hand carry a label. The counts, shares and medians are the authors' calculations, which no review agent validates one by one. Agents distinct from the writer reviewed each part of the text and its sources. The authors checked by hand each fact that the report cites against its source. In the wider database, some data have no check by hand.",
       },
       { kind: 'h3', text: 'Ethics, security and independence' },
       {
@@ -2011,7 +1995,7 @@ export const openingUi = {
       { words: '', note: '4' },
       { words: '', note: '5' },
       { words: '', note: '2' },
-      { words: 'eight groups', note: '' },
+      { words: 'eight large groups', note: '' },
     ],
   },
   introduction: {
