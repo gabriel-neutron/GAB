@@ -9122,16 +9122,33 @@ BEGIN
     RETURN 5;
   END IF;
 
+  -- The lateral part finds only the acts that can have the same value target, with an index for
+  -- each kind of target (value_target, claim_end_key). The test of value_target stays as the last
+  -- filter, so the answer is the same as a scan of each pending act. The stored digit is written
+  -- after each write of an act, so this test runs on a hot path.
   IF EXISTS (
     SELECT 1
-      FROM public.proposals a
-      JOIN public.proposals q
-        ON q.status = 'pending' AND q.id <> a.id
-       AND public.value_target(a.op, a.claim_key, a.target_id) =
-           public.value_target(q.op, q.claim_key, q.target_id)
+      FROM (SELECT a.id, a.payload, public.value_target(a.op, a.claim_key, a.target_id) AS t
+              FROM public.proposals a WHERE a.id = ANY (v_acts)) a
+      CROSS JOIN LATERAL (
+        SELECT r.id, r.op, r.claim_key, r.target_id, r.status, r.payload
+          FROM public.proposals r WHERE r.op = 'create_entity' AND r.claim_key = a.t
+        UNION ALL
+        SELECT r.id, r.op, r.claim_key, r.target_id, r.status, r.payload
+          FROM public.proposals r
+         WHERE r.op = 'update_attrs'
+           AND r.target_id IN (SELECT e.id FROM public.proposals e WHERE e.claim_key = a.t)
+        UNION ALL
+        SELECT r.id, r.op, r.claim_key, r.target_id, r.status, r.payload
+          FROM public.proposals r
+         WHERE r.op = 'update_attrs'
+           AND r.target_id = CASE WHEN pg_input_is_valid(a.t, 'uuid') THEN a.t::uuid END
+      ) q
       CROSS JOIN LATERAL jsonb_each(coalesce(a.payload->'attrs', '{}'::jsonb)) AS av
       CROSS JOIN LATERAL jsonb_each(coalesce(q.payload->'attrs', '{}'::jsonb)) AS qv
-     WHERE a.id = ANY (v_acts) AND av.key = qv.key
+     WHERE q.status = 'pending' AND q.id <> a.id
+       AND a.t = public.value_target(q.op, q.claim_key, q.target_id)
+       AND av.key = qv.key
        AND av.value->'v' IS DISTINCT FROM qv.value->'v')
   THEN
     RETURN 4;
@@ -10423,9 +10440,12 @@ BEGIN
     v_keys := v_keys || v_targets || ARRAY(
       SELECT a.claim_key FROM public.proposals a
        WHERE a.op = 'update_attrs'
-         AND (a.target_id IN (SELECT p.id FROM public.proposals p WHERE p.claim_key = ANY (v_targets))
-              OR a.target_id = ANY (ARRAY(SELECT t::uuid FROM unnest(v_targets) AS t
-                                           WHERE pg_input_is_valid(t, 'uuid')))));
+         AND a.target_id IN (SELECT p.id FROM public.proposals p WHERE p.claim_key = ANY (v_targets))
+      UNION ALL
+      SELECT a.claim_key FROM public.proposals a
+       WHERE a.op = 'update_attrs'
+         AND a.target_id = ANY (ARRAY(SELECT t::uuid FROM unnest(v_targets) AS t
+                                       WHERE pg_input_is_valid(t, 'uuid'))));
   WHEN 'act_check' THEN
     IF TG_OP <> 'DELETE' THEN
       v_acts := v_acts || ARRAY(SELECT n.proposal_id FROM new_rows n);
@@ -10445,8 +10465,16 @@ BEGIN
                       JOIN public.citation c ON c.doc_id = n.id
                      WHERE n.uri IS DISTINCT FROM o.uri);
   WHEN 'author' THEN
-    IF TG_OP <> 'DELETE' THEN v_authors := v_authors || ARRAY(SELECT n.id FROM new_rows n); END IF;
-    IF TG_OP <> 'INSERT' THEN v_authors := v_authors || ARRAY(SELECT o.id FROM old_rows o); END IF;
+    -- A new author has no name yet, and its names come through author_name. An update counts only
+    -- when it changes a column that the pair reads.
+    IF TG_OP = 'UPDATE' THEN
+      v_authors := ARRAY(SELECT n.id FROM new_rows n JOIN old_rows o ON o.id = n.id
+                          WHERE (n.letter, n.party, n.controller, n.reference_set, n.name_key)
+                                IS DISTINCT FROM (o.letter, o.party, o.controller, o.reference_set,
+                                                  o.name_key));
+    ELSIF TG_OP = 'DELETE' THEN
+      v_authors := ARRAY(SELECT o.id FROM old_rows o);
+    END IF;
   WHEN 'reference_approval' THEN
     IF TG_OP <> 'DELETE' THEN
       v_authors := v_authors || ARRAY(SELECT n.author_id FROM new_rows n);

@@ -12,7 +12,9 @@
 -- migration that calls refresh_fact_mark for each claim key (ADR 0003).
 --
 -- The file writes the pair of each claim key of the record one time. On the record this takes
--- about as long as one release before this file.
+-- about as long as one release before this file. The new indexes lock the writes of the acts and
+-- the citations until the file ends, and the triggers come only with the re-runnable files. So
+-- stop the worker and each writer before this file, and start them after `pnpm db:apply`.
 -- =============================================================================================
 
 SET LOCAL ROLE gabriel_owner;
@@ -31,21 +33,37 @@ CREATE INDEX proposals_attrs_target_idx ON proposals (target_id) WHERE op = 'upd
 CREATE INDEX citation_doc_idx ON citation (doc_id);
 
 -- THE PAIR OF EACH FACT IN p_keys, WRITTEN AGAIN. A fact with no digit, or with no known author in
--- its support, has no row. plpgsql reads fact_digit and fact_support only when it runs, because
--- the re-runnable files create them after the ordered files. No role holds this step.
+-- its support, has no row. The function changes only a row whose pair changes: a row that it locks
+-- for no change makes two writers of near facts wait for each other, and then they can deadlock.
+-- plpgsql reads fact_digit and fact_support only when it runs, because the re-runnable files
+-- create them after the ordered files. No role holds this step.
 CREATE FUNCTION refresh_fact_mark(p_keys text[]) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
-  DELETE FROM public.fact_mark m WHERE m.claim_key = ANY (p_keys);
-  INSERT INTO public.fact_mark (claim_key, letter, digit)
+  CREATE TEMP TABLE IF NOT EXISTS fact_mark_new
+    (claim_key text PRIMARY KEY, letter char(1), digit smallint) ON COMMIT DROP;
+  TRUNCATE fact_mark_new;
+  -- OFFSET 0 holds the planner from a call of fact_digit for each column that reads it.
+  INSERT INTO fact_mark_new (claim_key, letter, digit)
   SELECT j.claim_key, j.letter, j.digit
     FROM (SELECT k.claim_key, public.fact_digit(k.claim_key) AS digit,
                  (SELECT min(s.letter) FROM public.fact_support(k.claim_key) s
                    WHERE s.author IS NOT NULL) AS letter
             FROM (SELECT DISTINCT u AS claim_key FROM unnest(p_keys) AS u WHERE u IS NOT NULL) k
-           OFFSET 0) j
-   WHERE j.digit IS NOT NULL AND j.letter IS NOT NULL;
+           OFFSET 0) j;
+  DELETE FROM public.fact_mark m
+   USING fact_mark_new n
+   WHERE n.claim_key = m.claim_key AND (n.digit IS NULL OR n.letter IS NULL);
+  UPDATE public.fact_mark m SET letter = n.letter, digit = n.digit
+    FROM fact_mark_new n
+   WHERE n.claim_key = m.claim_key AND n.digit IS NOT NULL AND n.letter IS NOT NULL
+     AND (m.letter, m.digit) IS DISTINCT FROM (n.letter, n.digit);
+  INSERT INTO public.fact_mark (claim_key, letter, digit)
+  SELECT n.claim_key, n.letter, n.digit FROM fact_mark_new n
+   WHERE n.digit IS NOT NULL AND n.letter IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.fact_mark m WHERE m.claim_key = n.claim_key)
+   ORDER BY n.claim_key;
 END $$;
 
 REVOKE ALL ON FUNCTION refresh_fact_mark(text[]) FROM PUBLIC;
