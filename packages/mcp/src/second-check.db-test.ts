@@ -29,7 +29,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const SHA = 'f'.repeat(64);
+const SHA = '5c'.repeat(32);
 const DOC = `doc_${SHA.slice(0, 12)}`;
 
 const STORE = 'SELECT public.put_fetched_document($1, $2, $3, $4, $5, $6, $7::date, $8) AS id';

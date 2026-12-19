@@ -8,7 +8,7 @@ import { expect, test } from 'vitest';
 import { IDENTIFIER_KEYS } from '@gab/proposal/identifiers';
 import { z } from 'zod';
 
-import { probe, rolledBack, type Ask } from '../../../tools/probe.ts';
+import { probe, rolledBack, rolledBackWithLock, type Ask } from '../../../tools/probe.ts';
 import { CATALOGUE } from './catalogue.ts';
 import { proposeOf } from './propose.ts';
 import { UK_LIST_CSV } from './uk-sanctions-list.ts';
@@ -1006,7 +1006,7 @@ test('a rejection of the entity that waits rejects the relation to it as "end re
 });
 
 test('an acceptance of the entity that waits writes the relation to it through its unit', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const { held, vessel, link } = await ownerOfPending(ask);
     // An act is never decided by the transaction that proposed it, so the test dates it back.
     await ask('ALTER TABLE public.proposals DISABLE TRIGGER proposals_append_only');
@@ -2015,7 +2015,7 @@ const PLACE_ACT = `SELECT id::text AS id, unit_id::text AS unit_id, status FROM 
   WHERE op = 'update_entity' AND target_id = $1`;
 
 test('a place of a new entity that waits joins its unit, and is written after the entity', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const { vessel, outcome } = await placeOfPending(ask);
     const [placed] = batchOf(outcome).proposals;
     const [page] = z
@@ -2374,7 +2374,7 @@ test('propose refuses a citation whose excerpt the page does not hold, on a cite
 });
 
 test('propose refuses a citation that a promoted act of the relation holds already', async () => {
-  const outcome = await rolledBack('superuser', async (ask) => {
+  const outcome = await rolledBackWithLock('superuser', async (ask) => {
     const held = await citedRelation(ask);
     const first = batchOf(await proposeAgain(ask, [sourcing(held, 'A treasury lists A bank')]));
     // An act is never decided by the transaction that proposed it, so the test dates it back.
