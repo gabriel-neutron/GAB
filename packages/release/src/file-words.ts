@@ -5,6 +5,8 @@ export const FILE_WORDS: Readonly<Record<string, string>> = {
     'The public entities, one row each, with the method of geolocation of each place.',
   'relations.csv': 'The public relations, one row each.',
   'claims.csv': 'The public claims, one row for each claim and each cited passage.',
+  'documents.csv':
+    'Each public document that a row of the release cites, with its title, its address and its licence.',
   'merges.csv': 'Each merge and each undo, and the entity that each merged identifier gives.',
   'alignment-matrix.csv': 'The EU, OFAC and UK listings of each vessel by IMO number.',
   'critical-nodes.csv': 'The critical nodes table of the home page.',

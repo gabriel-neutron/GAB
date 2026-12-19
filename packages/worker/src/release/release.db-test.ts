@@ -409,6 +409,7 @@ test('a release writes the public entities, relations and claims, each row with 
     'credits.md',
     'critical-nodes.csv',
     'dataset.jsonld',
+    'documents.csv',
     'entities.csv',
     'entities.geojson',
     'event-images.csv',
@@ -439,6 +440,7 @@ test('a release writes the public entities, relations and claims, each row with 
     expect(one).toContain('# GAB dataset, version 0.1-test of 08/11/2026.');
   // Each file holds the version, the day and the disclaimer with the two contact addresses.
   const matrixText = await text('alignment-matrix.csv');
+  const documentsText = await text('documents.csv');
   for (const one of [
     entitiesText,
     relationsText,
@@ -446,6 +448,7 @@ test('a release writes the public entities, relations and claims, each row with 
     geojsonText,
     jsonldText,
     matrixText,
+    documentsText,
   ]) {
     expect(one).toContain('GAB dataset, version 0.1-test of 08/11/2026.');
     expect(one).toContain('**About this data.**');
@@ -476,6 +479,7 @@ test('a release writes the public entities, relations and claims, each row with 
     'entities.csv',
     'relations.csv',
     'claims.csv',
+    'documents.csv',
     'merges.csv',
     'alignment-matrix.csv',
     'critical-nodes.csv',

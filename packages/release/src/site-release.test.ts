@@ -85,3 +85,25 @@ test('a release before the column of the methods is still read, and its entities
   expect(release.entities.length).toBeGreaterThan(0);
   expect(release.entities.every((one) => one.geolocationMethod === null)).toBe(true);
 });
+
+test('the site reads the documents of a release, and a release before the file has none', () => {
+  const files = Object.entries(FIXTURE).map(
+    ([path, text]) => [path.split('/').pop() ?? path, text] as const,
+  );
+  expect(readSiteRelease(new Map(files)).documents).toContainEqual({
+    documentId: 'news',
+    title: 'A tanker changes hands',
+    address: 'https://news.example.org/tanker',
+    readOn: '2026-09-28',
+    docType: 'other',
+  });
+  const older = files
+    .filter(([name]) => name !== 'documents.csv')
+    .map(([name, text]): readonly [string, string] => {
+      if (name !== 'manifest.json') return [name, text];
+      const manifest = JSON.parse(text) as { files: { path: string }[] };
+      const kept = manifest.files.filter((one) => one.path !== 'documents.csv');
+      return [name, JSON.stringify({ ...manifest, files: kept })];
+    });
+  expect(readSiteRelease(new Map(older)).documents).toEqual([]);
+});

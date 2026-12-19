@@ -6,6 +6,7 @@ import {
   claimsOf,
   dayClaimsOf,
   type SiteClaim,
+  type SiteDocument,
   type SiteRelation,
   type SiteRelease,
 } from '@gab/release/site-release';
@@ -68,6 +69,8 @@ const unique = (list: readonly string[]): string[] => [...new Set(list)];
 export function corpusFromRelease(
   release: Pick<SiteRelease, 'relations' | 'claims' | 'claimById' | 'geojson'> & {
     readonly entities: readonly ReleaseEntity[];
+    /** Absent where only a shard of the claims is read. */
+    readonly documents?: readonly SiteDocument[];
   },
   relationTypes: RelationTypeVocabulary,
 ): Corpus {
@@ -86,19 +89,21 @@ export function corpusFromRelease(
   }
 
   const documents = new Map<string, unknown>();
-  for (const claim of release.claims)
-    for (const source of claim.sources)
-      if (source.documentId !== '' && !documents.has(source.documentId))
-        documents.set(source.documentId, {
-          id: source.documentId,
-          kind: source.address === null ? 'manual' : 'url',
-          title: source.title,
-          uri: source.address,
-          archive_uri: null,
-          sha256: null,
-          retrieved_at: source.readOn,
-          doc_type: source.docType,
-        });
+  for (const source of [
+    ...release.claims.flatMap((claim) => claim.sources),
+    ...(release.documents ?? []),
+  ])
+    if (source.documentId !== '' && !documents.has(source.documentId))
+      documents.set(source.documentId, {
+        id: source.documentId,
+        kind: source.address === null ? 'manual' : 'url',
+        title: source.title,
+        uri: source.address,
+        archive_uri: null,
+        sha256: null,
+        retrieved_at: source.readOn,
+        doc_type: source.docType,
+      });
 
   const cited = (claims: readonly Cited[]): string[] =>
     unique(claims.flatMap((one) => one.sources.map((source) => source.documentId))).filter(
@@ -115,8 +120,8 @@ export function corpusFromRelease(
       label: one.label,
       geom: placed?.geometry ?? null,
       attrs: attributesOf(claims),
-      // The documents of the row of the entity come first. A document that no claim describes
-      // has no title in the release, so it is not a source that the page can show.
+      // The documents of the row of the entity come first. A document that the release
+      // does not describe has no title, so it is not a source that the page can show.
       sources: unique([...one.documentIds.filter((id) => documents.has(id)), ...cited(claims)]),
       promoted_from: '',
     };
