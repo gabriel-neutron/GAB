@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { CLAIM_COLUMNS, claimShards, MAP_CLAIMS } from '@gab/release/claim-shards';
 import { SEEDED_RELATION_TYPES } from '@gab/proposal/relation-types';
+import { shareWords } from '@gab/proposal/share';
 import { readReleaseRows } from '@gab/release/release-table';
 import { readSiteRelease } from '@gab/release/site-release';
 import { expect, test } from 'vitest';
@@ -21,6 +22,8 @@ const files = new Map(
   readdirSync(FOLDER).map((one) => [one, readFileSync(join(FOLDER, one), 'utf8')]),
 );
 const text = (path: string): string => files.get(path) ?? '';
+// The fixture gives no share, and the map writes the share of a line. So one claim becomes a share.
+files.set('claims.csv', text('claims.csv').replace(',observed_on,2025-02-03,', ',share_pct,40.4,'));
 const release = readSiteRelease(files);
 const relationTypes = SEEDED_RELATION_TYPES.map((one) => ({ ...one, retired: false }));
 const whole = corpusFromRelease(release, relationTypes);
@@ -43,9 +46,12 @@ test('the map draws the same from its own rows and from the whole release', () =
         sources: [],
         attrs: one.attrs['asset_kind']?.v,
       })),
+      shares: corpus.relations.map((one) => [one.id, shareWords(one.attrs)]),
+      links: projection.links.map((one) => one.id),
       chain: chainView(corpus, projection),
     };
   };
   expect(drawn(light).entities.length).toBeGreaterThan(0);
+  expect(drawn(light).shares.map(([, words]) => words)).toContain('share 40.4%');
   expect(drawn(light)).toStrictEqual(drawn(whole));
 });

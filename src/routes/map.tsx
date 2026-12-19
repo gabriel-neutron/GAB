@@ -186,6 +186,8 @@ function MapRoute() {
   } | null>(null);
   if (readId !== null && (held?.corpus !== corpus || held.readId !== readId))
     setHeld({ corpus, readId, read: loadEntityCorpus(readId).catch(faultOf) });
+  // A selection that closes drops its read, so the same selection reads again after a fault.
+  if (readId === null && held !== null) setHeld(null);
   const read = readId === null ? null : (held?.read ?? null);
 
   // No React re-render inside the tree that wraps the live element. Without this memo a selection
