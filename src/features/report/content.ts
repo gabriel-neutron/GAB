@@ -2334,7 +2334,8 @@ export const ownershipUi = {
     search: 'Find an entity',
     noMatch: 'No entity of the map has this name.',
     hintMouse: 'Click an entity to open its links, and again to close them. Drag to move the map.',
-    hintTouch: 'Tap an entity to open its links, and again to close them. Use two fingers to move and zoom.',
+    hintTouch:
+      'Tap an entity to open its links, and again to close them. Use two fingers to move and zoom.',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     fit: 'Show the whole map',

@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { UndirectedGraph } from 'graphology';
 import forceAtlas2 from 'graphology-layout-forceatlas2';
+import { format, resolveConfig } from 'prettier';
 
 import { releaseRows } from './critical-nodes-replay.ts';
 import { fetchDataRelease } from './data-release.ts';
@@ -48,7 +49,7 @@ const version = /version (\S+)/u.exec(readFileSync(join(RELEASE, 'entities.csv')
 const listed = new Set(
   relations.filter((row) => row['type'] === 'designated_by').map((row) => row['from_id']),
 );
-const kindOf = (id: string) => entities.get(id)?.type ?? '';
+const kindOf = (id: string) => entities.get(id)?.['type'] ?? '';
 
 interface Link {
   readonly from: string;
@@ -195,7 +196,7 @@ const file = {
   nodes: network.map((id) => {
     const at = graph.getNodeAttributes(id) as { x: number; y: number };
     return [
-      entities.get(id)?.label ?? id,
+      entities.get(id)?.['label'] ?? id,
       kindOf(id),
       listed.has(id) ? 1 : 0,
       round(at.x),
@@ -210,7 +211,14 @@ const file = {
     .filter((link) => index.has(link.from) && index.has(link.to))
     .map((link) => [index.get(link.from), index.get(link.to), link.type, link.share, link.check]),
 };
-writeFileSync(OUT, JSON.stringify(file) + '\n');
+// The file takes the format of the repository, so that the format check passes.
+writeFileSync(
+  OUT,
+  await format(JSON.stringify(file), {
+    ...(await resolveConfig(fileURLToPath(OUT))),
+    filepath: fileURLToPath(OUT),
+  }),
+);
 console.log(
   `${String(network.length)} entities, ${String(file.links.length)} links, ${String(start.size)} in the first view.`,
 );
