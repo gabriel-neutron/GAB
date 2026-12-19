@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import groups from '../../data/ownership-groups.json';
+import { CLOSE_DELAY } from '../../node-ref';
 import { useContent } from '../../use-content';
 
 export type Kind =
@@ -219,8 +220,8 @@ const PALE = 0.35;
 const KEY_TOP = H - 158;
 
 /** The place of each mark of a sector, row by row from the ring outwards. Each row holds as many
- * marks as its own arc holds at one step apart, so no two marks touch; the inner rows, on a
- * shorter arc, hold fewer. The last row is centred in the sector. */
+ * marks as its own arc holds at one step apart, so no two marks touch. The inner rows are on a
+ * shorter arc, so they hold fewer marks. The last row is centred in the sector. */
 export function markPlaces(
   count: number,
   a1: number,
@@ -241,11 +242,9 @@ export function markPlaces(
   return { places, rows };
 }
 
-/** The time the pointer has to cross from a sector to its card (WCAG 1.4.13). */
-const CLOSE_DELAY = 150;
-
-/** One group of figure 12. Hover, keyboard focus or a click shows a card with the counts of the
- * group; the marks and the label inside are the face of the button. */
+/** One group of figure 12. Hover, keyboard focus, Enter, Space or a tap shows a card with the
+ * counts of the group. A mouse click keeps the card that the hover opened. The marks and the
+ * label inside are the face of the button. */
 function Sector({
   group,
   share,
@@ -261,7 +260,19 @@ function Sector({
   const words = useContent().ownershipUi.state;
   const [open, setOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const pointer = useRef('');
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // A scroll moves the sector away from the pointer or the finger, so the card closes.
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => {
+      setOpen(false);
+    };
+    window.addEventListener('scroll', close, { passive: true, once: true });
+    return () => {
+      window.removeEventListener('scroll', close);
+    };
+  }, [open]);
   const hold = (event: { pointerType: string }) => {
     if (event.pointerType !== 'mouse') return;
     window.clearTimeout(timer.current);
@@ -285,11 +296,26 @@ function Sector({
           className="cursor-pointer outline-none [&:focus-visible>path:first-child]:stroke-ring [&:focus-visible>path:first-child]:stroke-2"
           onPointerEnter={hold}
           onPointerLeave={release}
-          onFocus={() => {
-            setOpen(true);
+          onPointerDown={(event) => {
+            pointer.current = event.pointerType;
+          }}
+          onFocus={(event) => {
+            // A press also gives focus; only a focus from the keyboard opens the card here.
+            if (event.currentTarget.matches(':focus-visible')) setOpen(true);
           }}
           onBlur={() => {
             setOpen(false);
+          }}
+          onClick={(event) => {
+            // The card does not toggle by itself: a mouse keeps it open, and a tap toggles it.
+            event.preventDefault();
+            if (pointer.current !== 'mouse') setOpen((was) => !was);
+            pointer.current = '';
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            setOpen((was) => !was);
           }}
         >
           <path d={hit} className="fill-transparent stroke-none" />
@@ -297,8 +323,9 @@ function Sector({
         </g>
       </PopoverTrigger>
       <PopoverContent
-        side="right"
-        className="w-80 text-body-sm"
+        side="bottom"
+        collisionPadding={16}
+        className="w-[min(20rem,calc(100vw-2rem))] text-body-sm"
         onPointerEnter={hold}
         onPointerLeave={release}
         onOpenAutoFocus={(event) => {
@@ -358,7 +385,7 @@ export function StateFigure() {
         viewBox={`0 ${String(TOP)} ${String(W)} ${String(H - TOP)}`}
         className="block h-auto w-full bg-muted"
         role="group"
-        aria-label={words.table}
+        aria-label={words.figure}
       >
         {stateGroups.map((g, index) => {
           const [a1, a2] = angles[index] ?? [0, 0];

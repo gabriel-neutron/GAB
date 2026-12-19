@@ -59,8 +59,12 @@ describe('figure 12 of the ownership part', () => {
       expect(places).toHaveLength(count);
       for (let i = 0; i < places.length; i += 1) {
         const [x, y] = places[i] ?? [0, 0];
-        // The viewBox starts at y = 110; a mark is about 14 units high.
+        // The viewBox is 1100 wide and starts at y = 110; the legend starts at y = 842. A mark is
+        // about 14 units high.
         expect(y).toBeGreaterThan(110 + 7);
+        expect(y).toBeLessThan(842 - 7);
+        expect(x).toBeGreaterThan(7);
+        expect(x).toBeLessThan(1100 - 7);
         for (let j = i + 1; j < places.length; j += 1) {
           const [u, v] = places[j] ?? [0, 0];
           expect(Math.hypot(x - u, y - v)).toBeGreaterThanOrEqual(13.5);
