@@ -2308,6 +2308,9 @@ export const ownershipUi = {
     table: 'The entities linked to each group, by kind, as a table',
     group: 'Group',
     share: 'Share of the State',
+    entities: 'entities linked to the group',
+    onList: 'on a sanctions list',
+    listedShort: 'listed',
   },
 } as const;
 

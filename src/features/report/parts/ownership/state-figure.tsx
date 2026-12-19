@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import groups from '../../data/ownership-groups.json';
 import { useContent } from '../../use-content';
 
@@ -216,6 +218,133 @@ const STEP = 15;
 const PALE = 0.35;
 const KEY_TOP = H - 158;
 
+/** The place of each mark of a sector, row by row from the ring outwards. Each row holds as many
+ * marks as its own arc holds at one step apart, so no two marks touch; the inner rows, on a
+ * shorter arc, hold fewer. The last row is centred in the sector. */
+export function markPlaces(
+  count: number,
+  a1: number,
+  a2: number,
+): { readonly places: readonly Point[]; readonly rows: number } {
+  const span = a2 - a1;
+  const places: Point[] = [];
+  let rows = 0;
+  while (places.length < count) {
+    const radius = FIRST + rows * STEP;
+    const room = Math.max(1, Math.floor((span * radius) / STEP));
+    const n = Math.min(room, count - places.length);
+    for (let c = 0; c < n; c += 1) {
+      places.push(polar(radius, a1 + span / 2 + ((c - (n - 1) / 2) * span) / room));
+    }
+    rows += 1;
+  }
+  return { places, rows };
+}
+
+/** The time the pointer has to cross from a sector to its card (WCAG 1.4.13). */
+const CLOSE_DELAY = 150;
+
+/** One group of figure 12. Hover, keyboard focus or a click shows a card with the counts of the
+ * group; the marks and the label inside are the face of the button. */
+function Sector({
+  group,
+  share,
+  hit,
+  children,
+}: {
+  readonly group: Group;
+  readonly share: string;
+  /** The outline of the sector with its marks, so a pointer anywhere on it opens the card. */
+  readonly hit: string;
+  readonly children: ReactNode;
+}) {
+  const words = useContent().ownershipUi.state;
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const hold = (event: { pointerType: string }) => {
+    if (event.pointerType !== 'mouse') return;
+    window.clearTimeout(timer.current);
+    setOpen(true);
+  };
+  const release = (event: { pointerType: string }) => {
+    if (event.pointerType !== 'mouse') return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setOpen(false);
+    }, CLOSE_DELAY);
+  };
+  const counts = groupCounts(group);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <g
+          role="button"
+          tabIndex={0}
+          aria-label={`${group.group}: ${String(counts.total)} ${words.entities}`}
+          className="cursor-pointer outline-none [&:focus-visible>path:first-child]:stroke-ring [&:focus-visible>path:first-child]:stroke-2"
+          onPointerEnter={hold}
+          onPointerLeave={release}
+          onFocus={() => {
+            setOpen(true);
+          }}
+          onBlur={() => {
+            setOpen(false);
+          }}
+        >
+          <path d={hit} className="fill-transparent stroke-none" />
+          {children}
+        </g>
+      </PopoverTrigger>
+      <PopoverContent
+        side="right"
+        className="w-80 text-body-sm"
+        onPointerEnter={hold}
+        onPointerLeave={release}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <p className="font-mono font-bold">{group.group}</p>
+        {share === '' ? null : (
+          <p className="text-muted-foreground">
+            {words.share}: {share}
+          </p>
+        )}
+        <p className="mt-2">
+          {String(counts.total)} {words.entities}, {String(counts.listed)} {words.onList}
+        </p>
+        <ul className="mt-2 space-y-0.5">
+          {counts.kinds.map(({ shape, n, listed }) => (
+            <li key={shape} className="flex justify-between gap-3">
+              <span>{words.kinds[shape]}</span>
+              <span className="font-mono whitespace-nowrap tabular-nums">
+                {String(n)}
+                {listed > 0 ? ` (${String(listed)} ${words.listedShort})` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** The counts that the card of a group gives: the total, the listed, and each shape of the
+ * legend with its count. An LNG plant counts with the refineries, as in the legend. */
+export function groupCounts(group: Group) {
+  const kinds = LEGEND.map((shape) => {
+    const of = (record: Readonly<Partial<Record<Kind, number>>>) =>
+      (record[shape] ?? 0) + (shape === 'refinery' ? (record.lng ?? 0) : 0);
+    return { shape, n: of(group.kinds), listed: of(group.listed) };
+  }).filter(({ n }) => n > 0);
+  return {
+    total: total(group),
+    listed: Object.values(group.listed).reduce((sum, n) => sum + n, 0),
+    kinds,
+  };
+}
+
 /** Figure 12: the Russian State at the centre, its nine groups in a ring with the State share under
  * each name, and one mark for each entity of the record that is linked to a group. The table under
  * the chart gives the same counts in words. */
@@ -228,7 +357,8 @@ export function StateFigure() {
       <svg
         viewBox={`0 ${String(TOP)} ${String(W)} ${String(H - TOP)}`}
         className="block h-auto w-full bg-muted"
-        aria-hidden="true"
+        role="group"
+        aria-label={words.table}
       >
         {stateGroups.map((g, index) => {
           const [a1, a2] = angles[index] ?? [0, 0];
@@ -242,9 +372,7 @@ export function StateFigure() {
               listed: i < listed,
             }));
           });
-          let cols = Math.max(1, Math.floor((span * (FIRST + 30)) / STEP));
-          const rows = Math.ceil(marks.length / cols);
-          cols = Math.ceil(marks.length / rows);
+          const { places, rows } = markPlaces(marks.length, a1, a2);
           const rim = FIRST + (rows - 1) * STEP + 10;
           const middle = (a1 + a2) / 2;
           const width = (span * (RING[0] + RING[1])) / 2;
@@ -301,15 +429,14 @@ export function StateFigure() {
             );
           }
           return (
-            <g key={g.group}>
+            <Sector key={g.group} group={g} share={share} hit={band(RING[0], rim + 8, a1, a2)}>
               <path
                 d={band(RING[0], RING[1], a1, a2)}
                 className="fill-background stroke-foreground"
                 strokeWidth={1}
               />
               {marks.map(({ kind, listed }, j) => {
-                const c = Math.floor(j / rows);
-                const [x, y] = polar(FIRST + (j % rows) * STEP, a1 + ((c + 0.5) * span) / cols);
+                const [x, y] = places[j] ?? [CX, CY];
                 return (
                   <g key={j} opacity={listed ? 1 : PALE}>
                     <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
@@ -317,69 +444,76 @@ export function StateFigure() {
                 );
               })}
               {label}
-            </g>
+            </Sector>
           );
         })}
-        <circle cx={CX} cy={CY} r={62} className="fill-foreground" />
-        <g textAnchor="middle" fontSize={15} fontWeight={700} className={`${MONO} fill-background`}>
-          <text x={CX} y={CY - 3}>
-            {words.centre[0]}
-          </text>
-          <text x={CX} y={CY + 15}>
-            {words.centre[1]}
-          </text>
-        </g>
-        <line
-          x1={40}
-          y1={KEY_TOP}
-          x2={W - 40}
-          y2={KEY_TOP}
-          className="stroke-foreground"
-          strokeWidth={1}
-        />
-        {/* Left: the kinds of entities. Right: what a filled and a pale mark mean. */}
-        {LEGEND.map((shape, i) => {
-          const x = 40 + Math.floor(i / 4) * 250;
-          const y = KEY_TOP + 40 + (i % 4) * 30;
-          return (
-            <g key={shape}>
-              <Mark x={x + 9} y={y - 4} shape={shape} size={17} />
-              <text x={x + 30} y={y} fontSize={13} className="fill-foreground">
-                {words.kinds[shape]}
-              </text>
-            </g>
-          );
-        })}
-        {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
-            move them if a kind is added. */}
-        <line
-          x1={560}
-          y1={KEY_TOP + 20}
-          x2={560}
-          y2={H - 20}
-          className="stroke-muted-foreground"
-          strokeWidth={0.6}
-        />
-        {[
-          { filled: true, lines: words.listed },
-          { filled: false, lines: words.unlisted },
-        ].map(({ filled, lines }, i) => {
-          const y = KEY_TOP + 40 + i * 60;
-          return (
-            <g key={String(filled)}>
-              <g opacity={filled ? 1 : PALE}>
-                <Mark x={589} y={y - 4} shape="company" size={17} filled={filled} />
+        <g aria-hidden="true">
+          <circle cx={CX} cy={CY} r={62} className="fill-foreground" />
+          <g
+            textAnchor="middle"
+            fontSize={15}
+            fontWeight={700}
+            className={`${MONO} fill-background`}
+          >
+            <text x={CX} y={CY - 3}>
+              {words.centre[0]}
+            </text>
+            <text x={CX} y={CY + 15}>
+              {words.centre[1]}
+            </text>
+          </g>
+          <line
+            x1={40}
+            y1={KEY_TOP}
+            x2={W - 40}
+            y2={KEY_TOP}
+            className="stroke-foreground"
+            strokeWidth={1}
+          />
+          {/* Left: the kinds of entities. Right: what a filled and a pale mark mean. */}
+          {LEGEND.map((shape, i) => {
+            const x = 40 + Math.floor(i / 4) * 250;
+            const y = KEY_TOP + 40 + (i % 4) * 30;
+            return (
+              <g key={shape}>
+                <Mark x={x + 9} y={y - 4} shape={shape} size={17} />
+                <text x={x + 30} y={y} fontSize={13} className="fill-foreground">
+                  {words.kinds[shape]}
+                </text>
               </g>
-              <text fontSize={13} className="fill-foreground">
-                {lines.map((line, n) => (
-                  <tspan key={line} x={610} y={y + n * 18}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
-            </g>
-          );
-        })}
+            );
+          })}
+          {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
+            move them if a kind is added. */}
+          <line
+            x1={560}
+            y1={KEY_TOP + 20}
+            x2={560}
+            y2={H - 20}
+            className="stroke-muted-foreground"
+            strokeWidth={0.6}
+          />
+          {[
+            { filled: true, lines: words.listed },
+            { filled: false, lines: words.unlisted },
+          ].map(({ filled, lines }, i) => {
+            const y = KEY_TOP + 40 + i * 60;
+            return (
+              <g key={String(filled)}>
+                <g opacity={filled ? 1 : PALE}>
+                  <Mark x={589} y={y - 4} shape="company" size={17} filled={filled} />
+                </g>
+                <text fontSize={13} className="fill-foreground">
+                  {lines.map((line, n) => (
+                    <tspan key={line} x={610} y={y + n * 18}>
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+              </g>
+            );
+          })}
+        </g>
       </svg>
       <table className="sr-only">
         <caption>{words.table}</caption>
