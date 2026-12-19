@@ -1,14 +1,15 @@
+import { MapPin, Waypoints } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 import type { AttributeEdit } from '@gab/proposal/attribute-value';
 
 import type { DocId } from '@/shared/read/model';
-import { DataTable } from '@/shared/page/data-table';
+import { cn } from '@/shared/lib/utils';
 import { KeyValue } from '@/shared/page/key-value';
-import { NatoPairMark } from '@/shared/page/nato-pair-mark';
 import { ReadingPage } from '@/shared/page/reading-page';
 import { SaidLine } from '@/shared/said-line';
+import { Button } from '@/shared/ui/button';
 import { useWriterOnline } from '@/shared/write/writer-status';
 
 import { claimHref, surfaceHref, vesselHref } from './address';
@@ -20,10 +21,10 @@ import type { Dossier, SourceRef } from './dossier';
 import { EditSwitch, type DetailView } from './edit-switch';
 import { EntityHeader } from './entity-header';
 import { EventLane } from './event-lane';
-import type { ClaimLine } from './release-facts';
 import { SourceMark } from './mark';
 import { NewClaim } from './new-claim';
 import { NewRelation } from './new-relation';
+import { Origin } from './origin';
 import { Pending } from './pending';
 import { Rail } from './rail';
 import { EntityRecord } from './record';
@@ -31,7 +32,7 @@ import { Relations } from './relations';
 import { Rename } from './rename';
 import { SaveBar } from './save-bar';
 import { saveClaims, saveSaid, type SaveState } from './save';
-import { CAPTION, DATA, GHOST_LINK } from './style';
+import { GHOST_LINK } from './style';
 import { LabelBadge } from '@/shared/page/label-badge';
 import { UnitOrigin } from './unit-origin';
 import { VesselIds } from './vessel-ids';
@@ -165,12 +166,17 @@ export function DetailPage({ dossier, arrivedAtSource, onSaved, onDeleted }: Det
   );
 
   const facts = dossier.facts;
-  const pairShown = facts?.claims.some((line) => line.rating.shown) ?? false;
   // A row links its claim page only where the release holds that claim.
   const claimed = new Set(facts?.claimIds ?? []);
   const claimOf = (id: string): string | null => (claimed.has(id) ? claimHref(id) : null);
   const claimOfKey = (key: string): string | null => claimOf(`${dossier.entityId}/${key}`);
   const events = facts?.events ?? null;
+  const decidedBy = facts?.label?.origin ?? dossier.decision;
+  const licence = facts?.label?.licence ?? null;
+  const imo = facts?.imo ?? null;
+  const location = facts?.location ?? null;
+  const address = facts?.address ?? null;
+  const merged = facts?.merged ?? [];
   const detail = (
     <>
       {dossier.identity === null ? null : <VesselIds identity={dossier.identity} />}
@@ -180,101 +186,109 @@ export function DetailPage({ dossier, arrivedAtSource, onSaved, onDeleted }: Det
         positionFrom={dossier.positionFrom}
         positionChain={dossier.positionChain}
         affiliation={dossier.affiliation}
-        sourceDay={dossier.sourceDay}
+        // Each source card of this page gives its own day.
+        sourceDay={null}
       />
-      {/* Each public claim says who decided it. */}
-      {dossier.decision === null ? null : (
-        <p data-decision="" className="text-body-sm text-muted-foreground">
-          {dossier.decision}
-        </p>
-      )}
-      {/* A double click stops at each hyphen of the value, so one click selects all of it. */}
-      <p data-identifier="" className="flex flex-wrap items-baseline gap-x-2">
-        <span className={CAPTION}>Identifier</span>{' '}
-        <code className={`${DATA} break-all text-foreground select-all`}>{dossier.entityId}</code>
-      </p>
     </>
   );
 
   return (
     <ReadingPage>
-      <EntityHeader
-        dossier={dossier}
-        actions={
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {/* The map link is drawn only where the map draws the entity. A link that opens a
-                  surface which then selects nothing states a position the record does not
-                  hold. */}
-            <nav aria-label="This entity on a canvas" className="flex gap-4">
-              <a href={surfaceHref('graph', dossier.entityId)} className={GHOST_LINK}>
-                Show on the graph
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-72">
+          <EntityHeader dossier={dossier}>{detail}</EntityHeader>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* The map link is drawn only where the map draws the entity. A link that opens a
+              surface which then selects nothing states a position the record does not hold. */}
+          <nav aria-label="This entity on a canvas" className="flex gap-2">
+            <Button asChild variant="outline">
+              <a href={surfaceHref('graph', dossier.entityId)} aria-label="Show on the graph">
+                <Waypoints aria-hidden="true" />
+                Graph
               </a>
-              {dossier.drawnOnMap ? (
-                <a href={surfaceHref('map', dossier.entityId)} className={GHOST_LINK}>
-                  Show on the map
+            </Button>
+            {dossier.drawnOnMap ? (
+              <Button asChild variant="outline">
+                <a href={surfaceHref('map', dossier.entityId)} aria-label="Show on the map">
+                  <MapPin aria-hidden="true" />
+                  Map
                 </a>
-              ) : null}
-            </nav>
-            {writerOnline ? <EditSwitch view={view} busy={busy} onSwitch={setView} /> : null}
-            {writing ? (
-              <DeleteControl
-                name={dossier.label}
-                busy={busy}
-                onDelete={() => {
-                  onStructure({ op: 'delete_entity', targetId: dossier.entityId });
-                }}
-              />
+              </Button>
             ) : null}
-          </div>
-        }
-      >
-        {detail}
-      </EntityHeader>
+          </nav>
+          {writerOnline ? <EditSwitch view={view} busy={busy} onSwitch={setView} /> : null}
+          {writing ? (
+            <DeleteControl
+              name={dossier.label}
+              busy={busy}
+              onDelete={() => {
+                onStructure({ op: 'delete_entity', targetId: dossier.entityId });
+              }}
+            />
+          ) : null}
+        </div>
+      </div>
 
-      {facts === null ||
-      (facts.imo === null &&
-        facts.merged.length === 0 &&
-        facts.label === null &&
-        facts.location === null &&
-        facts.address === null) ? null : (
-        <KeyValue
-          entries={[
-            ...(facts.imo === null
-              ? []
-              : [
-                  {
-                    key: 'Timeline',
-                    value: (
-                      <a className={GHOST_LINK} href={vesselHref(facts.imo)}>
-                        {`IMO ${facts.imo}`}
-                      </a>
-                    ),
-                  },
-                ]),
-            ...(facts.label === null
-              ? []
-              : [
-                  { key: 'Origin', value: <LabelBadge label={facts.label.origin} /> },
-                  { key: 'Licence', value: facts.label.licence },
-                ]),
-            ...(facts.location === null
-              ? []
-              : [{ key: 'How the place was found', value: facts.location }]),
-            ...(facts.address === null
-              ? []
-              : [{ key: 'Permanent address', value: facts.address, figure: true as const }]),
-            ...(facts.merged.length === 0
-              ? []
-              : [
-                  {
-                    key: 'Merged identifiers',
-                    value: facts.merged.map((id) => <p key={id}>{id}</p>),
-                    figure: true as const,
-                  },
-                ]),
-          ]}
-        />
-      )}
+      <KeyValue
+        entries={[
+          ...(imo === null
+            ? []
+            : [
+                {
+                  key: 'Timeline',
+                  value: (
+                    <a className={GHOST_LINK} href={vesselHref(imo)}>
+                      {`IMO ${imo}`}
+                    </a>
+                  ),
+                },
+              ]),
+          {
+            key: 'Origin',
+            value: (
+              <Origin
+                sources={dossier.entitySources}
+                cards={dossier.sources}
+                documentIds={facts?.documentIds ?? []}
+                mark={mark}
+              />
+            ),
+          },
+          ...(location === null ? [] : [{ key: 'How the place was found', value: location }]),
+          ...(decidedBy === null
+            ? []
+            : [{ key: 'Decided by', value: <LabelBadge label={decidedBy} /> }]),
+        ]}
+      />
+      <details className="text-body-sm">
+        <summary className="cursor-pointer text-label">Identifier and licence</summary>
+        <div className="pt-1">
+          <KeyValue
+            entries={[
+              // A double click stops at each hyphen of the value, so one click selects all of it.
+              {
+                key: 'Identifier',
+                value: <span className="select-all">{dossier.entityId}</span>,
+                figure: true,
+              },
+              ...(licence === null ? [] : [{ key: 'Licence', value: licence }]),
+              ...(address === null
+                ? []
+                : [{ key: 'Permanent address', value: address, figure: true as const }]),
+              ...(merged.length === 0
+                ? []
+                : [
+                    {
+                      key: 'Merged identifiers',
+                      value: merged.map((id) => <p key={id}>{id}</p>),
+                      figure: true as const,
+                    },
+                  ]),
+            ]}
+          />
+        </div>
+      </details>
 
       {writing ? (
         <div className="flex flex-col gap-4 border-t border-divider pt-4">
@@ -290,79 +304,58 @@ export function DetailPage({ dossier, arrivedAtSource, onSaved, onDeleted }: Det
         </div>
       ) : null}
 
-      {/* The control that mints a key is a control of the record, so it stands inside that
+      {/* The forms of the edit view need the full width, so the two parts then stand in one column. */}
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-x-8 gap-y-4',
+          cells.length > 0 && !writing && 'md:grid-cols-2',
+        )}
+      >
+        {/* The control that mints a key is a control of the record, so it stands inside that
             part and never between two parts. */}
-      <Band name="Record">
-        {/* EntityRecord stays one element at one position across a mode switch, so React
-              re-renders it in place instead of tearing down and remounting every field. */}
-        <EntityRecord
-          {...(writing
-            ? { mode: 'writing', cells, mark, onEdit, claimHref: claimOfKey }
-            : { mode: 'reading', cells, mark, claimHref: claimOfKey, showKey: writerOnline })}
-        />
-        {writing ? <NewClaim rows={dossier.rows} busy={busy} onMint={onMint} /> : null}
-      </Band>
+        {cells.length === 0 && !writing ? null : (
+          <Band name="Record">
+            {/* EntityRecord stays one element at one position across a mode switch, so React
+                re-renders it in place instead of tearing down and remounting every field. */}
+            <EntityRecord
+              {...(writing
+                ? { mode: 'writing', cells, mark, onEdit, claimHref: claimOfKey }
+                : { mode: 'reading', cells, mark, claimHref: claimOfKey, showKey: writerOnline })}
+            />
+            {writing ? <NewClaim rows={dossier.rows} busy={busy} onMint={onMint} /> : null}
+          </Band>
+        )}
 
-      {/* The form that makes a relation is a control of the relations, so it stands inside
+        {/* The form that makes a relation is a control of the relations, so it stands inside
             that part and never between two parts. */}
-      <Band name="Relations">
-        <Relations
-          relations={dossier.relations}
-          mark={mark}
-          claimHref={claimOf}
-          deleting={
-            writing
-              ? {
-                  offered: true,
-                  busy,
-                  onDelete: (relationId) => {
-                    onStructure({ op: 'delete_relation', targetId: relationId });
-                  },
-                }
-              : { offered: false }
-          }
-        />
-        {writing ? (
-          <NewRelation
-            srcId={dossier.entityId}
-            choices={dossier.linkChoices}
-            busy={busy}
-            onCreate={sendStructure}
-          />
-        ) : null}
-      </Band>
-
-      {facts === null || facts.claims.length === 0 ? null : (
-        <Band name="Claims of the release">
-          <DataTable
-            name="Claims of the release"
-            empty="The release holds no claim about this entity."
-            columns={[
-              {
-                key: 'claim',
-                header: 'Claim',
-                cell: (line) => (
-                  <a className={GHOST_LINK} href={claimHref(line.id)}>
-                    {line.text}
-                  </a>
-                ),
-              },
-              { key: 'label', header: 'Label', cell: (line) => <LabelBadge label={line.origin} /> },
-              { key: 'licence', header: 'Licence', cell: (line) => line.licence },
-              ...(pairShown
-                ? [
-                    {
-                      key: 'rating',
-                      header: 'Rating',
-                      cell: (line: ClaimLine) => <NatoPairMark rating={line.rating} />,
+        <Band name="Relations">
+          <Relations
+            relations={dossier.relations}
+            subject={dossier.label}
+            mark={mark}
+            claimHref={claimOf}
+            deleting={
+              writing
+                ? {
+                    offered: true,
+                    busy,
+                    onDelete: (relationId) => {
+                      onStructure({ op: 'delete_relation', targetId: relationId });
                     },
-                  ]
-                : []),
-            ]}
-            rows={facts.claims.map((line) => ({ id: line.id, row: line }))}
+                  }
+                : { offered: false }
+            }
           />
+          {writing ? (
+            <NewRelation
+              srcId={dossier.entityId}
+              choices={dossier.linkChoices}
+              busy={busy}
+              onCreate={sendStructure}
+            />
+          ) : null}
         </Band>
-      )}
+      </div>
 
       {events === null ? null : <EventLane events={events} />}
 
@@ -373,24 +366,13 @@ export function DetailPage({ dossier, arrivedAtSource, onSaved, onDeleted }: Det
         </Band>
       ) : null}
 
-      {/* S2 at row level: this list backs the name, the type and the map location (geom),
-            not one claim. "Position" already names the borrowed canvas position (see above),
-            so this text says "location" instead. */}
-      <Band name="Sources of the name, the type and the map location">
-        <p className="text-body-sm text-muted-foreground">
-          These documents back the name, the type and the map location of this entity. A claim above
-          carries its own mark for the document that backs its value.
-        </p>
-        {mark(dossier.entitySources)}
-      </Band>
-
       <Band name="Source documents">
         {/* Departure: the rail follows `activeSource` on its own, and its mount run is the
               arrival case. `arrivedAtSource` reaches it through the state above and by no other
               path: two writers of one scroll position fight each other. */}
-        {/* The rail scrolls inside a box of a fixed height, so a mark brings its card into view
+        {/* The rail scrolls inside a box of a limited height, so a mark brings its card into view
             and the page does not move. */}
-        <div className="h-[32rem] min-h-0">
+        <div className="flex max-h-[32rem] flex-col">
           <Rail
             sources={dossier.sources}
             activeSource={activeSource}

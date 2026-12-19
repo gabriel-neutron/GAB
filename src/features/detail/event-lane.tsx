@@ -1,6 +1,5 @@
 import { strikeCount } from '@gab/release/event-lane';
 
-import { EmptyState } from '@/shared/page/empty-state';
 import { safeHref } from '@gab/release/safe-href';
 
 import { entityHref } from './address';
@@ -99,15 +98,11 @@ export function EventLane({ events }: EventLaneProps) {
         The count holds only the strikes that a party claimed and that this registry stored from the
         documents it read. Other strikes can exist. It is not a count of all strikes.
       </p>
-      {events.length === 0 ? (
-        <EmptyState sentence="The release holds no event for this site." />
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {events.map((line) => (
-            <EventItem key={line.event.id} line={line} />
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-col gap-2">
+        {events.map((line) => (
+          <EventItem key={line.event.id} line={line} />
+        ))}
+      </ul>
     </Band>
   );
 }

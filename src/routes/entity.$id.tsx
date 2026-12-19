@@ -83,7 +83,7 @@ export const Route = createFileRoute('/entity/$id')({
       facts:
         release === null
           ? null
-          : releaseFactsOf(release, dossier.entityId, dossier.type, readMode() === 'release'),
+          : releaseFactsOf(release, dossier.entityId, readMode() === 'release'),
     };
   },
 
