@@ -18,7 +18,7 @@ import type {
   TypeVocabulary,
 } from '@/shared/read/model';
 import { relationWording, type RelationWords } from '@/shared/relation-words';
-import { keyWords } from '@gab/proposal/key-words';
+import { keyWords, valueHelp } from '@gab/proposal/key-words';
 import { typeLabel } from '@/shared/type-label';
 
 import { readClaims, type ClaimRow } from './claims';
@@ -153,7 +153,8 @@ export interface Dossier {
    * the map draws nowhere opens a surface that selects nothing. */
   readonly drawnOnMap: boolean;
   /** Departure: "Position borrowed from <parent label> (no own position recorded)", with "a
-   * parent" when the list lacks the parent, or null at its own point. The panel draws no canvas,
+   * parent" when the list lacks the parent. At its own point, the words say that its source is not
+   * public, or the value is null. The panel draws no canvas,
    * so these words are the only place it can state a borrowed position. */
   readonly positionFrom: string | null;
   /** The parents between the unit and the parent that gave the point, nearest first. It ends
@@ -717,7 +718,12 @@ export function readDossier(
   // list. The point is still borrowed, so the words stand and only the name falls back.
   const positionFrom =
     borrowed === null
-      ? null
+      ? at?.sourcePublic === false
+        ? `The source of this position is not public. ${
+            valueHelp('position_precision', at.precision ?? '') ??
+            'The record does not say how close it is to the real place.'
+          }`
+        : null
       : `Position borrowed from ${nameOf(read, borrowed)} (no own position recorded)`;
   const claimDocuments = new Set(Object.values(entity.attrs).flatMap((one) => one.src));
   const affiliation = entity.attrs['affiliation']?.v;

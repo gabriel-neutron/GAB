@@ -13,6 +13,8 @@ export const ENTITY_COLUMNS = [
   'licence',
   'document_ids',
   'geolocation_method',
+  'position_source',
+  'position_precision',
 ] as const;
 
 /** The method that found the place of an entity, one word of the closed list. An entity with no
@@ -32,4 +34,6 @@ export const entityColumns = (
   licence: lookup.licenceOf(entity.sources),
   document_ids: entity.sources.join(' '),
   geolocation_method: geolocationMethodOf(entity) ?? '',
+  position_source: entity.geom === null ? '' : (entity.position_source ?? 'public'),
+  position_precision: entity.position_precision ?? '',
 });

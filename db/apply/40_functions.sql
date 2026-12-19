@@ -10098,6 +10098,9 @@ END $$;
 --   - a row stays only when one of its sources is a public document that is not restricted
 --     (public.export_document, ADR 0039), and a row names only such documents (a bought file, an
 --     internal document and a restricted document are never named);
+--   - as an exception, an element that never was a person also stays when it has a position of its
+--     own (ADR 0039). The row then names no document, and `position_source` says that the source of
+--     the position is not public;
 --   - a person stays only when the record holds a relation "designated by" from the person to an
 --     element that is not a person, with a public source;
 --   - a relation stays only when both of its ends are entities of the release.
@@ -10133,14 +10136,23 @@ DROP FUNCTION IF EXISTS nato_pair(uuid[]);
 -- geometry counts, so two acts of one promotion, which share one time, cannot hide each other. A
 -- later act that changes only the name replaces the row-level sources, so these can differ from
 -- `sources`. A geometry that no act gave keeps the row-level sources.
+--
+-- `position_source` is `public` or `not_public`, and null with no position. `position_precision` is
+-- `exact` or `approximate`, and only for a position with no public source: no claim of the release
+-- gives it there. Any other text of the record stays in, because it can come from a hidden document.
+-- `geom_osm` says that a document of the position is an OpenStreetMap document, also a hidden one,
+-- so the release can stop.
 CREATE FUNCTION release_entities()
 RETURNS TABLE (id uuid, type text, label text, origin_label text, sources text[], geom jsonb,
-               geom_sources text[], geom_method text)
+               geom_sources text[], geom_method text, position_source text,
+               position_precision text, geom_osm boolean)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
   WITH shown AS (
     SELECT e.id, e.type, e.label, e.origin_label, e.geom,
            CASE WHEN e.geom IS NULL THEN NULL ELSE e.geom_method END AS geom_method,
+           CASE WHEN e.attrs #>> '{position_precision,v}' IN ('exact', 'approximate')
+                THEN e.attrs #>> '{position_precision,v}' END AS precision_word,
            ARRAY(SELECT s.id::text FROM unnest(e.sources) AS s(id)
                   WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id = s.id)
                   ORDER BY 1) AS sources,
@@ -10160,27 +10172,46 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
                              public.ST_GeomFromGeoJSON(nullif(u.payload->'geom', 'null'::jsonb)), 4326))) AS g
                   CROSS JOIN LATERAL unnest(g.docs) AS a(src)
                  WHERE x.id = e.id),
-               e.sources::text[])) AS s(id)
-              WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id::text = s.id)
-              ORDER BY 1) END AS geom_sources
+               e.sources::text[])) AS s(id)) END AS geom_documents
       FROM api.entity e
+  ), read AS (
+    SELECT s.*,
+           ARRAY(SELECT g.id FROM unnest(s.geom_documents) AS g(id)
+                  WHERE EXISTS (SELECT 1 FROM public.export_document d WHERE d.id::text = g.id)
+                  ORDER BY 1) AS geom_sources
+      FROM shown s
   ), sourced AS (
-    SELECT * FROM shown WHERE cardinality(sources) > 0
+    SELECT * FROM read WHERE cardinality(sources) > 0
+  ), placed AS (
+    SELECT s.*,
+           CASE WHEN cardinality(s.geom_sources) > 0 THEN 'public'
+                WHEN s.geom IS NOT NULL
+                     AND NOT EXISTS (SELECT 1 FROM public.person_ref p WHERE p.id = s.id)
+                THEN 'not_public' END AS position_source
+      FROM read s
   )
   SELECT h.id, h.type, h.label, h.origin_label, h.sources,
-         -- A geometry that no document of the release gives does not leave.
-         CASE WHEN cardinality(h.geom_sources) > 0
+         CASE WHEN h.position_source IS NOT NULL
               THEN public.ST_AsGeoJSON(public.ST_ForcePolygonCCW(public.ST_SetSRID(
                      public.ST_GeomFromGeoJSON(h.geom), 4326)), 6)::jsonb END,
          h.geom_sources,
-         CASE WHEN cardinality(h.geom_sources) > 0 THEN h.geom_method END
-    FROM sourced h
-   WHERE h.type <> 'person'
-      OR EXISTS (SELECT 1 FROM api.relation r JOIN sourced t ON t.id = r.dst_id
+         CASE WHEN h.position_source IS NOT NULL THEN h.geom_method END,
+         h.position_source,
+         CASE WHEN h.position_source = 'not_public' THEN h.precision_word END,
+         EXISTS (SELECT 1 FROM public.documents d
+                   LEFT JOIN public.document_provider v ON v.id = d.provider_id
+                  WHERE d.id::text = ANY (h.geom_documents)
+                    AND (v.id = 'osm' OR v.licence = 'odbl'
+                         OR d.uri ~* 'openstreetmap\.org|overpass'))
+    FROM placed h
+   WHERE (h.type <> 'person'
+          AND (cardinality(h.sources) > 0 OR h.position_source IS NOT NULL))
+      OR (cardinality(h.sources) > 0
+          AND EXISTS (SELECT 1 FROM api.relation r JOIN sourced t ON t.id = r.dst_id
                   WHERE r.type = 'designated_by' AND r.src_kind = 'entity'
                     AND r.dst_kind = 'entity' AND r.src_id = h.id AND t.type <> 'person'
                     AND EXISTS (SELECT 1 FROM public.export_document d
-                                 WHERE d.id = ANY (r.sources)))
+                                 WHERE d.id = ANY (r.sources))))
 $$;
 
 CREATE FUNCTION release_relations()

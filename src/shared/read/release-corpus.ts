@@ -55,7 +55,12 @@ const geojson = z.object({
   features: z.array(
     z.object({
       geometry: z.record(z.string(), z.unknown()).nullable(),
-      properties: z.looseObject({ id: z.string() }),
+      properties: z.looseObject({
+        id: z.string(),
+        // A release before these columns has neither.
+        position_source: z.string().optional(),
+        position_precision: z.string().optional(),
+      }),
     }),
   ),
 });
@@ -65,7 +70,7 @@ const DAY_ATTRIBUTES: ReadonlySet<string> = new Set(['valid_from', 'valid_to']);
 const unique = (list: readonly string[]): string[] => [...new Set(list)];
 
 /** Departure: the release gives a position to the entities that have one, and it gives no
- * precision word and no borrowed position. A position here is a drawn point and nothing more. */
+ * borrowed position. It gives a precision word only for a point whose source is not public. */
 export function corpusFromRelease(
   release: Pick<SiteRelease, 'relations' | 'claims' | 'claimById' | 'geojson'> & {
     readonly entities: readonly ReleaseEntity[];
@@ -152,15 +157,20 @@ export function corpusFromRelease(
     entities: entityRows.map((row) => toDomain.entity(row)),
     relations: relationRows.map((row) => toDomain.relation(row)),
     proposals: [],
-    positions: release.entities.map((one) =>
-      toDomain.mapPosition({
-        id: one.id,
-        type: one.type,
-        geom: geometryOf.get(one.id)?.geometry ?? null,
-        position_precision: null,
-        parent_id: null,
-      }),
-    ),
+    positions: release.entities.map((one) => {
+      const placed = geometryOf.get(one.id);
+      const precision = placed?.properties.position_precision ?? '';
+      return {
+        ...toDomain.mapPosition({
+          id: one.id,
+          type: one.type,
+          geom: placed?.geometry ?? null,
+          position_precision: precision === '' ? null : precision,
+          parent_id: null,
+        }),
+        sourcePublic: placed?.properties.position_source !== 'not_public',
+      };
+    }),
     relationTypes,
   };
 }

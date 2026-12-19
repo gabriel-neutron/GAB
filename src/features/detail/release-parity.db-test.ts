@@ -63,7 +63,7 @@ test('the release holds entities to compare', () => {
 // The release makes the public choice: a hidden entity, a hidden relation, a claim and a
 // document that a licence keeps back. The read service gives the whole record, so it is cut down
 // to what the release holds before the two are compared. What is left must be the same value, with
-// the same sources, in the same order.
+// the same sources.
 const withinRelease = (service: Corpus, files: Corpus): Corpus => {
   const entities = new Map(files.entities.map((one) => [one.id, one]));
   const relations = new Map(files.relations.map((one) => [one.id, one]));
@@ -86,21 +86,24 @@ const withinRelease = (service: Corpus, files: Corpus): Corpus => {
       // reads. The sources of each claim stay in the comparison.
       return [{ ...one, attrs, sources: held.sources }];
     }),
-    relations: service.relations.flatMap((one) => {
-      const held = relations.get(one.id);
-      return held === undefined
-        ? []
-        : [
-            {
-              ...one,
-              // The release keeps an attribute only with a source, so the service is cut the same.
-              attrs: Object.fromEntries(
-                Object.entries(one.attrs).filter(([key]) => key in held.attrs),
-              ),
-              sources: one.sources.filter((id) => held.sources.includes(id)),
-            },
-          ];
-    }),
+    // The service states no order for its rows, and a release gives them by identifier.
+    relations: service.relations
+      .toSorted((one, other) => (one.id < other.id ? -1 : 1))
+      .flatMap((one) => {
+        const held = relations.get(one.id);
+        return held === undefined
+          ? []
+          : [
+              {
+                ...one,
+                // The release keeps an attribute only with a source, so the service is cut the same.
+                attrs: Object.fromEntries(
+                  Object.entries(one.attrs).filter(([key]) => key in held.attrs),
+                ),
+                sources: one.sources.filter((id) => held.sources.includes(id)),
+              },
+            ];
+      }),
   };
 };
 

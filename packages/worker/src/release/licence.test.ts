@@ -16,7 +16,7 @@ test.each([
   [['odbl'], DERIVED],
   [[null], DERIVED],
   [['a word that a later migration adds'], DERIVED],
-  [[], DERIVED],
+  [[], 'no public source; no licence given'],
 ])('the documents %j give the row the licence "%s"', (licences, expected) => {
   expect(rowLicence(licences)).toBe(expected);
 });
