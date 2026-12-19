@@ -913,6 +913,7 @@ test('each element with a position is in the release with no public source, and 
   const PRIVATE = 'doc_release_private';
   const RESTRICTED = 'doc_release_restricted';
   const REFUSED = 'doc_release_refused';
+  const OSM = 'doc_release_osm';
   const { rows, claims } = await inTransaction(async (held) => {
     await record(held);
     await held.ask(
@@ -923,8 +924,9 @@ test('each element with a position is in the release with no public source, and 
       `INSERT INTO public.documents (id, kind, title, uri, retrieved_at, restricted, provider_id)
        VALUES ($1, 'file', 'A private file', NULL, '2026-10-04', false, NULL),
               ($2, 'url', 'A court act', 'https://example.org/act', '2026-10-04', true, NULL),
-              ($3, 'url', 'A register', 'https://example.org/reg', '2026-10-04', false, 'test_refuses')`,
-      [PRIVATE, RESTRICTED, REFUSED],
+              ($3, 'url', 'A register', 'https://example.org/reg', '2026-10-04', false, 'test_refuses'),
+              ($4, 'url', 'A map', 'https://www.openstreetmap.org/way/1', '2026-10-04', true, NULL)`,
+      [PRIVATE, RESTRICTED, REFUSED, OSM],
     );
     const put = async (n: number, type: string, sources: string[], placed = true) => {
       await entity(held, id(n), type, `TEST PLACE ${String(n)}`, sources, {
@@ -958,12 +960,29 @@ test('each element with a position is in the release with no public source, and 
       'UPDATE public.entities SET geom = ST_SetSRID(ST_MakePoint(41, 51), 4326) WHERE id = $1',
       [id(8)],
     );
-    const ids = [1, 2, 3, 4, 5, 6, 7, 8].map(id);
+    // A free text in the place of the precision word, and a position from a hidden OpenStreetMap file.
+    await put(9, 'facility', [PRIVATE]);
+    await held.ask('UPDATE public.entities SET attrs = $2::jsonb WHERE id = $1', [
+      id(9),
+      JSON.stringify({ position_precision: value('a text of the file', [PRIVATE]) }),
+    ]);
+    await put(10, 'facility', [OSM]);
+    // A person that an act retyped keeps the rule of a person.
+    await put(11, 'facility', [PRIVATE]);
+    await decidedAct(
+      held,
+      'update_entity',
+      { type: 'person' },
+      { kind: 'entity', id: id(11) },
+      'validated manually by the operator',
+      '2026-10-09',
+    );
+    const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(id);
     const app = held.as('gabriel_app');
     return {
       rows: (
         await app.query(
-          `SELECT id, sources, geom IS NOT NULL AS placed, position_source, position_precision
+          `SELECT id, sources, geom IS NOT NULL AS placed, position_source, position_precision, geom_osm
              FROM public.release_entities() WHERE id = ANY ($1) ORDER BY id`,
           [ids],
         )
@@ -975,12 +994,19 @@ test('each element with a position is in the release with no public source, and 
       ).rows,
     };
   });
-  const row = (n: number, sources: string[], source: string, precision: string | null) => ({
+  const row = (
+    n: number,
+    sources: string[],
+    source: string,
+    precision: string | null,
+    osm = false,
+  ) => ({
     id: id(n),
     sources,
     placed: true,
     position_source: source,
     position_precision: precision,
+    geom_osm: osm,
   });
   expect(rows).toStrictEqual([
     row(1, [], 'not_public', 'approximate'),
@@ -989,6 +1015,8 @@ test('each element with a position is in the release with no public source, and 
     row(6, [], 'not_public', 'approximate'),
     row(7, [SHIPS], 'public', null),
     row(8, [SHIPS], 'not_public', null),
+    row(9, [], 'not_public', null),
+    row(10, [], 'not_public', 'approximate', true),
   ]);
   expect(claims).toStrictEqual([]);
 });

@@ -31,8 +31,11 @@ const entityRow = z.object({
   /** Whether a public document gives the place. Null when the entity has no geometry. A row without
    * it is a test row, and its place has a public source. */
   position_source: z.enum(['public', 'not_public']).nullable().optional(),
-  /** The word of the record about a place with no public source, such as `approximate`. */
-  position_precision: z.string().nullable().optional(),
+  /** How close a place with no public source is to the real place, when the record says it. */
+  position_precision: z.enum(['exact', 'approximate']).nullable().optional(),
+  /** True when a document of the place is an OpenStreetMap document, also a hidden one. A row
+   * without it is a test row. */
+  geom_osm: z.boolean().optional(),
 });
 
 const relationRow = z.object({
@@ -234,7 +237,7 @@ export const readReleaseRecord = async (
   const entities = await rowsOf(
     db,
     entityRow,
-    'SELECT id, type, label, origin_label, sources, geom, geom_sources, geom_method, position_source, position_precision FROM public.release_entities() ORDER BY id',
+    'SELECT id, type, label, origin_label, sources, geom, geom_sources, geom_method, position_source, position_precision, geom_osm FROM public.release_entities() ORDER BY id',
   );
   const relations = await rowsOf(
     db,

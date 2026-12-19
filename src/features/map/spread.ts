@@ -1,5 +1,5 @@
-// An entity with no point of its own draws at its ancestor's point, which the halo marks
-// `inherited`. Two or more such entities then draw on the exact same spot and hide one another.
+// An entity with no point of its own draws at its ancestor's point, which the halo
+// marks. Two or more such entities then draw on the exact same spot and hide one another.
 // This file answers one question: at which position in a circle around it each one stands.
 
 import type { GeoEntity } from './projection';

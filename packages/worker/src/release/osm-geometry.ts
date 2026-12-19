@@ -12,6 +12,9 @@ export const assertNoOsmGeometry = (record: ReleaseRecord): void => {
   const found: string[] = [];
   for (const entity of record.entities) {
     if (entity.geom === null) continue;
+    // The release cannot name a hidden document, so the database says that one is there.
+    if (entity.position_source === 'not_public' && entity.geom_osm === true)
+      found.push(`${entity.id} (${entity.label}): a document that is not public`);
     for (const id of entity.geom_sources ?? entity.sources) {
       const document = record.documents.get(id);
       if (document === undefined) continue;

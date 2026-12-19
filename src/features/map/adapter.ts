@@ -114,7 +114,7 @@ const SELECTION_SHAPE_BAND = 'selection-shape-band';
 const SELECTION_SHAPE_CORE = 'selection-shape-core';
 const layerOfType = (type: string): string => `entity-${type}`;
 /** The halo of one type. It reads the one point source, so it costs no second query. */
-const haloOfType = (type: string): string => `inherited-${type}`;
+const haloOfType = (type: string): string => `uncertain-${type}`;
 /** The military marks of one type. It reads the same source, under the same rule. */
 const symbolOfType = (type: string): string => `symbol-${type}`;
 

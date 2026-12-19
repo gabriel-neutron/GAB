@@ -153,7 +153,8 @@ export interface Dossier {
    * the map draws nowhere opens a surface that selects nothing. */
   readonly drawnOnMap: boolean;
   /** Departure: "Position borrowed from <parent label> (no own position recorded)", with "a
-   * parent" when the list lacks the parent, or null at its own point. The panel draws no canvas,
+   * parent" when the list lacks the parent. At its own point, the words say that its source is not
+   * public, or the value is null. The panel draws no canvas,
    * so these words are the only place it can state a borrowed position. */
   readonly positionFrom: string | null;
   /** The parents between the unit and the parent that gave the point, nearest first. It ends

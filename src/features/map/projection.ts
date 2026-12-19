@@ -37,13 +37,13 @@ export interface GeoEntity {
   /** M7 and M8: a value, and the documents that carry it. The index rows read these. */
   readonly attrs: Attributes;
   /** The ancestor this point was taken from, and null when the entity stands at its own point.
-   * **The halo reads this and `sourcePublic`, and never the words.** The map read already weighed the
-   * `inherited` word against the geometry, and a label that no row supplies must not undraw it. */
+   * **The halo reads this and `sourcePublic`, and never the words.** The map read already weighed
+   * the `inherited` word against the geometry, and a label that no row supplies must not undraw it. */
   readonly parentId: string | null;
   /** False for a point whose source the release cannot name. The canvas marks it with the halo. */
   readonly sourcePublic: boolean;
-  /** The borrowed position or the position with no public source, worded, or null. The derivation words it so that every surface says
-   * it the same way and none of them words it twice. */
+  /** The borrowed position or the position with no public source, worded, or null. The derivation
+   * words it so that every surface says it the same way and none of them words it twice. */
   readonly positionFrom: string | null;
   /** The military marks, and null for every entity that is not a unit. The frame, the marks and
    * the words are read here once, so the index row and the hover label cannot disagree. */
