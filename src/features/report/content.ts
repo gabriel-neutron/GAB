@@ -2363,6 +2363,8 @@ export const ownershipUi = {
     all: 'Show all {count}',
     key: 'Key',
     close: 'Close',
+    search: 'Find an entity',
+    noMatch: 'No entity of the map has this name.',
     circles: 'Circles of closely linked entities',
     solid: 'Solid: on a sanctions list',
     pale: 'Pale: on no list by name',

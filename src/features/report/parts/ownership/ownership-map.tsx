@@ -1,6 +1,6 @@
 // The canvas is an imperative adapter: no React state sits above it, and the layers over it (the
 // key, the entity panel) hold their own state. The page loads this file lazily, with its data.
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import file from '../../data/ownership-map.json';
 import { FigureFrame } from '../../figure-frame';
 import { useContent } from '../../use-content';
@@ -8,6 +8,8 @@ import { mountMapCanvas, type MapCanvas } from './ownership-canvas';
 import { GLYPH, MapView, modelOf, type MapNode } from './ownership-map-model';
 
 const model = modelOf(file);
+/** The names for the search of the key, each once. */
+const LABELS = [...new Set(model.nodes.map((node) => node.label))];
 /** The circles of the key, in the order of their colour; the first entity of a circle leads it. */
 const heads = model.nodes.reduce<number[]>((list, node, at) => {
   if (node.circle >= 0 && list[node.circle] === undefined) list[node.circle] = at;
@@ -67,6 +69,8 @@ export function OwnershipMap() {
   const [keyOpen, setKeyOpen] = useState(false);
   const [shown, setShown] = useState(view.shown.size);
   const tip = useRef<HTMLDivElement>(null);
+  const keyButton = useRef<HTMLButtonElement>(null);
+  const layerId = useId();
 
   const select = useCallback(
     (at: number | undefined, from: 'map' | 'list') => {
@@ -160,7 +164,9 @@ export function OwnershipMap() {
           <button
             type="button"
             className={CONTROL}
+            ref={keyButton}
             aria-expanded={keyOpen}
+            aria-controls={layerId}
             onClick={() => {
               setKeyOpen(!keyOpen);
             }}
@@ -173,20 +179,24 @@ export function OwnershipMap() {
         </p>
         {keyOpen ? (
           <Layer
+            id={layerId}
             title={ui.key}
             close={ui.close}
             onClose={() => {
               setKeyOpen(false);
+              keyButton.current?.focus();
             }}
           >
             <Key ui={ui} onSelect={(at) => select(at, 'list')} />
           </Layer>
         ) : selected === undefined ? null : (
           <Layer
+            id={layerId}
             title={model.nodes[selected]?.label ?? ''}
             close={ui.close}
             onClose={() => {
               select(undefined, 'map');
+              keyButton.current?.focus();
             }}
           >
             <Panel at={selected} ui={ui} onSelect={(at) => select(at, 'list')} />
@@ -232,24 +242,34 @@ type MapUi = ReturnType<typeof useContent>['ownershipUi']['map'];
 /** A layer over the map: at the right from 1024px, over the lower part under 1024px. It scrolls
  * inside itself, so that it never makes the page longer. */
 function Layer({
+  id,
   title,
   close,
   onClose,
   children,
 }: {
+  readonly id: string;
   readonly title: string;
   readonly close: string;
   readonly onClose: () => void;
   readonly children: ReactNode;
 }) {
+  // The layer takes the focus when it opens, so that a keyboard user reads it next.
+  const focus = useCallback((button: HTMLButtonElement | null) => {
+    button?.focus({ preventScroll: true });
+  }, []);
   return (
     <section
+      id={id}
       aria-label={title}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onClose();
+      }}
       className="absolute inset-x-2 bottom-2 flex max-h-[58%] flex-col border border-border bg-background lg:top-12 lg:right-2 lg:bottom-2 lg:left-auto lg:max-h-none lg:w-[22rem]"
     >
       <div className="flex items-start gap-2 border-b border-border px-3 py-2">
         <h4 className="min-w-0 flex-1 text-body-sm font-medium break-words">{title}</h4>
-        <button type="button" className={CONTROL} aria-label={close} onClick={onClose}>
+        <button ref={focus} type="button" className={CONTROL} aria-label={close} onClick={onClose}>
           ×
         </button>
       </div>
@@ -364,8 +384,45 @@ function Rows({
 /** The key: what a mark and a line mean, how to use the map, the circles as buttons that select
  * their first entity, and the note on the data. */
 function Key({ ui, onSelect }: { readonly ui: MapUi; readonly onSelect: (at: number) => void }) {
+  const [missed, setMissed] = useState(false);
+  const list = useId();
+  // The search is the keyboard path to each entity: the canvas takes no focus.
+  const find = (text: string) => {
+    const wanted = text.trim().toLowerCase();
+    if (wanted === '') return;
+    const exact = model.nodes.findIndex((node) => node.label.toLowerCase() === wanted);
+    const at =
+      exact >= 0
+        ? exact
+        : model.nodes.findIndex((node) => node.label.toLowerCase().includes(wanted));
+    setMissed(at < 0);
+    if (at >= 0) onSelect(at);
+  };
   return (
     <div className="mt-2 flex flex-col gap-3 text-body-sm">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const q = new FormData(event.currentTarget).get('q');
+          find(typeof q === 'string' ? q : '');
+        }}
+      >
+        <label className="flex flex-col gap-1">
+          <span className="font-mono text-report-label text-muted-foreground">{ui.search}</span>
+          <input
+            name="q"
+            list={list}
+            autoComplete="off"
+            className="h-8 w-full border border-input bg-background px-2 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          />
+        </label>
+        <datalist id={list}>
+          {LABELS.map((label) => (
+            <option key={label} value={label} />
+          ))}
+        </datalist>
+        {missed && <p className="mt-1 text-muted-foreground">{ui.noMatch}</p>}
+      </form>
       <ul className="flex flex-col gap-1">
         <li className="flex items-center gap-2">
           <Mark node={{ kind: 'company', listed: true }} size={14} />

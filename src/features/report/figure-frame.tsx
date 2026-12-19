@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { RichText } from './rich-text';
 import { useContent } from './use-content';
@@ -48,6 +48,7 @@ export function FigureFrame({
   const sourceLine = hasNote ? (sources ?? '').replace(/^([\s\S]*\])[^\]]*$/, '$1.') : sources;
   // Under 1024px, the caption of a figure with a key opens on demand.
   const [open, setOpen] = useState(false);
+  const captionId = useId();
   const caption =
     hasNote || hasSources ? (
       <figcaption
@@ -103,6 +104,7 @@ export function FigureFrame({
               <button
                 type="button"
                 aria-expanded={open}
+                aria-controls={captionId}
                 className="mt-3 text-report-small/5 text-muted-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:hidden"
                 onClick={() => {
                   setOpen(!open);
@@ -111,7 +113,9 @@ export function FigureFrame({
                 {ui.figure.sources}
               </button>
             )}
-            <div className={cn(!open && 'max-lg:hidden')}>{caption}</div>
+            <div id={captionId} className={cn(!open && 'max-lg:hidden')}>
+              {caption}
+            </div>
           </div>
         )}
       </div>
