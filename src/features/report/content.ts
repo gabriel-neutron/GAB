@@ -2325,6 +2325,56 @@ export const ownershipUi = {
     markListed: 'On at least one sanctions list',
     markUnlisted: 'On no sanctions list by name',
   },
+  map: {
+    title: 'Who owns what: the largest network of owners',
+    // {release}: the date of the data release.
+    note: 'GAB data release of {release}. The map shows the largest network of people, companies, banks and state bodies that ownership and control links join. It leaves out the links marked "Proposed — not checked", which the release says are not evidence; the panel tells how each other link was checked.',
+    loading: 'Loading the map…',
+    failed: 'The map did not load.',
+    search: 'Find an entity',
+    noMatch: 'No entity of the map has this name.',
+    hintMouse: 'Click an entity to open its links, and again to close them. Drag to move the map.',
+    hintTouch:
+      'Tap an entity to open its links, and again to close them. Use two fingers to move and zoom.',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fit: 'Show the whole map',
+    // {shown}, {total}: counts of entities.
+    shown: '{shown} of {total} entities shown',
+    empty: 'Select an entity for its owners and holdings.',
+    kinds: { company: 'Company', bank: 'Bank', person: 'Person', state_body: 'State body' },
+    listed: 'On a sanctions list',
+    unlisted: 'On no sanctions list by name',
+    circle: 'Circle of {name}',
+    owners: 'Owned by',
+    holdings: 'Owns',
+    other: 'Other links',
+    relations: {
+      associated_with: 'associated with',
+      acts_for: 'acts for',
+      subordinate_to: 'subordinate to',
+      appoints: 'appoints',
+      owns: 'owns',
+    },
+    checks: {
+      person: 'checked by a person',
+      rule: 'accepted by rule',
+      ai: 'accepted by an AI reviewer',
+      dataset: 'reference dataset',
+    },
+    // {count}: the number of rows.
+    all: 'Show all {count}',
+    key: 'Key',
+    circles: 'Circles of closely linked entities',
+    solid: 'Solid: on a sanctions list',
+    pale: 'Pale: on no list by name',
+    larger: 'Larger: it holds or links more entities',
+    owns: 'Solid line: owns. Dotted line: another link',
+    table: 'The circles of the network, as a table',
+    tableCircle: 'Circle',
+    tableEntities: 'Entities',
+    tableListed: 'On a sanctions list',
+  },
 } as const;
 
 export const closingUi = {

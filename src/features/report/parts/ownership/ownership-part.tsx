@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import type { ReportPart } from '../../content';
 import { FigureFrame } from '../../figure-frame';
@@ -9,6 +9,10 @@ import { Reveal } from '../../primitives/reveal';
 import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
 import { StateFigure } from './state-figure';
+
+const OwnershipMap = lazy(() =>
+  import('./ownership-map').then((module) => ({ default: module.OwnershipMap })),
+);
 
 // One body size for all the text of the part. A node reference keeps a thin dotted underline.
 const PROSE = 'max-w-[64ch] text-report-body/[1.65] text-pretty  [&_button]:decoration-dotted';
@@ -39,6 +43,16 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
             >
               <StateFigure />
             </FigureFrame>
+            {/* The web report only: the printed report has no interactive map. */}
+            <Suspense
+              fallback={
+                <p className="my-12 text-report-small text-muted-foreground">
+                  {ownershipUi.map.loading}
+                </p>
+              }
+            >
+              <OwnershipMap />
+            </Suspense>
           </div>
         </div>,
       );
