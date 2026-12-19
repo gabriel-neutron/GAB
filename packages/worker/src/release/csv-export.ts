@@ -98,7 +98,7 @@ const valueText = (value: unknown): string =>
       ? value
       : JSON.stringify(value);
 
-/** The five CSV files of a release. Each file starts with the preamble, and each row carries
+/** The five CSV files of a release. Each file starts with the preamble. Each row but a document carries
  * its label, and each row of the data its licence. The claims file has one row for each citation
  * of a claim (a claim has more than one row when it has more than one cited passage of a public
  * document), and one row for a public document with no cited passage. Each claim row also gives

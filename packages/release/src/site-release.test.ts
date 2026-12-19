@@ -90,7 +90,13 @@ test('the site reads the documents of a release, and a release before the file h
   const files = Object.entries(FIXTURE).map(
     ([path, text]) => [path.split('/').pop() ?? path, text] as const,
   );
-  expect(readSiteRelease(new Map(files)).documents.length).toBeGreaterThan(0);
+  expect(readSiteRelease(new Map(files)).documents).toContainEqual({
+    documentId: 'news',
+    title: 'A tanker changes hands',
+    address: 'https://news.example.org/tanker',
+    readOn: '2026-09-28',
+    docType: 'other',
+  });
   const older = files
     .filter(([name]) => name !== 'documents.csv')
     .map(([name, text]): readonly [string, string] => {
