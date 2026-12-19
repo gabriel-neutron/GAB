@@ -1,3 +1,5 @@
+import { SHARE_IMPUTED_KEY, SHARE_KEY } from '@gab/proposal/share';
+
 import { readCsv } from './csv.ts';
 import { SiteReleaseFault } from './site-release-fault.ts';
 
@@ -28,6 +30,20 @@ export const CLAIM_COLUMNS = [
 
 /** The folder of the shards, beside claims.csv in the release folder of the site. */
 export const CLAIM_SHARD_FOLDER = 'claim-shards';
+
+/** The rows of claims.csv that the canvas of the map draws, as a path in the release folder. */
+export const MAP_CLAIMS = `${CLAIM_SHARD_FOLDER}/map.csv`;
+
+// The attributes that the canvas of the map reads: the stage of an asset in the chain, the symbol
+// of a military unit and the share of an ownership line. Add a key here when the canvas reads one.
+const MAP_ATTRIBUTES: ReadonlySet<string> = new Set([
+  'asset_kind',
+  'affiliation',
+  'echelon',
+  'domain',
+  SHARE_KEY,
+  SHARE_IMPUTED_KEY,
+]);
 
 const shardPath = (shard: number): string =>
   `${CLAIM_SHARD_FOLDER}/${shard.toString(16).padStart(3, '0')}.csv`;
@@ -74,6 +90,8 @@ const partsOf = (path: string, text: string) => {
  * and that no claim of it cites is described by other claims only, so the shard of the entity
  * also holds the first row that cites it. That row can be one row of a claim about another
  * entity, so a shard is complete only for the claims of its own entities and of their relations.
+ * The shard of a site also holds the claims about each event that occurred there, because the page of
+ * the site shows its events. One more file holds the rows that the map draws (`MAP_CLAIMS`).
  * The rows keep the order of claims.csv. */
 export const claimShards = (
   claimsText: string,
@@ -84,9 +102,17 @@ export const claimShards = (
   const id = relations.column('id');
   const from = relations.column('from_id');
   const to = relations.column('to_id');
+  const type = relations.column('type');
   const endsOf = new Map(
     relations.rows.map(({ fields }) => [fields[id] ?? '', [fields[from] ?? '', fields[to] ?? '']]),
   );
+
+  const sitesOf = new Map<string, string[]>();
+  for (const { fields } of relations.rows)
+    if (fields[type] === 'occurred_at') {
+      const event = fields[from] ?? '';
+      sitesOf.set(event, [...(sitesOf.get(event) ?? []), fields[to] ?? '']);
+    }
 
   const claims = partsOf('claims.csv', claimsText);
   const kind = claims.column('claim_kind');
@@ -94,9 +120,12 @@ export const claimShards = (
   const subject = claims.column('subject_id');
   const object = claims.column('object_id');
   const document = claims.column('document_id');
+  const attribute = claims.column('attribute');
   // Each shard is written, an empty one too: a host can answer an absent file with a page.
   const rowsOf = new Map<string, Set<number>>();
   for (let shard = 0; shard < SHARDS; shard += 1) rowsOf.set(shardPath(shard), new Set());
+  const mapRows = new Set<number>();
+  rowsOf.set(MAP_CLAIMS, mapRows);
   const firstRowOf = new Map<string, number>();
   claims.rows.forEach(({ fields }, row) => {
     const documentId = fields[document] ?? '';
@@ -108,7 +137,9 @@ export const claimShards = (
         : fields[subjectKind] === 'relation'
           ? (endsOf.get(subjectId) ?? [])
           : [subjectId];
-    for (const end of ends) rowsOf.get(claimShardOf(end))?.add(row);
+    for (const end of ends)
+      for (const id of [end, ...(sitesOf.get(end) ?? [])]) rowsOf.get(claimShardOf(id))?.add(row);
+    if (MAP_ATTRIBUTES.has(fields[attribute] ?? '')) mapRows.add(row);
   });
 
   const entities = partsOf('entities.csv', entitiesText);

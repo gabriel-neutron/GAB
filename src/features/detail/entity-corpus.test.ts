@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { CLAIM_COLUMNS, claimShardOf, claimShards } from '@gab/release/claim-shards';
 import { SEEDED_RELATION_TYPES } from '@gab/proposal/relation-types';
+import { withEvents } from '@gab/release/event-fixture';
 import { readReleaseRows } from '@gab/release/release-table';
 import { readSiteRelease, RELATION_COLUMNS, relationOfRow } from '@gab/release/site-release';
 import { expect, test } from 'vitest';
@@ -18,6 +19,7 @@ import {
 } from '@/shared/read/release-corpus';
 
 import { readDossier, readRelation } from './dossier';
+import { releaseFactsOf } from './release-facts';
 
 const FOLDER = join(import.meta.dirname, '../../../packages/site/fixtures/release');
 const text = (path: string): string => readFileSync(join(FOLDER, path), 'utf8');
@@ -49,16 +51,17 @@ const corpusOf = (entityId: string): Corpus =>
     entityId,
     release.entities,
     relationRows,
+    text('entities.geojson'),
     readReleaseRows('claims.csv', shards.get(claimShardOf(entityId)) ?? '', CLAIM_COLUMNS),
     relationTypes,
   );
 
-// The panel of the graph does not show the place, and the edit view reads the choices of a link.
+// The edit view reads the choices of a link, and a panel has no edit view.
 const shown = (dossier: ReturnType<typeof readDossier>) =>
-  dossier === null ? null : { ...dossier, drawnOnMap: false, linkChoices: null };
+  dossier === null ? null : { ...dossier, linkChoices: null };
 
 test('each shard is written, an empty one too, with the header of claims.csv', () => {
-  expect(shards.size).toBe(1024);
+  expect(shards.size).toBe(1025);
   for (const shard of shards.values()) expect(shard).toContain('claim_id,claim_kind');
 });
 
@@ -91,4 +94,26 @@ test('a selection read from its shards gives the attributes and documents of the
     sources: one.sources,
   });
   expect(picked.map(pick)).toStrictEqual(whole.entities.filter((one) => ids.has(one.id)).map(pick));
+});
+
+// The page of an entity reads the release with one shard in the place of claims.csv.
+test('the page of each entity, with its events, is the same from its shard and from the whole release', () => {
+  const files = withEvents(
+    new Map([['manifest.json', manifest], ...paths.map((path) => [path, text(path)] as const)]),
+  );
+  const textOf = (path: string): string => files.get(path) ?? '';
+  const full = readSiteRelease(files);
+  const parts = claimShards(textOf('claims.csv'), textOf('relations.csv'), textOf('entities.csv'));
+  const fullCorpus = corpusFromRelease(full, relationTypes);
+  const withEvent = full.entities.filter((one) => releaseFactsOf(full, one.id, true).events);
+  expect(withEvent.length).toBeGreaterThan(0);
+  for (const { id } of full.entities) {
+    const own = readSiteRelease(
+      new Map([...files, ['claims.csv', parts.get(claimShardOf(id)) ?? '']]),
+    );
+    expect(releaseFactsOf(own, id, true)).toStrictEqual(releaseFactsOf(full, id, true));
+    expect(shown(readDossier(corpusFromRelease(own, relationTypes), id, [], []))).toStrictEqual(
+      shown(readDossier(fullCorpus, id, [], [])),
+    );
+  }
 });

@@ -16,13 +16,17 @@ import {
   corpusFromRelease,
   entityCorpusOf,
   graphCorpusOf,
+  mapCorpusOf,
   selectionEntitiesOf,
 } from './release-corpus';
 import {
   forgetRelease,
   loadClaimShard,
+  loadMapClaims,
   loadRelease,
+  loadReleaseAbout,
   loadReleaseEntities,
+  loadReleaseGeojson,
   loadReleaseRelations,
 } from './release-record';
 import { forgetVocabulary, loadRelationTypes } from './vocabulary';
@@ -60,6 +64,18 @@ let generation = 0;
 async function readFromRelease(): Promise<Corpus> {
   const [release, relationTypes] = await Promise.all([loadRelease(), loadRelationTypes()]);
   return corpusFromRelease(release, relationTypes);
+}
+
+async function readMapFromRelease(): Promise<Corpus> {
+  return mapCorpusOf(
+    ...(await Promise.all([
+      loadReleaseEntities(),
+      loadReleaseRelations(),
+      loadReleaseGeojson(),
+      loadMapClaims(),
+      loadRelationTypes(),
+    ])),
+  );
 }
 
 async function readGraphFromRelease(): Promise<Corpus> {
@@ -113,10 +129,32 @@ const heldRead = (service: () => Promise<Corpus>, release: () => Promise<Corpus>
     return read;
   });
 
-const memory = heldRead(readFromService, readFromRelease);
+// The map and the pages of the service read the same whole corpus, so they share one read.
+const serviceMemory = readOnce(readFromService);
+const memory = heldRead(serviceMemory.load, readFromRelease);
+const mapMemory = heldRead(serviceMemory.load, readMapFromRelease);
 const graphMemory = heldRead(readGraphFromService, readGraphFromRelease);
 
 export const loadCorpus = memory.load;
+
+/** The corpus that the map draws. With the release, an entity holds only the attributes that the
+ * canvas reads, so the map does not wait for the claims file. A panel reads `loadEntityCorpus`. */
+export const loadMapCorpus = mapMemory.load;
+
+/** The corpus of the page of one entity. With the release, it holds each entity, relation and
+ * place, and the claims of this entity only. */
+export async function loadPageCorpus(entityId: string): Promise<Corpus> {
+  const own = generation;
+  const read = await readFrom(serviceMemory.load, async () => {
+    const [release, relationTypes] = await Promise.all([
+      loadReleaseAbout(entityId),
+      loadRelationTypes(),
+    ]);
+    return corpusFromRelease(release, relationTypes);
+  });
+  if (own === generation) setReadAt(new Date());
+  return read;
+}
 
 /** The corpus that the graph draws: the entities, the relations and the pending acts, with no
  * attribute, source or document. The graph does not wait for the claims file of a release or for
@@ -130,13 +168,14 @@ export const loadGraphCorpus = graphMemory.load;
 export async function loadEntityCorpus(entityId: string): Promise<Corpus> {
   if (readMode() === null) await loadGraphCorpus();
   if (readMode() !== 'release') return loadCorpus();
-  const [entities, relations, shard, relationTypes] = await Promise.all([
+  const [entities, relations, places, shard, relationTypes] = await Promise.all([
     loadReleaseEntities(),
     loadReleaseRelations(),
+    loadReleaseGeojson(),
     loadClaimShard(entityId),
     loadRelationTypes(),
   ]);
-  return entityCorpusOf(entityId, entities, relations, shard, relationTypes);
+  return entityCorpusOf(entityId, entities, relations, places, shard, relationTypes);
 }
 
 // The origin of the numbers: a shard of the release of 2026-11-30 has a median of 51 kB, so 256 shards are near the size of the
@@ -185,7 +224,9 @@ export async function loadSelectedEntities(
 /** Forget each held answer, the decided acts too. A write that shows no corpus calls it alone,
  * so the next surface that opens reads the record again. */
 export function forgetCorpus(): void {
+  serviceMemory.forget();
   memory.forget();
+  mapMemory.forget();
   graphMemory.forget();
   forgetDecidedActs();
   // A retry asks the service again. The words of the vocabulary stay when the service gave them.
