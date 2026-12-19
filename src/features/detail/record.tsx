@@ -4,7 +4,8 @@ import type { TypedValue } from './claims';
 import type { RecordCell } from './draft';
 import type { SourceRef } from './dossier';
 import { Field } from './field';
-import { CAPTION, DATA, GHOST_LINK } from './style';
+import { OpenClaim } from './open-claim';
+import { CAPTION, DATA } from './style';
 
 export type EntityRecordProps =
   | {
@@ -37,7 +38,7 @@ export function EntityRecord(props: EntityRecordProps) {
         <div
           key={cell.key}
           data-claim=""
-          className="col-span-2 grid grid-cols-subgrid border-b border-divider py-2 first:pt-0 last:border-b-0"
+          className="col-span-2 grid grid-cols-subgrid items-baseline border-b border-divider py-2 first:pt-0 last:border-b-0"
         >
           <span title={cell.help === null ? cell.label : `${cell.label}. ${cell.help}`}>
             <span className={`block [overflow-wrap:anywhere] ${CAPTION}`}>{cell.label}</span>
@@ -49,7 +50,7 @@ export function EntityRecord(props: EntityRecordProps) {
               </span>
             )}
           </span>
-          <span className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="min-w-0 flex-1 basis-24">
               {onEdit !== null ? (
                 <Field
@@ -67,13 +68,7 @@ export function EntityRecord(props: EntityRecordProps) {
             <span className="flex shrink-0 items-center gap-2">
               {props.mark(cell.sources)}
               {claimLink(cell.key) === null ? null : (
-                <a
-                  className={`${GHOST_LINK} shrink-0 text-body-sm`}
-                  href={claimLink(cell.key) ?? undefined}
-                  aria-label={`Claim: ${cell.label}`}
-                >
-                  Claim
-                </a>
+                <OpenClaim href={claimLink(cell.key) ?? ''} fact={cell.label} />
               )}
             </span>
           </span>

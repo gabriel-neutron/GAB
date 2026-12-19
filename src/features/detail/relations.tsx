@@ -8,7 +8,8 @@ import type { RelationLine, SourceRef } from './dossier';
 import { FAMILIES } from './family';
 import { RelationLine as FamilySample } from '@/shared/relation-line';
 import { EntityGlyph } from '@/shared/entity-glyph';
-import { CAPTION, DATA, GHOST_LINK } from './style';
+import { OpenClaim } from './open-claim';
+import { CAPTION, DATA } from './style';
 
 /** Whether this list offers the deletion of a line. A panel beside a canvas offers none, and
  * `busy` then names nothing: the two states cannot be held at once. */
@@ -23,6 +24,9 @@ type RelationDeletion =
 
 export interface RelationsProps {
   readonly relations: readonly RelationLine[];
+  /** The name of the entity of the page. A sentence that starts with it is drawn without it, because
+   * the title of the page gives it. A panel beside a canvas gives none and draws each sentence whole. */
+  readonly subject?: string;
   readonly mark: (sources: readonly SourceRef[]) => ReactNode;
   readonly deleting: RelationDeletion;
   /** A panel beside a canvas gives this, so a click puts the relation on the canvas and in the
@@ -38,7 +42,21 @@ const hoverOf = (relation: RelationLine): string =>
 
 const UNDRAWABLE = 'The graph does not draw this relation. One endpoint is a relation.';
 
-export function Relations({ relations, mark, deleting, onSelect, claimHref }: RelationsProps) {
+export function Relations({
+  relations,
+  subject,
+  mark,
+  deleting,
+  onSelect,
+  claimHref,
+}: RelationsProps) {
+  const shortOf = (sentence: string): string =>
+    subject !== undefined && sentence.startsWith(`${subject} `)
+      ? sentence.slice(subject.length + 1)
+      : sentence;
+  // A sentence with no subject starts with the words of its type.
+  const typeOf = (relation: RelationLine): string | null =>
+    subject === undefined ? relation.typeShown : null;
   const claimLink = (id: string): string | null => claimHref?.(id) ?? null;
   if (relations.length === 0) {
     return (
@@ -76,7 +94,7 @@ export function Relations({ relations, mark, deleting, onSelect, claimHref }: Re
                         className="min-w-0 flex-1 basis-48 text-body-sm break-words"
                         title={hoverOf(relation)}
                       >
-                        {relation.sentence}
+                        {shortOf(relation.sentence)}
                       </span>
                     ) : (
                       <button
@@ -92,13 +110,7 @@ export function Relations({ relations, mark, deleting, onSelect, claimHref }: Re
                     )}
                     {mark(relation.sources)}
                     {claimLink(relation.id) === null ? null : (
-                      <a
-                        className={`${GHOST_LINK} shrink-0 text-body-sm`}
-                        href={claimLink(relation.id) ?? undefined}
-                        aria-label={`Claim: ${relation.sentence}`}
-                      >
-                        Claim
-                      </a>
+                      <OpenClaim href={claimLink(relation.id) ?? ''} fact={relation.sentence} />
                     )}
                     {deleting.offered ? (
                       <DeleteControl
@@ -113,18 +125,18 @@ export function Relations({ relations, mark, deleting, onSelect, claimHref }: Re
                   {/* The qualifier stands under the sentence, in the instrument voice. M6: the
                       interval is written at both ends. The words arrive written, and "and closed"
                       is among them. */}
-                  {relation.typeShown === null &&
+                  {typeOf(relation) === null &&
                   relation.interval === null &&
                   relation.share === null &&
                   relation.facts.length === 0 ? null : (
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 pl-[22px]">
-                      {relation.typeShown === null ? null : (
+                      {typeOf(relation) === null ? null : (
                         <span
                           data-relation-type=""
                           className={`min-w-0 break-words ${DATA} text-muted-foreground`}
                           title={relation.definition ?? undefined}
                         >
-                          {`Type: ${relation.typeShown}`}
+                          {`Type: ${typeOf(relation) ?? ''}`}
                         </span>
                       )}
                       {relation.interval === null ? null : (
