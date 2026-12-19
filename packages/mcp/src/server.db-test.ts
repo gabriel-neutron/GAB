@@ -10,7 +10,7 @@ import { probe, rolledBack, type Ask } from '../../../tools/probe.ts';
 import { assertSessionRole } from './role.ts';
 import { createServer, type SessionPool } from './server.ts';
 
-const SHA = 'e'.repeat(64);
+const SHA = '5e'.repeat(32);
 const DOC = `doc_${SHA.slice(0, 12)}`;
 const URL = 'https://example.org/server-report';
 const TITLE = 'A report of the server test';

@@ -10,7 +10,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 
-import { rolledBack, type Ask } from '../../../tools/probe.ts';
+import { rolledBack, rolledBackWithLock, type Ask } from '../../../tools/probe.ts';
 import { createServer, type SessionPool } from './server.ts';
 
 const DOC = 'doc_ai_reviewer';
@@ -184,7 +184,7 @@ const AI = 'decided by an AI reviewer';
 // --------------------------------------------------------------------------------- reads ---
 
 test('the research role reads the unit, its cited passage and its list as the review page does', async () => {
-  const read = await rolledBack('superuser', async (ask) => {
+  const read = await rolledBackWithLock('superuser', async (ask) => {
     const { vessel } = await seeded(ask, false);
     return asResearch(ask, async (call) => ({
       vessel,
@@ -216,7 +216,7 @@ test('the research role reads the unit, its cited passage and its list as the re
 });
 
 test('the research role reads the groups, one group, the decided acts and the leads', async () => {
-  const read = await rolledBack('superuser', async (ask) => {
+  const read = await rolledBackWithLock('superuser', async (ask) => {
     const { vessel } = await seeded(ask);
     const [group] = z
       .array(z.object({ batch_id: z.uuid() }))
@@ -246,7 +246,7 @@ test('the research role reads the groups, one group, the decided acts and the le
 // ----------------------------------------------------------------------------- decisions ---
 
 test('a promotion by the research role records "decided by an AI reviewer" and its reason', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const { owner } = await seeded(ask);
     const said = await asResearch(ask, async (call) =>
       outputOf(await call('promote_unit', { unitId: owner, why: WHY })),
@@ -287,7 +287,7 @@ test('a promotion by the research role records "decided by an AI reviewer" and i
 });
 
 test('a rejection of a unit by the research role keeps the reason, the note and the reason of the AI', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const { vessel } = await seeded(ask);
     const said = await asResearch(ask, async (call) =>
       outputOf(
@@ -313,7 +313,7 @@ test('a rejection of a unit by the research role keeps the reason, the note and 
 });
 
 test('a rejection of one relation by the research role leaves the rest of the queue', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await seeded(ask);
     const said = await asResearch(ask, async (call) =>
       outputOf(
@@ -335,7 +335,7 @@ test('a rejection of one relation by the research role leaves the rest of the qu
 });
 
 test('the research role cannot promote a unit with an impossible link, and the refusal names the field', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await seeded(ask);
     return asResearch(ask, async (call) => {
       outputOf(
@@ -355,7 +355,7 @@ test('the research role cannot promote a unit with an impossible link, and the r
 });
 
 test('a refusal of the record reaches the AI reviewer with its reason and its field', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const { vessel } = await seeded(ask);
     return asResearch(ask, async (call) => [
       await call('reject_unit', { unitId: vessel, reason: 'other', why: WHY }),
@@ -384,7 +384,7 @@ test('a refusal of the record reaches the AI reviewer with its reason and its fi
 });
 
 test('a decision of the research role never reads as a rule or as the operator', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await seeded(ask);
     await asResearch(ask, async (call) => {
       outputOf(await call('promote_unit', { unitId: units.owner, why: WHY }));
@@ -399,7 +399,7 @@ test('a decision of the research role never reads as a rule or as the operator',
 });
 
 test('the group action of the research role writes each clean unit as a decision of an AI reviewer, and refuses the others', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await seeded(ask);
     const [group] = z
       .array(z.object({ batch_id: z.uuid() }))
@@ -446,7 +446,7 @@ test('the group action of the research role writes each clean unit as a decision
 });
 
 test('the group action of the research role needs its reason, and the refusal names the field', async () => {
-  const called = await rolledBack('superuser', async (ask) => {
+  const called = await rolledBackWithLock('superuser', async (ask) => {
     const { vessel } = await seeded(ask);
     return asResearch(ask, (call) =>
       call('promote_clean_proposals', { groupId: randomUUID(), unitIds: [vessel], why: ' ' }),
@@ -488,7 +488,7 @@ test('the research role cannot write the decision of an act directly', async () 
 
 test('a decision of an AI reviewer needs its reason, and no other decision holds one', async () => {
   const refused = async (origin: string, reason: string | null): Promise<unknown> =>
-    rolledBack('superuser', async (ask) => {
+    rolledBackWithLock('superuser', async (ask) => {
       const { owner } = await seeded(ask);
       return ask(
         `UPDATE public.proposals SET status = 'accepted', decided_at = now(), decided_by = 'a test',
@@ -525,7 +525,7 @@ test('the research role joins a doubted event to an event that waits, through th
       },
       'tanker',
     );
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const waiting = randomUUID();
     const doubted = randomUUID();
     for (const document of [DOC, other]) {
@@ -569,7 +569,7 @@ const WAITING_LANE =
   'applies: an AI reviewer decides a doubt only, and the rules or the operator decide this unit';
 
 test('an AI reviewer cannot promote a unit of the lane "waiting", alone or in a group', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await seeded(ask, false);
     const [group] = z
       .array(z.object({ batch_id: z.uuid() }))
@@ -635,7 +635,7 @@ const ACCEPTED = `SELECT count(*)::int AS n FROM api.proposal
 const count = z.array(z.object({ n: z.number().int() }));
 
 test('an AI reviewer removes an accepted relation: it leaves the read, the export and the count', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     const ids = [units.owner, units.vessel, units.link];
     const before = count.parse(await ask(ACCEPTED, [ids]))[0]?.n;
@@ -683,7 +683,7 @@ test('an AI reviewer removes an accepted relation: it leaves the read, the expor
 });
 
 test('an AI reviewer removes an accepted value, and the value before it comes back', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     const value = (act: string, imo: string): Item =>
       cited(
@@ -745,7 +745,7 @@ const ENTITY = `SELECT id::text AS id, attrs->'former_names'->'v' AS former FROM
    WHERE id = ANY ($1::uuid[]) ORDER BY id`;
 
 test('an AI reviewer joins two entities of one firm: the older one takes the relations and the name', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     const twin = randomUUID();
     // The test runs in one transaction, so the owner is dated back a day: it is the older one.
@@ -813,7 +813,7 @@ test('an AI reviewer joins two entities of one firm: the older one takes the rel
 });
 
 test('an AI reviewer cannot join two entities of two types, or one entity with itself', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     const passage = { document: DOC, page: 1, excerpt: 'Baltic Star' };
     return asResearch(ask, async (call) => ({
@@ -842,7 +842,7 @@ test('an AI reviewer cannot join two entities of two types, or one entity with i
 });
 
 test('an AI reviewer cannot remove an act that waits, or a relation that an act in the queue names', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await seeded(ask);
     const passage = { document: DOC, page: 1, excerpt: 'Baltic Star' };
     await asResearch(ask, async (call) => {
@@ -875,7 +875,7 @@ test('an AI reviewer cannot remove an act that waits, or a relation that an act 
 });
 
 test('an AI reviewer removes a value of an entity that a join absorbed, on the entity that stays', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     await ask(
       "UPDATE public.entities SET created_at = created_at - interval '1 day' WHERE id = $1",
@@ -919,7 +919,7 @@ test('an AI reviewer removes a value of an entity that a join absorbed, on the e
 });
 
 test('a removed relation takes each accepted change of it out of the count', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     const end = randomUUID();
     await proposed(ask, [
@@ -1004,7 +1004,7 @@ const accepted = async (ask: Ask, item: Item): Promise<string> => {
 };
 
 test('a list of names only grows, and remove_value takes one value out and back', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     await withFixPage(ask);
     await ask(
@@ -1085,7 +1085,7 @@ test('a list of names only grows, and remove_value takes one value out and back'
 });
 
 test('rename_entity gives the current name, keeps the old one, and remove_act takes both back', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     await withFixPage(ask);
     const passage = fix('The firm Nordic Maritime Holding, formerly Nordic Holding');
@@ -1145,7 +1145,7 @@ test('rename_entity gives the current name, keeps the old one, and remove_act ta
 const TYPE = 'SELECT type, sources::text[] AS sources FROM public.entities WHERE id = $1';
 
 test('retype_entity gives the correct type, keeps the documents, and a second call corrects it back', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     await withFixPage(ask);
     const passage = fix('The firm Nordic Maritime Holding');
@@ -1189,7 +1189,7 @@ const RELATION = `SELECT valid_to::text AS valid_to, attrs, sources::text[] AS s
    FROM public.relations WHERE id = $1`;
 
 test('remove_source takes one source out of a relation, and never the last one', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     await withFixPage(ask);
     await ask('UPDATE public.relations SET sources = sources || $2::doc_id WHERE id = $1', [
@@ -1235,7 +1235,7 @@ test('remove_source takes one source out of a relation, and never the last one',
 });
 
 test('remove_act takes back a value and an end of a relation, and the end can name its rule', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     const value = await accepted(
       ask,
@@ -1279,7 +1279,7 @@ test('remove_act takes back a value and an end of a relation, and the end can na
 });
 
 test('remove_value takes one value out of a key of a relation, and the relation stays', async () => {
-  const found = await rolledBack('superuser', async (ask) => {
+  const found = await rolledBackWithLock('superuser', async (ask) => {
     const units = await promoted(ask);
     await withFixPage(ask);
     await ask(
