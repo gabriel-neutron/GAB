@@ -2319,7 +2319,7 @@ export const ownershipUi = {
       vessel: 'A vessel',
       pipeline: 'A pipeline',
       refinery: 'A refinery or an LNG plant',
-      site: 'An other site',
+      site: 'A site of another kind',
       terminal: 'An export terminal',
     },
     markListed: 'On at least one sanctions list',

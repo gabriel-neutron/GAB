@@ -1,11 +1,13 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import groups from '../../data/ownership-groups.json';
@@ -251,8 +253,6 @@ export function markPlaces(
 
 /** The one card of figure 12: the group, and the mark under the pointer if there is one. */
 interface Tip {
-  readonly x: number;
-  readonly y: number;
   readonly index: number;
   readonly mark?: { readonly kind: Kind; readonly listed: boolean } | undefined;
 }
@@ -296,9 +296,39 @@ function Sector({
   );
 }
 
-/** The card: the counts of the group, or the kind and the status of one mark. It follows the
- * pointer, and it opens on the side of the pointer that has more room. */
-function Card({ tip, onClose }: { readonly tip: Tip; readonly onClose: () => void }) {
+/** The place of the card: 16 px from the pointer, on the side with room, and 8 px inside each
+ * edge of the screen. */
+export function placeCard(x: number, y: number, w: number, h: number, vw: number, vh: number) {
+  const clamp = (v: number, max: number) => Math.max(8, Math.min(v, max - 8));
+  const left = x + 16 + w > vw - 8 ? x - 16 - w : x + 16;
+  const top = y + 16 + h > vh - 8 ? y - 16 - h : y + 16;
+  return { left: clamp(left, vw - w), top: clamp(top, vh - h) };
+}
+
+/** The next card: the same object when the pointer stays on the same group and mark, so a move
+ * of the pointer does not draw the figure again. */
+export function nextTip(was: Tip | null, next: Tip | null): Tip | null {
+  if (was === null || next === null) return next;
+  const same =
+    was.index === next.index &&
+    was.mark?.kind === next.mark?.kind &&
+    was.mark?.listed === next.mark?.listed;
+  return same ? was : next;
+}
+
+/** The card: the counts of the group, or the kind and the status of one mark. The figure moves
+ * it with the pointer, with no new render. */
+function Card({
+  tip,
+  onClose,
+  box,
+  place,
+}: {
+  readonly tip: Tip;
+  readonly onClose: () => void;
+  readonly box: RefObject<HTMLDivElement | null>;
+  readonly place: () => void;
+}) {
   const words = useContent().ownershipUi.state;
   const group = stateGroups[tip.index];
   useEffect(() => {
@@ -308,27 +338,17 @@ function Card({ tip, onClose }: { readonly tip: Tip; readonly onClose: () => voi
       window.removeEventListener('scroll', onClose);
     };
   }, [onClose]);
+  useLayoutEffect(place, [place, tip]);
   if (group === undefined) return null;
   const share = words.shares[group.group as keyof typeof words.shares];
   const counts = groupCounts(group);
-  const narrow = window.innerWidth < 640;
-  const style = narrow
-    ? { left: 16, right: 16, top: tip.y + 20 }
-    : {
-        left: tip.x + (tip.x > window.innerWidth / 2 ? -16 : 16),
-        top: tip.y + (tip.y > window.innerHeight / 2 ? -16 : 16),
-      };
-  const shift = narrow
-    ? tip.y > window.innerHeight / 2
-      ? 'translateY(calc(-100% - 40px))'
-      : ''
-    : `translate(${tip.x > window.innerWidth / 2 ? '-100%' : '0'}, ${tip.y > window.innerHeight / 2 ? '-100%' : '0'})`;
   const shape = tip.mark ? SHAPE[tip.mark.kind] : undefined;
   return createPortal(
     <div
+      ref={box}
       role="tooltip"
-      style={{ position: 'fixed', ...style, transform: shift }}
-      className="pointer-events-none z-50 rounded-sm border border-border bg-popover p-4 text-body-sm text-popover-foreground shadow-(--shadow-hairline) sm:w-80"
+      style={{ position: 'fixed', left: 0, top: 0 }}
+      className="pointer-events-none z-50 w-[min(20rem,calc(100vw-1rem))] rounded-sm border border-border bg-popover p-4 text-body-sm text-popover-foreground shadow-(--shadow-hairline)"
     >
       <p className="font-mono font-bold">{group.group}</p>
       {shape === undefined || tip.mark === undefined ? (
@@ -390,12 +410,29 @@ export function StateFigure() {
   const angles = sectors(stateGroups);
   const [tip, setTip] = useState<Tip | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const at = useRef({ x: 0, y: 0 });
+  const place = useCallback(() => {
+    const card = box.current;
+    if (card === null) return;
+    const { left, top } = placeCard(
+      at.current.x,
+      at.current.y,
+      card.offsetWidth,
+      card.offsetHeight,
+      window.innerWidth,
+      window.innerHeight,
+    );
+    card.style.left = `${String(left)}px`;
+    card.style.top = `${String(top)}px`;
+  }, []);
+  const open = tip !== null;
   const close = useCallback(() => {
     setTip(null);
   }, []);
   // A tap outside the figure closes the card that a tap opened.
   useEffect(() => {
-    if (tip === null) return undefined;
+    if (!open) return undefined;
     const outside = (event: globalThis.PointerEvent) => {
       if (!svg.current?.contains(event.target as Node)) setTip(null);
     };
@@ -403,7 +440,7 @@ export function StateFigure() {
     return () => {
       document.removeEventListener('pointerdown', outside);
     };
-  }, [tip]);
+  }, [open]);
   const point = (event: PointerEvent<SVGSVGElement>) => {
     const target = event.target as Element;
     const sector = target.closest('[data-group]');
@@ -412,18 +449,20 @@ export function StateFigure() {
       return;
     }
     const mark = target.closest('[data-kind]');
-    setTip({
-      x: event.clientX,
-      y: event.clientY,
-      index: Number(sector.getAttribute('data-group')),
-      mark:
-        mark === null
-          ? undefined
-          : {
-              kind: mark.getAttribute('data-kind') as Kind,
-              listed: mark.getAttribute('data-listed') === '1',
-            },
-    });
+    at.current = { x: event.clientX, y: event.clientY };
+    setTip((was) =>
+      nextTip(was, {
+        index: Number(sector.getAttribute('data-group')),
+        mark:
+          mark === null
+            ? undefined
+            : {
+                kind: mark.getAttribute('data-kind') as Kind,
+                listed: mark.getAttribute('data-listed') === '1',
+              },
+      }),
+    );
+    place();
   };
   const key = (index: number, event: KeyboardEvent<SVGGElement> | null) => {
     if (event !== null && event.key === 'Escape') {
@@ -432,19 +471,16 @@ export function StateFigure() {
     }
     if (event !== null && event.key !== 'Enter' && event.key !== ' ') return;
     event?.preventDefault();
-    const box = (
+    const area = (
       event?.currentTarget ?? svg.current?.querySelector(`[data-group="${String(index)}"]`)
     )?.getBoundingClientRect();
-    if (box === undefined) return;
-    setTip((was) =>
-      event !== null && was?.index === index
-        ? null
-        : { x: box.left + box.width / 2, y: box.top + box.height / 2, index },
-    );
+    if (area === undefined) return;
+    at.current = { x: area.left + area.width / 2, y: area.top + area.height / 2 };
+    setTip((was) => (event !== null && was?.index === index ? null : { index }));
   };
   return (
     <div>
-      {tip === null ? null : <Card tip={tip} onClose={close} />}
+      {tip === null ? null : <Card tip={tip} onClose={close} box={box} place={place} />}
       <svg
         ref={svg}
         onPointerMove={(event) => {

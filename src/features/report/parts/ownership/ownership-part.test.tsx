@@ -4,7 +4,15 @@ import { en } from '../../content';
 import { ContentContext } from '../../use-content';
 import { ReportContext } from '../../use-report';
 import { OwnershipPart } from './ownership-part';
-import { groupCounts, LEGEND, markPlaces, sectors, stateGroups } from './state-figure';
+import {
+  groupCounts,
+  LEGEND,
+  markPlaces,
+  nextTip,
+  placeCard,
+  sectors,
+  stateGroups,
+} from './state-figure';
 
 const part = en.parts.find((one) => one.slug === 'ownership');
 const html = renderToStaticMarkup(
@@ -82,6 +90,39 @@ describe('figure 12 of the ownership part', () => {
       expect(counts.kinds.reduce((s, k) => s + k.n, 0)).toBe(counts.total);
       expect(counts.kinds.reduce((s, k) => s + k.listed, 0)).toBe(counts.listed);
       expect(html).toContain(`aria-label="${g.group}: ${String(counts.total)} `);
+    }
+  });
+
+  it('keeps the same card while the pointer stays on the same mark', () => {
+    const a = { index: 1, mark: { kind: 'field' as const, listed: false } };
+    expect(nextTip(a, { index: 1, mark: { kind: 'field', listed: false } })).toBe(a);
+    expect(nextTip(a, { index: 1, mark: { kind: 'field', listed: true } })).not.toBe(a);
+    expect(nextTip(a, { index: 2 })).toEqual({ index: 2 });
+    expect(nextTip(a, null)).toBeNull();
+  });
+
+  it('keeps the card inside the screen at each edge', () => {
+    const screens = [
+      [1280, 800],
+      [656, 600],
+      [390, 844],
+    ] as const;
+    for (const [vw, vh] of screens) {
+      const w = Math.min(320, vw - 16);
+      for (const [x, y] of [
+        [0, 0],
+        [vw, 0],
+        [0, vh],
+        [vw, vh],
+        [vw / 2, vh / 2],
+        [vw / 2 + 15, vh / 2],
+      ] as const) {
+        const { left, top } = placeCard(x, y, w, 280, vw, vh);
+        expect(left).toBeGreaterThanOrEqual(8);
+        expect(left + w).toBeLessThanOrEqual(vw - 8);
+        expect(top).toBeGreaterThanOrEqual(8);
+        expect(top + 280).toBeLessThanOrEqual(vh - 8);
+      }
     }
   });
 });
