@@ -147,7 +147,7 @@ const coordinateWords = (lat: number, lon: number): string =>
 const LINK_OPACITY = 0.8;
 const ACTIVE_LINK_OPACITY = 1;
 
-// The mark of a borrowed position, and **it adds ink where a fade would remove it**. Opacity
+// The mark of a borrowed position or of a point with no public source, and **it adds ink where a fade would remove it**. Opacity
 // already says `type off` in the rail and `outside the neighbourhood` in the graph, so this is a
 // second disc UNDER the point and the point keeps its colour, its outline and its radius.
 const HALO_OPACITY = 0.3;
@@ -279,7 +279,7 @@ interface PointFeature {
     // The halo layer filters on this. One source and one property, and not a second source: a
     // panel of thirty types must not make sixty queries, and two sources of one point would
     // drift the day one of the two was written and the other was not.
-    readonly inherited: boolean;
+    readonly uncertain: boolean;
     // The image of the military marks. **The key is absent for an entity that draws none**, and
     // the two layers filter on `has`: a value that stood for an absence would be a second way to
     // say nothing, and the style parser compares no null.
@@ -485,7 +485,7 @@ export function mountMap({
           entityType: entity.type,
           entityId: entity.id,
           colour,
-          inherited: entity.parentId !== null,
+          uncertain: entity.parentId !== null || !entity.sourcePublic,
           ...(stageColour === undefined ? {} : { stageColour }),
           ...(symbolImage === null ? {} : { symbolImage }),
         },
@@ -535,7 +535,7 @@ export function mountMap({
     id: haloOfType(facet.type),
     type: 'circle',
     source: ENTITY_SOURCE,
-    filter: ['all', ['==', ['get', 'entityType'], facet.type], ['==', ['get', 'inherited'], true]],
+    filter: ['all', ['==', ['get', 'entityType'], facet.type], ['==', ['get', 'uncertain'], true]],
     layout: { visibility: hidden.has(facet.type) ? 'none' : 'visible' },
     paint: {
       'circle-color': hueOf(facet),

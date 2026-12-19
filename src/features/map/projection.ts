@@ -1,5 +1,5 @@
 import { typeLabel } from '@/shared/type-label';
-import { positionFromWords } from '@/shared/canvas-label';
+import { positionFromWords, privatePositionWords } from '@/shared/canvas-label';
 import { typeHues, UNDECLARED_HUE, type HueTheme } from '@/shared/entity-hues';
 import { unitHierarchy, type UnitHierarchy } from '@/shared/fold-subordinates';
 import type {
@@ -37,10 +37,12 @@ export interface GeoEntity {
   /** M7 and M8: a value, and the documents that carry it. The index rows read these. */
   readonly attrs: Attributes;
   /** The ancestor this point was taken from, and null when the entity stands at its own point.
-   * **The halo is drawn from this and never from the words.** The map read already weighed the
+   * **The halo reads this and `sourcePublic`, and never the words.** The map read already weighed the
    * `inherited` word against the geometry, and a label that no row supplies must not undraw it. */
   readonly parentId: string | null;
-  /** The borrowed position, worded, or null. The derivation words it so that every surface says
+  /** False for a point whose source the release cannot name. The canvas marks it with the halo. */
+  readonly sourcePublic: boolean;
+  /** The borrowed position or the position with no public source, worded, or null. The derivation words it so that every surface says
    * it the same way and none of them words it twice. */
   readonly positionFrom: string | null;
   /** The military marks, and null for every entity that is not a unit. The frame, the marks and
@@ -252,8 +254,13 @@ export function project(read: Corpus, declared: TypeVocabulary): Projection {
     // The identity and the words are separate on purpose. An ancestor that the entity list does
     // not hold still borrowed the point, so the halo stands and only the words fall away.
     parentId: at.parentId,
+    sourcePublic: at.sourcePublic ?? true,
     positionFrom:
-      at.parentId === null ? null : positionFromWords(labelOfEntity.get(at.parentId) ?? 'a parent'),
+      at.parentId !== null
+        ? positionFromWords(labelOfEntity.get(at.parentId) ?? 'a parent')
+        : at.sourcePublic === false
+          ? privatePositionWords(at.precision)
+          : null,
     symbol: natoSymbol(entity.type, entity.attrs),
   }));
 

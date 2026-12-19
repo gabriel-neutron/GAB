@@ -192,6 +192,7 @@ const LICENCE_ADDRESS: Record<RowLicence, string | null> = {
   'CC-BY 4.0': CC_BY,
   'CC-BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
   'derived fact; source under the provider licence, not redistributed': null,
+  'no public source; no licence given': null,
 };
 
 const path = (kind: string, id: string): string =>

@@ -16,6 +16,7 @@ const base: GeoEntity = {
   attrs: {},
   parentId: null,
   positionFrom: null,
+  sourcePublic: true,
   symbol: null,
 };
 

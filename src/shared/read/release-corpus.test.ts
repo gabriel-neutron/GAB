@@ -58,6 +58,24 @@ test('a placed entity has its point, and an unplaced one has none', () => {
   expect(placed.every((one) => one.precision === null && one.parentId === null)).toBe(true);
 });
 
+test('a point with no public source says so, with its precision', () => {
+  const [first] = release.entities;
+  if (first === undefined) throw new Error('the fixture holds no entity');
+  const feature = {
+    geometry: { type: 'Point', coordinates: [40, 50] },
+    properties: {
+      id: first.id,
+      position_source: 'not_public',
+      position_precision: 'approximate',
+    },
+  };
+  const read = corpusFromRelease(
+    { ...release, entities: [first], geojson: JSON.stringify({ features: [feature] }) },
+    [],
+  );
+  expect(read.positions).toMatchObject([{ sourcePublic: false, precision: 'approximate' }]);
+});
+
 test('each source of a row names a document that arrived', () => {
   const held = new Set(corpus.documents.map((one) => one.id));
   const missing = [...corpus.entities, ...corpus.relations].flatMap((row) =>

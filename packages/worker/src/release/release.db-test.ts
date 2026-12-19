@@ -517,6 +517,8 @@ test('a release writes the public entities, relations and claims, each row with 
       licence: CC_BY,
       document_ids: `${GFW} ${SDN}`,
       geolocation_method: 'not_stated',
+      position_source: 'public',
+      position_precision: '',
     },
     {
       id: OWNER,
@@ -526,6 +528,8 @@ test('a release writes the public entities, relations and claims, each row with 
       licence: DERIVED,
       document_ids: SHIPS,
       geolocation_method: 'not_stated',
+      position_source: 'public',
+      position_precision: '',
     },
     {
       id: LIST,
@@ -535,6 +539,8 @@ test('a release writes the public entities, relations and claims, each row with 
       licence: CC_BY,
       document_ids: SDN,
       geolocation_method: '',
+      position_source: '',
+      position_precision: '',
     },
     {
       id: PERSON,
@@ -544,6 +550,8 @@ test('a release writes the public entities, relations and claims, each row with 
       licence: DERIVED,
       document_ids: PAGE,
       geolocation_method: '',
+      position_source: '',
+      position_precision: '',
     },
     {
       id: SECOND,
@@ -553,6 +561,8 @@ test('a release writes the public entities, relations and claims, each row with 
       licence: CC_BY,
       document_ids: TWO,
       geolocation_method: '',
+      position_source: '',
+      position_precision: '',
     },
   ]);
   expect(entitiesText).not.toContain('TEST CANDIDATE VESSEL');
@@ -896,6 +906,91 @@ test('a clearing act leaves the release with no place, and an old clearing act b
   });
   expect(rows.cleared).toStrictEqual([{ geom: null, geom_sources: [], geom_method: null }]);
   expect(rows.placedAgain).toMatchObject([{ geom_sources: [GFW, TWO] }]);
+});
+
+test('each element with a position is in the release with no public source, and a person is not', async () => {
+  const id = (n: number) => `00000000-0000-4000-8000-00000000f0${String(n).padStart(2, '0')}`;
+  const PRIVATE = 'doc_release_private';
+  const RESTRICTED = 'doc_release_restricted';
+  const REFUSED = 'doc_release_refused';
+  const { rows, claims } = await inTransaction(async (held) => {
+    await record(held);
+    await held.ask(
+      `INSERT INTO public.document_provider (id, name, licence, level, restricted)
+       VALUES ('test_refuses', 'Test', 'registration-terms', 'not_verified', false)`,
+    );
+    await held.ask(
+      `INSERT INTO public.documents (id, kind, title, uri, retrieved_at, restricted, provider_id)
+       VALUES ($1, 'file', 'A private file', NULL, '2026-10-04', false, NULL),
+              ($2, 'url', 'A court act', 'https://example.org/act', '2026-10-04', true, NULL),
+              ($3, 'url', 'A register', 'https://example.org/reg', '2026-10-04', false, 'test_refuses')`,
+      [PRIVATE, RESTRICTED, REFUSED],
+    );
+    const put = async (n: number, type: string, sources: string[], placed = true) => {
+      await entity(held, id(n), type, `TEST PLACE ${String(n)}`, sources, {
+        position_precision: value('approximate', sources),
+      });
+      if (placed)
+        await held.ask(
+          'UPDATE public.entities SET geom = ST_SetSRID(ST_MakePoint(40, 50), 4326) WHERE id = $1',
+          [id(n)],
+        );
+    };
+    await put(1, 'military_unit', [PRIVATE]);
+    await put(2, 'person', [PRIVATE]);
+    await put(3, 'military_unit', [PRIVATE], false);
+    await put(4, 'facility', [RESTRICTED]);
+    await put(5, 'facility', [BOUGHT]);
+    await put(6, 'facility', [REFUSED]);
+    await put(7, 'facility', [SHIPS]);
+    // A public row whose position comes from the private file alone.
+    await entity(held, id(8), 'facility', 'TEST PLACE 8', [SHIPS]);
+    await decidedAct(
+      held,
+      'update_entity',
+      { geom: { type: 'Point', coordinates: [41, 51] } },
+      { kind: 'entity', id: id(8) },
+      'validated manually by the operator',
+      '2026-10-09',
+      [PRIVATE],
+    );
+    await held.ask(
+      'UPDATE public.entities SET geom = ST_SetSRID(ST_MakePoint(41, 51), 4326) WHERE id = $1',
+      [id(8)],
+    );
+    const ids = [1, 2, 3, 4, 5, 6, 7, 8].map(id);
+    const app = held.as('gabriel_app');
+    return {
+      rows: (
+        await app.query(
+          `SELECT id, sources, geom IS NOT NULL AS placed, position_source, position_precision
+             FROM public.release_entities() WHERE id = ANY ($1) ORDER BY id`,
+          [ids],
+        )
+      ).rows,
+      claims: (
+        await app.query('SELECT subject_id FROM public.release_claims() WHERE subject_id = $1', [
+          id(1),
+        ])
+      ).rows,
+    };
+  });
+  const row = (n: number, sources: string[], source: string, precision: string | null) => ({
+    id: id(n),
+    sources,
+    placed: true,
+    position_source: source,
+    position_precision: precision,
+  });
+  expect(rows).toStrictEqual([
+    row(1, [], 'not_public', 'approximate'),
+    row(4, [], 'not_public', 'approximate'),
+    row(5, [], 'not_public', 'approximate'),
+    row(6, [], 'not_public', 'approximate'),
+    row(7, [SHIPS], 'public', null),
+    row(8, [SHIPS], 'not_public', null),
+  ]);
+  expect(claims).toStrictEqual([]);
 });
 
 test('the release reads the method of geolocation of each place, and none for an entity with no place', async () => {

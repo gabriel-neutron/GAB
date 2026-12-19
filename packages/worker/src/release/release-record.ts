@@ -28,6 +28,11 @@ const entityRow = z.object({
   /** How a source found the place: a word of the closed list of the methods, null when the entity
    * has no geometry. A row without it is a test row, and its place is `not_stated`. */
   geom_method: z.string().nullable().optional(),
+  /** Whether a public document gives the place. Null when the entity has no geometry. A row without
+   * it is a test row, and its place has a public source. */
+  position_source: z.enum(['public', 'not_public']).nullable().optional(),
+  /** The word of the record about a place with no public source, such as `approximate`. */
+  position_precision: z.string().nullable().optional(),
 });
 
 const relationRow = z.object({
@@ -229,7 +234,7 @@ export const readReleaseRecord = async (
   const entities = await rowsOf(
     db,
     entityRow,
-    'SELECT id, type, label, origin_label, sources, geom, geom_sources, geom_method FROM public.release_entities() ORDER BY id',
+    'SELECT id, type, label, origin_label, sources, geom, geom_sources, geom_method, position_source, position_precision FROM public.release_entities() ORDER BY id',
   );
   const relations = await rowsOf(
     db,

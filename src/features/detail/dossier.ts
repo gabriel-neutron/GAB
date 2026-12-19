@@ -18,7 +18,7 @@ import type {
   TypeVocabulary,
 } from '@/shared/read/model';
 import { relationWording, type RelationWords } from '@/shared/relation-words';
-import { keyWords } from '@gab/proposal/key-words';
+import { keyWords, valueHelp } from '@gab/proposal/key-words';
 import { typeLabel } from '@/shared/type-label';
 
 import { readClaims, type ClaimRow } from './claims';
@@ -717,7 +717,12 @@ export function readDossier(
   // list. The point is still borrowed, so the words stand and only the name falls back.
   const positionFrom =
     borrowed === null
-      ? null
+      ? at?.sourcePublic === false
+        ? `The source of this position is not public. ${
+            valueHelp('position_precision', at.precision ?? '') ??
+            'The record does not say how close it is to the real place.'
+          }`
+        : null
       : `Position borrowed from ${nameOf(read, borrowed)} (no own position recorded)`;
   const claimDocuments = new Set(Object.values(entity.attrs).flatMap((one) => one.src));
   const affiliation = entity.attrs['affiliation']?.v;

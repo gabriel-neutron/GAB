@@ -176,8 +176,8 @@
   "files": [
     {
       "path": "entities.csv",
-      "bytes": 3237,
-      "sha256": "61bf56420fb69f4e9222bcc7acfde042f8eb13f84a9016fafa1f65fdeec37c2a"
+      "bytes": 3312,
+      "sha256": "1dea20309dfc2ffc1a9c633b4291ac7626091014268144d89d50383d1fe6a1b4"
     },
     {
       "path": "relations.csv",
@@ -251,8 +251,8 @@
     },
     {
       "path": "entities.geojson",
-      "bytes": 3107,
-      "sha256": "395708b31c6e49208280479a3db8ed0d32b35d92edc082a4b7c3553ffe128ad1"
+      "bytes": 3260,
+      "sha256": "15760f51feeaccb5d83a49e181b232a0b34e475cc308dca8c9c607dcd652b919"
     },
     {
       "path": "dataset.jsonld",
