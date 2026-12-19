@@ -69,6 +69,16 @@ const valueInExcerpt = (claim: ReleaseClaim, excerpt: string): string => {
   return findExcerpt(excerpt.toLowerCase(), value.toLowerCase()) === null ? 'no' : 'yes';
 };
 
+// The same names as the columns of a document in the claims file.
+const DOCUMENT_HEADER = [
+  'document_id',
+  'document_title',
+  'document_address',
+  'document_read_on',
+  'document_type',
+  'licence',
+];
+
 const NATO_HEADER = ['nato_letter', 'nato_digit'];
 
 const MERGE_HEADER = [
@@ -88,11 +98,13 @@ const valueText = (value: unknown): string =>
       ? value
       : JSON.stringify(value);
 
-/** The four CSV files of a release. Each file starts with the preamble, and each row carries
+/** The five CSV files of a release. Each file starts with the preamble, and each row carries
  * its label, and each row of the data its licence. The claims file has one row for each citation
  * of a claim (a claim has more than one row when it has more than one cited passage of a public
  * document), and one row for a public document with no cited passage. Each claim row also gives
  * the column value_in_excerpt and, when the release shows the NATO pair, its letter and its digit.
+ * The documents file gives each document that a row of the release cites, so a document that backs
+ * only the name or the place of an entity has a title too.
  * The log of the merges gives the entity that each absorbed identifier resolves to. */
 export const csvExport = (record: ReleaseRecord, preamble: string): readonly ReleaseFile[] => {
   const lookup = releaseLookup(record);
@@ -171,6 +183,15 @@ export const csvExport = (record: ReleaseRecord, preamble: string): readonly Rel
     ];
   };
 
+  const documentRows = [...record.documents.values()].map((one) => [
+    one.id,
+    one.title,
+    one.uri ?? '',
+    one.retrieved_at ?? '',
+    one.doc_type ?? 'other',
+    licenceOf([one.id]),
+  ]);
+
   const mergeRows = record.merges.map((one) => [
     one.act_id,
     one.action,
@@ -225,6 +246,7 @@ export const csvExport = (record: ReleaseRecord, preamble: string): readonly Rel
     { path: 'entities.csv', text: csvFile(preamble, ENTITY_COLUMNS, entities) },
     { path: 'relations.csv', text: csvFile(preamble, RELATION_HEADER, relationRows) },
     { path: 'claims.csv', text: csvFile(preamble, claimHeader, record.claims.flatMap(claimRows)) },
+    { path: 'documents.csv', text: csvFile(preamble, DOCUMENT_HEADER, documentRows) },
     { path: 'merges.csv', text: csvFile(preamble, MERGE_HEADER, mergeRows) },
   ];
 };

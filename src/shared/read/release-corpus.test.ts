@@ -66,6 +66,26 @@ test('each source of a row names a document that arrived', () => {
   expect(missing).toStrictEqual([]);
 });
 
+test('a document that backs only an entity arrives with its title', () => {
+  const [first, ...others] = release.entities;
+  if (first === undefined) throw new Error('the fixture holds no entity');
+  const read = corpusFromRelease(
+    {
+      ...release,
+      entities: [{ ...first, documentIds: ['doc_place'] }, ...others],
+      documents: [
+        ...release.documents,
+        { documentId: 'doc_place', title: 'A page about the place', address: null, readOn: null },
+      ],
+    },
+    corpus.relationTypes,
+  );
+  expect(read.entities[0]?.sources).toContain('doc_place');
+  expect(read.documents.find((one) => one.id === 'doc_place')?.title).toBe(
+    'A page about the place',
+  );
+});
+
 test('an attribute keeps the documents that hold it up', () => {
   const attributes = corpus.entities.flatMap((one) => Object.values(one.attrs));
   expect(attributes.length).toBeGreaterThan(0);
