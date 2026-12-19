@@ -11,6 +11,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import groups from '../../data/ownership-groups.json';
+import { cn } from '@/shared/lib/utils';
+import { useNarrowScreen } from '@/shared/narrow-screen';
 import { useContent } from '../../use-content';
 
 export type Kind =
@@ -188,6 +190,25 @@ const CX = 540;
 const CY = 460;
 const total = (g: Group) => Object.values(g.kinds).reduce((sum, n) => sum + n, 0);
 const polar = (r: number, a: number): Point => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+/** The name of a narrow sector on a phone: inside the ring, along the radius, never upside down. */
+function Radial({ a, text }: { readonly a: number; readonly text: string }) {
+  const [x, y] = polar((RING[0] + RING[1]) / 2 + 6, a);
+  const turn = (a * 180) / Math.PI - 90 + (Math.sin(a) < 0 ? 180 : 0);
+  return (
+    <text
+      x={x}
+      y={y}
+      transform={`rotate(${String(turn)} ${String(x)} ${String(y)})`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={10}
+      fontWeight={700}
+      className={cn(MONO, 'fill-foreground')}
+    >
+      {text}
+    </text>
+  );
+}
 function band(r1: number, r2: number, a1: number, a2: number) {
   const [x1, y1] = polar(r2, a1);
   const [x2, y2] = polar(r2, a2);
@@ -410,6 +431,7 @@ export function StateFigure() {
   const words = ownershipUi.state;
   const angles = sectors(stateGroups);
   const [tip, setTip] = useState<Tip | null>(null);
+  const narrow = useNarrowScreen();
   const svg = useRef<SVGSVGElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const at = useRef({ x: 0, y: 0 });
@@ -496,7 +518,11 @@ export function StateFigure() {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setTip(null);
         }}
-        viewBox={`0 ${String(TOP)} ${String(W)} ${String(BOTTOM - TOP)}`}
+        viewBox={
+          narrow
+            ? `${String(CX - RING[1] - 4)} ${String(CY - RING[1] - 4)} ${String(2 * RING[1] + 8)} ${String(2 * RING[1] + 8)}`
+            : `0 ${String(TOP)} ${String(W)} ${String(BOTTOM - TOP)}`
+        }
         className="block h-auto w-full bg-muted"
         role="group"
         aria-label={words.figure}
@@ -519,7 +545,8 @@ export function StateFigure() {
           const width = (span * (RING[0] + RING[1])) / 2;
           const tone = share.includes('%') ? 'fill-signal' : 'fill-muted-foreground';
           let label;
-          if (width > 85 || g.group === 'Transneft' || g.group === 'Sovcomflot') {
+          const inside = width > 85 || g.group === 'Transneft' || g.group === 'Sovcomflot';
+          if (inside) {
             const wide = width > 85;
             const [x, y] = polar((RING[0] + RING[1]) / 2 + (wide ? 4 : 8), middle);
             label = (
@@ -582,19 +609,23 @@ export function StateFigure() {
                 className="fill-background stroke-foreground"
                 strokeWidth={1}
               />
-              {marks.map(({ kind, listed }, j) => {
-                const [x, y] = places[j] ?? [CX, CY];
-                return (
-                  <g key={j} data-kind={kind} data-listed={listed ? '1' : '0'}>
-                    {/* A larger, clear target than the mark, so the card follows the pointer from mark to mark. */}
-                    <circle cx={x} cy={y} r={STEP / 2} className="fill-transparent" />
-                    <g opacity={listed ? 1 : PALE}>
-                      <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
+              {/* Under 768px the ring stands alone and fills the width: 625 marks on a phone
+                  cannot be read, and the card of a sector gives its counts. */}
+              <g display={narrow ? 'none' : undefined}>
+                {marks.map(({ kind, listed }, j) => {
+                  const [x, y] = places[j] ?? [CX, CY];
+                  return (
+                    <g key={j} data-kind={kind} data-listed={listed ? '1' : '0'}>
+                      {/* A larger, clear target than the mark, so the card follows the pointer from mark to mark. */}
+                      <circle cx={x} cy={y} r={STEP / 2} className="fill-transparent" />
+                      <g opacity={listed ? 1 : PALE}>
+                        <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
+                      </g>
                     </g>
-                  </g>
-                );
-              })}
-              {label}
+                  );
+                })}
+              </g>
+              {narrow && !inside ? <Radial a={middle} text={g.group} /> : label}
             </Sector>
           );
         })}
@@ -662,7 +693,7 @@ export function StateKey() {
     </svg>
   );
   return (
-    <div className="mt-4 grid gap-4 text-body-sm lg:mt-0">
+    <div className="mt-4 grid gap-4 text-body-sm max-md:hidden lg:mt-0">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
         {LEGEND.map((shape) => (
           <li key={shape} className="flex items-center gap-2">
