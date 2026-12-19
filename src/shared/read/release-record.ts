@@ -10,7 +10,9 @@ import { readOnce } from './once';
 import {
   fetchClaimShard,
   fetchEntities,
+  fetchGeojson,
   fetchManifest,
+  fetchMapClaims,
   fetchRelations,
   fetchRelease,
   ReleaseAbsent,
@@ -28,10 +30,29 @@ const memory = readOnce<SiteRelease>(() => fetchRelease(folder()));
 const manifestMemory = readOnce<SiteManifest>(() => fetchManifest(folder()));
 const entitiesMemory = readOnce<readonly ReleaseEntity[]>(() => fetchEntities(folder()));
 const relationsMemory = readOnce<readonly SiteRelation[]>(() => fetchRelations(folder()));
+const geojsonMemory = readOnce<string>(() => fetchGeojson(folder()));
 type Rows = readonly Readonly<Record<string, string>>[];
 const shards = new Map<string, Promise<Rows>>();
+// Only the last entity is held: a release of one entity still holds each entity and relation row.
+let about: { readonly entityId: string; readonly read: Promise<SiteRelease> } | null = null;
 
 export const loadRelease = memory.load;
+
+/** The release with the claims of one entity only: what the page of the entity reads. The render at
+ * the release writes the page of each entity, so it reads the whole release one time instead. */
+export const loadReleaseAbout = (entityId: string): Promise<SiteRelease> => {
+  if (typeof document === 'undefined') return loadRelease();
+  if (about?.entityId === entityId) return about.read;
+  const own = { entityId, read: fetchRelease(folder(), entityId) };
+  about = own;
+  own.read.catch(() => {
+    if (about === own) about = null;
+  });
+  return own.read;
+};
+
+/** The text of entities.geojson only. */
+export const loadReleaseGeojson = geojsonMemory.load;
 
 /** The rows of entities.csv only, with no claim. */
 export const loadReleaseEntities = entitiesMemory.load;
@@ -61,6 +82,9 @@ const rowsOf = (text: string): Promise<Rows> => {
   });
 };
 
+/** The rows of claims.csv that the canvas of the map draws. */
+export const loadMapClaims = (): Promise<Rows> => fetchMapClaims(folder()).then(rowsOf);
+
 /** The rows of the shard of claims.csv that holds each claim about `entityId`, held by shard. A
  * read that fails is not held, so the next selection fetches it again. */
 export const loadClaimShard = (entityId: string): Promise<Rows> => {
@@ -80,17 +104,20 @@ export const loadClaimShard = (entityId: string): Promise<Rows> => {
  * next read fetches the files again. */
 export const forgetRelease = (): void => {
   shards.clear();
+  about = null;
+  geojsonMemory.forget();
   memory.forget();
   manifestMemory.forget();
   entitiesMemory.forget();
   relationsMemory.forget();
 };
 
-/** The release when the site holds one, and null when it holds none. A release that the site
- * holds and cannot read still stops the caller: that is a fault of the build. */
-export async function loadReleaseOrNull(): Promise<SiteRelease | null> {
+/** The release when the site holds one, and null when it holds none. With `entityId`, only the
+ * claims of that entity (`loadReleaseAbout`). A release that the site holds and cannot read still
+ * stops the caller: that is a fault of the build. */
+export async function loadReleaseOrNull(entityId?: string): Promise<SiteRelease | null> {
   try {
-    return await loadRelease();
+    return await (entityId === undefined ? loadRelease() : loadReleaseAbout(entityId));
   } catch (cause) {
     if (cause instanceof ReleaseAbsent) return null;
     throw cause;

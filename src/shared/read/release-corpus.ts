@@ -220,14 +220,36 @@ export function graphCorpusOf(
   };
 }
 
+/** The corpus that the map draws: each entity, relation and place, with only the attributes that
+ * the canvas reads (`MAP_CLAIMS`). A panel reads the corpus of its entity. */
+export function mapCorpusOf(
+  entities: readonly ReleaseEntity[],
+  relations: readonly SiteRelation[],
+  geojsonText: string,
+  rows: readonly Readonly<Record<string, string>>[],
+  relationTypes: RelationTypeVocabulary,
+): Corpus {
+  return corpusFromRelease(
+    {
+      entities,
+      relations,
+      claims: claimsOf(rows, new Map(), false),
+      claimById: new Map(),
+      geojson: geojsonText,
+    },
+    relationTypes,
+  );
+}
+
 /** The corpus of one entity: the entity, each relation that starts or ends at it, the entity at
  * the far end of each, and the claims and the documents of these, from the rows of the shard of
  * claims.csv that holds the entity (`claimShardOf`). A panel reads one entity, and the shard is a small part
- * of the claims file. Departure: it holds no position, because the panel of the graph draws none. */
+ * of the claims file. */
 export function entityCorpusOf(
   entityId: string,
   entities: readonly ReleaseEntity[],
   relations: readonly SiteRelation[],
+  geojsonText: string,
   rows: readonly Readonly<Record<string, string>>[],
   relationTypes: RelationTypeVocabulary,
 ): Corpus {
@@ -250,7 +272,7 @@ export function entityCorpusOf(
       relations: touching,
       claims,
       claimById: new Map(claims.map((one) => [one.id, one])),
-      geojson: '{"features":[]}',
+      geojson: geojsonText,
     },
     relationTypes,
   );

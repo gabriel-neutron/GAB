@@ -2,7 +2,7 @@
 // the files lives in `@gab/release`, and the writer of the release uses the same one.
 
 import { siteManifestShape, type SiteManifest } from '@gab/release/site-manifest';
-import { claimShardOf } from '@gab/release/claim-shards';
+import { claimShardOf, MAP_CLAIMS } from '@gab/release/claim-shards';
 import { readReleaseRows } from '@gab/release/release-table';
 import {
   readSiteRelease,
@@ -92,8 +92,17 @@ export async function fetchRelations(folder: URL): Promise<readonly SiteRelation
 export const fetchClaimShard = (folder: URL, entityId: string): Promise<string> =>
   textOf(new URL(claimShardOf(entityId), folder));
 
-/** Reads the release at `folder`: its manifest, then each file that the manifest lists. */
-export async function fetchRelease(folder: URL): Promise<SiteRelease> {
+/** Reads the rows of claims.csv that the canvas of the map draws. */
+export const fetchMapClaims = (folder: URL): Promise<string> => textOf(new URL(MAP_CLAIMS, folder));
+
+/** Reads entities.geojson of the release at `folder`: the place of each entity that has one. */
+export const fetchGeojson = (folder: URL): Promise<string> =>
+  textOf(new URL('entities.geojson', folder));
+
+/** Reads the release at `folder`: its manifest, then each file that the manifest lists. With
+ * `entityId`, the claims are the shard of that entity and not the whole claims file. Such a release
+ * is complete only for the entity, its relations and, for a site, its events. */
+export async function fetchRelease(folder: URL, entityId?: string): Promise<SiteRelease> {
   const { text: manifest, json } = await manifestOf(folder);
   const listed = listing.safeParse(json);
   if (!listed.success) throw new Error('The release manifest does not list files.');
@@ -103,7 +112,14 @@ export async function fetchRelease(folder: URL): Promise<SiteRelease> {
   const texts = await Promise.all(
     listed.data.files.map(
       async ({ path }) =>
-        [path, path.endsWith('.jsonld') ? '' : await textOf(new URL(path, folder))] as const,
+        [
+          path,
+          path.endsWith('.jsonld')
+            ? ''
+            : path === 'claims.csv' && entityId !== undefined
+              ? await fetchClaimShard(folder, entityId)
+              : await textOf(new URL(path, folder)),
+        ] as const,
     ),
   );
   for (const [path, text] of texts) files.set(path, text);

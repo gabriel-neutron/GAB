@@ -1,5 +1,5 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RelationSidebar, Sidebar } from '@/features/detail/sidebar';
 import { readDossier, readRelation } from '@/features/detail/dossier';
 import type { MapHandle } from '@/features/map/adapter';
@@ -7,7 +7,8 @@ import { MapPage } from '@/features/map/map-page';
 import { StrikePopUp } from '@/features/map/strike-pop-up';
 import { SelectionPanel } from '@/shared/selection-panel';
 import { UnplacedNotice } from '@/features/detail/unplaced-notice';
-import { loadCorpus } from '@/shared/read/corpus';
+import { loadEntityCorpus, loadMapCorpus } from '@/shared/read/corpus';
+import type { Corpus, TypeVocabulary } from '@/shared/read/model';
 import { loadReleaseOrNull } from '@/shared/read/release-record';
 
 // The types that a strike can happen at.
@@ -59,13 +60,42 @@ export const Route = createFileRoute('/map')({
   // The router draws no component until this answer arrives, and every reader below takes the
   // record from here as a value. So no reader on this surface can meet a record that is absent.
   loader: async () => {
-    const [corpus, types] = await Promise.all([loadCorpus(), loadEntityTypes()]);
+    const [corpus, types] = await Promise.all([loadMapCorpus(), loadEntityTypes()]);
     return { corpus, types };
   },
 
   component: MapRoute,
   head: () => ({ meta: [{ title: 'Map · GAB dataset' }] }),
 });
+
+// A read that fails gives its fault as a value, so the place of the read states it and the map stays.
+const faultOf = (cause: unknown): Error =>
+  cause instanceof Error ? cause : new Error('The record cannot be read.');
+
+interface MapCardProps {
+  /** The corpus of the selected entity, or of the start of the selected relation. */
+  readonly read: Promise<Corpus | Error>;
+  readonly entity: string;
+  readonly relation: string;
+  readonly types: TypeVocabulary;
+  readonly onSelectRelation: (id: string) => void;
+}
+
+function MapCard({ read, entity, relation, types, onSelectRelation }: MapCardProps) {
+  const corpus = use(read);
+  // The side panel names no decision, so it reads no history: the entity page does.
+  const dossier = useMemo(
+    () => (corpus instanceof Error ? null : readDossier(corpus, entity, types, [])),
+    [corpus, entity, types],
+  );
+  if (corpus instanceof Error)
+    return <p className="p-2">{`The record of the selection cannot be read: ${corpus.message}`}</p>;
+  const chosen = readRelation(corpus, relation);
+  if (chosen !== null) return <RelationSidebar relation={chosen} showOn="graph" />;
+  return dossier === null ? null : (
+    <Sidebar dossier={dossier} onSelectRelation={onSelectRelation} showOn="graph" />
+  );
+}
 
 function MapRoute() {
   const { entity, relation } = Route.useSearch();
@@ -139,10 +169,26 @@ function MapRoute() {
   // A stale identifier gives `null`, the route composes no sidebar, and the canvas keeps the full
   // width. There is no "not found" screen here: the map is still the answer. The read is memoised
   // because every other render of this route would otherwise walk the whole corpus again.
-  // The side panel names no decision, so it reads no history: the entity page does.
+  // This record holds only what the canvas draws. The card below reads the claims of the selection.
   const dossier = useMemo(() => readDossier(corpus, entity, types, []), [corpus, entity, types]);
 
-  const chosen = useMemo(() => readRelation(corpus, relation), [corpus, relation]);
+  const chosen = useMemo(
+    () => corpus.relations.find((one) => one.id === relation) ?? null,
+    [corpus, relation],
+  );
+  // The claims of the start of a relation hold the relation.
+  const readId = chosen?.srcId ?? (dossier?.drawnOnMap === true ? entity : null);
+  // `use` must get the same promise at each render. A new record, after a refresh, reads again.
+  const [held, setHeld] = useState<{
+    readonly corpus: Corpus;
+    readonly readId: string;
+    readonly read: Promise<Corpus | Error>;
+  } | null>(null);
+  if (readId !== null && (held?.corpus !== corpus || held.readId !== readId))
+    setHeld({ corpus, readId, read: loadEntityCorpus(readId).catch(faultOf) });
+  // A selection that closes drops its read, so the same selection reads again after a fault.
+  if (readId === null && held !== null) setHeld(null);
+  const read = readId === null ? null : (held?.read ?? null);
 
   // No React re-render inside the tree that wraps the live element. Without this memo a selection
   // change would rebuild the element that owns the canvas. The list holds the three props the
@@ -170,27 +216,26 @@ function MapRoute() {
   }, [navigate]);
 
   const card =
-    chosen !== null ? (
-      <RelationSidebar relation={chosen} showOn="graph" />
-    ) : dossier?.drawnOnMap === true ? (
-      <Sidebar dossier={dossier} onSelectRelation={handleChooseRelation} showOn="graph" />
+    read !== null ? (
+      <Suspense fallback={<p className="p-2">Reading the record of the selection.</p>}>
+        <MapCard
+          read={read}
+          entity={entity}
+          relation={relation}
+          types={types}
+          onSelectRelation={handleChooseRelation}
+        />
+      </Suspense>
     ) : unplaced === null ? null : (
       <UnplacedNotice words={unplaced} />
     );
 
   // The release is read at the first selection of a site only, because the map itself does not
   // need it. A read that fails gives its fault as a value, so the pop-up states it and the map stays.
-  // shortcut: this reads the whole release for the image rows of one site; add a light read of
-  // event-images.csv and the claim shards if the first click on a site is slow.
   const site = dossier !== null && SITE_TYPES.has(dossier.type);
   const release = useMemo(
-    () =>
-      site
-        ? loadReleaseOrNull().catch((cause: unknown) =>
-            cause instanceof Error ? cause : new Error('The release cannot be read.'),
-          )
-        : null,
-    [site],
+    () => (site ? loadReleaseOrNull(entity).catch(faultOf) : null),
+    [site, entity],
   );
   // The pop-up closes for one selection. A new selection, or the same site again after a
   // deselection, opens it again.

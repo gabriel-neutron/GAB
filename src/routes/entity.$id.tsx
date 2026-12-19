@@ -10,7 +10,7 @@ import { readDossier, type Dossier } from '@/features/detail/dossier';
 import { releaseFactsOf } from '@/features/detail/release-facts';
 import { PageHeader } from '@/shared/page/page-header';
 import { ReadingPage } from '@/shared/page/reading-page';
-import { loadCorpus, refreshCorpus } from '@/shared/read/corpus';
+import { loadPageCorpus, refreshCorpus } from '@/shared/read/corpus';
 import { loadDecidedActs } from '@/shared/read/decided-acts';
 import type { DocId } from '@/shared/read/model';
 import { readMode } from '@/shared/read/read-mode';
@@ -63,15 +63,16 @@ export const Route = createFileRoute('/entity/$id')({
     if (params.id.trim() === '') entityNotFound();
     // `$id` is an opaque string: no schema is settled, so this file states no form for it. The one
     // exception above is a blank segment, which names no entity under any schema. The read API
-    // answers the whole corpus, and the router holds this page back until that answer arrives.
-    const [corpus, types] = await Promise.all([loadCorpus(), loadEntityTypes()]);
+    // answers the whole corpus, and the release answers the claims of this entity. The router holds
+    // this page back until that answer arrives.
+    const [corpus, types] = await Promise.all([loadPageCorpus(params.id), loadEntityTypes()]);
     // Only the act that promoted this entity is read, so the entity is found first.
     const promotedFrom = corpus.entities.find((one) => one.id === params.id)?.promotedFrom;
     const decided = promotedFrom === undefined ? [] : await loadDecidedActs(promotedFrom);
     const dossier = readDossier(corpus, params.id, types, decided);
     // The release only adds to a live page, so a release that cannot be read costs the page its
     // extra lines and nothing more. In release mode the corpus read has failed already.
-    const release = await loadReleaseOrNull().catch(() => null);
+    const release = await loadReleaseOrNull(params.id).catch(() => null);
     if (dossier === null) {
       // An identifier that a merge absorbed opens the page of the entity that survived it.
       const survivor = release?.aliases.get(params.id);
