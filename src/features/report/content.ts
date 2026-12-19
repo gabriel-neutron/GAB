@@ -2312,6 +2312,18 @@ export const ownershipUi = {
     entities: 'entities linked to the group',
     onList: 'on a sanctions list',
     listedShort: 'listed',
+    one: {
+      company: 'A subsidiary or a company',
+      field: 'An oil or gas field',
+      bank: 'A bank',
+      vessel: 'A vessel',
+      pipeline: 'A pipeline',
+      refinery: 'A refinery or an LNG plant',
+      site: 'A site of another kind',
+      terminal: 'An export terminal',
+    },
+    markListed: 'On at least one sanctions list',
+    markUnlisted: 'On no sanctions list by name',
   },
 } as const;
 
