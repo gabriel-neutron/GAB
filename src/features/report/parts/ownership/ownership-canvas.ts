@@ -29,10 +29,6 @@ interface Camera {
   y: number;
 }
 
-const PATHS = Object.fromEntries(
-  Object.entries(GLYPH).map(([kind, path]) => [kind, new Path2D(path)]),
-) as Record<keyof typeof GLYPH, Path2D>;
-
 /** A pointer that moves less than this is a click or a tap, not a drag. */
 const TAP = 6;
 
@@ -47,6 +43,10 @@ export const mountMapCanvas = (
   onHover: (at: number | undefined, x: number, y: number) => void,
 ): MapCanvas => {
   const context = canvas.getContext('2d');
+  // Made at the mount: the site prerender loads this file in Node, which has no Path2D.
+  const PATHS = Object.fromEntries(
+    Object.entries(GLYPH).map(([kind, path]) => [kind, new Path2D(path)]),
+  ) as Record<keyof typeof GLYPH, Path2D>;
   if (context === null) throw new Error('The browser gives no 2D canvas.');
   const camera: Camera = { k: 1, x: 0, y: 0 };
   let selected: number | undefined;
