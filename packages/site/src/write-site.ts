@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { build, createServer } from 'vite';
 import { z } from 'zod';
 
+import { claimShards } from '@gab/release/claim-shards';
 import { llmsTxt } from '@gab/release/llms-txt';
 import { REPORT_FILES } from '@gab/release/report-files';
 import { isReleaseBuild, robotsTxt, siteAddress, sitemapFiles } from '@gab/release/site-crawl';
@@ -290,8 +291,11 @@ const renderWithServer = async (
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   });
+  // The map reads its rows from the files that the build cuts from claims.csv.
+  const csv = (name: string): string => files.get(name) ?? '';
+  const shards = claimShards(csv('claims.csv'), csv('relations.csv'), csv('entities.csv'));
   const fetchHeld = globalThis.fetch;
-  globalThis.fetch = releaseFetch(files, report, base);
+  globalThis.fetch = releaseFetch(new Map([...files, ...shards]), report, base);
   try {
     const renderer: unknown = await server.ssrLoadModule(PRERENDER);
     if (!isRenderer(renderer)) throw new Error('the render of the pages did not load');

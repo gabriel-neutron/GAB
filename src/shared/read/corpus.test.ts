@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { claimShards } from '@gab/release/claim-shards';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import type { Corpus } from './model';
@@ -123,8 +124,14 @@ let serviceDown = false;
 
 const RELEASE_FOLDER = join(import.meta.dirname, '../../../packages/site/fixtures/release');
 
-// The host of the application serves the release folder beside it, and the page file otherwise.
+const csv = (name: string): string => readFileSync(join(RELEASE_FOLDER, name), 'utf8');
+const shards = claimShards(csv('claims.csv'), csv('relations.csv'), csv('entities.csv'));
+
+// The host of the application serves the release folder beside it, with the shards that the build
+// wrote, and the page file otherwise.
 const releaseFile = (address: URL): Response => {
+  const shard = shards.get(address.pathname.slice('/release/'.length));
+  if (shard !== undefined) return new Response(shard);
   try {
     return new Response(
       readFileSync(join(RELEASE_FOLDER, address.pathname.slice('/release/'.length))),
@@ -359,4 +366,37 @@ test('the graph of a release fetches no claims file', async () => {
     'release/manifest.json',
     'release/relations.csv',
   ]);
+});
+
+test('the map of a release fetches the rows that it draws, and not the claims file', async () => {
+  serviceDown = true;
+  const { loadMapCorpus } = await import('./corpus');
+
+  const map = await loadMapCorpus();
+
+  expect(map.positions.some((one) => one.point !== null)).toBe(true);
+  const fetched = viewsRead().filter((view) => view.startsWith('release/'));
+  expect(fetched).toContain('release/claim-shards/map.csv');
+  expect(fetched).not.toContain('release/claims.csv');
+});
+
+test('the page of one entity of a release fetches its shard, and not the claims file', async () => {
+  serviceDown = true;
+  const { loadPageCorpus } = await import('./corpus');
+
+  const page = await loadPageCorpus('0a1f0000-0000-4000-8000-000000000001');
+
+  expect(page.entities.length).toBeGreaterThan(0);
+  const fetched = viewsRead().filter((view) => view.startsWith('release/'));
+  expect(fetched.filter((view) => view.startsWith('release/claim-shards/'))).toHaveLength(1);
+  expect(fetched).not.toContain('release/claims.csv');
+});
+
+test('the map and the page of an entity share one read of the service', async () => {
+  const { loadMapCorpus, loadPageCorpus } = await import('./corpus');
+
+  await loadMapCorpus();
+  await loadPageCorpus(NORTHERN.id);
+
+  expect(viewsRead()).toStrictEqual([...READ_ONCE, VOCABULARY].sort());
 });
