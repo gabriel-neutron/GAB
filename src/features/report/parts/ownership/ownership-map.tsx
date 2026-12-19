@@ -15,6 +15,11 @@ const heads = model.nodes.reduce<number[]>((list, node, at) => {
   if (node.circle >= 0 && list[node.circle] === undefined) list[node.circle] = at;
   return list;
 }, []);
+/** For each circle, its number of entities and the number on a sanctions list. */
+const counts = heads.map((_, circle) => {
+  const members = model.nodes.filter((node) => node.circle === circle);
+  return { entities: members.length, listed: members.filter((node) => node.listed).length };
+});
 /** The colour of each circle, as the canvas draws it. */
 const TINTS = [
   'var(--signal)',
@@ -201,6 +206,25 @@ export function OwnershipMap() {
           </form>
           <Panel at={selected} ui={ui} onSelect={(at) => select(at, 'list')} />
         </div>
+        <table className="sr-only">
+          <caption>{ui.table}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{ui.tableCircle}</th>
+              <th scope="col">{ui.tableEntities}</th>
+              <th scope="col">{ui.tableListed}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {heads.map((head, circle) => (
+              <tr key={head}>
+                <th scope="row">{model.nodes[head]?.label}</th>
+                <td>{counts[circle]?.entities}</td>
+                <td>{counts[circle]?.listed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <div
           ref={tip}
           role="tooltip"

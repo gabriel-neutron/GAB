@@ -2370,6 +2370,10 @@ export const ownershipUi = {
     pale: 'Pale: on no list by name',
     larger: 'Larger: it holds or links more entities',
     owns: 'Solid line: owns. Dotted line: another link',
+    table: 'The circles of the network, as a table',
+    tableCircle: 'Circle',
+    tableEntities: 'Entities',
+    tableListed: 'On a sanctions list',
   },
 } as const;
 
