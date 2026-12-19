@@ -226,7 +226,8 @@ const FIRST = 194;
 const STEP = 15;
 // The tone of an entity that is on no list.
 const PALE = 0.35;
-const KEY_TOP = H - 158;
+// The chart ends here; the key is HTML beside or under it.
+const BOTTOM = H - 225;
 
 /** The place of each mark of a sector, row by row from the ring outwards. Each row holds as many
  * marks as its own arc holds at one step apart, so no two marks touch. The inner rows are on a
@@ -495,7 +496,7 @@ export function StateFigure() {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setTip(null);
         }}
-        viewBox={`0 ${String(TOP)} ${String(W)} ${String(H - TOP)}`}
+        viewBox={`0 ${String(TOP)} ${String(W)} ${String(BOTTOM - TOP)}`}
         className="block h-auto w-full bg-muted"
         role="group"
         aria-label={words.figure}
@@ -612,88 +613,74 @@ export function StateFigure() {
               {words.centre[1]}
             </text>
           </g>
-          <line
-            x1={40}
-            y1={KEY_TOP}
-            x2={W - 40}
-            y2={KEY_TOP}
-            className="stroke-foreground"
-            strokeWidth={1}
-          />
-          {/* Left: the kinds of entities. Right: what a filled and a pale mark mean. */}
-          {LEGEND.map((shape, i) => {
-            const x = 40 + Math.floor(i / 4) * 250;
-            const y = KEY_TOP + 40 + (i % 4) * 30;
-            return (
-              <g key={shape}>
-                <Mark x={x + 9} y={y - 4} shape={shape} size={17} />
-                <text x={x + 30} y={y} fontSize={13} className="fill-foreground">
-                  {words.kinds[shape]}
-                </text>
-              </g>
-            );
-          })}
-          {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
-            move them if a kind is added. */}
-          <line
-            x1={560}
-            y1={KEY_TOP + 20}
-            x2={560}
-            y2={H - 20}
-            className="stroke-muted-foreground"
-            strokeWidth={0.6}
-          />
-          {[
-            { filled: true, lines: words.listed },
-            { filled: false, lines: words.unlisted },
-          ].map(({ filled, lines }, i) => {
-            const y = KEY_TOP + 40 + i * 60;
-            return (
-              <g key={String(filled)}>
-                <g opacity={filled ? 1 : PALE}>
-                  <Mark x={589} y={y - 4} shape="company" size={17} filled={filled} />
-                </g>
-                <text fontSize={13} className="fill-foreground">
-                  {lines.map((line, n) => (
-                    <tspan key={line} x={610} y={y + n * 18}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              </g>
-            );
-          })}
         </g>
       </svg>
-      <table className="sr-only">
-        <caption>{words.table}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{words.group}</th>
-            <th scope="col">{words.share}</th>
-            {LEGEND.map((shape) => (
-              <th key={shape} scope="col">
-                {words.kinds[shape]}
-              </th>
-            ))}
-            <th scope="col">{words.listed.join(' ')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stateGroups.map((g) => (
-            <tr key={g.group}>
-              <th scope="row">{g.group}</th>
-              <td>{words.shares[g.group as keyof typeof words.shares]}</td>
+      {/* A caption of a table does not take the clip of its table: the wrapper hides both. */}
+      <div className="sr-only">
+        <table>
+          <caption>{words.table}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{words.group}</th>
+              <th scope="col">{words.share}</th>
               {LEGEND.map((shape) => (
-                <td key={shape}>
-                  {String((g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0))}
-                </td>
+                <th key={shape} scope="col">
+                  {words.kinds[shape]}
+                </th>
               ))}
-              <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
+              <th scope="col">{words.listed.join(' ')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {stateGroups.map((g) => (
+              <tr key={g.group}>
+                <th scope="row">{g.group}</th>
+                <td>{words.shares[g.group as keyof typeof words.shares]}</td>
+                {LEGEND.map((shape) => (
+                  <td key={shape}>
+                    {String(
+                      (g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0),
+                    )}
+                  </td>
+                ))}
+                <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** The key of figure 12: the kinds of entities, and what a filled and a pale mark mean. */
+export function StateKey() {
+  const words = useContent().ownershipUi.state;
+  const icon = (shape: Shape, filled = false) => (
+    <svg viewBox="-10 -10 20 20" width={17} height={17} aria-hidden="true" className="shrink-0">
+      <Mark x={0} y={0} shape={shape} size={17} filled={filled} />
+    </svg>
+  );
+  return (
+    <div className="mt-4 grid gap-4 text-body-sm lg:mt-0">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+        {LEGEND.map((shape) => (
+          <li key={shape} className="flex items-center gap-2">
+            {icon(shape)}
+            {words.kinds[shape]}
+          </li>
+        ))}
+      </ul>
+      <ul className="grid gap-1.5">
+        <li className="flex items-start gap-2">
+          {icon('company', true)}
+          <span>{words.listed.join(' ')}</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="opacity-35">{icon('company')}</span>
+          <span>{words.unlisted.join(' ')}</span>
+        </li>
+      </ul>
     </div>
   );
 }

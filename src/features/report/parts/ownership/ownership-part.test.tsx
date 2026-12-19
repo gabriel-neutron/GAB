@@ -53,9 +53,8 @@ describe('figure 12 of the ownership part', () => {
         listed += n;
       }
     expect(listed).toBeGreaterThan(0);
-    // One dark and one pale key in the legend, on top of the marks.
-    expect(html.match(/<g opacity="1">/g)?.length).toBe(listed + 1);
-    expect(html.match(/<g opacity="0.35">/g)?.length).toBe(625 - listed + 1);
+    expect(html.match(/<g opacity="1">/g)?.length).toBe(listed);
+    expect(html.match(/<g opacity="0.35">/g)?.length).toBe(625 - listed);
   });
 
   it('keeps the marks of a sector one mark apart and inside the frame', () => {
@@ -67,10 +66,9 @@ describe('figure 12 of the ownership part', () => {
       expect(places).toHaveLength(count);
       for (let i = 0; i < places.length; i += 1) {
         const [x, y] = places[i] ?? [0, 0];
-        // The viewBox is 1100 wide and starts at y = 110; the legend starts at y = 842. A mark is
-        // about 14 units high.
+        // The viewBox is 1100 wide and runs from y = 110 to y = 775. A mark is about 14 units high.
         expect(y).toBeGreaterThan(110 + 7);
-        expect(y).toBeLessThan(842 - 7);
+        expect(y).toBeLessThan(775 - 7);
         expect(x).toBeGreaterThan(7);
         expect(x).toBeLessThan(1100 - 7);
         for (let j = i + 1; j < places.length; j += 1) {

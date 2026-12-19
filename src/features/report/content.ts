@@ -2331,8 +2331,6 @@ export const ownershipUi = {
     note: 'GAB data release of {release}. The map shows the largest network of people, companies, banks and state bodies that ownership and control links join. It leaves out the links marked "Proposed — not checked", which the release says are not evidence; the panel tells how each other link was checked.',
     loading: 'Loading the map…',
     failed: 'The map did not load.',
-    search: 'Find an entity',
-    noMatch: 'No entity of the map has this name.',
     hintMouse: 'Click an entity to open its links, and again to close them. Drag to move the map.',
     hintTouch:
       'Tap an entity to open its links, and again to close them. Use two fingers to move and zoom.',
@@ -2341,7 +2339,6 @@ export const ownershipUi = {
     fit: 'Show the whole map',
     // {shown}, {total}: counts of entities.
     shown: '{shown} of {total} entities shown',
-    empty: 'Select an entity for its owners and holdings.',
     kinds: { company: 'Company', bank: 'Bank', person: 'Person', state_body: 'State body' },
     listed: 'On a sanctions list',
     unlisted: 'On no sanctions list by name',
@@ -2365,6 +2362,7 @@ export const ownershipUi = {
     // {count}: the number of rows.
     all: 'Show all {count}',
     key: 'Key',
+    close: 'Close',
     circles: 'Circles of closely linked entities',
     solid: 'Solid: on a sanctions list',
     pale: 'Pale: on no list by name',
