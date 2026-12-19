@@ -7,7 +7,7 @@ import { useContent } from './use-content';
 import { CLOSE_CARDS, useReport } from './use-report';
 
 /** The time the pointer has to cross from the reference to its card (WCAG 1.4.13). */
-export const CLOSE_DELAY = 150;
+const CLOSE_DELAY = 150;
 
 const FOCUS =
   'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring';
