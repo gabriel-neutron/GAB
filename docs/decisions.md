@@ -467,7 +467,7 @@ public. Each candidate claim shows a visible label with its origin.
 **Risks.** A subject can follow the investigation. An unverified claim about a named company or
 person is exposed (legal and GDPR risk).
 **Mitigations.** The labels. No personal data on a person beyond what a cited source already
-publishes. A unit stays hidden until it has its own citation. Each page gives the visitor "Report
+publishes. Each page gives the visitor "Report
 an error" and "Corrections". The project offers no right of reply, because the report only
 brings public information together; a named party can ask for a correction (22 November 2026).
 **Accepted.** Every name that a cited source gives can be public. The operator accepts the legal
@@ -488,12 +488,8 @@ no person read it", "Validated manually by the operator". It shows no NATO lette
 - A fact about a person is public only when at least one of its cited sources is a public
   document. A bought file, or an upload with no address, does not make a fact about a person
   public.
-- A file that the operator uploads comes from the Internet. It must carry the address where it
-  comes from, and with this address it is a public document. The upload refuses a file with no
-  address, and asks the operator where the file comes from. An older upload with no address is
-  not public. An upload stored before this ruling is not public, also with an address, because
-  its address can be the page where the file was bought. A public API, such as OpenSanctions, is
-  a public source. A bought file stays not public. A private file of the operator is not a source.
+- A file that the operator uploads must carry the address where it comes from. The upload refuses a
+  file with no address.
 - **Official files (10 October 2026).** An official file that a tool reads at the address of its
   publisher, such as an act of the Official Journal of the EU or the OFAC SDN list, is a public
   document.

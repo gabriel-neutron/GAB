@@ -24,6 +24,7 @@ const entity = (
   attrs: {},
   parentId,
   positionFrom: null,
+  sourcePublic: true,
   symbol: null,
 });
 

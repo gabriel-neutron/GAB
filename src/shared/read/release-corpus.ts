@@ -6,6 +6,7 @@ import {
   claimsOf,
   dayClaimsOf,
   type SiteClaim,
+  type SiteDocument,
   type SiteRelation,
   type SiteRelease,
 } from '@gab/release/site-release';
@@ -54,7 +55,12 @@ const geojson = z.object({
   features: z.array(
     z.object({
       geometry: z.record(z.string(), z.unknown()).nullable(),
-      properties: z.looseObject({ id: z.string() }),
+      properties: z.looseObject({
+        id: z.string(),
+        // A release before these columns has neither.
+        position_source: z.string().optional(),
+        position_precision: z.string().optional(),
+      }),
     }),
   ),
 });
@@ -64,10 +70,12 @@ const DAY_ATTRIBUTES: ReadonlySet<string> = new Set(['valid_from', 'valid_to']);
 const unique = (list: readonly string[]): string[] => [...new Set(list)];
 
 /** Departure: the release gives a position to the entities that have one, and it gives no
- * precision word and no borrowed position. A position here is a drawn point and nothing more. */
+ * borrowed position. It gives a precision word only for a point whose source is not public. */
 export function corpusFromRelease(
   release: Pick<SiteRelease, 'relations' | 'claims' | 'claimById' | 'geojson'> & {
     readonly entities: readonly ReleaseEntity[];
+    /** Absent where only a shard of the claims is read. */
+    readonly documents?: readonly SiteDocument[];
   },
   relationTypes: RelationTypeVocabulary,
 ): Corpus {
@@ -86,19 +94,21 @@ export function corpusFromRelease(
   }
 
   const documents = new Map<string, unknown>();
-  for (const claim of release.claims)
-    for (const source of claim.sources)
-      if (source.documentId !== '' && !documents.has(source.documentId))
-        documents.set(source.documentId, {
-          id: source.documentId,
-          kind: source.address === null ? 'manual' : 'url',
-          title: source.title,
-          uri: source.address,
-          archive_uri: null,
-          sha256: null,
-          retrieved_at: source.readOn,
-          doc_type: source.docType,
-        });
+  for (const source of [
+    ...release.claims.flatMap((claim) => claim.sources),
+    ...(release.documents ?? []),
+  ])
+    if (source.documentId !== '' && !documents.has(source.documentId))
+      documents.set(source.documentId, {
+        id: source.documentId,
+        kind: source.address === null ? 'manual' : 'url',
+        title: source.title,
+        uri: source.address,
+        archive_uri: null,
+        sha256: null,
+        retrieved_at: source.readOn,
+        doc_type: source.docType,
+      });
 
   const cited = (claims: readonly Cited[]): string[] =>
     unique(claims.flatMap((one) => one.sources.map((source) => source.documentId))).filter(
@@ -115,8 +125,8 @@ export function corpusFromRelease(
       label: one.label,
       geom: placed?.geometry ?? null,
       attrs: attributesOf(claims),
-      // The documents of the row of the entity come first. A document that no claim describes
-      // has no title in the release, so it is not a source that the page can show.
+      // The documents of the row of the entity come first. A document that the release
+      // does not describe has no title, so it is not a source that the page can show.
       sources: unique([...one.documentIds.filter((id) => documents.has(id)), ...cited(claims)]),
       promoted_from: '',
     };
@@ -147,15 +157,20 @@ export function corpusFromRelease(
     entities: entityRows.map((row) => toDomain.entity(row)),
     relations: relationRows.map((row) => toDomain.relation(row)),
     proposals: [],
-    positions: release.entities.map((one) =>
-      toDomain.mapPosition({
-        id: one.id,
-        type: one.type,
-        geom: geometryOf.get(one.id)?.geometry ?? null,
-        position_precision: null,
-        parent_id: null,
-      }),
-    ),
+    positions: release.entities.map((one) => {
+      const placed = geometryOf.get(one.id);
+      const precision = placed?.properties.position_precision ?? '';
+      return {
+        ...toDomain.mapPosition({
+          id: one.id,
+          type: one.type,
+          geom: placed?.geometry ?? null,
+          position_precision: precision === '' ? null : precision,
+          parent_id: null,
+        }),
+        sourcePublic: placed?.properties.position_source !== 'not_public',
+      };
+    }),
     relationTypes,
   };
 }

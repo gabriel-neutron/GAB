@@ -22,6 +22,12 @@ export const relationLines = (
 // halo says only that a position is borrowed. These words say whose it is.
 export const positionFromWords = (parentLabel: string): string => `position from ${parentLabel}`;
 
+/** The one wording of a point whose source the release cannot name. An approximate point says so. */
+export const privatePositionWords = (precision: string | null): string =>
+  precision === 'approximate'
+    ? 'approximate position, source not public'
+    : 'position source not public';
+
 // The count is the words the size owes a reader: the graph sizes a node by degree, and a size
 // alone cannot be read by anyone who cannot compare two discs. The map draws one radius, so the
 // count states what the picture never draws. A bare figure under a name reads as a year.

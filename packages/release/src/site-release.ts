@@ -27,14 +27,18 @@ export interface SitePassage {
   readonly transcribed: boolean;
 }
 
-/** One public document of a claim, with the passages of the claim in it. */
-export interface SiteSource {
+/** One public document that a row of the release cites. */
+export interface SiteDocument {
   readonly documentId: string;
   readonly title: string;
   readonly address: string | null;
   readonly readOn: string | null;
   /** The type of the document. A release written before the type has none. */
   readonly docType?: string;
+}
+
+/** One public document of a claim, with the passages of the claim in it. */
+export interface SiteSource extends SiteDocument {
   readonly passages: readonly SitePassage[];
 }
 
@@ -141,6 +145,9 @@ export interface SiteRelease {
   readonly entities: readonly SiteEntity[];
   readonly relations: readonly SiteRelation[];
   readonly claims: readonly SiteClaim[];
+  /** Each document that a row of the release cites. A release written before the file has none, and
+   * then only a claim describes a document. */
+  readonly documents: readonly SiteDocument[];
   readonly entityById: ReadonlyMap<string, SiteEntity>;
   readonly claimById: ReadonlyMap<string, SiteClaim>;
   /** The claims of each entity: its values, and each relation that starts or ends at it. */
@@ -221,6 +228,17 @@ export const relationOfRow = (row: Row, dayClaims: ReadonlyMap<string, string>):
   licence: cell(row, 'licence'),
 });
 
+const DOCUMENTS = 'documents.csv';
+
+// The columns of a document have the same names in claims.csv and in documents.csv.
+const documentOfRow = (row: Row): SiteDocument => ({
+  documentId: cell(row, 'document_id'),
+  title: cell(row, 'document_title'),
+  address: orNull(row['document_address']),
+  readOn: orNull(row['document_read_on']),
+  ...(orNull(row['document_type']) === null ? {} : { docType: cell(row, 'document_type') }),
+});
+
 /** The claims of the rows of claims.csv. The file has one row for each claim and each cited
  * passage, so the rows of one claim are joined back, in the order of the file. A relation claim
  * whose relation is not in `relationOf` stops the read. */
@@ -250,11 +268,7 @@ export const claimsOf = (
               },
             ];
       sources.set(documentId, {
-        documentId,
-        title: cell(row, 'document_title'),
-        address: orNull(row['document_address']),
-        readOn: orNull(row['document_read_on']),
-        ...(orNull(row['document_type']) === null ? {} : { docType: cell(row, 'document_type') }),
+        ...documentOfRow(row),
         passages: [...(known?.passages ?? []), ...passage],
       });
     }
@@ -485,6 +499,15 @@ export const readSiteRelease = (files: ReadonlyMap<string, string>): SiteRelease
     entities,
     relations,
     claims,
+    documents: files.has(DOCUMENTS)
+      ? rows(DOCUMENTS, [
+          'document_id',
+          'document_title',
+          'document_address',
+          'document_read_on',
+          'document_type',
+        ]).map(documentOfRow)
+      : [],
     entityById: new Map(entities.map((one) => [one.id, one])),
     claimById: new Map(claims.map((one) => [one.id, one])),
     claimsAbout,

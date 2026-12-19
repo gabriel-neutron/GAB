@@ -120,6 +120,9 @@ export interface MapPosition {
    * may be ABSENT, and an absence is never a measured position. No surface may supply a default
    * word here: a row that states nothing must draw and read as the cautious state. */
   readonly precision: string | null;
+  /** False when a release gives the point and names no public document for it. Absent when the read
+   * does not say. */
+  readonly sourcePublic?: boolean;
   /** The ancestor the point was taken from. It is null when the entity stands at its own point,
    * so a surface never states an origin that the point never had. */
   readonly parentId: string | null;

@@ -171,6 +171,38 @@ test('an undone merge resolves to nothing, and its field is empty', () => {
   ]);
 });
 
+test('the documents file gives a document that no claim cites', () => {
+  const record = recordOf([claim({})]);
+  const text =
+    csvExport(
+      {
+        ...record,
+        documents: new Map([
+          ...record.documents,
+          [
+            'doc_place',
+            {
+              id: 'doc_place',
+              title: 'A page about the place',
+              uri: 'https://example.org/place',
+              retrieved_at: '2026-10-09',
+              licence: null,
+              provider: null,
+            },
+          ],
+        ]),
+      },
+      '',
+    ).find((file) => file.path === 'documents.csv')?.text ?? '';
+  const [header, ...rows] = text.slice(1).split('\r\n');
+  expect(header).toBe(
+    'document_id,document_title,document_address,document_read_on,document_type,licence',
+  );
+  expect(rows.find((row) => row.startsWith('doc_place,'))).toContain(
+    'doc_place,A page about the place,https://example.org/place,2026-10-09,other,',
+  );
+});
+
 test('with the NATO pair off, the claims file has no column of a letter or a digit', () => {
   const [header] = claimsText([claim({})])
     .slice(1)

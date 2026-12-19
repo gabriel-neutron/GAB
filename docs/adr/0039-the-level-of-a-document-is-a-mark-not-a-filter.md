@@ -28,6 +28,8 @@ corrections of errors stay.
   the reader how much to trust a source; they do not remove a source. The signed list says the same.
 - A restricted document never leaves: its title, its address and its excerpts stay in the record.
   A bought file and a document with no public address are not public, as before.
+- An element with a position is in the release also when no public document supports it, with the
+  mark that its source is not public (operator decision, 19 December 2026). The document is not named.
 - The other rules of a release do not change: a person is in only with a designation, a relation is
   in only when its two ends are, and the release holds no candidate.
 

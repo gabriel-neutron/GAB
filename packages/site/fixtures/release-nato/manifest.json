@@ -176,8 +176,8 @@
   "files": [
     {
       "path": "entities.csv",
-      "bytes": 3237,
-      "sha256": "61bf56420fb69f4e9222bcc7acfde042f8eb13f84a9016fafa1f65fdeec37c2a"
+      "bytes": 3312,
+      "sha256": "1dea20309dfc2ffc1a9c633b4291ac7626091014268144d89d50383d1fe6a1b4"
     },
     {
       "path": "relations.csv",
@@ -188,6 +188,11 @@
       "path": "claims.csv",
       "bytes": 10409,
       "sha256": "e0ec175980c9ac53bbe3a604d470c8f07995f3d4965a9aa7dc94bdf8cb71c704"
+    },
+    {
+      "path": "documents.csv",
+      "bytes": 2023,
+      "sha256": "4119cc72c17a1326948e7592739984593935a5b7c004e57630dab932dfb61a50"
     },
     {
       "path": "merges.csv",
@@ -251,8 +256,8 @@
     },
     {
       "path": "entities.geojson",
-      "bytes": 3107,
-      "sha256": "395708b31c6e49208280479a3db8ed0d32b35d92edc082a4b7c3553ffe128ad1"
+      "bytes": 3260,
+      "sha256": "15760f51feeaccb5d83a49e181b232a0b34e475cc308dca8c9c607dcd652b919"
     },
     {
       "path": "dataset.jsonld",

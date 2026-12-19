@@ -215,6 +215,13 @@ test('a geometry that cites an OpenStreetMap document stops the release', () => 
   };
   expect(() => assertNoOsmGeometry(bad)).toThrow(/holds no OpenStreetMap geometry/);
   expect(() => assertNoOsmGeometry(RECORD)).not.toThrow();
+  const hidden = { position_source: 'not_public', geom_osm: true } as const;
+  expect(() =>
+    assertNoOsmGeometry({
+      ...RECORD,
+      entities: [{ ...entity(FIELD_A, 'facility', POINT, []), ...hidden }],
+    }),
+  ).toThrow(/a document that is not public/);
 });
 
 const NOMINATIM: ReleaseDocument = {

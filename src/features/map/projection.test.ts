@@ -110,6 +110,18 @@ describe('the chain of command on the map rail', () => {
   });
 });
 
+it('says that the source of a point is not public', () => {
+  const first = corpus.positions.find((one) => one.point !== null && one.parentId === null);
+  if (first === undefined) throw new Error('the corpus places no entity');
+  const held = { ...first, precision: 'approximate', sourcePublic: false };
+  const read = project({ ...corpus, positions: [held] }, entityTypes);
+  expect(read.entities).toMatchObject([
+    { sourcePublic: false, positionFrom: 'approximate position, source not public' },
+  ]);
+  const unsaid = project({ ...corpus, positions: [{ ...held, precision: null }] }, entityTypes);
+  expect(unsaid.entities).toMatchObject([{ positionFrom: 'position source not public' }]);
+});
+
 describe('an entity that a polygon locates', () => {
   const read = project(areaCorpus, entityTypes);
   const polygon = read.byId.get(POLYGON_ID);
