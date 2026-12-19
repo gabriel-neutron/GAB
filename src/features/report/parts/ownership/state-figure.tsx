@@ -11,6 +11,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import groups from '../../data/ownership-groups.json';
+import { cn } from '@/shared/lib/utils';
+import { useNarrowScreen } from '@/shared/narrow-screen';
 import { useContent } from '../../use-content';
 
 export type Kind =
@@ -188,6 +190,25 @@ const CX = 540;
 const CY = 460;
 const total = (g: Group) => Object.values(g.kinds).reduce((sum, n) => sum + n, 0);
 const polar = (r: number, a: number): Point => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+/** The name of a narrow sector on a phone: inside the ring, along the radius, never upside down. */
+function Radial({ a, text }: { readonly a: number; readonly text: string }) {
+  const [x, y] = polar((RING[0] + RING[1]) / 2 + 6, a);
+  const turn = (a * 180) / Math.PI - 90 + (Math.sin(a) < 0 ? 180 : 0);
+  return (
+    <text
+      x={x}
+      y={y}
+      transform={`rotate(${String(turn)} ${String(x)} ${String(y)})`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={10}
+      fontWeight={700}
+      className={cn(MONO, 'fill-foreground')}
+    >
+      {text}
+    </text>
+  );
+}
 function band(r1: number, r2: number, a1: number, a2: number) {
   const [x1, y1] = polar(r2, a1);
   const [x2, y2] = polar(r2, a2);
@@ -226,7 +247,8 @@ const FIRST = 194;
 const STEP = 15;
 // The tone of an entity that is on no list.
 const PALE = 0.35;
-const KEY_TOP = H - 158;
+// The chart ends here; the key is HTML beside or under it.
+const BOTTOM = H - 225;
 
 /** The place of each mark of a sector, row by row from the ring outwards. Each row holds as many
  * marks as its own arc holds at one step apart, so no two marks touch. The inner rows are on a
@@ -409,6 +431,7 @@ export function StateFigure() {
   const words = ownershipUi.state;
   const angles = sectors(stateGroups);
   const [tip, setTip] = useState<Tip | null>(null);
+  const narrow = useNarrowScreen();
   const svg = useRef<SVGSVGElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const at = useRef({ x: 0, y: 0 });
@@ -495,7 +518,11 @@ export function StateFigure() {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setTip(null);
         }}
-        viewBox={`0 ${String(TOP)} ${String(W)} ${String(H - TOP)}`}
+        viewBox={
+          narrow
+            ? `${String(CX - RING[1] - 4)} ${String(CY - RING[1] - 4)} ${String(2 * RING[1] + 8)} ${String(2 * RING[1] + 8)}`
+            : `0 ${String(TOP)} ${String(W)} ${String(BOTTOM - TOP)}`
+        }
         className="block h-auto w-full bg-muted"
         role="group"
         aria-label={words.figure}
@@ -518,7 +545,8 @@ export function StateFigure() {
           const width = (span * (RING[0] + RING[1])) / 2;
           const tone = share.includes('%') ? 'fill-signal' : 'fill-muted-foreground';
           let label;
-          if (width > 85 || g.group === 'Transneft' || g.group === 'Sovcomflot') {
+          const inside = width > 85 || g.group === 'Transneft' || g.group === 'Sovcomflot';
+          if (inside) {
             const wide = width > 85;
             const [x, y] = polar((RING[0] + RING[1]) / 2 + (wide ? 4 : 8), middle);
             label = (
@@ -581,19 +609,23 @@ export function StateFigure() {
                 className="fill-background stroke-foreground"
                 strokeWidth={1}
               />
-              {marks.map(({ kind, listed }, j) => {
-                const [x, y] = places[j] ?? [CX, CY];
-                return (
-                  <g key={j} data-kind={kind} data-listed={listed ? '1' : '0'}>
-                    {/* A larger, clear target than the mark, so the card follows the pointer from mark to mark. */}
-                    <circle cx={x} cy={y} r={STEP / 2} className="fill-transparent" />
-                    <g opacity={listed ? 1 : PALE}>
-                      <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
+              {/* Under 768px the ring stands alone and fills the width: 625 marks on a phone
+                  cannot be read, and the card of a sector gives its counts. */}
+              <g display={narrow ? 'none' : undefined}>
+                {marks.map(({ kind, listed }, j) => {
+                  const [x, y] = places[j] ?? [CX, CY];
+                  return (
+                    <g key={j} data-kind={kind} data-listed={listed ? '1' : '0'}>
+                      {/* A larger, clear target than the mark, so the card follows the pointer from mark to mark. */}
+                      <circle cx={x} cy={y} r={STEP / 2} className="fill-transparent" />
+                      <g opacity={listed ? 1 : PALE}>
+                        <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
+                      </g>
                     </g>
-                  </g>
-                );
-              })}
-              {label}
+                  );
+                })}
+              </g>
+              {narrow && !inside ? <Radial a={middle} text={g.group} /> : label}
             </Sector>
           );
         })}
@@ -612,88 +644,74 @@ export function StateFigure() {
               {words.centre[1]}
             </text>
           </g>
-          <line
-            x1={40}
-            y1={KEY_TOP}
-            x2={W - 40}
-            y2={KEY_TOP}
-            className="stroke-foreground"
-            strokeWidth={1}
-          />
-          {/* Left: the kinds of entities. Right: what a filled and a pale mark mean. */}
-          {LEGEND.map((shape, i) => {
-            const x = 40 + Math.floor(i / 4) * 250;
-            const y = KEY_TOP + 40 + (i % 4) * 30;
-            return (
-              <g key={shape}>
-                <Mark x={x + 9} y={y - 4} shape={shape} size={17} />
-                <text x={x + 30} y={y} fontSize={13} className="fill-foreground">
-                  {words.kinds[shape]}
-                </text>
-              </g>
-            );
-          })}
-          {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
-            move them if a kind is added. */}
-          <line
-            x1={560}
-            y1={KEY_TOP + 20}
-            x2={560}
-            y2={H - 20}
-            className="stroke-muted-foreground"
-            strokeWidth={0.6}
-          />
-          {[
-            { filled: true, lines: words.listed },
-            { filled: false, lines: words.unlisted },
-          ].map(({ filled, lines }, i) => {
-            const y = KEY_TOP + 40 + i * 60;
-            return (
-              <g key={String(filled)}>
-                <g opacity={filled ? 1 : PALE}>
-                  <Mark x={589} y={y - 4} shape="company" size={17} filled={filled} />
-                </g>
-                <text fontSize={13} className="fill-foreground">
-                  {lines.map((line, n) => (
-                    <tspan key={line} x={610} y={y + n * 18}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              </g>
-            );
-          })}
         </g>
       </svg>
-      <table className="sr-only">
-        <caption>{words.table}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{words.group}</th>
-            <th scope="col">{words.share}</th>
-            {LEGEND.map((shape) => (
-              <th key={shape} scope="col">
-                {words.kinds[shape]}
-              </th>
-            ))}
-            <th scope="col">{words.listed.join(' ')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stateGroups.map((g) => (
-            <tr key={g.group}>
-              <th scope="row">{g.group}</th>
-              <td>{words.shares[g.group as keyof typeof words.shares]}</td>
+      {/* A caption of a table does not take the clip of its table: the wrapper hides both. */}
+      <div className="sr-only">
+        <table>
+          <caption>{words.table}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{words.group}</th>
+              <th scope="col">{words.share}</th>
               {LEGEND.map((shape) => (
-                <td key={shape}>
-                  {String((g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0))}
-                </td>
+                <th key={shape} scope="col">
+                  {words.kinds[shape]}
+                </th>
               ))}
-              <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
+              <th scope="col">{words.listed.join(' ')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {stateGroups.map((g) => (
+              <tr key={g.group}>
+                <th scope="row">{g.group}</th>
+                <td>{words.shares[g.group as keyof typeof words.shares]}</td>
+                {LEGEND.map((shape) => (
+                  <td key={shape}>
+                    {String(
+                      (g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0),
+                    )}
+                  </td>
+                ))}
+                <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** The key of figure 12: the kinds of entities, and what a filled and a pale mark mean. */
+export function StateKey() {
+  const words = useContent().ownershipUi.state;
+  const icon = (shape: Shape, filled = false) => (
+    <svg viewBox="-10 -10 20 20" width={17} height={17} aria-hidden="true" className="shrink-0">
+      <Mark x={0} y={0} shape={shape} size={17} filled={filled} />
+    </svg>
+  );
+  return (
+    <div className="mt-4 grid gap-4 text-body-sm max-md:hidden lg:mt-0">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+        {LEGEND.map((shape) => (
+          <li key={shape} className="flex items-center gap-2">
+            {icon(shape)}
+            {words.kinds[shape]}
+          </li>
+        ))}
+      </ul>
+      <ul className="grid gap-1.5">
+        <li className="flex items-start gap-2">
+          {icon('company', true)}
+          <span>{words.listed.join(' ')}</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="opacity-35">{icon('company')}</span>
+          <span>{words.unlisted.join(' ')}</span>
+        </li>
+      </ul>
     </div>
   );
 }

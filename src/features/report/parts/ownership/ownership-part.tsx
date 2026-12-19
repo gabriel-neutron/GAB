@@ -8,7 +8,7 @@ import { layout } from '../../primitives/layout';
 import { Reveal } from '../../primitives/reveal';
 import { RichText } from '../../rich-text';
 import { useContent } from '../../use-content';
-import { StateFigure } from './state-figure';
+import { StateFigure, StateKey } from './state-figure';
 
 const OwnershipMap = lazy(() =>
   import('./ownership-map').then((module) => ({ default: module.OwnershipMap })),
@@ -27,22 +27,18 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
     figureTexts.figures;
   const number = String(parts.indexOf(part) + 1).padStart(2, '0');
   const body: ReactNode[] = [];
+  // The map follows the first section of text after figure 12, so that the two charts do not
+  // stand one after the other.
+  let headings = 0;
+  let figureSeen = false;
   part.blocks.forEach((block, index) => {
     // The blocks of a part never move, so their place is their identity.
     const key = `${part.slug}-${String(index)}`;
-    if (block.kind === 'figure' && block.figure !== undefined) {
+    if (block.kind === 'figure') figureSeen = true;
+    if (block.kind === 'h3' && figureSeen && (headings += 1) === 2)
       body.push(
-        <div key={key} className={cn(layout.bleed, 'my-16 md:my-24')}>
+        <div key="ownership-map" className={cn(layout.bleed, 'my-16 md:my-24')}>
           <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-            <FigureFrame
-              number={block.figure.number}
-              title={block.figure.title}
-              sources={block.figure.sources}
-              note={figureNotes[figureKey(block.figure.number) ?? '']?.note}
-              partSlug={part.slug}
-            >
-              <StateFigure />
-            </FigureFrame>
             {/* The web report only: the printed report has no interactive map. */}
             <Suspense
               fallback={
@@ -53,6 +49,23 @@ export function OwnershipPart({ part }: { readonly part: ReportPart }) {
             >
               <OwnershipMap />
             </Suspense>
+          </div>
+        </div>,
+      );
+    if (block.kind === 'figure' && block.figure !== undefined) {
+      body.push(
+        <div key={key} className={cn(layout.bleed, 'my-16 md:my-24')}>
+          <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+            <FigureFrame
+              number={block.figure.number}
+              title={block.figure.title}
+              sources={block.figure.sources}
+              note={figureNotes[figureKey(block.figure.number) ?? '']?.note}
+              partSlug={part.slug}
+              aside={<StateKey />}
+            >
+              <StateFigure />
+            </FigureFrame>
           </div>
         </div>,
       );

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { RichText } from './rich-text';
 import { useContent } from './use-content';
@@ -20,6 +20,10 @@ interface FigureFrameProps {
   readonly plate?: boolean | undefined;
   /** True: from 1024px the caption stands at the right of a narrow chart, not under it. */
   readonly side?: boolean | undefined;
+  /** The key of the chart. From 1024px it stands at the right of the chart, over the caption;
+   * under 1024px it stands under the chart, and the caption folds, so that it does not push the
+   * text a page down. */
+  readonly aside?: ReactNode;
 }
 
 /** The frame of one figure: the title, the chart, and one short caption with the note and the
@@ -33,6 +37,7 @@ export function FigureFrame({
   children,
   plate = false,
   side = false,
+  aside,
 }: FigureFrameProps) {
   const { ui } = useContent();
   const hasSources = sources !== undefined && sources !== '';
@@ -41,6 +46,28 @@ export function FigureFrame({
   // With a note, the source line stops after its last note marker: the words after it repeat the
   // note.
   const sourceLine = hasNote ? (sources ?? '').replace(/^([\s\S]*\])[^\]]*$/, '$1.') : sources;
+  // Under 1024px, the caption of a figure with a key opens on demand.
+  const [open, setOpen] = useState(false);
+  const captionId = useId();
+  const caption =
+    hasNote || hasSources ? (
+      <figcaption
+        className={cn(
+          'mt-3 max-w-[110ch] text-muted-foreground',
+          aside === undefined ? 'text-report-small/5' : 'text-body-sm',
+          side && 'lg:mt-0 lg:self-end',
+        )}
+      >
+        {hasNote ? <RichText text={note} partSlug={partSlug} compact /> : null}
+        {hasNote && hasSources ? ' ' : null}
+        {hasSources ? (
+          <span>
+            <span className="text-label">{ui.figure.sources}: </span>
+            <RichText text={sourceLine ?? ''} partSlug={partSlug} compact />
+          </span>
+        ) : null}
+      </figcaption>
+    ) : null;
   return (
     <figure className="my-12 border-t border-foreground pt-3">
       {/* The number of the figure leads the title: the text names each figure by it. */}
@@ -63,27 +90,34 @@ export function FigureFrame({
       <div
         className={cn(
           'mt-4',
-          side && 'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10',
+          (side || aside !== undefined) &&
+            'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10',
         )}
       >
         <div className="min-w-0">{children}</div>
-        {hasNote || hasSources ? (
-          <figcaption
-            className={cn(
-              'mt-3 max-w-[110ch] text-report-small/5 text-muted-foreground',
-              side && 'lg:mt-0 lg:self-end',
+        {aside === undefined ? (
+          caption
+        ) : (
+          <div className="min-w-0">
+            {aside}
+            {caption === null ? null : (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={captionId}
+                className="mt-3 text-report-small/5 text-muted-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:hidden"
+                onClick={() => {
+                  setOpen(!open);
+                }}
+              >
+                {ui.figure.sources}
+              </button>
             )}
-          >
-            {hasNote ? <RichText text={note} partSlug={partSlug} compact /> : null}
-            {hasNote && hasSources ? ' ' : null}
-            {hasSources ? (
-              <span>
-                <span className="text-label">{ui.figure.sources}: </span>
-                <RichText text={sourceLine ?? ''} partSlug={partSlug} compact />
-              </span>
-            ) : null}
-          </figcaption>
-        ) : null}
+            <div id={captionId} className={cn(!open && 'max-lg:hidden')}>
+              {caption}
+            </div>
+          </div>
+        )}
       </div>
     </figure>
   );
