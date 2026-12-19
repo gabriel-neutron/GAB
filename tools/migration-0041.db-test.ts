@@ -18,9 +18,16 @@ const EXTRACTOR = 'migration-0041@1';
 
 // The columns of 0036 that the migration reads, and the shape of 0032. The proposer of 0052 reads
 // the originator, so it goes first, with the view that reads it. The constraint and the
-// index carry the names that the migration drops.
+// index carry the names that the migration drops. The stored NATO pair of 0113 reads the
+// originator, so its triggers go first.
 const BEFORE_0041 = `
   SET LOCAL ROLE gabriel_owner;
+  DROP TRIGGER proposals_fact_mark_insert ON proposals;
+  DROP TRIGGER proposals_fact_mark_update ON proposals;
+  DROP TRIGGER proposals_fact_mark_delete ON proposals;
+  DROP TRIGGER citation_fact_mark_insert ON citation;
+  DROP TRIGGER citation_fact_mark_update ON citation;
+  DROP TRIGGER citation_fact_mark_delete ON citation;
   ALTER TABLE citation DISABLE TRIGGER citation_append_only;
   DELETE FROM citation;
   ALTER TABLE citation ENABLE ALWAYS TRIGGER citation_append_only;

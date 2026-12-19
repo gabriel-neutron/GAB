@@ -69,8 +69,7 @@ const readVolumes = async (path: string | null): Promise<VolumeTable | null> => 
 /** Reads the public part of the record and writes one release folder, named by its date, in
  * `root`. The folder holds each file, the changelog since the release in `previousFolder` (or a
  * first release with none), then the file manifest with the checksum of each file. A folder of
- * the same date is never overwritten. `finish` gets the hidden folder with each file, before the
- * folder takes its name: when it fails, no release folder is left. A sheet of the candidate nodes that is refused, a
+ * the same date is never overwritten. A sheet of the candidate nodes that is refused, a
  * volume table that cannot be read, or a previous release that is refused or not earlier, stops
  * the release before it writes a file. `readImage` gives the bytes of one object of the raw store:
  * the release copies the image of each strike to the folder, and an image that does not match its
@@ -80,7 +79,6 @@ export const writeRelease = async (
   manifest: ReleaseManifest,
   root: string,
   previousFolder: string | null = null,
-  finish: ((folder: string) => Promise<void>) | null = null,
   readImage: (key: string) => Promise<Uint8Array> = () =>
     Promise.reject(new Error('this release has no raw store to read an image')),
 ): Promise<WrittenRelease> => {
@@ -120,7 +118,6 @@ export const writeRelease = async (
     for (const file of files) await writeFile(join(partial, file.path), file.text);
     if (images.length > 0) await mkdir(join(partial, 'images'));
     for (const image of images) await writeFile(join(partial, image.path), image.bytes);
-    if (finish !== null) await finish(partial);
     await rename(partial, folder);
   } catch (fault) {
     await rm(partial, { recursive: true, force: true });

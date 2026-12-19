@@ -15,6 +15,7 @@ import { leadAgentOf } from './lead/lead.ts';
 import { makeLoader } from './loader/loader.ts';
 import { mapperAgentOf } from './mapper/mapper.ts';
 import { raterAgentOf } from './rater/rater.ts';
+import { drainFactMarks } from './release/nato-pair.ts';
 import { openRunner } from './runner.ts';
 
 // Origin of the number: decided, not calibrated. A new document can be searched after this wait.
@@ -33,6 +34,20 @@ const keepIndex = async (pool: Pool, signal: AbortSignal): Promise<void> => {
       console.error('the text index failed', cause instanceof Error ? cause.message : cause);
     }
     await sleepFor(INDEX_WAIT_MS, undefined, { signal }).catch(() => undefined);
+  }
+};
+
+// Origin of the number: decided, not calibrated. A release empties the rest of the queue itself.
+const FACT_MARK_WAIT_MS = 60_000;
+
+// Judges again the NATO pair of each fact that a write touched, so a release finds few facts left
+// in the queue. A fault costs one line, and the next turn tries again.
+const keepFactMarks = async (pool: Pool, signal: AbortSignal): Promise<void> => {
+  while (!signal.aborted) {
+    await drainFactMarks(pool).catch((cause: unknown) => {
+      console.error('the NATO pair refresh failed', cause instanceof Error ? cause.message : cause);
+    });
+    await sleepFor(FACT_MARK_WAIT_MS, undefined, { signal }).catch(() => undefined);
   }
 };
 
@@ -113,10 +128,11 @@ export const runCommand: SubCommand = async () => {
       sleep: (ms) => sleepFor(ms, undefined, { signal: stop.signal }).catch(() => undefined),
       now: () => performance.now(),
     });
-    // A runner that ends also ends the index loop, so the process can end.
+    // A runner that ends also ends the index and pair loops, so the process can end.
     await Promise.all([
       runner.run(stop.signal).finally(() => stop.abort()),
       keepIndex(pool, stop.signal),
+      keepFactMarks(pool, stop.signal),
     ]);
   } finally {
     // The fetch tool keeps an exiftool process and an OCR thread, and each one holds the event

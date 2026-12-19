@@ -63,7 +63,7 @@ test('no word gives the usage, and the usage names each sub-command', () => {
 test('an unknown word gives the usage, and the usage names the word', () => {
   expect(readCommand(['runner'])).toStrictEqual({
     kind: 'usage',
-    text: '"runner" is not a sub-command. Usage: pnpm worker <activity-report|asset-coverage|asset-sanctions|audit-coverage|author-names|cross-link|delete-relation|document-file|document-labels|dry-join|firms-sweep|gem-duplicates|geolocation-method|index-text|ingest|layout|merge-act|merge-entities|name-candidates|name-table|nato-coverage|reconcile|reference-dataset|reference-set|relation-modality|release|requeue-ratings|reread-html|run|sentinel2-pairs|set-point|tanker-port-calls|text-set|undo-merge> [arguments]',
+    text: '"runner" is not a sub-command. Usage: pnpm worker <activity-report|asset-coverage|asset-sanctions|audit-coverage|author-names|cross-link|delete-relation|document-file|document-labels|dry-join|firms-sweep|gem-duplicates|geolocation-method|index-text|ingest|layout|merge-act|merge-entities|name-candidates|name-table|nato-coverage|reconcile|reference-dataset|reference-set|relation-modality|release|requeue-ratings|reread-html|run|sentinel2-pairs|site|set-point|tanker-port-calls|text-set|undo-merge> [arguments]',
   });
 });
 
@@ -89,6 +89,7 @@ test.each([
   'requeue-ratings',
   'reread-html',
   'run',
+  'site',
 ])('the %s sub-command loads, and opens no connection when it loads', async (name) => {
   const command = readCommand([name]);
   if (command.kind !== 'command') throw new Error(`${name} is not a sub-command`);

@@ -8,6 +8,7 @@
 import Graph from 'graphology';
 import forceAtlas2 from 'graphology-layout-forceatlas2';
 
+import { packGroups } from './pack-groups';
 import type { ForceSettings } from './variants';
 
 export interface RunMessage {
@@ -80,12 +81,15 @@ function run(message: RunMessage): void {
     if (!settled && batches < MAX_BATCHES) {
       if (first) {
         const early: OutMessage = { id, places: new Float64Array(out), done: false };
+        packGroups(early.places, ends, count);
         self.postMessage(early, { transfer: [early.places.buffer] });
       }
       first = false;
       setTimeout(loop, 0);
       return;
     }
+    // `out` is the state of the run until here, so the groups move apart on the answer only.
+    packGroups(out, ends, count);
     const reply: OutMessage = { id, places: out, done: true };
     self.postMessage(reply, { transfer: [out.buffer] });
   };

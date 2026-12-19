@@ -1,4 +1,18 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { createPortal } from 'react-dom';
 import groups from '../../data/ownership-groups.json';
+import { cn } from '@/shared/lib/utils';
+import { useNarrowScreen } from '@/shared/narrow-screen';
 import { useContent } from '../../use-content';
 
 export type Kind =
@@ -176,6 +190,25 @@ const CX = 540;
 const CY = 460;
 const total = (g: Group) => Object.values(g.kinds).reduce((sum, n) => sum + n, 0);
 const polar = (r: number, a: number): Point => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+/** The name of a narrow sector on a phone: inside the ring, along the radius, never upside down. */
+function Radial({ a, text }: { readonly a: number; readonly text: string }) {
+  const [x, y] = polar((RING[0] + RING[1]) / 2 + 6, a);
+  const turn = (a * 180) / Math.PI - 90 + (Math.sin(a) < 0 ? 180 : 0);
+  return (
+    <text
+      x={x}
+      y={y}
+      transform={`rotate(${String(turn)} ${String(x)} ${String(y)})`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={10}
+      fontWeight={700}
+      className={cn(MONO, 'fill-foreground')}
+    >
+      {text}
+    </text>
+  );
+}
 function band(r1: number, r2: number, a1: number, a2: number) {
   const [x1, y1] = polar(r2, a1);
   const [x2, y2] = polar(r2, a2);
@@ -214,7 +247,181 @@ const FIRST = 194;
 const STEP = 15;
 // The tone of an entity that is on no list.
 const PALE = 0.35;
-const KEY_TOP = H - 158;
+// The chart ends here; the key is HTML beside or under it.
+const BOTTOM = H - 225;
+
+/** The place of each mark of a sector, row by row from the ring outwards. Each row holds as many
+ * marks as its own arc holds at one step apart, so no two marks touch. The inner rows are on a
+ * shorter arc, so they hold fewer marks. The last row is centred in the sector. */
+export function markPlaces(
+  count: number,
+  a1: number,
+  a2: number,
+): { readonly places: readonly Point[]; readonly rows: number } {
+  const span = a2 - a1;
+  const places: Point[] = [];
+  let rows = 0;
+  while (places.length < count) {
+    const radius = FIRST + rows * STEP;
+    const room = Math.max(1, Math.floor((span * radius) / STEP));
+    const n = Math.min(room, count - places.length);
+    for (let c = 0; c < n; c += 1) {
+      places.push(polar(radius, a1 + span / 2 + ((c - (n - 1) / 2) * span) / room));
+    }
+    rows += 1;
+  }
+  return { places, rows };
+}
+
+/** The one card of figure 12: the group, and the mark under the pointer if there is one. */
+interface Tip {
+  readonly index: number;
+  readonly mark?: { readonly kind: Kind; readonly listed: boolean } | undefined;
+}
+
+/** One group of figure 12, as a button for the keyboard. The figure, not the sector, shows the
+ * card, so only one card is open at a time. */
+function Sector({
+  group,
+  index,
+  hit,
+  onKey,
+  children,
+}: {
+  readonly group: Group;
+  readonly index: number;
+  /** The outline of the sector with its marks, so a pointer anywhere on it finds the group. */
+  readonly hit: string;
+  readonly onKey: (index: number, event: KeyboardEvent<SVGGElement> | null) => void;
+  readonly children: ReactNode;
+}) {
+  const words = useContent().ownershipUi.state;
+  const counts = groupCounts(group);
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      data-group={index}
+      aria-label={`${group.group}: ${String(counts.total)} ${words.entities}`}
+      className="cursor-pointer outline-none [&:focus-visible>path:first-child]:stroke-ring [&:focus-visible>path:first-child]:stroke-2"
+      onFocus={(event) => {
+        // A press also gives focus; only a focus from the keyboard opens the card here.
+        if (event.currentTarget.matches(':focus-visible')) onKey(index, null);
+      }}
+      onKeyDown={(event) => {
+        onKey(index, event);
+      }}
+    >
+      <path d={hit} className="fill-transparent stroke-none" />
+      {children}
+    </g>
+  );
+}
+
+/** The place of the card: 16 px from the pointer, on the side with room, and 8 px inside each
+ * edge of the screen. */
+export function placeCard(x: number, y: number, w: number, h: number, vw: number, vh: number) {
+  const clamp = (v: number, max: number) => Math.max(8, Math.min(v, max - 8));
+  const left = x + 16 + w > vw - 8 ? x - 16 - w : x + 16;
+  const top = y + 16 + h > vh - 8 ? y - 16 - h : y + 16;
+  return { left: clamp(left, vw - w), top: clamp(top, vh - h) };
+}
+
+/** The next card: the same object when the pointer stays on the same group and mark, so a move
+ * of the pointer does not draw the figure again. */
+export function nextTip(was: Tip | null, next: Tip | null): Tip | null {
+  if (was === null || next === null) return next;
+  const same =
+    was.index === next.index &&
+    was.mark?.kind === next.mark?.kind &&
+    was.mark?.listed === next.mark?.listed;
+  return same ? was : next;
+}
+
+/** The card: the counts of the group, or the kind and the status of one mark. The figure moves
+ * it with the pointer, with no new render. */
+function Card({
+  tip,
+  onClose,
+  box,
+  place,
+}: {
+  readonly tip: Tip;
+  readonly onClose: () => void;
+  readonly box: RefObject<HTMLDivElement | null>;
+  readonly place: () => void;
+}) {
+  const words = useContent().ownershipUi.state;
+  const group = stateGroups[tip.index];
+  useEffect(() => {
+    // A scroll moves the figure away from the pointer or the finger, so the card closes.
+    window.addEventListener('scroll', onClose, { passive: true, once: true });
+    return () => {
+      window.removeEventListener('scroll', onClose);
+    };
+  }, [onClose]);
+  useLayoutEffect(place, [place, tip]);
+  if (group === undefined) return null;
+  const share = words.shares[group.group as keyof typeof words.shares];
+  const counts = groupCounts(group);
+  const shape = tip.mark ? SHAPE[tip.mark.kind] : undefined;
+  return createPortal(
+    <div
+      ref={box}
+      role="tooltip"
+      style={{ position: 'fixed', left: 0, top: 0 }}
+      className="pointer-events-none z-50 w-[min(20rem,calc(100vw-1rem))] rounded-sm border border-border bg-popover p-4 text-body-sm text-popover-foreground shadow-(--shadow-hairline)"
+    >
+      <p className="font-mono font-bold">{group.group}</p>
+      {shape === undefined || tip.mark === undefined ? (
+        <>
+          {share === '' ? null : (
+            <p className="text-muted-foreground">
+              {words.share}: {share}
+            </p>
+          )}
+          <p className="mt-2">
+            {String(counts.total)} {words.entities}, {String(counts.listed)} {words.onList}
+          </p>
+          <ul className="mt-2 space-y-0.5">
+            {counts.kinds.map(({ shape: kind, n, listed }) => (
+              <li key={kind} className="flex justify-between gap-3">
+                <span>{words.kinds[kind]}</span>
+                <span className="font-mono whitespace-nowrap tabular-nums">
+                  {String(n)}
+                  {listed > 0 ? ` (${String(listed)} ${words.listedShort})` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <p className="mt-1">{words.one[shape]}</p>
+          <p className={tip.mark.listed ? 'mt-1 font-bold' : 'mt-1 text-muted-foreground'}>
+            {tip.mark.listed ? words.markListed : words.markUnlisted}
+          </p>
+        </>
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+/** The counts that the card of a group gives: the total, the listed, and each shape of the
+ * legend with its count. An LNG plant counts with the refineries, as in the legend. */
+export function groupCounts(group: Group) {
+  const kinds = LEGEND.map((shape) => {
+    const of = (record: Readonly<Partial<Record<Kind, number>>>) =>
+      (record[shape] ?? 0) + (shape === 'refinery' ? (record.lng ?? 0) : 0);
+    return { shape, n: of(group.kinds), listed: of(group.listed) };
+  }).filter(({ n }) => n > 0);
+  return {
+    total: total(group),
+    listed: Object.values(group.listed).reduce((sum, n) => sum + n, 0),
+    kinds,
+  };
+}
 
 /** Figure 12: the Russian State at the centre, its nine groups in a ring with the State share under
  * each name, and one mark for each entity of the record that is linked to a group. The table under
@@ -223,12 +430,102 @@ export function StateFigure() {
   const { ownershipUi } = useContent();
   const words = ownershipUi.state;
   const angles = sectors(stateGroups);
+  const [tip, setTip] = useState<Tip | null>(null);
+  const narrow = useNarrowScreen();
+  const svg = useRef<SVGSVGElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const at = useRef({ x: 0, y: 0 });
+  const place = useCallback(() => {
+    const card = box.current;
+    if (card === null) return;
+    const { left, top } = placeCard(
+      at.current.x,
+      at.current.y,
+      card.offsetWidth,
+      card.offsetHeight,
+      window.innerWidth,
+      window.innerHeight,
+    );
+    card.style.left = `${String(left)}px`;
+    card.style.top = `${String(top)}px`;
+  }, []);
+  const open = tip !== null;
+  const close = useCallback(() => {
+    setTip(null);
+  }, []);
+  // A tap outside the figure closes the card that a tap opened.
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event: globalThis.PointerEvent) => {
+      if (!svg.current?.contains(event.target as Node)) setTip(null);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [open]);
+  const point = (event: PointerEvent<SVGSVGElement>) => {
+    const target = event.target as Element;
+    const sector = target.closest('[data-group]');
+    if (sector === null) {
+      setTip(null);
+      return;
+    }
+    const mark = target.closest('[data-kind]');
+    at.current = { x: event.clientX, y: event.clientY };
+    setTip((was) =>
+      nextTip(was, {
+        index: Number(sector.getAttribute('data-group')),
+        mark:
+          mark === null
+            ? undefined
+            : {
+                kind: mark.getAttribute('data-kind') as Kind,
+                listed: mark.getAttribute('data-listed') === '1',
+              },
+      }),
+    );
+    place();
+  };
+  const key = (index: number, event: KeyboardEvent<SVGGElement> | null) => {
+    if (event !== null && event.key === 'Escape') {
+      setTip(null);
+      return;
+    }
+    if (event !== null && event.key !== 'Enter' && event.key !== ' ') return;
+    event?.preventDefault();
+    const area = (
+      event?.currentTarget ?? svg.current?.querySelector(`[data-group="${String(index)}"]`)
+    )?.getBoundingClientRect();
+    if (area === undefined) return;
+    at.current = { x: area.left + area.width / 2, y: area.top + area.height / 2 };
+    setTip((was) => (event !== null && was?.index === index ? null : { index }));
+  };
   return (
     <div>
+      {tip === null ? null : <Card tip={tip} onClose={close} box={box} place={place} />}
       <svg
-        viewBox={`0 ${String(TOP)} ${String(W)} ${String(H - TOP)}`}
+        ref={svg}
+        onPointerMove={(event) => {
+          if (event.pointerType === 'mouse') point(event);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') setTip(null);
+        }}
+        onPointerDown={(event) => {
+          if (event.pointerType !== 'mouse') point(event);
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setTip(null);
+        }}
+        viewBox={
+          narrow
+            ? `${String(CX - RING[1] - 4)} ${String(CY - RING[1] - 4)} ${String(2 * RING[1] + 8)} ${String(2 * RING[1] + 8)}`
+            : `0 ${String(TOP)} ${String(W)} ${String(BOTTOM - TOP)}`
+        }
         className="block h-auto w-full bg-muted"
-        aria-hidden="true"
+        role="group"
+        aria-label={words.figure}
       >
         {stateGroups.map((g, index) => {
           const [a1, a2] = angles[index] ?? [0, 0];
@@ -242,15 +539,14 @@ export function StateFigure() {
               listed: i < listed,
             }));
           });
-          let cols = Math.max(1, Math.floor((span * (FIRST + 30)) / STEP));
-          const rows = Math.ceil(marks.length / cols);
-          cols = Math.ceil(marks.length / rows);
+          const { places, rows } = markPlaces(marks.length, a1, a2);
           const rim = FIRST + (rows - 1) * STEP + 10;
           const middle = (a1 + a2) / 2;
           const width = (span * (RING[0] + RING[1])) / 2;
           const tone = share.includes('%') ? 'fill-signal' : 'fill-muted-foreground';
           let label;
-          if (width > 85 || g.group === 'Transneft' || g.group === 'Sovcomflot') {
+          const inside = width > 85 || g.group === 'Transneft' || g.group === 'Sovcomflot';
+          if (inside) {
             const wide = width > 85;
             const [x, y] = polar((RING[0] + RING[1]) / 2 + (wide ? 4 : 8), middle);
             label = (
@@ -301,115 +597,121 @@ export function StateFigure() {
             );
           }
           return (
-            <g key={g.group}>
+            <Sector
+              key={g.group}
+              group={g}
+              index={index}
+              onKey={key}
+              hit={band(RING[0], rim + 8, a1, a2)}
+            >
               <path
                 d={band(RING[0], RING[1], a1, a2)}
                 className="fill-background stroke-foreground"
                 strokeWidth={1}
               />
-              {marks.map(({ kind, listed }, j) => {
-                const c = Math.floor(j / rows);
-                const [x, y] = polar(FIRST + (j % rows) * STEP, a1 + ((c + 0.5) * span) / cols);
-                return (
-                  <g key={j} opacity={listed ? 1 : PALE}>
-                    <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
-                  </g>
-                );
-              })}
-              {label}
-            </g>
-          );
-        })}
-        <circle cx={CX} cy={CY} r={62} className="fill-foreground" />
-        <g textAnchor="middle" fontSize={15} fontWeight={700} className={`${MONO} fill-background`}>
-          <text x={CX} y={CY - 3}>
-            {words.centre[0]}
-          </text>
-          <text x={CX} y={CY + 15}>
-            {words.centre[1]}
-          </text>
-        </g>
-        <line
-          x1={40}
-          y1={KEY_TOP}
-          x2={W - 40}
-          y2={KEY_TOP}
-          className="stroke-foreground"
-          strokeWidth={1}
-        />
-        {/* Left: the kinds of entities. Right: what a filled and a pale mark mean. */}
-        {LEGEND.map((shape, i) => {
-          const x = 40 + Math.floor(i / 4) * 250;
-          const y = KEY_TOP + 40 + (i % 4) * 30;
-          return (
-            <g key={shape}>
-              <Mark x={x + 9} y={y - 4} shape={shape} size={17} />
-              <text x={x + 30} y={y} fontSize={13} className="fill-foreground">
-                {words.kinds[shape]}
-              </text>
-            </g>
-          );
-        })}
-        {/* shortcut: the divider and the right column suppose two legend columns of four (8 kinds),
-            move them if a kind is added. */}
-        <line
-          x1={560}
-          y1={KEY_TOP + 20}
-          x2={560}
-          y2={H - 20}
-          className="stroke-muted-foreground"
-          strokeWidth={0.6}
-        />
-        {[
-          { filled: true, lines: words.listed },
-          { filled: false, lines: words.unlisted },
-        ].map(({ filled, lines }, i) => {
-          const y = KEY_TOP + 40 + i * 60;
-          return (
-            <g key={String(filled)}>
-              <g opacity={filled ? 1 : PALE}>
-                <Mark x={589} y={y - 4} shape="company" size={17} filled={filled} />
+              {/* Under 768px the ring stands alone and fills the width: 625 marks on a phone
+                  cannot be read, and the card of a sector gives its counts. */}
+              <g display={narrow ? 'none' : undefined}>
+                {marks.map(({ kind, listed }, j) => {
+                  const [x, y] = places[j] ?? [CX, CY];
+                  return (
+                    <g key={j} data-kind={kind} data-listed={listed ? '1' : '0'}>
+                      {/* A larger, clear target than the mark, so the card follows the pointer from mark to mark. */}
+                      <circle cx={x} cy={y} r={STEP / 2} className="fill-transparent" />
+                      <g opacity={listed ? 1 : PALE}>
+                        <Mark x={x} y={y} shape={SHAPE[kind]} filled={listed} />
+                      </g>
+                    </g>
+                  );
+                })}
               </g>
-              <text fontSize={13} className="fill-foreground">
-                {lines.map((line, n) => (
-                  <tspan key={line} x={610} y={y + n * 18}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
-            </g>
+              {narrow && !inside ? <Radial a={middle} text={g.group} /> : label}
+            </Sector>
           );
         })}
+        <g aria-hidden="true">
+          <circle cx={CX} cy={CY} r={62} className="fill-foreground" />
+          <g
+            textAnchor="middle"
+            fontSize={15}
+            fontWeight={700}
+            className={`${MONO} fill-background`}
+          >
+            <text x={CX} y={CY - 3}>
+              {words.centre[0]}
+            </text>
+            <text x={CX} y={CY + 15}>
+              {words.centre[1]}
+            </text>
+          </g>
+        </g>
       </svg>
-      <table className="sr-only">
-        <caption>{words.table}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{words.group}</th>
-            <th scope="col">{words.share}</th>
-            {LEGEND.map((shape) => (
-              <th key={shape} scope="col">
-                {words.kinds[shape]}
-              </th>
-            ))}
-            <th scope="col">{words.listed.join(' ')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stateGroups.map((g) => (
-            <tr key={g.group}>
-              <th scope="row">{g.group}</th>
-              <td>{words.shares[g.group as keyof typeof words.shares]}</td>
+      {/* A caption of a table does not take the clip of its table: the wrapper hides both. */}
+      <div className="sr-only">
+        <table>
+          <caption>{words.table}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{words.group}</th>
+              <th scope="col">{words.share}</th>
               {LEGEND.map((shape) => (
-                <td key={shape}>
-                  {String((g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0))}
-                </td>
+                <th key={shape} scope="col">
+                  {words.kinds[shape]}
+                </th>
               ))}
-              <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
+              <th scope="col">{words.listed.join(' ')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {stateGroups.map((g) => (
+              <tr key={g.group}>
+                <th scope="row">{g.group}</th>
+                <td>{words.shares[g.group as keyof typeof words.shares]}</td>
+                {LEGEND.map((shape) => (
+                  <td key={shape}>
+                    {String(
+                      (g.kinds[shape] ?? 0) + (shape === 'refinery' ? (g.kinds.lng ?? 0) : 0),
+                    )}
+                  </td>
+                ))}
+                <td>{String(Object.values(g.listed).reduce((sum, n) => sum + n, 0))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** The key of figure 12: the kinds of entities, and what a filled and a pale mark mean. */
+export function StateKey() {
+  const words = useContent().ownershipUi.state;
+  const icon = (shape: Shape, filled = false) => (
+    <svg viewBox="-10 -10 20 20" width={17} height={17} aria-hidden="true" className="shrink-0">
+      <Mark x={0} y={0} shape={shape} size={17} filled={filled} />
+    </svg>
+  );
+  return (
+    <div className="mt-4 grid gap-4 text-body-sm max-md:hidden lg:mt-0">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+        {LEGEND.map((shape) => (
+          <li key={shape} className="flex items-center gap-2">
+            {icon(shape)}
+            {words.kinds[shape]}
+          </li>
+        ))}
+      </ul>
+      <ul className="grid gap-1.5">
+        <li className="flex items-start gap-2">
+          {icon('company', true)}
+          <span>{words.listed.join(' ')}</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="opacity-35">{icon('company')}</span>
+          <span>{words.unlisted.join(' ')}</span>
+        </li>
+      </ul>
     </div>
   );
 }

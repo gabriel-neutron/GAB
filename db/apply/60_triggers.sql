@@ -166,4 +166,30 @@ CREATE OR REPLACE TRIGGER documents_restricted_by_rule
   FOR EACH ROW EXECUTE FUNCTION document_restricted_by_rule();
 ALTER TABLE documents ENABLE ALWAYS TRIGGER documents_restricted_by_rule;
 
+-- THE STORED NATO PAIR FOLLOWS ITS INPUTS (fact_mark_after). A trigger with a table of transition
+-- rows takes one event, so each table has three.
+DO $$
+DECLARE
+  v_table text;
+  v_event text;
+BEGIN
+  FOREACH v_table IN ARRAY ARRAY['proposals', 'act_check', 'citation', 'documents', 'author',
+                                 'reference_approval', 'author_name', 'author_name_decision',
+                                 'parameter'] LOOP
+    FOREACH v_event IN ARRAY ARRAY['INSERT', 'UPDATE', 'DELETE'] LOOP
+      -- The address of a document changes only in an update.
+      CONTINUE WHEN v_table = 'documents' AND v_event <> 'UPDATE';
+      EXECUTE format(
+        'CREATE OR REPLACE TRIGGER %I AFTER %s ON public.%I REFERENCING %s '
+        'FOR EACH STATEMENT EXECUTE FUNCTION public.fact_mark_after()',
+        v_table || '_fact_mark_' || lower(v_event), v_event, v_table,
+        CASE v_event WHEN 'INSERT' THEN 'NEW TABLE AS new_rows'
+                     WHEN 'DELETE' THEN 'OLD TABLE AS old_rows'
+                     ELSE 'NEW TABLE AS new_rows OLD TABLE AS old_rows' END);
+      EXECUTE format('ALTER TABLE public.%I ENABLE ALWAYS TRIGGER %I',
+                     v_table, v_table || '_fact_mark_' || lower(v_event));
+    END LOOP;
+  END LOOP;
+END $$;
+
 RESET ROLE;

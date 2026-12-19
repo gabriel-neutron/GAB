@@ -9091,7 +9091,9 @@ $$;
 --
 -- Departure from ADR 0012: the check gates the digit before the rule 5, because a fact that no
 -- check passed has no digit. A fact whose only check disputes it shows no digit, and its act is
--- disputed in the review queue already. The digit is not stored, so it never goes stale.
+-- disputed in the review queue already. The table fact_mark stores the digit, and the refresher
+-- writes it again after each change of an input. A change of this rule needs a migration that
+-- writes each stored digit again (migration 0113).
 CREATE OR REPLACE FUNCTION fact_digit(p_claim_key text) RETURNS smallint
 LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
@@ -9120,16 +9122,33 @@ BEGIN
     RETURN 5;
   END IF;
 
+  -- The lateral part finds only the acts that can have the same value target, with an index for
+  -- each kind of target (value_target, claim_end_key). The test of value_target stays as the last
+  -- filter, so the answer is the same as a scan of each pending act. The stored digit is written
+  -- after each write of an act, so this test runs on a hot path.
   IF EXISTS (
     SELECT 1
-      FROM public.proposals a
-      JOIN public.proposals q
-        ON q.status = 'pending' AND q.id <> a.id
-       AND public.value_target(a.op, a.claim_key, a.target_id) =
-           public.value_target(q.op, q.claim_key, q.target_id)
+      FROM (SELECT a.id, a.payload, public.value_target(a.op, a.claim_key, a.target_id) AS t
+              FROM public.proposals a WHERE a.id = ANY (v_acts)) a
+      CROSS JOIN LATERAL (
+        SELECT r.id, r.op, r.claim_key, r.target_id, r.status, r.payload
+          FROM public.proposals r WHERE r.op = 'create_entity' AND r.claim_key = a.t
+        UNION ALL
+        SELECT r.id, r.op, r.claim_key, r.target_id, r.status, r.payload
+          FROM public.proposals r
+         WHERE r.op = 'update_attrs'
+           AND r.target_id IN (SELECT e.id FROM public.proposals e WHERE e.claim_key = a.t)
+        UNION ALL
+        SELECT r.id, r.op, r.claim_key, r.target_id, r.status, r.payload
+          FROM public.proposals r
+         WHERE r.op = 'update_attrs'
+           AND r.target_id = CASE WHEN pg_input_is_valid(a.t, 'uuid') THEN a.t::uuid END
+      ) q
       CROSS JOIN LATERAL jsonb_each(coalesce(a.payload->'attrs', '{}'::jsonb)) AS av
       CROSS JOIN LATERAL jsonb_each(coalesce(q.payload->'attrs', '{}'::jsonb)) AS qv
-     WHERE a.id = ANY (v_acts) AND av.key = qv.key
+     WHERE q.status = 'pending' AND q.id <> a.id
+       AND a.t = public.value_target(q.op, q.claim_key, q.target_id)
+       AND av.key = qv.key
        AND av.value->'v' IS DISTINCT FROM qv.value->'v')
   THEN
     RETURN 4;
@@ -9178,7 +9197,8 @@ $$;
 -- rejected act is no source. The author of a source is the issuer of the record that it cites. A
 -- source A counts alone only on a site of its author, and fact_is_strong checks that. The rules
 -- and the NATO pair of a claim read this one list, so they cannot disagree on what supports a
--- fact. No role holds this step.
+-- fact. The table fact_mark stores the best letter of the support, so a change of this list needs
+-- a migration that writes each stored pair again (migration 0113). No role holds this step.
 CREATE OR REPLACE FUNCTION fact_support(p_claim_key text)
 RETURNS TABLE (act uuid, author uuid, letter char(1))
 LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
@@ -10357,28 +10377,147 @@ SET search_path = pg_catalog, public, pg_temp SET jit = off AS $$
                    AND p.names[1] IN (SELECT e.id FROM public.release_entities() e) END
 $$;
 
--- THE NATO PAIR OF EACH CLAIM, from the act that a claim of a release names. The digit is the digit
--- of its fact (fact_digit). The letter is the best letter among the known authors of the support
--- of the fact (fact_support), which is the list that the rules read. The two marks are judged
--- apart, and this function only puts them side by side. A claim with no digit, or with no known
--- author in its support, has no row. Many claims share one fact, so each fact is judged once.
+-- THE NATO PAIR OF EACH CLAIM, from the act that a claim of a release names. The pair is the stored
+-- pair of its fact (fact_mark): the digit of the fact (fact_digit) and the best letter among the
+-- known authors of its support (fact_support), which is the list that the rules read. The two
+-- marks are judged apart, and the table only puts them side by side. A claim with no digit, or
+-- with no known author in its support, has no row. The release empties the queue of facts to
+-- judge again first, and then only reads the stored value (#1609). A fact that is in the queue
+-- in the snapshot of the read has a late pair, so the read stops with a serialization failure,
+-- and the caller empties the queue and reads again.
 CREATE FUNCTION nato_pair(p_acts uuid[])
 RETURNS TABLE (act uuid, letter char(1), digit smallint)
-LANGUAGE sql STABLE SECURITY DEFINER
+LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp AS $$
-  WITH asked AS (
-    SELECT p.id, p.claim_key FROM public.proposals p WHERE p.id = ANY (p_acts)
-  -- MATERIALIZED: if not, the planner calls fact_digit twice for each fact.
-  ), judged AS MATERIALIZED (
-    SELECT k.claim_key, public.fact_digit(k.claim_key) AS digit,
-           (SELECT min(s.letter) FROM public.fact_support(k.claim_key) s
-             WHERE s.author IS NOT NULL) AS letter
-      FROM (SELECT DISTINCT a.claim_key FROM asked a) k
-  )
-  SELECT a.id, j.letter, j.digit
-    FROM asked a JOIN judged j ON j.claim_key = a.claim_key
-   WHERE j.digit IS NOT NULL AND j.letter IS NOT NULL
-$$;
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.proposals p
+               JOIN public.fact_mark_stale s ON s.claim_key = p.claim_key
+              WHERE p.id = ANY (p_acts)) THEN
+    RAISE EXCEPTION 'a write changed a NATO pair after the queue was emptied: read again'
+      USING ERRCODE = 'serialization_failure';
+  END IF;
+  RETURN QUERY
+  SELECT p.id, m.letter, m.digit
+    FROM public.proposals p JOIN public.fact_mark m ON m.claim_key = p.claim_key
+   WHERE p.id = ANY (p_acts);
+END $$;
+
+-- THE STORED NATO PAIR FOLLOWS EACH CHANGE OF ITS INPUTS. After each statement that changes a
+-- table that fact_digit or fact_support reads, this trigger finds the facts that the changed rows
+-- touch, and adds them to the queue of facts to judge again (fact_mark_stale, migration 0113). It
+-- takes no lock and judges nothing, so a write stays fast. The inputs are:
+--   proposals             the acts of the fact; and a pending act gives a conflict (digit 4) to
+--                         each fact with an act of the same value target;
+--   act_check, citation   the acts that they name;
+--   documents             the citations of a document whose address changes (its site);
+--   author, reference_approval, author_name, author_name_decision
+--                         the acts whose originator is a name of the author;
+--   parameter             the run of shared words: each fact.
+-- document_text is no input: a citation needs its page first, and no code changes a page. A
+-- table of transition rows exists only for its own event, so each branch reads it only then.
+-- No role holds this step.
+CREATE OR REPLACE FUNCTION fact_mark_after() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE
+  v_keys    text[] := '{}';
+  v_targets text[] := '{}';
+  v_acts    uuid[] := '{}';
+  v_authors uuid[] := '{}';
+  v_names   text[] := '{}';
+  v_part    text[];
+  v_more    text[];
+  v_ids     uuid[];
+BEGIN
+  CASE TG_TABLE_NAME
+  WHEN 'proposals' THEN
+    IF TG_OP <> 'DELETE' THEN
+      SELECT coalesce(array_agg(n.claim_key), '{}'),
+             coalesce(array_agg(public.value_target(n.op, n.claim_key, n.target_id))
+                        FILTER (WHERE n.status = 'pending'), '{}')
+        INTO v_part, v_more FROM new_rows n;
+      v_keys := v_keys || v_part; v_targets := v_targets || v_more;
+    END IF;
+    IF TG_OP <> 'INSERT' THEN
+      SELECT coalesce(array_agg(o.claim_key), '{}'),
+             coalesce(array_agg(public.value_target(o.op, o.claim_key, o.target_id))
+                        FILTER (WHERE o.status = 'pending'), '{}')
+        INTO v_part, v_more FROM old_rows o;
+      v_keys := v_keys || v_part; v_targets := v_targets || v_more;
+    END IF;
+    v_targets := ARRAY(SELECT DISTINCT t FROM unnest(v_targets) AS t WHERE t IS NOT NULL);
+    -- The facts with an act of one of these value targets (value_target): a new entity has its
+    -- own claim key as target, and a change of attributes the claim key of the element it names.
+    v_keys := v_keys || v_targets || ARRAY(
+      SELECT a.claim_key FROM public.proposals a
+       WHERE a.op = 'update_attrs'
+         AND a.target_id IN (SELECT p.id FROM public.proposals p WHERE p.claim_key = ANY (v_targets))
+      UNION ALL
+      SELECT a.claim_key FROM public.proposals a
+       WHERE a.op = 'update_attrs'
+         AND a.target_id = ANY (ARRAY(SELECT t::uuid FROM unnest(v_targets) AS t
+                                       WHERE pg_input_is_valid(t, 'uuid'))));
+  WHEN 'act_check' THEN
+    IF TG_OP <> 'DELETE' THEN
+      v_acts := v_acts || ARRAY(SELECT n.proposal_id FROM new_rows n);
+    END IF;
+    IF TG_OP <> 'INSERT' THEN
+      v_acts := v_acts || ARRAY(SELECT o.proposal_id FROM old_rows o);
+    END IF;
+  WHEN 'citation' THEN
+    IF TG_OP <> 'DELETE' THEN
+      v_acts := v_acts || ARRAY(SELECT n.claim_id FROM new_rows n);
+    END IF;
+    IF TG_OP <> 'INSERT' THEN
+      v_acts := v_acts || ARRAY(SELECT o.claim_id FROM old_rows o);
+    END IF;
+  WHEN 'documents' THEN
+    v_acts := ARRAY(SELECT c.claim_id FROM new_rows n JOIN old_rows o ON o.id = n.id
+                      JOIN public.citation c ON c.doc_id = n.id
+                     WHERE n.uri IS DISTINCT FROM o.uri);
+  WHEN 'author' THEN
+    -- A new author has no name yet, and its names come through author_name. An update counts only
+    -- when it changes a column that the pair reads.
+    IF TG_OP = 'UPDATE' THEN
+      v_authors := ARRAY(SELECT n.id FROM new_rows n JOIN old_rows o ON o.id = n.id
+                          WHERE (n.letter, n.party, n.controller, n.reference_set, n.name_key)
+                                IS DISTINCT FROM (o.letter, o.party, o.controller, o.reference_set,
+                                                  o.name_key));
+    ELSIF TG_OP = 'DELETE' THEN
+      v_authors := ARRAY(SELECT o.id FROM old_rows o);
+    END IF;
+  WHEN 'reference_approval' THEN
+    IF TG_OP <> 'DELETE' THEN
+      v_authors := v_authors || ARRAY(SELECT n.author_id FROM new_rows n);
+    END IF;
+    IF TG_OP <> 'INSERT' THEN
+      v_authors := v_authors || ARRAY(SELECT o.author_id FROM old_rows o);
+    END IF;
+  WHEN 'author_name', 'author_name_decision' THEN
+    IF TG_OP <> 'DELETE' THEN v_names := v_names || ARRAY(SELECT n.name_key FROM new_rows n); END IF;
+    IF TG_OP <> 'INSERT' THEN v_names := v_names || ARRAY(SELECT o.name_key FROM old_rows o); END IF;
+  WHEN 'parameter' THEN
+    IF TG_OP <> 'DELETE' THEN v_part := ARRAY(SELECT n.key FROM new_rows n); END IF;
+    IF TG_OP <> 'INSERT' THEN v_part := coalesce(v_part, '{}') || ARRAY(SELECT o.key FROM old_rows o); END IF;
+    IF 'independence_shared_run_words' = ANY (v_part) THEN
+      INSERT INTO public.fact_mark_stale (claim_key)
+      SELECT DISTINCT p.claim_key FROM public.proposals p
+       WHERE p.claim_key IS NOT NULL AND p.originator IS NOT NULL AND p.status <> 'rejected';
+    END IF;
+    RETURN NULL;
+  END CASE;
+
+  v_names := v_names || ARRAY(SELECT n.name_key FROM public.author_name n
+                               WHERE n.author_id = ANY (v_authors));
+  v_ids := ARRAY(SELECT DISTINCT a FROM unnest(v_acts) AS a);
+  v_keys := v_keys
+    || ARRAY(SELECT p.claim_key FROM public.proposals p WHERE p.id = ANY (v_ids))
+    || ARRAY(SELECT p.claim_key FROM public.proposals p
+              WHERE p.originator IS NOT NULL AND public.name_key(p.originator) = ANY (v_names));
+  INSERT INTO public.fact_mark_stale (claim_key)
+  SELECT DISTINCT k FROM unnest(v_keys) AS k WHERE k IS NOT NULL;
+  RETURN NULL;
+END $$;
 
 -- The disclaimer of the dataset, which each file of a release holds (PU1).
 CREATE FUNCTION release_disclaimer() RETURNS text

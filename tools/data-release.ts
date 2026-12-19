@@ -20,10 +20,10 @@ import { IMAGE_PATH } from '@gab/release/event-images';
 import type { Plugin } from 'vite';
 import { z } from 'zod';
 
-export const DATA_RELEASE_TAG = 'data-2026-11-30.1';
+export const DATA_RELEASE_TAG = 'data-2026-12-18';
 /** The SHA-256 of release.tar.gz of the tag. */
 export const DATA_RELEASE_SHA256 =
-  'b0a3704c39cb00c5e787fd108a6849962bddffcad3fa2aa74f176c712c081dd9';
+  'd32d4b04c47d23cb529a617b12f92351af477066df3a2235c692ab4d596d4ab7';
 
 const RELEASES = 'https://github.com/gabriel-neutron/GAB/releases/download/';
 const ASSETS = `${RELEASES}${DATA_RELEASE_TAG}/`;

@@ -1,9 +1,10 @@
 import { Client } from 'pg';
 
 import { appAddress } from '../address.ts';
+import { inCurrentSnapshot } from './nato-pair.ts';
 import type { SubCommand } from '../command.ts';
 import { natoCoverageReport } from './nato-coverage.ts';
-import { inOneSnapshot, statementTimeout } from './snapshot.ts';
+import { statementTimeout } from './snapshot.ts';
 
 const USAGE = 'Usage: pnpm worker nato-coverage';
 
@@ -13,7 +14,8 @@ const USAGE = 'Usage: pnpm worker nato-coverage';
 const COVERAGE_TIMEOUT = '10min';
 
 /** Prints the number and the share of the public claims with a full NATO pair, in all and by
- * entity type and relation type. It writes nothing. */
+ * entity type and relation type. It first judges again the stored pair of each queued fact, and
+ * it writes nothing more. */
 export const natoCoverageCommand: SubCommand = async (args) => {
   if (args.length > 0) {
     console.error(USAGE);
@@ -23,7 +25,7 @@ export const natoCoverageCommand: SubCommand = async (args) => {
   await client.connect();
   try {
     await client.query(`SET statement_timeout = '${statementTimeout(COVERAGE_TIMEOUT)}'`);
-    const lines = await inOneSnapshot(client, () => natoCoverageReport(client));
+    const lines = await inCurrentSnapshot(client, () => natoCoverageReport(client));
     for (const line of lines) console.log(line);
     return 0;
   } finally {
