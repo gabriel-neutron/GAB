@@ -97,20 +97,17 @@ const OPEN_MOST = 60;
 export class MapView {
   readonly shown = new Set<number>();
   readonly opened = new Set<number>();
-  /** For each entity that an open entity shows, the open entities that show it. */
-  private readonly by = new Map<number, Set<number>>();
   private readonly start = new Set<number>();
-
+  /** The last search result, and the path that joins it to the first view. */
+  private revealed: readonly number[] = [];
   private readonly model: MapModel;
 
   constructor(model: MapModel) {
     this.model = model;
     model.nodes.forEach((node, at) => {
-      if (node.start) {
-        this.start.add(at);
-        this.shown.add(at);
-      }
+      if (node.start) this.start.add(at);
     });
+    this.update();
   }
 
   /** The other end of each link of an entity, most important first. */
@@ -132,34 +129,48 @@ export class MapView {
 
   /** Opens the links of an entity, or closes them when they are open. */
   toggle(at: number): void {
-    if (this.opened.has(at)) {
-      this.opened.delete(at);
-      for (const next of this.neighbours(at)) {
-        const owners = this.by.get(next);
-        if (owners === undefined) continue;
-        owners.delete(at);
-        if (owners.size === 0 && !this.start.has(next) && !this.opened.has(next)) {
-          this.shown.delete(next);
-          this.by.delete(next);
-        }
-      }
-      return;
-    }
-    if (this.hidden(at) === 0) return;
-    this.opened.add(at);
-    for (const next of this.neighbours(at).slice(0, OPEN_MOST)) {
-      if (this.shown.has(next) && !this.by.has(next)) continue;
-      this.by.set(next, (this.by.get(next) ?? new Set()).add(at));
-      this.shown.add(next);
-    }
+    if (this.opened.has(at)) this.opened.delete(at);
+    else if (this.hidden(at) > 0) this.opened.add(at);
+    this.update();
   }
 
-  /** Shows one entity, as a search result, with a shown neighbour as its reason. */
+  /** Shows a search result and the shortest path of links that joins it to the first view, so
+   * that no entity stands alone. */
   reveal(at: number): void {
-    if (this.shown.has(at)) return;
-    this.shown.add(at);
-    const reason = this.neighbours(at).find((next) => this.shown.has(next));
-    this.by.set(at, new Set(reason === undefined ? [] : [reason]));
+    const from = new Map<number, number | undefined>([[at, undefined]]);
+    let end: number | undefined = this.start.has(at) ? at : undefined;
+    for (const queue = [at]; queue.length > 0 && end === undefined;) {
+      const next = queue.shift() ?? at;
+      for (const one of this.neighbours(next))
+        if (!from.has(one)) {
+          from.set(one, next);
+          if (this.start.has(one)) {
+            end = one;
+            break;
+          }
+          queue.push(one);
+        }
+    }
+    const path: number[] = [];
+    for (let one = end; one !== undefined; one = from.get(one)) path.push(one);
+    this.revealed = path;
+    this.update();
+  }
+
+  /** Shows the first view, the search path, and the links of each open entity that is shown. An
+   * open entity that is no longer shown closes, so that a close always gives back the view before. */
+  private update(): void {
+    this.shown.clear();
+    for (const at of [...this.start, ...this.revealed]) this.shown.add(at);
+    for (const queue = [...this.shown].filter((at) => this.opened.has(at)); queue.length > 0;) {
+      const at = queue.shift() ?? 0;
+      for (const next of this.neighbours(at).slice(0, OPEN_MOST)) {
+        if (this.shown.has(next)) continue;
+        this.shown.add(next);
+        if (this.opened.has(next)) queue.push(next);
+      }
+    }
+    for (const at of this.opened) if (!this.shown.has(at)) this.opened.delete(at);
   }
 
   /** The entities that get a name: the most important, or the selection and its most important

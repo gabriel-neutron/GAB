@@ -1,7 +1,6 @@
 // The canvas is an imperative adapter: no React state sits above it, and the panel, the search and
 // the key beside it hold their own state. The page loads this file lazily, with its data.
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { cn } from '@/shared/lib/utils';
 import file from '../../data/ownership-map.json';
 import { FigureFrame } from '../../figure-frame';
 import { useContent } from '../../use-content';
@@ -9,6 +8,8 @@ import { mountMapCanvas, type MapCanvas } from './ownership-canvas';
 import { GLYPH, MapView, modelOf, type MapNode } from './ownership-map-model';
 
 const model = modelOf(file);
+/** The names for the search, each once. */
+const LABELS = [...new Set(model.nodes.map((node) => node.label))];
 /** The circles of the key, in the order of their colour; the first entity of a circle leads it. */
 const heads = model.nodes.reduce<number[]>((list, node, at) => {
   if (node.circle >= 0 && list[node.circle] === undefined) list[node.circle] = at;
@@ -60,7 +61,7 @@ export function OwnershipMap() {
   const handle = useRef<MapCanvas | undefined>(undefined);
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const [shown, setShown] = useState(view.shown.size);
-  const [tip, setTip] = useState<{ at: number; x: number; y: number } | undefined>(undefined);
+  const tip = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [missed, setMissed] = useState(false);
 
@@ -90,7 +91,15 @@ export function OwnershipMap() {
           select(at, 'map');
         },
         (at, x, y) => {
-          setTip(at === undefined ? undefined : { at, x, y });
+          // The tooltip moves with the pointer: it is set on the element, with no new render.
+          const box = tip.current;
+          const node = at === undefined ? undefined : model.nodes[at];
+          if (box === null) return;
+          box.hidden = node === undefined;
+          if (node === undefined) return;
+          box.textContent = `${node.label} · ${ui.kinds[node.kind]}`;
+          box.style.left = `${String(Math.min(x + 14, window.innerWidth - box.offsetWidth - 8))}px`;
+          box.style.top = `${String(y + 14)}px`;
         },
       );
       handle.current = mounted;
@@ -99,19 +108,19 @@ export function OwnershipMap() {
         handle.current = undefined;
       };
     },
-    [view, select],
+    [view, select, ui],
   );
   const find = (text: string) => {
     const wanted = text.trim().toLowerCase();
     if (wanted === '') return;
+    const exact = model.nodes.findIndex((node) => node.label.toLowerCase() === wanted);
     const at =
-      model.nodes.findIndex((node) => node.label.toLowerCase() === wanted) >= 0
-        ? model.nodes.findIndex((node) => node.label.toLowerCase() === wanted)
+      exact >= 0
+        ? exact
         : model.nodes.findIndex((node) => node.label.toLowerCase().includes(wanted));
     setMissed(at < 0);
     if (at >= 0) select(at, 'list');
   };
-  const tipNode = tip === undefined ? undefined : model.nodes[tip.at];
   const control =
     'inline-flex h-8 min-w-8 items-center justify-center border border-input bg-background px-2 font-mono text-report-label outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
@@ -184,23 +193,20 @@ export function OwnershipMap() {
               }}
             />
             <datalist id="ownership-map-names">
-              {model.nodes.map((node, at) => (
-                <option key={at} value={node.label} />
+              {LABELS.map((label) => (
+                <option key={label} value={label} />
               ))}
             </datalist>
             {missed && <p className="mt-1 text-report-small text-muted-foreground">{ui.noMatch}</p>}
           </form>
           <Panel at={selected} ui={ui} onSelect={(at) => select(at, 'list')} />
         </div>
-        {tipNode !== undefined && tip !== undefined && (
-          <div
-            role="tooltip"
-            className="pointer-events-none fixed z-50 max-w-[20rem] bg-foreground px-2 py-1 font-mono text-report-label text-background"
-            style={{ left: Math.min(tip.x + 14, window.innerWidth - 330), top: tip.y + 14 }}
-          >
-            {tipNode.label} · {ui.kinds[tipNode.kind]}
-          </div>
-        )}
+        <div
+          ref={tip}
+          role="tooltip"
+          hidden
+          className="pointer-events-none fixed z-50 max-w-[20rem] bg-foreground px-2 py-1 font-mono text-report-label text-background"
+        />
       </div>
     </FigureFrame>
   );
@@ -358,7 +364,7 @@ function Key({ ui, onSelect }: { readonly ui: MapUi; readonly onSelect: (at: num
   );
   return (
     <>
-      <details className={cn('mt-3 lg:hidden')}>
+      <details className="mt-3 lg:hidden">
         <summary className="cursor-pointer font-mono text-report-label text-muted-foreground">
           {ui.key}
         </summary>

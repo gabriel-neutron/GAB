@@ -36,8 +36,8 @@ const PATHS = Object.fromEntries(
 /** A pointer that moves less than this is a click or a tap, not a drag. */
 const TAP = 6;
 
-/** Draws the ownership map on a 2D canvas. A mouse drags the map; on a touch screen one finger
- * scrolls the page and two fingers move and zoom the map. The wheel zooms only with Ctrl or Cmd,
+/** Draws the ownership map on a 2D canvas. A mouse or a pen drags the map; on a touch screen one
+ * finger scrolls the page and two fingers move and zoom the map. The wheel zooms only with Ctrl or Cmd,
  * so that it still scrolls the report. */
 export const mountMapCanvas = (
   canvas: HTMLCanvasElement,
@@ -56,8 +56,8 @@ export const mountMapCanvas = (
   let height = 0;
   const X = (at: number) => (model.nodes[at]?.x ?? 0) * camera.k + camera.x;
   const Y = (at: number) => (model.nodes[at]?.y ?? 0) * camera.k + camera.y;
-  /** The radius of a mark on the screen: it grows a little when the map zooms in. */
-  // On a narrow screen the marks are smaller, so that the first view does not cover itself.
+  /** The radius of a mark on the screen. It grows a little when the map zooms in, and it is smaller
+   * on a narrow screen, so that the first view does not cover itself. */
   const radius = (at: number) =>
     view.size(at) *
     (width < 640 ? 4.5 : 7) *
@@ -199,12 +199,14 @@ export const mountMapCanvas = (
   const size = () => {
     const box = canvas.getBoundingClientRect();
     const ratio = window.devicePixelRatio || 1;
-    const first = width === 0;
+    // A new width (the first size, a rotation, a new layout) fits the map again; a new height
+    // alone (the address bar of a phone) keeps the camera.
+    const refit = Math.abs(box.width - width) > 1;
     width = box.width;
     height = box.height;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    if (first) fit();
+    if (refit) fit();
     else draw();
   };
 
@@ -222,14 +224,17 @@ export const mountMapCanvas = (
       downAt = point;
       moved = false;
     }
-    if (event.pointerType === 'mouse' || pointers.size === 2)
+    // Two fingers are a gesture on the map, never a tap.
+    if (pointers.size === 2) moved = true;
+    onHover(undefined, 0, 0);
+    if (event.pointerType !== 'touch' || pointers.size === 2)
       canvas.setPointerCapture(event.pointerId);
   };
   const move = (event: PointerEvent) => {
     const point = local(event);
     const was = pointers.get(event.pointerId);
     if (was === undefined) {
-      if (event.pointerType === 'mouse') {
+      if (event.pointerType !== 'touch') {
         const at = hit(point.x, point.y);
         canvas.style.cursor = at === undefined ? 'grab' : 'pointer';
         onHover(at, event.clientX, event.clientY);
@@ -247,7 +252,7 @@ export const mountMapCanvas = (
         camera.y += (point.y - was.y) / 2;
         if (before > 0) zoomAt(after / before, (point.x + other.x) / 2, (point.y + other.y) / 2);
       }
-    } else if (event.pointerType === 'mouse') {
+    } else if (event.pointerType !== 'touch') {
       camera.x += point.x - was.x;
       camera.y += point.y - was.y;
       draw();
@@ -267,7 +272,14 @@ export const mountMapCanvas = (
     pointers.delete(event.pointerId);
     downAt = undefined;
   };
-  const leave = () => onHover(undefined, 0, 0);
+  const leave = () => {
+    onHover(undefined, 0, 0);
+  };
+  // The canvas lets the page scroll with one finger. With two fingers the page must not scroll, or
+  // the browser cancels the pointers in the middle of the gesture.
+  const touch = (event: TouchEvent) => {
+    if (event.touches.length > 1) event.preventDefault();
+  };
   const wheel = (event: WheelEvent) => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
@@ -281,6 +293,7 @@ export const mountMapCanvas = (
   canvas.addEventListener('pointercancel', cancel);
   canvas.addEventListener('pointerleave', leave);
   canvas.addEventListener('wheel', wheel, { passive: false });
+  canvas.addEventListener('touchmove', touch, { passive: false });
   const resize = new ResizeObserver(size);
   resize.observe(canvas);
   // The theme is a class on the document element: draw again when it changes.
@@ -315,6 +328,7 @@ export const mountMapCanvas = (
       canvas.removeEventListener('pointercancel', cancel);
       canvas.removeEventListener('pointerleave', leave);
       canvas.removeEventListener('wheel', wheel);
+      canvas.removeEventListener('touchmove', touch);
     },
   };
 };
