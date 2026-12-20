@@ -53,10 +53,13 @@ export const createAppRouter = (history?: RouterHistory) =>
     defaultNotFoundComponent: PathNotFound,
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,
-    // The router default holds the old page for one second after a click. A page that is ready in
-    // 100 ms still shows no loading notice.
+    // The router default holds the old page for one second after a click, and then holds the
+    // notice for half a second.
     defaultPendingMs: 100,
     defaultPendingMinMs: 200,
+    // The reads hold their own answers, and a write forgets them. An answer that the router holds
+    // from a preload would show the record of before the write.
+    defaultPreloadStaleTime: 0,
   });
 
 declare module '@tanstack/react-router' {
