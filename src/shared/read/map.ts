@@ -46,7 +46,13 @@ const geoPoint = z.object({
 const pairs = (positions: readonly (readonly number[])[]): Ring =>
   positions.map(([lon, lat]) => [lon ?? 0, lat ?? 0]);
 
+// The word is read before the parse: a parse that fails builds an error, and the map asks each
+// shape of each entity, so these errors held the page for about a second.
+const isShape = (value: unknown, word: string): boolean =>
+  typeof value === 'object' && value !== null && 'type' in value && value.type === word;
+
 function pointOf(value: unknown): Point | null {
+  if (!isShape(value, 'Point')) return null;
   const held = geoPoint.safeParse(value);
   if (!held.success) return null;
   return { lon: held.data.coordinates[0], lat: held.data.coordinates[1] };
@@ -61,8 +67,11 @@ const geoMultiPolygon = z.object({
 });
 
 function areaOf(value: unknown): Area | null {
-  const polygon = geoPolygon.safeParse(value);
-  if (polygon.success) return [polygon.data.coordinates.map(pairs)];
+  if (isShape(value, 'Polygon')) {
+    const polygon = geoPolygon.safeParse(value);
+    return polygon.success ? [polygon.data.coordinates.map(pairs)] : null;
+  }
+  if (!isShape(value, 'MultiPolygon')) return null;
   const many = geoMultiPolygon.safeParse(value);
   return many.success ? many.data.coordinates.map((rings) => rings.map(pairs)) : null;
 }
@@ -75,8 +84,11 @@ const geoMultiLine = z.object({
 });
 
 function routeOf(value: unknown): Route | null {
-  const line = geoLine.safeParse(value);
-  if (line.success) return [pairs(line.data.coordinates)];
+  if (isShape(value, 'LineString')) {
+    const line = geoLine.safeParse(value);
+    return line.success ? [pairs(line.data.coordinates)] : null;
+  }
+  if (!isShape(value, 'MultiLineString')) return null;
   const many = geoMultiLine.safeParse(value);
   return many.success ? many.data.coordinates.map(pairs) : null;
 }

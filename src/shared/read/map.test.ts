@@ -491,3 +491,10 @@ test('a geometry collection is no position at all', () => {
   expect(read.area).toBeNull();
   expect(read.route).toBeNull();
 });
+
+test('a shape with the right word and wrong coordinates is no position at all', () => {
+  for (const type of ['Point', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']) {
+    const read = toDomain.mapPosition({ ...MAP_ROW, geom: { type, coordinates: ['0'] } });
+    expect([read.point, read.area, read.route]).toEqual([null, null, null]);
+  }
+});

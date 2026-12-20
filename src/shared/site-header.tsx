@@ -75,10 +75,12 @@ export function SiteHeader({ writerOnline, filter, actions }: SiteHeaderProps) {
         >
           Report
         </Link>
+        {/* The two heavy pages start to load when the pointer comes to their link. */}
         <Link
           key={`map${address}`}
           to="/map"
           search={TO_MAP}
+          preload="intent"
           activeOptions={{ includeSearch: false }}
           className={PAGE_LINK}
         >
@@ -88,6 +90,7 @@ export function SiteHeader({ writerOnline, filter, actions }: SiteHeaderProps) {
           key={`graph${address}`}
           to="/graph"
           search={TO_GRAPH}
+          preload="intent"
           activeOptions={{ includeSearch: false }}
           className={PAGE_LINK}
         >
