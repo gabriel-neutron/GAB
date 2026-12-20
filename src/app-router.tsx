@@ -53,6 +53,10 @@ export const createAppRouter = (history?: RouterHistory) =>
     defaultNotFoundComponent: PathNotFound,
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,
+    // The router default holds the old page for one second after a click. A page that is ready in
+    // 100 ms still shows no loading notice.
+    defaultPendingMs: 100,
+    defaultPendingMinMs: 200,
   });
 
 declare module '@tanstack/react-router' {
