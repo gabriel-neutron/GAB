@@ -605,21 +605,21 @@ const pendingUnits = z.array(z.object({ unit_id: z.uuid() }));
 /** The operator promotes each unit that the first load proposed. A unit whose end waits in
  * another unit is promoted after that unit, so each round promotes what it can. */
 const promoteAllOfTheLoad = async (held: Held): Promise<void> => {
-  await held.ask('ALTER TABLE public.proposals DISABLE TRIGGER proposals_append_only');
-  await held.ask(
-    `UPDATE public.proposals SET xact = '1'::xid8
-      WHERE author_role = 'gabriel_agent' AND op <> 'map_document' AND status = 'pending'`,
-  );
-  await held.ask('ALTER TABLE public.proposals ENABLE ALWAYS TRIGGER proposals_append_only');
+  // Only the acts of this test: another test file can hold a lock on an act of the fixture, and the
+  // two then wait for each other (40P01). The units are read first, because the update removes the mark.
   let left = pendingUnits
     .parse(
       await held.ask(
         `SELECT DISTINCT unit_id FROM public.proposals
           WHERE author_role = 'gabriel_agent' AND op <> 'map_document' AND status = 'pending'
+            AND xact = pg_current_xact_id()
           ORDER BY unit_id`,
       ),
     )
     .map((row) => row.unit_id);
+  await held.ask('ALTER TABLE public.proposals DISABLE TRIGGER proposals_append_only');
+  await held.ask("UPDATE public.proposals SET xact = '1'::xid8 WHERE xact = pg_current_xact_id()");
+  await held.ask('ALTER TABLE public.proposals ENABLE ALWAYS TRIGGER proposals_append_only');
   while (left.length > 0) {
     const waits: string[] = [];
     for (const unit of left) {

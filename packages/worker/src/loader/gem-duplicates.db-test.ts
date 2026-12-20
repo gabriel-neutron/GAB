@@ -1,6 +1,8 @@
 // The report of candidate duplicates against the disposable database: the superuser writes a small
 // record in one transaction that rolls back, and the report reads it.
 
+import { randomUUID } from 'node:crypto';
+
 import { Pool } from 'pg';
 import { afterAll, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -21,13 +23,10 @@ test('a true pair is listed; near fields of two names and a far pair of one name
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('LOCK TABLE public.proposals IN SHARE ROW EXCLUSIVE MODE');
-    // Each row of the record cites the act that made it, once. The test borrows one act of the
-    // fixture and drops the unique constraint inside the transaction that rolls back.
-    await client.query('ALTER TABLE public.entities DROP CONSTRAINT entities_promoted_from_key');
-    const { rows: acts } = await client.query<{ id: string }>(
-      'SELECT id FROM public.proposals ORDER BY id LIMIT 1',
-    );
+    // Each row of the record cites the act that made it, with a foreign key. The replica mode checks
+    // no foreign key, so the test needs no act. It must not alter or lock a table: that stops the
+    // other test files (40P01).
+    await client.query("SET LOCAL session_replication_role = 'replica'");
     const { rows: documents } = await client.query<{ id: string }>(
       'SELECT id FROM public.documents ORDER BY id LIMIT 1',
     );
@@ -43,7 +42,7 @@ test('a true pair is listed; near fields of two names and a far pair of one name
           sources,
           JSON.stringify(gem ? { gem_unit_id: { v: `G${String(n)}`, src: sources } } : {}),
           longitude,
-          acts[0]?.id,
+          randomUUID(),
         ],
       );
     // Pair A is a true pair 2 km apart. Pair B is a field near another field, with a name that
