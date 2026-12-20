@@ -7,7 +7,7 @@ import { expect, test } from 'vitest';
 import { z } from 'zod';
 
 import { as } from '../../../tools/author-fixture.ts';
-import { rolledBack, type Ask } from '../../../tools/probe.ts';
+import { rolledBack, rolledBackWithLock, type Ask } from '../../../tools/probe.ts';
 import { proposeOf } from './propose.ts';
 import { callTool, type Session } from './tool.ts';
 
@@ -111,7 +111,7 @@ const figures = z.array(
 );
 
 test('a promoted figure act writes one figure, with the span of its excerpt and no load job', async () => {
-  const seen = await rolledBack('superuser', async (ask) => {
+  const seen = await rolledBackWithLock('superuser', async (ask) => {
     await page(ask);
     const act = await proposalOf(ask, figure(71.03));
     await datedBack(ask, act.proposalId);
@@ -220,7 +220,7 @@ const directAct = (value: number, text = TEXT, excerpt = EXCERPT) => {
 
 // The promotion of a direct act: `promoted`, or the rule that refused it.
 const promotion = async (value: number, text = TEXT, excerpt = EXCERPT): Promise<string> =>
-  rolledBack('superuser', async (ask) => {
+  rolledBackWithLock('superuser', async (ask) => {
     await page(ask, text);
     const [act] = z
       .array(z.object({ id: z.uuid() }))
@@ -294,7 +294,7 @@ test('the public read does not see a figure act whose document has no open licen
 });
 
 test('an AI reviewer removes an accepted figure: its row leaves the record, and the ledger keeps the act', async () => {
-  const seen = await rolledBack('superuser', async (ask) => {
+  const seen = await rolledBackWithLock('superuser', async (ask) => {
     await page(ask);
     const act = await proposalOf(ask, figure(71.03));
     await datedBack(ask, act.proposalId);
