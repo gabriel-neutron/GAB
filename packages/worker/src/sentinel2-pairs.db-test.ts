@@ -11,6 +11,8 @@ import { strikesOf } from './sentinel2-pairs.ts';
 z.object({ GABRIEL_DATABASE: z.literal('gabriel_test') }).parse(process.env);
 const pool = new Pool({ connectionString: roleAddress('gabriel', 'POSTGRES_PASSWORD'), max: 1 });
 
+const DOCUMENT = 'doc_sentinel2_pairs_test';
+
 afterAll(async () => {
   await pool.end();
 });
@@ -43,10 +45,13 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
     );
     const act = acts[0]?.id;
     const nextAct = () => act;
-    const { rows: documents } = await client.query<{ id: string }>(
-      'SELECT id FROM public.documents ORDER BY id LIMIT 1',
+    // The image row has a foreign key to its document, and another test file can delete a borrowed
+    // document at any moment. So the test writes its own.
+    await client.query(
+      `INSERT INTO public.documents (id, kind, title) VALUES ($1, 'manual', 'A test document')`,
+      [DOCUMENT],
     );
-    const sources = [documents[0]?.id];
+    const sources = [DOCUMENT];
     const entity = (id: string, type: string, label: string, attrs: object, point: boolean) =>
       client.query(
         `INSERT INTO public.entities (id, type, label, sources, attrs, geom, promoted_from)
@@ -119,7 +124,7 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
         document === null ? null : 'Contains modified Copernicus Sentinel data 2026',
         tried,
       ]);
-    await put('before', sources[0] ?? null, null);
+    await put('before', DOCUMENT, null);
     await put('after', null, 'no clear image after (window 2026-05-16 to 2026-05-30): first');
     await put('after', null, 'no clear image after (window 2026-05-16 to 2026-05-30): second');
     const { rows: links } = await client.query<{ side: string; document: boolean; tried: string }>(
@@ -132,7 +137,7 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
       { side: 'before', document: true, tried: null },
     ]);
     await client.query('SAVEPOINT refused');
-    await expect(put('before', sources[0] ?? null, 'both')).rejects.toThrow(/not both/u);
+    await expect(put('before', DOCUMENT, 'both')).rejects.toThrow(/not both/u);
     await client.query('ROLLBACK TO SAVEPOINT refused');
     await expect(
       client.query('SELECT public.put_event_image($1, $2, NULL, NULL, NULL, NULL, NULL, $3)', [
