@@ -1,6 +1,8 @@
 // The query of strikes against the disposable database: the superuser writes a small record in one
 // transaction that rolls back, and the query reads it as the role of the worker.
 
+import { randomUUID } from 'node:crypto';
+
 import { Pool } from 'pg';
 import { afterAll, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -10,6 +12,8 @@ import { strikesOf } from './sentinel2-pairs.ts';
 
 z.object({ GABRIEL_DATABASE: z.literal('gabriel_test') }).parse(process.env);
 const pool = new Pool({ connectionString: roleAddress('gabriel', 'POSTGRES_PASSWORD'), max: 1 });
+
+const DOCUMENT = 'doc_sentinel2_pairs_test';
 
 afterAll(async () => {
   await pool.end();
@@ -26,33 +30,23 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('LOCK TABLE public.proposals IN SHARE ROW EXCLUSIVE MODE');
-    // Each row of the record cites the act that made it, once. The test borrows one act of the
-    // fixture and drops the two unique constraints inside the transaction that rolls back.
-    await client.query('ALTER TABLE public.entities DROP CONSTRAINT entities_promoted_from_key');
+    // The image row has a foreign key to its document, and another test file can delete a borrowed
+    // document at any moment. So the test writes its own.
     await client.query(
-      `DO $$ DECLARE c text; BEGIN
-         SELECT conname INTO c FROM pg_constraint
-          WHERE conrelid = 'public.relations'::regclass AND contype = 'u'
-            AND pg_get_constraintdef(oid) = 'UNIQUE (promoted_from)';
-         IF c IS NOT NULL THEN EXECUTE format('ALTER TABLE public.relations DROP CONSTRAINT %I', c); END IF;
-       END $$`,
+      `INSERT INTO public.documents (id, kind, title) VALUES ($1, 'manual', 'A test document')`,
+      [DOCUMENT],
     );
-    const { rows: acts } = await client.query<{ id: string }>(
-      'SELECT id FROM public.proposals ORDER BY id LIMIT 1',
-    );
-    const act = acts[0]?.id;
-    const nextAct = () => act;
-    const { rows: documents } = await client.query<{ id: string }>(
-      'SELECT id FROM public.documents ORDER BY id LIMIT 1',
-    );
-    const sources = [documents[0]?.id];
+    // Each row of the record cites the act that made it, with a foreign key. The replica mode checks
+    // no foreign key, so the test needs no act. It must not alter or lock a table: that stops the
+    // other test files (40P01).
+    await client.query("SET LOCAL session_replication_role = 'replica'");
+    const sources = [DOCUMENT];
     const entity = (id: string, type: string, label: string, attrs: object, point: boolean) =>
       client.query(
         `INSERT INTO public.entities (id, type, label, sources, attrs, geom, promoted_from)
          VALUES ($1, $2, $3, $7::doc_id[], $4::jsonb,
                  CASE WHEN $5 THEN ST_SetSRID(ST_MakePoint(38.65, 44.86), 4326) END, $6)`,
-        [id, type, label, JSON.stringify(attrs), point, nextAct(), sources],
+        [id, type, label, JSON.stringify(attrs), point, randomUUID(), sources],
       );
     const kind = (v: string) => ({ event_kind: { v, src: sources } });
     await entity(SITE, 'facility', 'Test refinery', {}, true);
@@ -96,8 +90,9 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
       await client.query(
         `INSERT INTO public.relations (type, src_id, dst_id, sources, attrs, promoted_from)
          VALUES ('occurred_at', $1, $2, $4::doc_id[], '{}'::jsonb, $3)`,
-        [event, site, nextAct(), sources],
+        [event, site, randomUUID(), sources],
       );
+    await client.query("SET LOCAL session_replication_role = 'origin'");
     await client.query('SET LOCAL SESSION AUTHORIZATION gabriel_agent');
     const { strikes } = await strikesOf(client);
     expect(strikes.map((one) => [one.ref, one.day, one.until])).toEqual([
@@ -119,7 +114,7 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
         document === null ? null : 'Contains modified Copernicus Sentinel data 2026',
         tried,
       ]);
-    await put('before', sources[0] ?? null, null);
+    await put('before', DOCUMENT, null);
     await put('after', null, 'no clear image after (window 2026-05-16 to 2026-05-30): first');
     await put('after', null, 'no clear image after (window 2026-05-16 to 2026-05-30): second');
     const { rows: links } = await client.query<{ side: string; document: boolean; tried: string }>(
@@ -132,7 +127,7 @@ test('the query reads claimed attacks with a site point, a day or a night', asyn
       { side: 'before', document: true, tried: null },
     ]);
     await client.query('SAVEPOINT refused');
-    await expect(put('before', sources[0] ?? null, 'both')).rejects.toThrow(/not both/u);
+    await expect(put('before', DOCUMENT, 'both')).rejects.toThrow(/not both/u);
     await client.query('ROLLBACK TO SAVEPOINT refused');
     await expect(
       client.query('SELECT public.put_event_image($1, $2, NULL, NULL, NULL, NULL, NULL, $3)', [
